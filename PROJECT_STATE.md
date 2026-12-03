@@ -135,3 +135,15 @@ CI for the detritus-intake regression is verified green (run `47180343624`, 5/5)
 - **Current task:** obtain the exact current branch head / CI run for the post-correction revision and confirm all six tests pass.
 - **Next task:** only after CI passes, rerun the 100-seed × 12,000-tick stress harness against that exact revision. If collapse persists, instrument per-species energy and resource flows before tuning parameters.
 - **Resume:** read current `src/simulation.js` and `tests/simulation.test.js`; compare branch head with the failed run's checkout SHA above; inspect CI for the newer head. Keep browser QA and keyboard accessibility in the remaining queue.
+
+
+## Execution update — 2026-12-03 23:58
+- Inspected the authoritative branch state, project state, simulation source, test suite, workflow definition, and the previous failed-run diagnosis.
+- Confirmed the branch-head commit is `858e9d29b4bc4f224b7212f310bdd9c7282a3d2e10912310d7b873262fcc120b`.
+- GitHub Actions run `47213218808` for that exact commit completed successfully. The runner checked out `week-2026-12-01-tidal-garden`, configured SHA-256 Git object format, installed Node.js 22.23.5, and ran `npm test`: 6 tests passed, 0 failed, 0 skipped (76.5695 ms).
+- The six passing tests cover determinism, finite/bounded state over 2,400 ticks, population accounting, organism lookup, decomposer detritus consumption, and the single producer nutrient uptake coefficient.
+- This confirms the duplicate nutrient-debit regression is fixed in the tested revision. It does **not** establish ecological stability: the prior 100-seed × 12,000-tick extinction result has not yet been rerun against this revision.
+- No source code changed and no new commit was created in this execution. Browser interaction remains unavailable in this environment; keyboard-accessible organism selection and browser QA remain open.
+- **Current phase:** 8 — Testing and debugging.
+- **Next task:** run the 100-seed × 12,000-tick stress harness against this exact revision, preferably as a committed reproducible test/script, and record per-species population trajectories and resource minima. Do not tune parameters until the failure mechanism is isolated.
+- **Preservation:** weekly branch retained; `main` untouched.
