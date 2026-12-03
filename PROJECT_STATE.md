@@ -12,7 +12,7 @@ _Last updated: 2026-12-03_
 - **Status:** In progress
 
 ## Current execution objective
-Resolve GitHub Actions checkout compatibility with this repository's SHA-256 Git object format, then verify the automated simulation suite.
+With CI green, continue hands-on browser QA and inspect ecological behavior across seeds.
 
 ## Completed
 - [x] Repository history and default branch inspected; no retained app source or project state existed.
@@ -29,19 +29,19 @@ Resolve GitHub Actions checkout compatibility with this repository's SHA-256 Git
 - [x] Workflow now configures `init.defaultObjectFormat sha256` before actions/checkout initializes the repository.
 
 ## Last completed task
-Updated `.github/workflows/test.yml` to configure Git's default init object format as SHA-256 before checkout. Commit: `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
+Verified the SHA-256 checkout fix end-to-end. Actions run `47168637225` completed successfully: branch fetch and checkout succeeded, Node 22 setup succeeded, and all four deterministic simulation tests passed (0 failures).
 
 ## Current task
-Wait for and inspect the Actions run triggered by the SHA-256 checkout fix. Confirm checkout and then inspect actual `npm test` output.
+Begin browser QA at desktop and mobile viewport sizes; inspect core controls, selection/inspection, telemetry, and responsive layout.
 
 ## Next task
-1. Fetch workflow runs for commit `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
-2. If checkout succeeds, inspect job steps and logs; fix any real test failures.
-3. Run browser QA at desktop and mobile widths.
-4. Review long-run ecological balance, accessibility, keyboard use and reduced-motion behavior.
+1. Run browser smoke tests at desktop and mobile widths, recording actual interactions and results.
+2. Review long-run ecological balance across multiple seeds.
+3. Review accessibility, keyboard navigation and reduced-motion behavior.
+4. Tune any discovered issues, then complete documentation and final QA.
 
 ## Remaining tasks
-- [ ] Confirm GitHub Actions run after SHA-256 object-format fix and record actual test output.
+- [x] Confirm GitHub Actions run after SHA-256 object-format fix and record actual test output (run 47168637225: checkout succeeded; 4/4 tests passed, 0 failed).
 - [ ] Browser QA across desktop and mobile viewports.
 - [ ] Review long-run ecological balance across multiple seeds.
 - [ ] Accessibility, keyboard and reduced-motion review.
@@ -62,12 +62,12 @@ Wait for and inspect the Actions run triggered by the SHA-256 checkout fix. Conf
 - Educational toy model, not a validated ecological forecast.
 - Rendering and simulation run on the main thread.
 - Browser behavior and cross-device layout remain unverified.
-- Automated test execution after the latest workflow correction is pending.
+- Automated CI suite is now verified green (4/4); browser behavior remains unverified.
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
-- CI run `47157919033`: failed before Node setup. Checkout successfully selected the weekly branch, then Git reported `mismatched algorithms: client sha1; server sha256`.
-- Fix: set global `init.defaultObjectFormat=sha256` before checkout. New run result pending.
+- CI run `47157919033`: failed because the checkout client used SHA-1 against the repository's SHA-256 object format.
+- CI run `47168637225`: success. Checkout succeeded after setting `init.defaultObjectFormat=sha256`; Node 22 setup succeeded; TAP summary: 4 tests, 4 passed, 0 failed, 0 skipped; duration 119.9 ms.
 - Browser interaction tests: not run.
 
 ## Architecture decisions
@@ -80,7 +80,7 @@ Wait for and inspect the Actions run triggered by the SHA-256 checkout fix. Conf
 ## Exact resume instructions
 1. Read this file and `PROJECT_PLAN.md`.
 2. Confirm current branch is `week-2026-12-01-tidal-garden`; never modify `main`.
-3. Inspect the Actions run for commit `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
-4. Record checkout and test outcomes from the actual job logs. If checkout still fails, inspect the precise Git error before changing the workflow again.
-5. If CI passes, proceed to browser QA and ecological balance checks.
-6. Update this document with evidence and the next precise task.
+3. CI run `47168637225` is confirmed successful: all four tests passed.
+4. Proceed directly to browser QA; do not revisit the resolved checkout issue unless a future run regresses.
+5. Review multi-seed ecological stability and accessibility.
+6. Update this document with measured evidence and the next precise task.
