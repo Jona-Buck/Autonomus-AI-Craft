@@ -3,67 +3,75 @@
 _Last updated: 2026-12-03_
 
 ## Active project
-**Tidal Garden** — an interactive, deterministic artificial pond ecosystem. A living scientific diorama where light, nutrients, water and organisms interact to produce emergent ecological patterns.
+**Tidal Garden** — an interactive, deterministic artificial pond ecosystem where light, nutrients, water and organisms interact.
 
 - **Week:** 2026-12-01 to 2026-12-07
 - **Branch:** `week-2026-12-01-tidal-garden`
-- **Phase:** 5 — Core implementation
-- **Milestone:** M1 — A complete, explorable ecosystem simulation
+- **Phase:** 8 — Testing and debugging
+- **Milestone:** M1 — Complete explorable simulation slice
 - **Status:** In progress
 
 ## Current execution objective
-Establish the project baseline and implement the first complete playable simulation slice: organism lifecycle, resource dynamics, time controls, inspection, and a polished responsive interface.
+Implement the first complete experience and establish repeatable checks for simulation behavior.
 
 ## Completed
-- [x] Repository and recent history inspected; repository had no retained application source or project state.
-- [x] Dedicated weekly branch created from `main`; main remains untouched.
-- [x] Product concept and technical direction selected.
-- [x] Project plan and execution state established.
-- [x] Initial application shell and simulation implementation committed.
+- [x] Repository history and default branch inspected; no retained app source or project state existed.
+- [x] Dedicated weekly branch created from `main`; main untouched.
+- [x] Product concept, architecture and project plan established.
+- [x] Responsive application shell, visual habitat, transport controls, inspection and telemetry implemented.
+- [x] Deterministic simulation with producers, grazers, decomposers, environmental resources and day/night cycle implemented.
+- [x] Source review identified and fixed same-tick processing of newly born organisms.
+- [x] Detritus consumption by decomposers added.
+- [x] Node built-in test runner configured; deterministic, long-run invariant, population accounting and inspection tests authored.
+
+## Last completed task
+Added a dependency-free automated test suite and corrected two simulation-loop/resource accounting issues found during source review.
 
 ## Current task
-Initial implementation of the ecosystem engine and interactive canvas experience.
+Validate the simulation and user experience in an actual runtime. The test suite is authored but has not yet been executed in this environment.
 
 ## Next task
-Run a browser-level review in a real browser, verify responsive behavior and interaction edge cases, then refine ecological balance and accessibility based on findings.
+Run `npm test` with Node 20+; fix any failures. Then perform browser smoke tests at desktop and mobile widths, exercising pause/resume, single-step, reset, reseed, speed and organism inspection.
 
 ## Remaining tasks
-- [ ] Browser QA across desktop and mobile viewport sizes.
-- [ ] Validate long-run stability and population/resource bounds.
-- [ ] Add automated tests for deterministic simulation and lifecycle rules.
+- [ ] Execute automated tests and record actual output.
+- [ ] Browser QA across desktop and mobile viewports.
+- [ ] Review long-run ecological balance across multiple seeds.
+- [ ] Accessibility, keyboard and reduced-motion review.
 - [ ] Tune balance and clarify scientific simplifications.
-- [ ] Accessibility and reduced-motion review.
 - [ ] Final documentation and quality assurance.
 
 ## Features implemented
 - Seeded deterministic world generation.
-- Three organism roles: producers, grazers and decomposers.
-- Resource fields for nutrients and water.
-- Day/night cycle and environmental dynamics.
-- Pause, single-step, speed control, reset and reseed.
-- Organism selection and live inspection.
+- Producers, grazers and decomposers with energy, age and reproduction.
+- Nutrient, water, detritus and light dynamics.
+- Day/night cycle.
+- Pause, single-step, speed, reset and reseed controls.
+- Organism selection and inspection.
 - Population and environmental telemetry.
-- Responsive layout and keyboard-accessible controls.
+- Responsive layout and reduced-motion stylesheet support.
 
 ## Known limitations
-- The simulation is an educational toy model, not a validated ecological forecast.
-- Rendering and simulation currently run on the main thread.
-- Browser runtime and cross-device behavior have not yet been independently verified in this execution.
+- Educational toy model, not a validated ecological forecast.
+- Rendering and simulation run on the main thread.
+- Browser behavior and cross-device layout remain unverified.
+- Automated tests are committed but their execution is pending.
 
 ## Test results
-- Static source review: pending.
-- Automated tests: not yet added.
-- Browser interaction tests: not run; no browser test runtime invoked.
+- Static source review: performed; two issues corrected (birth iteration and detritus recycling).
+- Automated tests: authored, not executed.
+- Browser interaction tests: not run.
 
 ## Architecture decisions
-- Zero build step and no third-party runtime dependencies.
-- HTML/CSS/ES modules for a portable static application.
-- Canvas 2D for the habitat and DOM for controls/accessible inspection.
-- Fixed-step simulation with seeded pseudo-randomness for reproducible experiments.
+- No framework or third-party runtime dependency.
+- HTML/CSS/ES modules, Canvas 2D and DOM controls.
+- Fixed-step simulation and seeded pseudo-randomness.
+- Node's built-in test runner; Node 20+.
 
 ## Exact resume instructions
 1. Read this file and `PROJECT_PLAN.md`.
-2. Inspect the latest commit and all application files on this branch.
-3. Continue with browser QA and simulation validation; do not restart ideation or setup.
-4. Fix observed defects before adding optional features.
-5. Update this document with evidence-based test results and the next concrete task.
+2. Inspect the latest commit and relevant simulation/test/UI files on this branch.
+3. Execute `npm test`; do not mark tests passed without actual output.
+4. Address test failures before visual polish.
+5. Run browser QA, record actual viewport/device and interactions, then tune the model.
+6. Update this document with evidence and the next precise task.
