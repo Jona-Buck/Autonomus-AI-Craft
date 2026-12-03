@@ -29,16 +29,16 @@ Continue validation after a source-level review found that decomposers gained en
 - [x] Workflow now configures `init.defaultObjectFormat sha256` before actions/checkout initializes the repository.
 
 ## Last completed task
-Verified the SHA-256 checkout fix end-to-end (run `47168637225`: success, 4/4 tests). A deeper source review then found a resource-accounting gap: decomposers received energy from detritus without consuming it. Updated `src/simulation.js` to deduct detritus proportional to intake and added a regression test in `tests/simulation.test.js`. Commits: `78059ee` and `f1e9321`. The new CI run triggered by these commits has not yet been verified.
+Verified the SHA-256 checkout fix end-to-end (run `47168637225`: success, 4/4 tests). A deeper source review then found a resource-accounting gap: decomposers received energy from detritus without consuming it. Updated `src/simulation.js` to deduct detritus proportional to intake and added a regression test in `tests/simulation.test.js`. Commits: `78059ee` and `f1e9321`. The new CI run `47180343624` completed successfully: 5 tests passed, 0 failed, including the decomposer resource-flow regression.
 
 ## Current task
-Verify the newly triggered CI run for the detritus-intake regression test. Then continue source-level accessibility review; arrange browser QA in an environment with interactive browser control.
+CI for the detritus-intake regression is verified green (run `47180343624`, 5/5). Continue multi-seed ecological stability testing; browser QA remains unavailable in this environment.
 
 ## Next task
-1. Inspect the latest GitHub Actions run and confirm the decomposer regression test passes.
-2. Run long-horizon simulations across multiple seeds in an executable Node environment.
+1. Run long-horizon simulations across multiple seeds in an executable Node environment.
+2. Address keyboard access for canvas organism selection; current selection is pointer-only.
 3. Perform browser smoke tests at desktop and mobile widths when interactive browser control is available.
-4. Review keyboard navigation and reduced-motion behavior; tune issues and complete final QA.
+4. Review reduced-motion behavior and complete final QA.
 
 ## Remaining tasks
 - [x] Confirm GitHub Actions run after SHA-256 object-format fix and record actual test output (run 47168637225: checkout succeeded; 4/4 tests passed, 0 failed).
@@ -62,13 +62,14 @@ Verify the newly triggered CI run for the detritus-intake regression test. Then 
 - Educational toy model, not a validated ecological forecast.
 - Rendering and simulation run on the main thread.
 - Browser behavior and cross-device layout remain unverified.
-- Previous CI suite verified green (4/4); the newly added decomposer regression test awaits its CI result. Browser behavior remains unverified.
+- CI run `47180343624`: success; 5 tests passed, 0 failed, including decomposer detritus consumption. Browser behavior remains unverified.
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
 - CI run `47157919033`: failed because the checkout client used SHA-1 against the repository's SHA-256 object format.
 - CI run `47168637225`: success. Checkout succeeded after setting `init.defaultObjectFormat=sha256`; Node 22 setup succeeded; TAP summary: 4 tests, 4 passed, 0 failed, 0 skipped; duration 119.9 ms.
 - Browser interaction tests: not run; this environment can inspect existing browser tabs but cannot navigate/control a browser or run a local server.
+- Accessibility source review: organism selection is currently pointer-only on the canvas; keyboard selection needs an accessible alternative.
 
 ## Architecture decisions
 - No framework or third-party runtime dependency.
@@ -81,7 +82,8 @@ Verify the newly triggered CI run for the detritus-intake regression test. Then 
 1. Read this file and `PROJECT_PLAN.md`.
 2. Confirm current branch is `week-2026-12-01-tidal-garden`; never modify `main`.
 3. CI run `47168637225` is confirmed successful: all four tests passed.
-4. First verify CI for commits `78059ee` and `f1e9321`.
+4. CI for commits `78059ee` and `f1e9321` is confirmed successful: 5/5 tests.
 5. Run multi-seed ecological stability tests in a real Node runtime.
-6. Arrange interactive browser QA in an environment with browser control; do not claim browser tests until performed.
-7. Update this document with measured evidence and the next precise task.
+6. Add a keyboard-accessible organism selection mechanism.
+7. Arrange interactive browser QA in an environment with browser control; do not claim browser tests until performed.
+8. Update this document with measured evidence and the next precise task.
