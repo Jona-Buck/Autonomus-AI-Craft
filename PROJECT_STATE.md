@@ -12,7 +12,7 @@ _Last updated: 2026-12-03_
 - **Status:** In progress
 
 ## Current execution objective
-Implement the first complete experience and establish repeatable checks for simulation behavior.
+Establish repeatable automated validation in GitHub Actions and use its actual result to guide fixes.
 
 ## Completed
 - [x] Repository history and default branch inspected; no retained app source or project state existed.
@@ -23,18 +23,19 @@ Implement the first complete experience and establish repeatable checks for simu
 - [x] Source review identified and fixed same-tick processing of newly born organisms.
 - [x] Detritus consumption by decomposers added.
 - [x] Node built-in test runner configured; deterministic, long-run invariant, population accounting and inspection tests authored.
+- [x] GitHub Actions workflow added to run `npm test` on weekly-branch pushes, pull requests to main and manual dispatch.
 
 ## Last completed task
-Added a dependency-free automated test suite and corrected two simulation-loop/resource accounting issues found during source review.
+Added a dependency-free automated test suite, corrected two simulation-loop/resource accounting issues during source review, and added a GitHub Actions validation workflow.
 
 ## Current task
-Validate the simulation and user experience in an actual runtime. The test suite is authored but has not yet been executed in this environment.
+Confirm that the newly added GitHub Actions workflow is discovered and executes the committed test suite. The workflow run was not yet visible through the available commit-run query at this check.
 
 ## Next task
-Run `npm test` with Node 20+; fix any failures. Then perform browser smoke tests at desktop and mobile widths, exercising pause/resume, single-step, reset, reseed, speed and organism inspection.
+Inspect the Actions run for commit `02d13d3d0e5fe07b8eecceebca61eac66c4fa9fcf75e63557733b70fd0de2349`; if it ran, record the exact result and fix failures. If no run appears, inspect workflow discovery/permissions in GitHub. Then perform browser smoke tests at desktop and mobile widths.
 
 ## Remaining tasks
-- [ ] Execute automated tests and record actual output.
+- [ ] Confirm GitHub Actions run and record actual test output.
 - [ ] Browser QA across desktop and mobile viewports.
 - [ ] Review long-run ecological balance across multiple seeds.
 - [ ] Accessibility, keyboard and reduced-motion review.
@@ -59,7 +60,7 @@ Run `npm test` with Node 20+; fix any failures. Then perform browser smoke tests
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
-- Automated tests: authored, not executed.
+- Automated tests: authored; GitHub Actions workflow added, but no run was returned by the commit-scoped workflow query yet.
 - Browser interaction tests: not run.
 
 ## Architecture decisions
@@ -70,8 +71,8 @@ Run `npm test` with Node 20+; fix any failures. Then perform browser smoke tests
 
 ## Exact resume instructions
 1. Read this file and `PROJECT_PLAN.md`.
-2. Inspect the latest commit and relevant simulation/test/UI files on this branch.
-3. Execute `npm test`; do not mark tests passed without actual output.
-4. Address test failures before visual polish.
+2. Inspect the latest commit and workflow file on this branch.
+3. Check GitHub Actions for the workflow run triggered by commit `02d13d3d0e5fe07b8eecceebca61eac66c4fa9fcf75e63557733b70fd0de2349`.
+4. Record the exact test outcome; fix failures before visual polish. If no run exists, diagnose workflow discovery and permissions.
 5. Run browser QA, record actual viewport/device and interactions, then tune the model.
 6. Update this document with evidence and the next precise task.
