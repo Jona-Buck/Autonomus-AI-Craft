@@ -12,7 +12,7 @@ _Last updated: 2026-12-03_
 - **Status:** In progress
 
 ## Current execution objective
-Establish repeatable automated validation in GitHub Actions and use its actual result to guide fixes.
+Repair the GitHub Actions checkout failure, confirm the automated suite executes, then continue browser and simulation QA.
 
 ## Completed
 - [x] Repository history and default branch inspected; no retained app source or project state existed.
@@ -24,18 +24,20 @@ Establish repeatable automated validation in GitHub Actions and use its actual r
 - [x] Detritus consumption by decomposers added.
 - [x] Node built-in test runner configured; deterministic, long-run invariant, population accounting and inspection tests authored.
 - [x] GitHub Actions workflow added to run `npm test` on weekly-branch pushes, pull requests to main and manual dispatch.
+- [x] Diagnosed CI failure: checkout attempted the event's commit SHA, which the runner could not fetch (`fatal: couldn't find remote ref ...`).
+- [x] Updated checkout to explicitly fetch `${{ github.ref_name }}`; validation run for this fix is pending.
 
 ## Last completed task
-Added a dependency-free automated test suite, corrected two simulation-loop/resource accounting issues during source review, and added a GitHub Actions validation workflow.
+Inspected both failed Actions runs and their job logs; isolated checkout's event-SHA fetch as the failure point and changed the workflow to use the weekly branch ref explicitly.
 
 ## Current task
-Confirm that the newly added GitHub Actions workflow is discovered and executes the committed test suite. The workflow run was not yet visible through the available commit-run query at this check.
+Verify the latest Actions run after explicitly setting checkout `ref: ${{ github.ref_name }}`.
 
 ## Next task
-Inspect the Actions run for commit `02d13d3d0e5fe07b8eecceebca61eac66c4fa9fcf75e63557733b70fd0de2349`; if it ran, record the exact result and fix failures. If no run appears, inspect workflow discovery/permissions in GitHub. Then perform browser smoke tests at desktop and mobile widths.
+Inspect the Actions run triggered by workflow commit `a9aea27e0352dbf30916a2af7bf30c3c852c26d4291929614f741c171d2f525a`. If checkout succeeds, record test output and fix any test failures. Then perform browser smoke tests at desktop and mobile widths.
 
 ## Remaining tasks
-- [ ] Confirm GitHub Actions run and record actual test output.
+- [ ] Confirm GitHub Actions run after checkout fix and record actual test output.
 - [ ] Browser QA across desktop and mobile viewports.
 - [ ] Review long-run ecological balance across multiple seeds.
 - [ ] Accessibility, keyboard and reduced-motion review.
@@ -60,7 +62,7 @@ Inspect the Actions run for commit `02d13d3d0e5fe07b8eecceebca61eac66c4fa9fcf75e
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
-- Automated tests: authored; GitHub Actions workflow added, but no run was returned by the commit-scoped workflow query yet.
+- Automated tests: authored; two Actions runs failed before Node setup because checkout could not fetch the event SHA. Checkout now explicitly targets the weekly branch ref; result pending.
 - Browser interaction tests: not run.
 
 ## Architecture decisions
