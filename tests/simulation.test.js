@@ -57,3 +57,14 @@ test('decomposers consume detritus while gaining energy',()=>{
   assert.ok(pond.detritus<before);
   assert.ok(decomposer.energy>energyBefore);
 });
+
+
+test('producer nutrient uptake uses the calibrated per-producer coefficient',()=>{
+  const pond=new Pond(20261203);
+  const initial=pond.nutrients;
+  const producers=pond.counts().producer;
+  const expectedUptake=producers*.000015;
+  pond.step();
+  const expectedMinimum=initial+.0015+.18*.004-expectedUptake;
+  assert.ok(Math.abs(pond.nutrients-expectedMinimum)<1e-12);
+});
