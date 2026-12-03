@@ -58,7 +58,6 @@ export class Pond {
       if(dead)this.detritus=clamp(this.detritus+.008);
       return !dead;
     });
-    this.nutrients=clamp(this.nutrients-this.organisms.filter(o=>o.type==='producer').length*.000015);
     if(this.tick%4===0)this.record();
     return before-this.organisms.length;
   }
