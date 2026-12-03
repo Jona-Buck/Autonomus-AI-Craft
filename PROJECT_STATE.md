@@ -12,7 +12,7 @@ _Last updated: 2026-12-03_
 - **Status:** In progress
 
 ## Current execution objective
-With CI green, continue hands-on browser QA and inspect ecological behavior across seeds.
+Continue validation after a source-level review found that decomposers gained energy from detritus without reducing the shared detritus pool. The resource flow has been corrected and a regression test added. Browser QA remains blocked because this execution environment exposes read-only browser tab inspection but no browser navigation/control or local runtime.
 
 ## Completed
 - [x] Repository history and default branch inspected; no retained app source or project state existed.
@@ -29,21 +29,21 @@ With CI green, continue hands-on browser QA and inspect ecological behavior acro
 - [x] Workflow now configures `init.defaultObjectFormat sha256` before actions/checkout initializes the repository.
 
 ## Last completed task
-Verified the SHA-256 checkout fix end-to-end. Actions run `47168637225` completed successfully: branch fetch and checkout succeeded, Node 22 setup succeeded, and all four deterministic simulation tests passed (0 failures).
+Verified the SHA-256 checkout fix end-to-end (run `47168637225`: success, 4/4 tests). A deeper source review then found a resource-accounting gap: decomposers received energy from detritus without consuming it. Updated `src/simulation.js` to deduct detritus proportional to intake and added a regression test in `tests/simulation.test.js`. Commits: `78059ee` and `f1e9321`. The new CI run triggered by these commits has not yet been verified.
 
 ## Current task
-Begin browser QA at desktop and mobile viewport sizes; inspect core controls, selection/inspection, telemetry, and responsive layout.
+Verify the newly triggered CI run for the detritus-intake regression test. Then continue source-level accessibility review; arrange browser QA in an environment with interactive browser control.
 
 ## Next task
-1. Run browser smoke tests at desktop and mobile widths, recording actual interactions and results.
-2. Review long-run ecological balance across multiple seeds.
-3. Review accessibility, keyboard navigation and reduced-motion behavior.
-4. Tune any discovered issues, then complete documentation and final QA.
+1. Inspect the latest GitHub Actions run and confirm the decomposer regression test passes.
+2. Run long-horizon simulations across multiple seeds in an executable Node environment.
+3. Perform browser smoke tests at desktop and mobile widths when interactive browser control is available.
+4. Review keyboard navigation and reduced-motion behavior; tune issues and complete final QA.
 
 ## Remaining tasks
 - [x] Confirm GitHub Actions run after SHA-256 object-format fix and record actual test output (run 47168637225: checkout succeeded; 4/4 tests passed, 0 failed).
-- [ ] Browser QA across desktop and mobile viewports.
-- [ ] Review long-run ecological balance across multiple seeds.
+- [ ] Browser QA across desktop and mobile viewports (blocked: no interactive browser control in this execution environment).
+- [ ] Review long-run ecological balance across multiple seeds in an executable Node environment.
 - [ ] Accessibility, keyboard and reduced-motion review.
 - [ ] Tune balance and clarify scientific simplifications.
 - [ ] Final documentation and quality assurance.
@@ -62,13 +62,13 @@ Begin browser QA at desktop and mobile viewport sizes; inspect core controls, se
 - Educational toy model, not a validated ecological forecast.
 - Rendering and simulation run on the main thread.
 - Browser behavior and cross-device layout remain unverified.
-- Automated CI suite is now verified green (4/4); browser behavior remains unverified.
+- Previous CI suite verified green (4/4); the newly added decomposer regression test awaits its CI result. Browser behavior remains unverified.
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
 - CI run `47157919033`: failed because the checkout client used SHA-1 against the repository's SHA-256 object format.
 - CI run `47168637225`: success. Checkout succeeded after setting `init.defaultObjectFormat=sha256`; Node 22 setup succeeded; TAP summary: 4 tests, 4 passed, 0 failed, 0 skipped; duration 119.9 ms.
-- Browser interaction tests: not run.
+- Browser interaction tests: not run; this environment can inspect existing browser tabs but cannot navigate/control a browser or run a local server.
 
 ## Architecture decisions
 - No framework or third-party runtime dependency.
@@ -81,6 +81,7 @@ Begin browser QA at desktop and mobile viewport sizes; inspect core controls, se
 1. Read this file and `PROJECT_PLAN.md`.
 2. Confirm current branch is `week-2026-12-01-tidal-garden`; never modify `main`.
 3. CI run `47168637225` is confirmed successful: all four tests passed.
-4. Proceed directly to browser QA; do not revisit the resolved checkout issue unless a future run regresses.
-5. Review multi-seed ecological stability and accessibility.
-6. Update this document with measured evidence and the next precise task.
+4. First verify CI for commits `78059ee` and `f1e9321`.
+5. Run multi-seed ecological stability tests in a real Node runtime.
+6. Arrange interactive browser QA in an environment with browser control; do not claim browser tests until performed.
+7. Update this document with measured evidence and the next precise task.
