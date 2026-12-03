@@ -18,6 +18,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          # The GitHub connector commits via the contents API. Fetch the branch
+          # ref explicitly rather than the event SHA to avoid an unavailable
+          # synthetic commit object in checkout.
+          ref: ${{ github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
