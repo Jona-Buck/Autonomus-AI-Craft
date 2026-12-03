@@ -16,12 +16,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      # This repository uses Git's SHA-256 object format. Configure the runner
+      # before checkout initializes its local repository, otherwise Git rejects
+      # the remote with "mismatched algorithms: client sha1; server sha256".
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          # The GitHub connector commits via the contents API. Fetch the branch
-          # ref explicitly rather than the event SHA to avoid an unavailable
-          # synthetic commit object in checkout.
           ref: ${{ github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
