@@ -124,3 +124,14 @@ CI for the detritus-intake regression is verified green (run `47180343624`, 5/5)
 - The failure revealed a second producer nutrient debit later in `step()`, so the new coefficient still charged producers twice. Removed that duplicate debit; the single accounting term is now in the environmental nutrient update.
 - This is a more complete correction than the initial coefficient-only change. The updated CI run must pass before this is accepted.
 - **Next:** inspect the new workflow result, then rerun multi-seed stress tests. No stability claim until those runs pass.
+
+
+## Execution update — 2026-12-03 23:02
+- Inspected the authoritative branch state, current `src/simulation.js`, `tests/simulation.test.js`, project plan, and CI logs.
+- Confirmed run `47201184058` checked out commit `b6eab9925d1e356bd1d88054547b1bf980255428c15ca7ebb9cc2f88f98b2d4f` and failed test 6/6: the producer nutrient balance assertion observed a second debit in that checked-out revision.
+- The current branch version of `src/simulation.js` now contains exactly one producer nutrient debit in the environmental nutrient update; no second nutrient debit appears in the current fetched source. This indicates the duplicate-debit correction is present in the branch content.
+- Important verification gap: no CI run for the post-correction branch head was found/confirmed during this execution. Therefore the source correction is not yet CI-verified, and no ecological stability claim is justified.
+- No source changes made. No new commit created. Existing weekly branch preserved; `main` untouched.
+- **Current task:** obtain the exact current branch head / CI run for the post-correction revision and confirm all six tests pass.
+- **Next task:** only after CI passes, rerun the 100-seed × 12,000-tick stress harness against that exact revision. If collapse persists, instrument per-species energy and resource flows before tuning parameters.
+- **Resume:** read current `src/simulation.js` and `tests/simulation.test.js`; compare branch head with the failed run's checkout SHA above; inspect CI for the newer head. Keep browser QA and keyboard accessibility in the remaining queue.
