@@ -41,7 +41,9 @@ export class Pond {
         if(food){food.energy-=.13;o.energy+=.018}else o.energy-=.0038;
         if(o.energy>1.12&&r.next()<.025&&this.organisms.length<260){o.energy*=.58;this.spawn('grazer',o.x,o.y)}
       }else{
-        o.energy+=Math.min(.004,this.detritus*.012)-.002;
+        const intake=Math.min(.004,this.detritus*.012);
+        this.detritus=clamp(this.detritus-intake*.35);
+        o.energy+=intake-.002;
         if(o.energy>1.2&&r.next()<.018&&this.organisms.length<260){o.energy*=.55;this.spawn('decomposer',o.x,o.y)}
       }
       o.energy=clamp(o.energy,0,1.5);
