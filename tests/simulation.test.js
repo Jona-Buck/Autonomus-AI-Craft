@@ -43,3 +43,17 @@ test('inspection returns a live organism and null for an unknown id',()=>{
   assert.equal(pond.get(first.id),first);
   assert.equal(pond.get(-1),undefined);
 });
+
+
+test('decomposers consume detritus while gaining energy',()=>{
+  const pond=new Pond(81);
+  pond.organisms=pond.organisms.filter(o=>o.type==='decomposer').slice(0,1);
+  const decomposer=pond.organisms[0];
+  decomposer.energy=.7;
+  pond.detritus=.8;
+  const before=pond.detritus;
+  const energyBefore=decomposer.energy;
+  pond.step();
+  assert.ok(pond.detritus<before);
+  assert.ok(decomposer.energy>energyBefore);
+});
