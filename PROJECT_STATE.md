@@ -106,3 +106,14 @@ CI for the detritus-intake regression is verified green (run `47180343624`, 5/5)
 - **Blockers:** no interactive browser automation in this execution environment. Stress harness is local and independently executed, not yet committed as a repository test.
 - **Preservation:** branch `week-2026-12-01-tidal-garden` retained; `main` untouched. No source code was changed in this run.
 - **Resume exactly here:** fetch current `src/simulation.js` and `tests/simulation.test.js`; add controlled energy-flow tests before changing model parameters. Re-run the 100-seed, 12,000-tick stress harness after each candidate change and require a justified ecological stability criterion rather than merely finite values.
+
+
+## Execution update — 2026-12-03 21:55
+- **Phase:** 8 — Testing and debugging
+- **Finding:** Source inspection isolated a scale mismatch in nutrient accounting. The main nutrient update charged each producer `0.00013` per tick, while the separate producer uptake term used `0.000015`. The first charge was 8.67× larger and could exhaust nutrients rapidly.
+- **Change:** Aligned the main update coefficient to `0.000015`; added a focused regression test that checks the one-tick nutrient balance against the configured producer uptake.
+- **Commits:** simulation fix `1803c6492ab43a39719dead0bc8753f544a5de6456bad0f541e7de85ba567813`; regression test `b6eab9925d1e356bd1d88054547b1bf980255428c15ca7ebb9cc2f88f98b2d4f`.
+- **Verification:** GitHub Actions has been triggered by the branch commits; result not yet inspected. The 100-seed long-horizon stress test has not yet been rerun against the corrected source. Do not claim ecological stability from this coefficient correction alone.
+- **Current task:** verify CI, then rerun the 100-seed × 12,000-tick stress test against the actual updated source.
+- **Next:** if extinction persists, isolate producer net energy and grazer predation rates with per-species energy budgets before any further tuning. Keyboard selection, browser QA and reduced-motion review remain open.
+- **Preservation:** only the existing weekly branch was changed; `main` was not modified.
