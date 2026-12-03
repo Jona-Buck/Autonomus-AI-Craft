@@ -117,3 +117,10 @@ CI for the detritus-intake regression is verified green (run `47180343624`, 5/5)
 - **Current task:** verify CI, then rerun the 100-seed × 12,000-tick stress test against the actual updated source.
 - **Next:** if extinction persists, isolate producer net energy and grazer predation rates with per-species energy budgets before any further tuning. Keyboard selection, browser QA and reduced-motion review remain open.
 - **Preservation:** only the existing weekly branch was changed; `main` was not modified.
+
+
+## CI follow-up — nutrient regression test exposed duplicate debit
+- Workflow run `47201184058` failed as expected during the new regression test: 5 passed, 1 failed.
+- The failure revealed a second producer nutrient debit later in `step()`, so the new coefficient still charged producers twice. Removed that duplicate debit; the single accounting term is now in the environmental nutrient update.
+- This is a more complete correction than the initial coefficient-only change. The updated CI run must pass before this is accepted.
+- **Next:** inspect the new workflow result, then rerun multi-seed stress tests. No stability claim until those runs pass.
