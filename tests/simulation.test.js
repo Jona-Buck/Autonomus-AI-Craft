@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Pond} from '../src/simulation.js';
+
+const snapshot=pond=>JSON.stringify({
+  tick:pond.tick,resources:[pond.nutrients,pond.water,pond.detritus,pond.sunlight],
+  organisms:pond.organisms.map(({id,type,x,y,energy,age})=>[id,type,x,y,energy,age])
+});
+
+test('same seed produces the same initial world and trajectory',()=>{
+  const a=new Pond(4102),b=new Pond(4102);
+  assert.equal(snapshot(a),snapshot(b));
+  for(let i=0;i<500;i++){a.step();b.step()}
+  assert.equal(snapshot(a),snapshot(b));
+});
+
+test('simulation keeps resources and organism state finite and bounded',()=>{
+  const pond=new Pond(99);
+  for(let i=0;i<2400;i++){
+    pond.step();
+    assert.ok(pond.organisms.length<=260);
+    for(const value of [pond.nutrients,pond.water,pond.detritus,pond.sunlight,pond.clarity])
+      assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
+    for(const o of pond.organisms){
+      assert.ok(Number.isFinite(o.x)&&o.x>=.025&&o.x<=.975);
+      assert.ok(Number.isFinite(o.y)&&o.y>=.04&&o.y<=.96);
+      assert.ok(Number.isFinite(o.energy)&&o.energy>=0&&o.energy<=1.5);
+    }
+  }
+});
+
+test('population counts reconcile with the organism collection',()=>{
+  const pond=new Pond(123);
+  for(let i=0;i<300;i++)pond.step();
+  const counts=pond.counts();
+  assert.equal(counts.producer+counts.grazer+counts.decomposer,pond.organisms.length);
+  assert.equal(pond.history.length,60);
+  assert.equal(pond.history.at(-1).tick,pond.tick-(pond.tick%4));
+});
+
+test('inspection returns a live organism and null for an unknown id',()=>{
+  const pond=new Pond(7),first=pond.organisms[0];
+  assert.equal(pond.get(first.id),first);
+  assert.equal(pond.get(-1),undefined);
+});
