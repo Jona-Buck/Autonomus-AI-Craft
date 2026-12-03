@@ -87,3 +87,22 @@ CI for the detritus-intake regression is verified green (run `47180343624`, 5/5)
 6. Add a keyboard-accessible organism selection mechanism.
 7. Arrange interactive browser QA in an environment with browser control; do not claim browser tests until performed.
 8. Update this document with measured evidence and the next precise task.
+
+
+## Multi-seed stress-test findings — 2026-12-03
+- Executed an independent Node.js stress harness using the current simulation rules (same logic copied from `src/simulation.js`): 100 deterministic seeds × 12,000 ticks = 1,200,000 simulated ticks.
+- Result: all 100 worlds reached total extinction; minimum and maximum final population were both 0. No non-finite numeric states were observed.
+- A trace of seed 1 showed population falling from 63 initial organisms to 0 by tick 250. This is a critical ecological-balance failure; the project must not be described as stable or complete.
+- Diagnostic experiments with a periodic water level and lower grazer feeding damage did not prevent early extinction. These were isolated harness experiments only; no source changes were made from them.
+- Likely interacting causes require controlled isolation: producer energy balance across the light cycle, grazing pressure and decomposer starvation/resource flow. Do not apply arbitrary parameter tweaks without per-species energy accounting and regression tests.
+
+## Current execution status — 2026-12-03 21:00
+- **Phase:** 8 — Testing and debugging
+- **Milestone:** M2 — Validation and balancing (blocked by reproducible total extinction)
+- **Last completed:** 100-seed stress test and single-seed extinction trace.
+- **Current task:** isolate the early population collapse with controlled experiments and per-species energy/resource accounting.
+- **Next task:** add diagnostic tests that separately measure producer net energy through one light cycle, grazer consumption per producer, and decomposer intake versus maintenance; then calibrate parameters from those measurements.
+- **Remaining:** solve ecological collapse; add multi-seed regression coverage; keyboard-accessible organism selection; browser QA; reduced-motion/accessibility review; documentation and final QA.
+- **Blockers:** no interactive browser automation in this execution environment. Stress harness is local and independently executed, not yet committed as a repository test.
+- **Preservation:** branch `week-2026-12-01-tidal-garden` retained; `main` untouched. No source code was changed in this run.
+- **Resume exactly here:** fetch current `src/simulation.js` and `tests/simulation.test.js`; add controlled energy-flow tests before changing model parameters. Re-run the 100-seed, 12,000-tick stress harness after each candidate change and require a justified ecological stability criterion rather than merely finite values.
