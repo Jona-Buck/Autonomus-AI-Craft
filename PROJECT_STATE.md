@@ -12,7 +12,7 @@ _Last updated: 2026-12-03_
 - **Status:** In progress
 
 ## Current execution objective
-Repair the GitHub Actions checkout failure, confirm the automated suite executes, then continue browser and simulation QA.
+Resolve GitHub Actions checkout compatibility with this repository's SHA-256 Git object format, then verify the automated simulation suite.
 
 ## Completed
 - [x] Repository history and default branch inspected; no retained app source or project state existed.
@@ -24,20 +24,24 @@ Repair the GitHub Actions checkout failure, confirm the automated suite executes
 - [x] Detritus consumption by decomposers added.
 - [x] Node built-in test runner configured; deterministic, long-run invariant, population accounting and inspection tests authored.
 - [x] GitHub Actions workflow added to run `npm test` on weekly-branch pushes, pull requests to main and manual dispatch.
-- [x] Diagnosed CI failure: checkout attempted the event's commit SHA, which the runner could not fetch (`fatal: couldn't find remote ref ...`).
-- [x] Updated checkout to explicitly fetch `${{ github.ref_name }}`; validation run for this fix is pending.
+- [x] First CI diagnosis corrected the branch ref, but the next run proved the actual blocker was Git object-format incompatibility.
+- [x] Root cause identified from runner logs: local checkout initialized SHA-1 while the remote repository advertises SHA-256 (`fatal: mismatched algorithms: client sha1; server sha256`).
+- [x] Workflow now configures `init.defaultObjectFormat sha256` before actions/checkout initializes the repository.
 
 ## Last completed task
-Inspected both failed Actions runs and their job logs; isolated checkout's event-SHA fetch as the failure point and changed the workflow to use the weekly branch ref explicitly.
+Updated `.github/workflows/test.yml` to configure Git's default init object format as SHA-256 before checkout. Commit: `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
 
 ## Current task
-Verify the latest Actions run after explicitly setting checkout `ref: ${{ github.ref_name }}`.
+Wait for and inspect the Actions run triggered by the SHA-256 checkout fix. Confirm checkout and then inspect actual `npm test` output.
 
 ## Next task
-Inspect the Actions run triggered by workflow commit `a9aea27e0352dbf30916a2af7bf30c3c852c26d4291929614f741c171d2f525a`. If checkout succeeds, record test output and fix any test failures. Then perform browser smoke tests at desktop and mobile widths.
+1. Fetch workflow runs for commit `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
+2. If checkout succeeds, inspect job steps and logs; fix any real test failures.
+3. Run browser QA at desktop and mobile widths.
+4. Review long-run ecological balance, accessibility, keyboard use and reduced-motion behavior.
 
 ## Remaining tasks
-- [ ] Confirm GitHub Actions run after checkout fix and record actual test output.
+- [ ] Confirm GitHub Actions run after SHA-256 object-format fix and record actual test output.
 - [ ] Browser QA across desktop and mobile viewports.
 - [ ] Review long-run ecological balance across multiple seeds.
 - [ ] Accessibility, keyboard and reduced-motion review.
@@ -58,11 +62,12 @@ Inspect the Actions run triggered by workflow commit `a9aea27e0352dbf30916a2af7b
 - Educational toy model, not a validated ecological forecast.
 - Rendering and simulation run on the main thread.
 - Browser behavior and cross-device layout remain unverified.
-- Automated tests are committed but their execution is pending.
+- Automated test execution after the latest workflow correction is pending.
 
 ## Test results
 - Static source review: performed; two issues corrected (birth iteration and detritus recycling).
-- Automated tests: authored; two Actions runs failed before Node setup because checkout could not fetch the event SHA. Checkout now explicitly targets the weekly branch ref; result pending.
+- CI run `47157919033`: failed before Node setup. Checkout successfully selected the weekly branch, then Git reported `mismatched algorithms: client sha1; server sha256`.
+- Fix: set global `init.defaultObjectFormat=sha256` before checkout. New run result pending.
 - Browser interaction tests: not run.
 
 ## Architecture decisions
@@ -70,11 +75,12 @@ Inspect the Actions run triggered by workflow commit `a9aea27e0352dbf30916a2af7b
 - HTML/CSS/ES modules, Canvas 2D and DOM controls.
 - Fixed-step simulation and seeded pseudo-randomness.
 - Node's built-in test runner; Node 20+.
+- Repository uses SHA-256 Git object format; CI checkout must initialize a SHA-256 local repository.
 
 ## Exact resume instructions
 1. Read this file and `PROJECT_PLAN.md`.
-2. Inspect the latest commit and workflow file on this branch.
-3. Check GitHub Actions for the workflow run triggered by commit `02d13d3d0e5fe07b8eecceebca61eac66c4fa9fcf75e63557733b70fd0de2349`.
-4. Record the exact test outcome; fix failures before visual polish. If no run exists, diagnose workflow discovery and permissions.
-5. Run browser QA, record actual viewport/device and interactions, then tune the model.
+2. Confirm current branch is `week-2026-12-01-tidal-garden`; never modify `main`.
+3. Inspect the Actions run for commit `911ba365b8494a9b70e41216c135c90c631e199a4d6881884a26f1ce5a4e34dc`.
+4. Record checkout and test outcomes from the actual job logs. If checkout still fails, inspect the precise Git error before changing the workflow again.
+5. If CI passes, proceed to browser QA and ecological balance checks.
 6. Update this document with evidence and the next precise task.
