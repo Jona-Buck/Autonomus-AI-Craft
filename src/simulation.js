@@ -27,7 +27,7 @@ export class Pond {
     const producers=this.organisms.filter(o=>o.type==='producer');
     const grazers=this.organisms.filter(o=>o.type==='grazer');
     const decomposers=this.organisms.filter(o=>o.type==='decomposer');
-    this.nutrients=clamp(this.nutrients+.0015+this.detritus*.004-producers.length*.00013);
+    this.nutrients=clamp(this.nutrients+.0015+this.detritus*.004-producers.length*.000015);
     this.water=clamp(this.water-.00012+Math.sin(this.tick/190)*.00008);
     this.detritus=clamp(this.detritus+.0004-decomposers.length*.00022);
     for(const o of [...this.organisms]){
