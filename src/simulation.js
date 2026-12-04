@@ -5,9 +5,10 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null,movementScale=1}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
     this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
+    this.feedingRadiusScale=Number.isFinite(feedingRadiusScale)&&feedingRadiusScale>=0?feedingRadiusScale:1;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -40,7 +41,7 @@ export class Pond {
         o.energy+=growth-.0018;
         if(o.energy>1.18&&r.next()<.035&&this.organisms.length<260){o.energy*=.58;this.spawn('producer',clamp(o.x+r.between(-.035,.035),.02,.98),clamp(o.y+r.between(-.035,.035),.03,.97))}
       }else if(o.type==='grazer'){
-        const food=producers.find(p=>(p.x-o.x)**2+(p.y-o.y)**2<.003&&p.energy>0);
+        const food=producers.find(p=>(p.x-o.x)**2+(p.y-o.y)**2<.003*this.feedingRadiusScale*this.feedingRadiusScale&&p.energy>0);
         if(food){
           const intake=Math.min(.13,food.energy);
           food.energy-=intake;
