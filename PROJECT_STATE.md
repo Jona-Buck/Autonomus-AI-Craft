@@ -67,3 +67,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No safe causal parameter change is justified yet. No source behavior or parameters were changed in this session; no new tests were executed or claimed. This is deliberate: a hand-estimated encounter rate would not resolve the observed 99/100 grazer-first extinctions.
 - **Next exact action:** add a test-only, opt-in event observer around grazer feeding, reproduction eligibility/success, and death, preserving the existing random-call order and all simulation arithmetic. Then run deterministic paired-seed diagnostics and report distributions (not only averages) for food events, cumulative assimilated energy, energy at death, age at death, and reproduction success.
 - **Validation requirement:** verify observer-on and observer-off produce byte-identical snapshots for identical seeds over a short deterministic run; then execute the existing suite and the 100-seed long-horizon stress suite. Do not tune any ecological parameter until these diagnostics isolate a causal bottleneck.
+
+
+## 2026-12-04 08:02 — CI failure classification
+- Inspected the actual GitHub Actions job summaries and decoded logs for runs 47263863518 and 47263940110 on the weekly branch.
+- Both runs reached the Node.js test command successfully; checkout and Node setup passed. The failing step is the ecological stress assertion in `tests/ecology-stress.test.js`, not GitHub Actions infrastructure.
+- The stress test intentionally asserts that all three trophic groups survive across 100 seeded ponds for 12,000 ticks. It fails because the observed ponds collapse; the test's failure output is the diagnostic evidence, not an unexplained runner error.
+- In both runs, the other eight tests passed and only the long-horizon trophic-persistence assertion failed (8 passed, 1 failed).
+- This confirms the repeated “Run failed” notifications are genuine, useful red CI results exposing the unresolved ecological stability problem. They are not safe to dismiss or hide by weakening the assertion.
+- No code or test expectations were changed in this session. No new tests were run. `main` remains untouched.
+- **Next exact action:** instrument grazer life histories without changing simulation dynamics or random-call order; add observer-on/off trajectory equivalence test; then run paired-seed diagnostics. Keep the stress test red until the model actually satisfies its persistence criterion, or explicitly redefine the product's intended ecology with documented rationale.
