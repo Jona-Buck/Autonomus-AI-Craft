@@ -5,11 +5,12 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
     this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
     this.feedingRadiusScale=Number.isFinite(feedingRadiusScale)&&feedingRadiusScale>=0?feedingRadiusScale:1;
     this.producerGrowthScale=Number.isFinite(producerGrowthScale)&&producerGrowthScale>=0?producerGrowthScale:1;
+    this.grazerStarvationScale=Number.isFinite(grazerStarvationScale)&&grazerStarvationScale>=0?grazerStarvationScale:1;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -50,7 +51,7 @@ export class Pond {
           const assimilated=intake*(.018/.13);
           o.energy+=assimilated;
           this.emit({kind:'feed',tick:this.tick,id:o.id,type:'grazer',foodId:food.id,intake,assimilated,energyAfter:o.energy});
-        }else{ o.energy-=.0038; this.emit({kind:'no-food',tick:this.tick,id:o.id,type:'grazer',energyAfter:o.energy}); }
+        }else{ o.energy-=.0038*this.grazerStarvationScale; this.emit({kind:'no-food',tick:this.tick,id:o.id,type:'grazer',energyAfter:o.energy}); }
         if(o.energy>1.12){const roll=r.next();this.emit({kind:'reproduction-check',tick:this.tick,id:o.id,type:'grazer',eligible:true,roll,success:roll<.025&&this.organisms.length<260,energy:o.energy});if(roll<.025&&this.organisms.length<260){const parentId=o.id;o.energy*=.58;const child=this.spawn('grazer',o.x,o.y);this.emit({kind:'reproduction',tick:this.tick,id:child.id,type:'grazer',parentId,energy:child.energy})}}
       }else{
         const intake=Math.min(.004,this.detritus*.012);
