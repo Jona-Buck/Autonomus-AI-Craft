@@ -67,21 +67,33 @@ test('producer nutrient uptake uses the calibrated per-producer coefficient',()=
   assert.ok(Math.abs(pond.nutrients-expectedMinimum)<1e-12);
 });
 
-test('diagnostic: grazers can gain energy from an exhausted producer',()=>{
+test('grazers cannot gain energy from an exhausted producer',()=>{
   const pond=new Pond(7001);
   const producer={...pond.organisms.find(o=>o.type==='producer'),x:.5,y:.5,energy:.001,age:0,maxAge:10000};
-  const grazers=[
-    {...pond.organisms.find(o=>o.type==='grazer'),x:.5,y:.5,energy:.5,age:0,maxAge:10000},
-    {...pond.organisms.find(o=>o.type==='grazer'&&o.id!==pond.organisms.find(p=>p.type==='grazer').id),x:.5,y:.5,energy:.5,age:0,maxAge:10000}
-  ];
+  const grazers=pond.organisms.filter(o=>o.type==='grazer').slice(0,2).map(o=>({...o,x:.5,y:.5,energy:.5,age:0,maxAge:10000}));
   pond.organisms=[producer,...grazers];
   pond.nutrients=0;
   pond.water=0;
   pond.detritus=0;
   const before=grazers.map(g=>g.energy);
   pond.step();
-  assert.ok(grazers.every((g,i)=>g.energy>before[i]),
-    'both grazers receive energy although the producer had effectively no energy');
-  assert.ok(producer.energy<0,
-    'the same producer is overdrawn by repeated feeding in one tick');
+  assert.equal(producer.energy,0);
+  assert.deepEqual(grazers.map(g=>g.energy),before.map(value=>value-.0038));
+});
+
+test('multiple grazers share only the producer energy that actually exists',()=>{
+  const pond=new Pond(7002);
+  const producer={...pond.organisms.find(o=>o.type==='producer'),x:.5,y:.5,energy:.2,age:0,maxAge:10000};
+  const grazers=pond.organisms.filter(o=>o.type==='grazer').slice(0,2).map(o=>({...o,x:.5,y:.5,energy:.5,age:0,maxAge:10000}));
+  pond.organisms=[producer,...grazers];
+  pond.nutrients=0;
+  pond.water=0;
+  pond.detritus=0;
+  const producerAfterMaintenance=.2-.0018;
+  const energyBefore=grazers.map(g=>g.energy);
+  pond.step();
+  const transferredEnergy=grazers.reduce((sum,g,i)=>sum+(g.energy-(energyBefore[i]-.0038)),0);
+  assert.ok(producer.energy>=0);
+  assert.ok(Math.abs(producer.energy)<1e-12);
+  assert.ok(Math.abs(transferredEnergy-producerAfterMaintenance*(.018/.13))<1e-12);
 });
