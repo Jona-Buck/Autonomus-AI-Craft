@@ -77,3 +77,15 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - This confirms the repeated “Run failed” notifications are genuine, useful red CI results exposing the unresolved ecological stability problem. They are not safe to dismiss or hide by weakening the assertion.
 - No code or test expectations were changed in this session. No new tests were run. `main` remains untouched.
 - **Next exact action:** instrument grazer life histories without changing simulation dynamics or random-call order; add observer-on/off trajectory equivalence test; then run paired-seed diagnostics. Keep the stress test red until the model actually satisfies its persistence criterion, or explicitly redefine the product's intended ecology with documented rationale.
+
+
+## 2026-12-04 10:00 — opt-in life-history instrumentation
+- Re-inspected the active branch and authoritative project state before continuing. Only the expected weekly branch is present; no main changes were made.
+- Added an optional observer callback to Pond construction. When omitted, existing behavior remains unchanged. When supplied, it receives structured birth, grazer feeding, no-food, reproduction-check, reproduction, and death events.
+- Instrumentation records actual transferred/assimilated energy, grazer energy after feeding, reproduction roll and eligibility, and death age/energy/reason. No simulation parameter or ecological arithmetic was intentionally changed.
+- Added tests/lifecycle-observer.test.js to compare observed and unobserved trajectories for the same seed over 1,200 ticks and verify emitted event payloads.
+- Observer callbacks are invoked only at event points and do not call the simulation RNG. The trajectory-parity test explicitly guards against instrumentation changing behavior.
+- GitHub commits on this branch: c8b926ffddc59ee6dee944e63f4b81fd6633f3336a8968f54693304fd69e94d7 (observer implementation); 4ce15292e35ddab29be0ff7a63aa7d7259812d8de9f352b83143b2424c49d532 (initial observer test); c6c940395da11fc0cfdc69616a1184150d024e3156b0b38a3004b38600a342b7 (remove fixed-seed reproduction assumption).
+- Tests have NOT yet been executed in this environment. A green result is not claimed. The next GitHub Actions run must validate syntax, observer-on/off trajectory parity, and event payload tests.
+- Next exact action: inspect CI for the latest commit. If observer parity passes, use events in a deterministic multi-seed diagnostic harness to calculate per-grazer feeding frequency, cumulative assimilation, energy-at-death, age-at-death, and reproduction outcomes. Keep ecological parameters unchanged until measurements identify the bottleneck.
+- Known limitation: the observer reports events but does not yet aggregate per-individual lifetime histories; the diagnostic harness must aggregate by organism ID and distinguish parent-linked reproduction from initial population births.
