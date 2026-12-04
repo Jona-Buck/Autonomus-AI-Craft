@@ -262,3 +262,12 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - CI summary: **17 passed, 1 failed**. The sole failure is still the unchanged 100-seed/12,000-tick persistence assertion; the corrected experiment and scale-1 parity tests passed.
 - No default was changed. The reduced starvation cost remains an opt-in experimental factor only.
 - **Next exact action:** inspect producer and grazer energy trajectories in the half-cost condition around first producer depletion and grazer recruitment; quantify whether the extra grazer births accelerate producer collapse. If so, isolate producer protection/consumption pressure as the next hypothesis rather than combining it with starvation changes. Keep the persistence assertion strict.
+
+
+## 2026-12-05 00:02 — producer/grazer trajectory diagnostic added
+- Re-inspected the repository metadata, active weekly branch, project state, simulation source, and corrected starvation experiment before continuing. Default branch remains `main`; active work remains isolated on `week-2026-12-01-tidal-garden`.
+- Verified corrected starvation-cost experiment run **47434368006**: the corrected reproduction counter reports 15 baseline grazer births versus 34 at half starvation cost; neither condition retains all trophic groups, and all 100 seeds in both conditions eventually go extinct. The full suite was **17 passed, 1 failed**, with only the unchanged long-horizon ecological persistence assertion failing.
+- Added `tests/producer-grazer-trajectory-diagnostics.test.js` in commit `b4c7b3d4b0180a38872f268dd200a62662ef447e7617b9d9a26a9be242c3c18f`. It records median producer count/energy and grazer count/energy at fixed checkpoints for 100 paired seeds under baseline and half starvation cost. It is diagnostic-only; it changes no simulation behavior or defaults.
+- Validation for this new test is pending. No trajectory result or stability improvement is claimed until the associated Actions log is inspected.
+- Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. No production parameter has been promoted; `main` remains untouched.
+- **Exact next action:** inspect the push-triggered Actions run for commit `b4c7b3d`; verify the diagnostic executes and compare the checkpoint medians. Determine whether producer energy/population collapses before or after grazer disappearance under both conditions. Use that result to choose one isolated next experiment; do not combine starvation, feeding radius, growth, or movement changes.
