@@ -5,8 +5,9 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
+    this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -58,7 +59,7 @@ export class Pond {
       o.energy=clamp(o.energy,0,1.5);
       o.vx=clamp(o.vx+r.between(-.00022,.00022),-.002,.002);
       o.vy=clamp(o.vy+r.between(-.00018,.00018),-.0016,.0016);
-      o.x=clamp(o.x+o.vx,.025,.975);o.y=clamp(o.y+o.vy,.04,.96);
+      o.x=clamp(o.x+o.vx*this.movementScale,.025,.975);o.y=clamp(o.y+o.vy*this.movementScale,.04,.96);
       if(o.x===.025||o.x===.975)o.vx*=-1;if(o.y===.04||o.y===.96)o.vy*=-1;
     }
     const before=this.organisms.length;
