@@ -5,7 +5,8 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203){
+  constructor(seed=20261203,{observer=null}={}){
+    this.observer=typeof observer==='function'?observer:null;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -14,10 +15,11 @@ export class Pond {
     for(let i=0;i<8;i++)this.spawn('decomposer');
     this.record();
   }
+  emit(event){if(this.observer)this.observer(event)}
   spawn(type,x=this.random.between(.04,.96),y=this.random.between(.08,.92)){
     const traits={producer:[.7,150],grazer:[.8,115],decomposer:[.65,180]}[type];
     const o={id:this.nextId++,type,x,y,energy:this.random.between(.55,1),age:0,maxAge:traits[1]*this.random.between(.7,1.3),size:this.random.between(2.2,4.4),phase:this.random.next()*6.28,vx:this.random.between(-.0015,.0015),vy:this.random.between(-.001,.001)};
-    this.organisms.push(o);return o;
+    this.organisms.push(o);this.emit({kind:'birth',tick:this.tick,id:o.id,type:o.type,parentId:null,energy:o.energy});return o;
   }
   step(){
     this.tick++;this.day=1+Math.floor(this.tick/240);
@@ -42,9 +44,11 @@ export class Pond {
           const intake=Math.min(.13,food.energy);
           food.energy-=intake;
           // Preserve the model's existing assimilation ratio while never creating energy from an empty prey.
-          o.energy+=intake*(.018/.13);
-        }else o.energy-=.0038;
-        if(o.energy>1.12&&r.next()<.025&&this.organisms.length<260){o.energy*=.58;this.spawn('grazer',o.x,o.y)}
+          const assimilated=intake*(.018/.13);
+          o.energy+=assimilated;
+          this.emit({kind:'feed',tick:this.tick,id:o.id,type:'grazer',foodId:food.id,intake,assimilated,energyAfter:o.energy});
+        }else{ o.energy-=.0038; this.emit({kind:'no-food',tick:this.tick,id:o.id,type:'grazer',energyAfter:o.energy}); }
+        if(o.energy>1.12){const roll=r.next();this.emit({kind:'reproduction-check',tick:this.tick,id:o.id,type:'grazer',eligible:true,roll,success:roll<.025&&this.organisms.length<260,energy:o.energy});if(roll<.025&&this.organisms.length<260){const parentId=o.id;o.energy*=.58;const child=this.spawn('grazer',o.x,o.y);this.emit({kind:'reproduction',tick:this.tick,id:child.id,type:'grazer',parentId,energy:child.energy})}}
       }else{
         const intake=Math.min(.004,this.detritus*.012);
         this.detritus=clamp(this.detritus-intake*.35);
@@ -60,7 +64,7 @@ export class Pond {
     const before=this.organisms.length;
     this.organisms=this.organisms.filter(o=>{
       const dead=o.energy<=.015||o.age>o.maxAge;
-      if(dead)this.detritus=clamp(this.detritus+.008);
+      if(dead){this.detritus=clamp(this.detritus+.008);this.emit({kind:'death',tick:this.tick,id:o.id,type:o.type,age:o.age,energy:o.energy,maxAge:o.maxAge,reason:o.energy<=.015?'energy':'age'});}
       return !dead;
     });
     if(this.tick%4===0)this.record();
