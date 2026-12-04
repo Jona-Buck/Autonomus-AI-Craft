@@ -52,3 +52,22 @@ Instrument species-level population and energy trajectories around the collapse;
 
 ## Resume instructions
 Fetch this file, `PROJECT_PLAN.md`, `src/simulation.js`, and `tests/simulation.test.js` from `week-2026-12-01-tidal-garden`. Start with species-specific instrumentation and controlled lifespan/light-cycle experiments. Never edit `main`. Do not claim stability until the reproducible imported-source stress suite demonstrates it.
+
+
+## Execution update — 2026-12-04 02:xx CET
+- Inspected the authoritative state, project plan, simulation source, and current unit tests. Existing unit tests do not directly test long-run population viability.
+- Reproduced the exact fetched simulation module in an isolated Node.js harness (source copied verbatim into a temporary local module; this is not yet a committed imported-source test). Re-ran seeds 1–10: all reached extinction. Extinction ticks: 231, 220, 351, 224, 220, 339, 199, 352, 370, 312.
+- Instrumented deaths by species and cause across those 10 seeds. Grazer deaths were overwhelmingly age-limited (129 age deaths, 2 energy deaths across the 10 runs); decomposers had 80 age deaths and no energy deaths. Producers produced only 8 births total across 10 runs; grazers produced 1; decomposers produced 0. This supports a reproduction/turnover bottleneck rather than depletion of water or nutrients.
+- Controlled diagnostic experiments, same 10 seeds and 5,000-tick cap, using temporary source variants: baseline 0/10 survived; doubling maxAge 0/10 (extinction ticks 418–601); tripling maxAge 0/10 (586–777); multiplying producer photosynthetic coefficient .009 by 1.5 yielded 0/10 (330–593); multiplying it by 2 yielded 0/10 (829–1545). No parameter change was committed. Lifespan or producer growth alone is insufficient; these experiments do not prove a single root cause.
+- Correction to the earlier hypothesis: the 240-tick light cycle alone does not explain collapse. Some producers die from energy starvation early, while many others die at their age limit with energy remaining. Grazers and decomposers also fail to reproduce before their turnover ends.
+- No repository source was changed. No source commit was created. main remains untouched.
+
+## Updated diagnosis
+The primary system-level failure is inadequate reproductive replacement across trophic groups. Current thresholds/probabilities and energy transfer do not yield enough births to replace deaths. Increasing lifespan or producer growth independently delays collapse but does not restore a viable equilibrium. The next investigation must quantify per-tick energy budgets and reproduction eligibility/probability for each species, then test controlled interventions one variable at a time.
+
+## Exact resume point
+1. Add instrumentation to the actual imported Pond module or a test-only observer hook; avoid maintaining a copied simulation implementation.
+2. Record, by species and tick: energy before/after metabolism, feeding/growth, number eligible to reproduce, reproduction rolls, births, death causes, and age/energy at death.
+3. Add CI stress tests importing ../src/simulation.js; keep them diagnostic at first (do not require survival until a defensible viability criterion is defined).
+4. Test isolated changes to grazer food acquisition/spatial reach, decomposer energy yield, and reproductive thresholds/probabilities. Do not combine changes until individual effects are understood.
+5. Only accept a calibration after multi-seed long-horizon runs show stable nonzero populations and bounded resources; preserve a no-intervention baseline for comparison.
