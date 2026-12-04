@@ -37,8 +37,13 @@ export class Pond {
         o.energy+=growth-.0018;
         if(o.energy>1.18&&r.next()<.035&&this.organisms.length<260){o.energy*=.58;this.spawn('producer',clamp(o.x+r.between(-.035,.035),.02,.98),clamp(o.y+r.between(-.035,.035),.03,.97))}
       }else if(o.type==='grazer'){
-        const food=producers.find(p=>(p.x-o.x)**2+(p.y-o.y)**2<.003);
-        if(food){food.energy-=.13;o.energy+=.018}else o.energy-=.0038;
+        const food=producers.find(p=>(p.x-o.x)**2+(p.y-o.y)**2<.003&&p.energy>0);
+        if(food){
+          const intake=Math.min(.13,food.energy);
+          food.energy-=intake;
+          // Preserve the model's existing assimilation ratio while never creating energy from an empty prey.
+          o.energy+=intake*(.018/.13);
+        }else o.energy-=.0038;
         if(o.energy>1.12&&r.next()<.025&&this.organisms.length<260){o.energy*=.58;this.spawn('grazer',o.x,o.y)}
       }else{
         const intake=Math.min(.004,this.detritus*.012);
