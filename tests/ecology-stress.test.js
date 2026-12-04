@@ -6,11 +6,19 @@ test('100 seeded ponds retain all trophic groups for 12000 ticks', {timeout:3000
   const failures = [];
   for (let seed = 1; seed <= 100; seed++) {
     const pond = new Pond(seed);
-    for (let tick = 0; tick < 12000 && pond.organisms.length > 0; tick++) pond.step();
+    const initialNextId = pond.nextId;
+    let firstGroupLoss = null;
+    for (let tick = 0; tick < 12000 && pond.organisms.length > 0; tick++) {
+      pond.step();
+      const counts = pond.counts();
+      if (!firstGroupLoss && (counts.producer === 0 || counts.grazer === 0 || counts.decomposer === 0)) {
+        firstGroupLoss = {tick: pond.tick, ...counts};
+      }
+    }
     const counts = pond.counts();
     if (counts.producer === 0 || counts.grazer === 0 || counts.decomposer === 0) {
-      failures.push({seed, tick: pond.tick, ...counts, total: pond.organisms.length});
+      failures.push({seed, firstGroupLoss, extinctionTick: pond.tick, births: pond.nextId-initialNextId, final: counts});
     }
   }
-  assert.deepEqual(failures, [], `Ecological groups disappeared in long-horizon seeds: ${JSON.stringify(failures)}`);
+  assert.deepEqual(failures, [], `Trophic collapse diagnostics: ${JSON.stringify(failures)}`);
 });
