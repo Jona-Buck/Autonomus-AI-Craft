@@ -57,7 +57,7 @@ test('spatial foraging diagnostic measures grazer-producer geometry without chan
     perTickGrazerDisplacement: {
       median: percentile(displacement,.50),
       p90: percentile(displacement,.90),
-      max: displacement.length ? Math.max(...displacement) : null
+      max: displacement.reduce((max, value) => Math.max(max, value), 0)
     },
     boundaryFraction: boundaryTicks.length/Math.max(1,displacement.length)
   };
