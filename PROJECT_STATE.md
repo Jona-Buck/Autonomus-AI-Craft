@@ -49,3 +49,12 @@ Instrument grazer life histories and reproduction conditions in the imported mod
 
 ## Exact resume point
 Read this file and inspect branch head. Continue by instrumenting grazer feeding encounters, energy balance, age-at-death, and reproduction. Establish the causal bottleneck before changing parameters. Never edit `main`; never claim stability without repeatable multi-seed evidence.
+
+
+## 2026-12-04 06:02 — source-level grazer bottleneck analysis
+- Re-read the actual branch head, `src/simulation.js`, `tests/simulation.test.js`, and the current project state. Repository default branch is `main`; work remains on `week-2026-12-01-tidal-garden`.
+- Confirmed grazer parameters in source: energy loss without food = 0.0038/tick; maximum producer intake = 0.13; assimilated gain at a full meal = 0.018; reproduction requires energy > 1.12 and succeeds with probability 0.025 on an eligible tick; nominal maximum age = 115 ticks multiplied by a random factor in [0.7, 1.3].
+- Feeding search radius is sqrt(0.003) ≈ 0.0548 world units. Grazer velocity is bounded at 0.002 per axis, but per-tick velocity perturbations are only ±0.00022 / ±0.00018. This makes spatial encounter frequency a high-priority candidate bottleneck; it is not yet measured and must not be presented as confirmed.
+- At full intake, a grazer needs 0.0038 / 0.018 ≈ 0.211 full meals per tick (about one full meal every 4.74 ticks) merely to offset starvation loss. Over a nominal 115-tick lifespan, starvation loss without meals would be 0.437 energy units. Starting energy is sampled in [0.55, 1.0], while reproduction requires >1.12. This demonstrates a demanding feeding/recruitment budget, not proof that spatial movement alone causes collapse.
+- Current test suite covers finite values, determinism, bookkeeping, decomposer intake, nutrient coefficient, exhausted prey and shared prey energy. It does not yet measure grazer encounter rate, cumulative assimilated energy, energy-at-death, or reproduction attempts/success.
+- No source parameters or simulation behavior changed in this run. No new test result is claimed. Next action: add opt-in diagnostics in tests/harness (without changing simulation dynamics) for per-grazer food encounters, cumulative intake, starvation ticks, energy-at-death, and eligible/actual reproduction; run paired seeds against the imported module and use results to distinguish spatial encounter failure from an energy/reproduction threshold issue.
