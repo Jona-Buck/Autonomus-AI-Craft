@@ -127,3 +127,12 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The evidence points to extremely sparse producer encounters and near-absent reproductive eligibility. It does **not** yet prove whether movement speed, search radius, producer spatial distribution, or the energy threshold is the primary causal control.
 - No production parameters were changed. No persistence claim is made. `main` remains untouched.
 - **Next exact action:** inspect movement and spatial encounter geometry. Build a controlled diagnostic that records nearest-producer distance and grazer displacement per tick for paired seeds, then test one isolated movement/foraging hypothesis on a separate experiment branch or reversible test fixture. Avoid simultaneous changes to movement, search radius, energy loss, or reproduction threshold. Add an explicit assertion/label clarifying that the current per-seed count includes initial grazers.
+
+
+## 2026-12-04 13:59 — spatial foraging diagnostic added
+- Re-inspected repository metadata, active weekly branch, branch head, project state, source, and current tests. Default branch remains `main`; the active work branch remains `week-2026-12-01-tidal-garden`.
+- Confirmed latest completed workflow run 47330004655 (commit 5ba83c55dfb53714f408ae30915e768628345dbdd4c31fca41a45e73d7f9f73c) failed only at the deterministic simulation test step; checkout, Node setup, and job setup passed. The previous run 47320751616 remains the source of the verified life-history statistics recorded above.
+- Added `tests/spatial-foraging-diagnostics.test.js` in commit `d0f607057996d84d53041df0f1e23161c9940ada3ae6b84e2b64059e76bf34a4`. This test-only harness measures nearest-producer distance, producers inside the actual feeding radius, grazer displacement, and boundary occupancy over 100 deterministic seeds and an initial 240-tick window.
+- No production simulation source, model parameters, random-call order, or persistence assertion was changed. The new diagnostic has not yet been executed by CI; no spatial results are claimed.
+- Next exact action: inspect the push-triggered workflow for commit d0f607057996d84d53041df0f1e23161c9940ada3ae6b84e2b64059e76bf34a4. Verify the spatial report, then compare its geometry against feeding events before selecting one isolated causal experiment. Do not tune multiple parameters at once.
+- Branch preservation: no branch was created or deleted; `main` was not modified.
