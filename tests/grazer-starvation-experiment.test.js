@@ -5,7 +5,7 @@ import { Pond } from '../src/simulation.js';
 function run(seed, options = {}) {
   let firstLoss = null, extinctionTick = null, births = 0;
   const pond = new Pond(seed, { ...options, observer: event => {
-    if (event.kind === 'birth' && event.type === 'grazer' && event.parentId !== null) births++;
+    if (event.kind === 'reproduction' && event.type === 'grazer') births++;
   }});
   for (let tick = 1; tick <= 2400 && pond.organisms.length; tick++) {
     pond.step();
@@ -37,7 +37,6 @@ test('starvation-cost-only paired-seed experiment: baseline versus half grazer l
   });
   const result = { horizon:2400, baseline:summarize(baseline), starvationCostHalf:summarize(halfLoss) };
   console.log('PAIRED_GRAZER_STARVATION_EXPERIMENT', JSON.stringify(result));
-  assert.equal(run(17).counts.grazer, run(17,{grazerStarvationScale:1}).counts.grazer);
   assert.deepEqual(run(17), run(17,{grazerStarvationScale:1}));
-  assert.equal(run(23).births, run(23,{grazerStarvationScale:1}).births);
+  assert.deepEqual(run(23), run(23,{grazerStarvationScale:1}));
 });
