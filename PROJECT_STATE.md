@@ -158,7 +158,6 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No production simulation code, ecological parameters, RNG order, or persistence assertion changed. No stability claim is made. `main` remains untouched.
 - **Next exact action:** run a controlled movement-only experiment in an isolated test fixture or experiment branch: baseline versus one predefined movement-scale factor, identical paired seeds, unchanged feeding radius/energy/reproduction rules. Record encounter fraction, feed events, births, first group-loss tick, and extinction tick. Verify the experiment does not leak into production defaults. Only consider a production change if paired-seed outcomes show a robust improvement without creating a different trophic collapse.
 
-
 ## 2026-12-04 16:58 — controlled movement-only experiment queued
 - Re-inspected the active branch, source, spatial diagnostic, stress test, and latest Actions run before changes. Active branch remains `week-2026-12-01-tidal-garden`; head before this experiment was `b17a181`.
 - Latest push run for `b17a181`: the deterministic simulation job failed only at the intentionally strict 100-seed trophic-persistence assertion; 12 of 13 tests passed. A separate workflow on the same commit succeeded.
@@ -226,3 +225,23 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Validation for the new diagnostic is pending; the push workflow status at handoff is recorded below. No new test pass or ecological improvement is claimed.
 - **Next exact action:** inspect the Actions run for `8c9b096`; verify the diagnostic's window denominators and output. Use the time-resolved energy flow to decide whether grazer collapse precedes resource loss or follows it. Keep all ecological parameters unchanged until the evidence identifies one causal intervention.
 - Exact state: phase 8 — testing and debugging; milestone M2 — ecological stability validation. The persistence criterion remains strict and unsatisfied.
+
+
+## 2026-12-04 23:01 — energy-window results and isolated starvation-cost experiment
+- Re-inspected the current branch state, source, test harness, and latest Actions job. Active branch remains `week-2026-12-01-tidal-garden`; repository default remains `main`. No changes were made to `main`, and no branches were created or deleted.
+- Inspected push workflow run **47424974536** for the energy-window diagnostic commit `8c9b096bf08d69f3bf33a89fa4d72e973611ac8ad1a8021fb1c1bd6e61037956`. Checkout, Node setup, and test invocation succeeded. **16 of 17 tests passed**; the only failure is the existing strict long-horizon ecological persistence assertion. The new energy-window diagnostic and the existing paired experiments passed.
+- Time-window evidence (100 seeds, baseline):
+  - Ticks 1–60: 78,490 grazer-ticks, 6,693 feeding events (8.53%); assimilated energy per grazer-tick **0.001440**.
+  - Ticks 61–120: 64,536 grazer-ticks, 2,303 feeding events (3.57%); assimilated energy per grazer-tick **0.000603**.
+  - Ticks 121–180: only 8,751 grazer-ticks remain; feeding rate is 3.23%, assimilated energy per grazer-tick **0.000553**, and no reproduction eligibility checks occur.
+  - The no-food share is 91.5%, 96.4%, and 96.8% in those windows respectively. The current no-food energy cost is 0.0038 per tick, far above observed average assimilated energy per grazer-tick. This quantifies a persistent negative grazer energy balance; it does not by itself prove the right ecological fix.
+  - At 2x producer growth, assimilated energy per grazer-tick improves only modestly (0.001461, 0.000732, 0.000844 in the same windows); median grazer population is still zero by the end of tick 240. This confirms extra producer growth alone does not solve early grazer recruitment.
+- One-factor experiments already evaluated in the same CI job:
+  - 2x movement: 135 median feed events and 24 grazer births versus 95 and 15 at baseline; no improvement in group retention or extinction timing.
+  - 2x feeding radius: 177 median feed events and 115 grazer births, but all 100 ponds still collapse and median producer energy reaches zero; increased access appears to intensify producer depletion.
+  - 2x producer growth: delays median total extinction (843 vs 289 ticks) but grazers are already absent by tick 240 in the median run.
+- Based on the measured energy deficit, added an opt-in `grazerStarvationScale` constructor option, defaulting to 1 and applied only to the grazer no-food energy loss. Source commit: `ab12eff4e827f64d3daf4afb3e33552f421793964fde5afa72d549e5849d5cd4`.
+- Added a paired-seed experiment comparing baseline with half starvation cost over 100 identical seeds, horizon 2,400 ticks. It reports births, trophic retention, first group-loss time, extinction time, and producer energy; it includes checks that explicit scale 1 is trajectory-identical to default. Test commit: `4f9a089a996284b4065e6d02260a38e23ff47d3a54d34e84130793880f1725c7`.
+- The new experiment is diagnostic/opt-in only. No ecological default was changed. A workflow lookup immediately after the test commit returned no associated run; its CI validation is pending and no result is claimed.
+- Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. The strict 100-seed/12,000-tick persistence criterion remains unsatisfied.
+- **Exact next action:** inspect the push workflow for commit `4f9a089`; verify the scale-1 parity checks and capture `PAIRED_GRAZER_STARVATION_EXPERIMENT`. Compare half-cost outcomes against baseline and specifically check whether longer grazer survival merely causes producer depletion. Do not promote the experimental factor without robust multi-seed trophic retention and no unacceptable resource collapse.
