@@ -44,7 +44,6 @@ test('inspection returns a live organism and null for an unknown id',()=>{
   assert.equal(pond.get(-1),undefined);
 });
 
-
 test('decomposers consume detritus while gaining energy',()=>{
   const pond=new Pond(81);
   pond.organisms=pond.organisms.filter(o=>o.type==='decomposer').slice(0,1);
@@ -58,7 +57,6 @@ test('decomposers consume detritus while gaining energy',()=>{
   assert.ok(decomposer.energy>energyBefore);
 });
 
-
 test('producer nutrient uptake uses the calibrated per-producer coefficient',()=>{
   const pond=new Pond(20261203);
   const initial=pond.nutrients;
@@ -67,4 +65,23 @@ test('producer nutrient uptake uses the calibrated per-producer coefficient',()=
   pond.step();
   const expectedMinimum=initial+.0015+.18*.004-expectedUptake;
   assert.ok(Math.abs(pond.nutrients-expectedMinimum)<1e-12);
+});
+
+test('diagnostic: grazers can gain energy from an exhausted producer',()=>{
+  const pond=new Pond(7001);
+  const producer={...pond.organisms.find(o=>o.type==='producer'),x:.5,y:.5,energy:.001,age:0,maxAge:10000};
+  const grazers=[
+    {...pond.organisms.find(o=>o.type==='grazer'),x:.5,y:.5,energy:.5,age:0,maxAge:10000},
+    {...pond.organisms.find(o=>o.type==='grazer'&&o.id!==pond.organisms.find(p=>p.type==='grazer').id),x:.5,y:.5,energy:.5,age:0,maxAge:10000}
+  ];
+  pond.organisms=[producer,...grazers];
+  pond.nutrients=0;
+  pond.water=0;
+  pond.detritus=0;
+  const before=grazers.map(g=>g.energy);
+  pond.step();
+  assert.ok(grazers.every((g,i)=>g.energy>before[i]),
+    'both grazers receive energy although the producer had effectively no energy');
+  assert.ok(producer.energy<0,
+    'the same producer is overdrawn by repeated feeding in one tick');
 });
