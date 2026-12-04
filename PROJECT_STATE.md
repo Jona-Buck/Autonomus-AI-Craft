@@ -98,3 +98,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - This confirms the red CI is an ecological-model failure, not a GitHub runner, checkout, dependency, or syntax failure. Observer-on/off trajectory parity passed, so the new instrumentation did not measurably alter deterministic simulation state in its 1,200-tick check.
 - No model parameters or production simulation behavior were changed in this run. No new test pass is claimed. `main` remains untouched.
 - **Next exact action:** add a deterministic analysis harness that aggregates the observer events by grazer ID and seed: lifespan, age/energy at death, feed count, cumulative intake/assimilation, no-food count, eligible reproduction checks, and successful births. Report distributions and compare seeds, then identify the dominant mechanism before changing a single ecological parameter. Keep the persistence assertion enabled until the model actually meets it.
+
+
+## 2026-12-04 11:58 — grazer life-history diagnostic harness
+- Inspected latest Actions run **47312244905** for commit `46cb213`: checkout, Node setup, and test invocation succeeded; 10 tests passed and the single failure remains the intended 100-seed ecological persistence assertion. The detailed output still shows universal collapse.
+- Added `tests/grazer-diagnostics.test.js` on the weekly branch. It runs 100 deterministic seeds with the observer enabled and aggregates individual grazer birth/death age, energy at death, feed/no-food events, intake/assimilation, reproduction eligibility checks, and successful offspring per parent. It reports distributions (min, quartiles, median, max, mean) rather than a single average.
+- No production simulation parameters or arithmetic were changed. The stress assertion remains intact.
+- Diagnostic harness commit: `7cf27ed1f9eaafd0b0fa3c97ee8f7d967e8c73b4ab945170d957de790a774793`.
+- Validation status: GitHub Actions run **47320751616** was queued at the time of this update. No result from this new harness is claimed yet.
+- **Next exact action:** inspect run 47320751616 and its test log. Confirm diagnostic report is emitted and internally consistent. Use measured life-history distributions to identify whether grazer loss is dominated by starvation frequency, low assimilated intake, reproduction threshold scarcity, or lifespan. Keep all ecological parameters unchanged until the evidence supports one isolated hypothesis.
+- `main` remains untouched; existing weekly branch history is preserved.
