@@ -92,7 +92,7 @@ test('multiple grazers share only the producer energy that actually exists',()=>
   const producerAfterMaintenance=.2-.0018;
   const energyBefore=grazers.map(g=>g.energy);
   pond.step();
-  const transferredEnergy=grazers.reduce((sum,g,i)=>sum+(g.energy-(energyBefore[i]-.0038)),0);
+  const transferredEnergy=grazers.reduce((sum,g,i)=>sum+(g.energy-energyBefore[i]),0);
   assert.ok(producer.energy>=0);
   assert.ok(Math.abs(producer.energy)<1e-12);
   assert.ok(Math.abs(transferredEnergy-producerAfterMaintenance*(.018/.13))<1e-12);
