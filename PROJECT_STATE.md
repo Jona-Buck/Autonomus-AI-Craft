@@ -71,3 +71,19 @@ The primary system-level failure is inadequate reproductive replacement across t
 3. Add CI stress tests importing ../src/simulation.js; keep them diagnostic at first (do not require survival until a defensible viability criterion is defined).
 4. Test isolated changes to grazer food acquisition/spatial reach, decomposer energy yield, and reproductive thresholds/probabilities. Do not combine changes until individual effects are understood.
 5. Only accept a calibration after multi-seed long-horizon runs show stable nonzero populations and bounded resources; preserve a no-intervention baseline for comparison.
+
+
+## Execution update — 2026-12-04 03:05 CET
+- Re-inspected the current branch head and authoritative state before continuing. Latest branch commit remains `cbc5be7`; no intervening source commit was present.
+- Reviewed the actual current `src/simulation.js` implementation, not a transcription, for causal ordering and feeding semantics.
+- New high-priority defect candidate: grazers select the first producer within radius solely by position; the lookup does not require the producer to have positive energy. Multiple grazers can therefore select the same producer during a tick, and a producer already reduced to zero/negative energy can still be selected on later ticks until the end-of-tick death filter removes it. Since producer energy is clamped before the grazer phase, subsequent grazer ticks can receive the fixed +0.018 intake from an exhausted producer whose energy remains zero. This creates potentially unearned grazer energy and simultaneously concentrates predation on the first spatial match. This is a source-level finding; impact has not yet been quantified.
+- The update order is material: all producers are processed before all grazers, and organism deaths are filtered only after every organism has been processed. Thus a producer killed by a grazer is not removed immediately and remains in the precomputed producer candidate array for the rest of the tick.
+- Do not assume this is the sole extinction cause. Next experiment: add test-only counters for grazer feeding events where target energy was <= 0, repeated target IDs per tick, and energy transferred versus energy actually removed from producer. Compare baseline with an isolated eligibility predicate requiring producer.energy > 0 and immediate per-tick prey depletion accounting. Keep all other parameters fixed across identical seeds.
+- No source code or model parameters were changed in this run. No test was claimed or executed. `main` and all branches remain untouched.
+
+## Exact resume point — 03:05 CET
+1. Build a deterministic diagnostic around the imported `Pond` class that records grazer target IDs and producer energy before/after each feeding event.
+2. Quantify whether zero-energy producers are repeatedly consumed and whether several grazers draw energy from the same producer beyond its available energy.
+3. Run paired baseline/isolated-fix experiments for the same seeds; record per-species births, deaths, and extinction tick.
+4. Only then decide whether feeding eligibility and/or prey accounting should change in production code.
+5. Add the imported-source diagnostic to CI once its assertions are stable; do not claim ecological viability until multi-seed survival is demonstrated.
