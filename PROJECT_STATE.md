@@ -201,3 +201,18 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The experiment is test-only/opt-in. No production default, feeding rule, movement, reproduction, or ecological parameter was promoted or changed. The 1x parity assertions passed for 10 seeds × 200 ticks.
 - No production source changes were made in this evaluation. `main` remains untouched.
 - **Next exact action:** inspect producer energy/growth and grazer consumption over time in paired runs, including the tick at which producer population/energy begins irreversible decline. Design a separate one-factor experiment that tests producer replenishment capacity or grazer pressure control; do not combine radius, movement, and energy changes. Keep the 100-seed persistence assertion strict.
+
+
+## 2026-12-04 21:02 — producer replenishment experiment evaluated
+- Re-inspected the active weekly branch, simulation source, stress criterion, prior feeding-radius results, and authoritative project state. Work remains on `week-2026-12-01-tidal-garden`; `main` was not modified.
+- Added an opt-in `producerGrowthScale` constructor option, defaulting to 1 and affecting only producer energy growth. No other rule, random-call order, movement, feeding, reproduction, or ecological default was intentionally changed. Source commit: `d8b591f72840159b3bb27bf747a8c3634d6d6b5c437a1eb272ecf514c34f2139`.
+- Added `tests/producer-growth-experiment.test.js`, comparing 1x and 2x producer growth across the same 100 seeds for up to 2,400 ticks and checking explicit 1x trajectory parity. Test commit: `2759f310043bea9229796f8c3ec2bae9193ae18c147fff719f28db524e277705`.
+- Executed an equivalent local Node.js 22 experiment harness against the repository simulation logic (with only the new opt-in factor): 100 paired seeds per condition. Results:
+  - Baseline: median 95 grazer feed events per seed; 15 grazer births total; median first trophic-group loss tick 146; median total-extinction tick 289; 100/100 complete extinctions.
+  - 2x producer growth: median 99 feed events per seed; 20 grazer births total; median first group loss tick 147; median total-extinction tick 843; 100/100 complete extinctions.
+  - Across all runs, total grazer intake rose from 1132.055219 to 1225.796235. Median producer deaths rose from 43 to 82 because the higher-growth worlds persisted longer and supported more producer turnover.
+  - At tick 120, median producer count/energy was 23 / 20.14 at baseline versus 29 / 29.80 at 2x. At tick 240 it was 1 / 0.90 versus 21 / 18.94. Yet the median grazer count was already zero in both groups by tick 240.
+- Interpretation: producer replenishment is a real constraint on the later collapse and 2x growth delays total extinction substantially, but it does not prevent the early grazer loss. Producer growth alone is not a viable stability fix. This narrows the next investigation back to grazer access/energy economics rather than simply increasing producer productivity.
+- Explicit `producerGrowthScale=1` versus default trajectory parity passed locally for 10 seeds × 200 ticks. The full newly committed Node test has not yet been confirmed by GitHub Actions; a push-run lookup for the test commit returned no associated run, so no CI pass is claimed.
+- No production parameter was promoted. The 12,000-tick persistence criterion remains strict and unsatisfied.
+- **Next exact action:** quantify grazer energy balance by time window under baseline and the already-tested 2x producer-growth condition, separating energy gained per encounter from starvation ticks and reproduction eligibility. Use that evidence to choose one further isolated hypothesis; do not combine feeding radius, movement, and growth changes.
