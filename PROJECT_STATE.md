@@ -146,3 +146,14 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No production simulation code, ecological parameters, random-call order, or persistence assertion changed. The new correction has not yet been validated by CI; no spatial result is claimed.
 - Next action: inspect the push-triggered CI run for `c9152ca`. If the diagnostic passes, capture nearest-producer distance, feeding-radius occupancy, displacement and boundary metrics; then decide on a single controlled hypothesis. Keep the ecological persistence test strict.
 - `main` was not modified; no branches were created or deleted.
+
+
+## 2026-12-04 15:56 — spatial foraging diagnostics verified
+- Inspected push workflow run **47350026095** for commit `c9152ca56c06d0b3ae3059018eafdc2c27425a926b93ec199410310b6f07c5e5`. Checkout, Node 22 setup, and test invocation all succeeded.
+- The previous diagnostic aggregation crash is fixed. The new spatial diagnostic passed and emitted results across 100 deterministic seeds (23,409 observed simulation ticks; 151,793 grazer-ticks).
+- Spatial results: nearest-producer distance median **0.10223** world units (p10 0.06019, p90 0.17803); feeding radius is sqrt(0.003) ≈ **0.05477**. Only **5.86%** of sampled grazer-ticks had a producer within feeding radius; mean producers inside radius **0.0655**, and **94.14%** of samples had zero producers in range.
+- Median per-tick grazer displacement was **0.001271** world units (p90 0.001978; max 0.002561). Boundary occupancy was only **0.12%**, so edge trapping is not supported as the main explanation.
+- Test summary: **12 passed, 1 failed**. The spatial diagnostic, life-history diagnostic, observer parity, and existing focused tests passed. The only failure remains the intended 100-seed/12,000-tick persistence assertion: all 100 ponds still collapse (first trophic-group loss around ticks 121–182; full extinction around ticks 204–374).
+- Interpretation: poor spatial overlap is now directly measured and is consistent with the very low feeding-event rate. It is a strong candidate bottleneck, not yet proof that movement speed alone is causal. The diagnostic samples pre-step geometry, and the reported displacement is post-step displacement; do not conflate these into a causal estimate.
+- No production simulation code, ecological parameters, RNG order, or persistence assertion changed. No stability claim is made. `main` remains untouched.
+- **Next exact action:** run a controlled movement-only experiment in an isolated test fixture or experiment branch: baseline versus one predefined movement-scale factor, identical paired seeds, unchanged feeding radius/energy/reproduction rules. Record encounter fraction, feed events, births, first group-loss tick, and extinction tick. Verify the experiment does not leak into production defaults. Only consider a production change if paired-seed outcomes show a robust improvement without creating a different trophic collapse.
