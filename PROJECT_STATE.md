@@ -108,3 +108,22 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Validation status: GitHub Actions run **47320751616** was queued at the time of this update. No result from this new harness is claimed yet.
 - **Next exact action:** inspect run 47320751616 and its test log. Confirm diagnostic report is emitted and internally consistent. Use measured life-history distributions to identify whether grazer loss is dominated by starvation frequency, low assimilated intake, reproduction threshold scarcity, or lifespan. Keep all ecological parameters unchanged until the evidence supports one isolated hypothesis.
 - `main` remains untouched; existing weekly branch history is preserved.
+
+
+## 2026-12-04 12:58 — grazer life-history diagnostics verified
+- Inspected failed GitHub Actions run **47320751616**, job **144999322188**, for branch head commit `7f87a2ff02a855e46cf2af128cc275bc6d378d2d5e2490edfbf0908921756c46`.
+- Runner setup, checkout, Node 22 setup, and `npm test` invocation all succeeded. The failure is the existing intentional 100-seed trophic-persistence assertion; the diagnostic harness itself passed. Overall: **11 passed, 1 failed**.
+- The harness emitted its 100-seed report successfully:
+  - 1,315 grazer individuals were observed across 100 ponds (13–14 per seed; median 13).
+  - Median lifetime feeding events: **6**; mean: **7.06** (range 0–36).
+  - Median no-food ticks: **109**; mean: **108.38**.
+  - Feeding occurred in only **6.11%** of recorded grazer feeding/no-food events.
+  - Median assimilated energy per grazer lifetime: **0.1045**; mean: **0.1192**.
+  - Median age at death: **116 ticks**; mean: **115.43** (range 81–150).
+  - Median energy at death: **0.4684**; mean: **0.4763**. This suggests many grazers are reaching age limits with substantial energy remaining, so simple starvation is not the whole explanation.
+  - Median reproduction eligibility checks per grazer: **0**; mean: **0.554**. Mean successful reproductions per grazer: **0.0114**; maximum one.
+  - All 100 ponds lost a trophic group and ultimately went extinct. Grazers were first lost in 99/100 seeds, producers in 1/100. First group loss median tick 146; total extinction median tick 289.
+- Important harness interpretation: the report's `grazerBirthsPerSeed` is actually the number of grazer individuals observed per seed (initial organisms plus offspring), not a count of births alone. Do not describe that metric as offspring births. Also the `successfulReproductionsPerLife` value is attributed by parent ID, while initial birth events are correctly included in the individual map.
+- The evidence points to extremely sparse producer encounters and near-absent reproductive eligibility. It does **not** yet prove whether movement speed, search radius, producer spatial distribution, or the energy threshold is the primary causal control.
+- No production parameters were changed. No persistence claim is made. `main` remains untouched.
+- **Next exact action:** inspect movement and spatial encounter geometry. Build a controlled diagnostic that records nearest-producer distance and grazer displacement per tick for paired seeds, then test one isolated movement/foraging hypothesis on a separate experiment branch or reversible test fixture. Avoid simultaneous changes to movement, search radius, energy loss, or reproduction threshold. Add an explicit assertion/label clarifying that the current per-seed count includes initial grazers.
