@@ -136,3 +136,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No production simulation source, model parameters, random-call order, or persistence assertion was changed. The new diagnostic has not yet been executed by CI; no spatial results are claimed.
 - Next exact action: inspect the push-triggered workflow for commit d0f607057996d84d53041df0f1e23161c9940ada3ae6b84e2b64059e76bf34a4. Verify the spatial report, then compare its geometry against feeding events before selecting one isolated causal experiment. Do not tune multiple parameters at once.
 - Branch preservation: no branch was created or deleted; `main` was not modified.
+
+
+## 2026-12-04 15:03 — spatial diagnostic CI failure and harness correction
+- Inspected push workflow run **47339414241** for commit `d0f607057996d84d53041df0f1e23161c9940ada3ae6b84e2b64059e76bf34a4`.
+- Checkout, runner setup, Node 22 setup, and test invocation all succeeded. The deterministic test step had two independent failures: the known ecological persistence assertion, plus the new spatial diagnostic throwing `RangeError: Maximum call stack size exceeded` at line 60 because it spread a large displacement array into `Math.max(...)`.
+- The spatial test's measurement approach otherwise ran through its 100-seed/240-tick loop; no spatial report was emitted because the aggregation crashed at the maximum calculation.
+- Corrected only the diagnostic aggregation to compute the maximum with a reduction, avoiding argument-stack expansion. Commit: `c9152ca56c06d0b3ae3059018eafdc2c27425a926b93ec199410310b6f07c5e5`.
+- No production simulation code, ecological parameters, random-call order, or persistence assertion changed. The new correction has not yet been validated by CI; no spatial result is claimed.
+- Next action: inspect the push-triggered CI run for `c9152ca`. If the diagnostic passes, capture nearest-producer distance, feeding-radius occupancy, displacement and boundary metrics; then decide on a single controlled hypothesis. Keep the ecological persistence test strict.
+- `main` was not modified; no branches were created or deleted.
