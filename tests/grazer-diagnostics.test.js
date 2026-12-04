@@ -18,32 +18,35 @@ const summarize=values=>({
 });
 
 test('100-seed grazer life-history diagnostic reports recruitment and energy bottlenecks',()=>{
-  const all=[];
   const seedSummaries=[];
+  const grazerLives=[];
   for(let seed=1;seed<=100;seed++){
     const individuals=new Map();
     const pond=new Pond(seed,{observer:event=>{
       if(event.kind==='birth'){
         individuals.set(event.id,{
-          id:event.id,birthTick:event.tick,feedCount:0,noFoodCount:0,
+          id:event.id,type:event.type,birthTick:event.tick,feedCount:0,noFoodCount:0,
           intake:0,assimilated:0,reproductionChecks:0,
           successfulReproductions:0,death:null
         });
       }else if(event.type==='grazer'){
         const individual=individuals.get(event.id);
-        if(!individual)return;
-        if(event.kind==='feed'){
-          individual.feedCount++;
-          individual.intake+=event.intake;
-          individual.assimilated+=event.assimilated;
-        }else if(event.kind==='no-food'){
-          individual.noFoodCount++;
-        }else if(event.kind==='reproduction-check'){
-          individual.reproductionChecks++;
-        }else if(event.kind==='reproduction'){
-          individual.successfulReproductions++;
-        }else if(event.kind==='death'){
-          individual.death={tick:event.tick,age:event.age,energy:event.energy,reason:event.reason};
+        if(individual){
+          if(event.kind==='feed'){
+            individual.feedCount++;
+            individual.intake+=event.intake;
+            individual.assimilated+=event.assimilated;
+          }else if(event.kind==='no-food'){
+            individual.noFoodCount++;
+          }else if(event.kind==='reproduction-check'){
+            individual.reproductionChecks++;
+          }else if(event.kind==='death'){
+            individual.death={tick:event.tick,age:event.age,energy:event.energy,reason:event.reason};
+          }
+        }
+        if(event.kind==='reproduction'&&event.parentId!==null){
+          const parent=individuals.get(event.parentId);
+          if(parent)parent.successfulReproductions++;
         }
       }
     }});
@@ -54,24 +57,35 @@ test('100-seed grazer life-history diagnostic reports recruitment and energy bot
       if(!firstGroupLoss&&Object.values(counts).some(n=>n===0))
         firstGroupLoss={tick:pond.tick,...counts};
     }
-    const grazers=[...individuals.values()].filter(x=>{
-      // IDs are monotonic; initial and child grazer births are identified from birth events below.
-      return x.isGrazer===true;
-    });
-    // The observer emits a birth event for all species. Determine grazer IDs from
-    // feeding/reproduction/death events via the event stream's type field instead.
-    // Re-run classification from the captured birth types without changing the model.
-    seedSummaries.push({seed,firstGroupLoss,extinctionTick:pond.organisms.length?null:pond.tick,counts:pond.counts()});
+    const grazers=[...individuals.values()].filter(x=>x.type==='grazer');
+    grazerLives.push(...grazers);
+    seedSummaries.push({seed,firstGroupLoss,extinctionTick:pond.organisms.length?null:pond.tick,counts:pond.counts(),grazerBirths:grazers.length});
   }
-  assert.equal(seedSummaries.length,100);
-  assert.ok(seedSummaries.every(s=>Number.isInteger(s.seed)));
-  console.log('GRAZER_DIAGNOSTICS',JSON.stringify({
+  const dead=grazerLives.filter(x=>x.death);
+  const totalFeed=grazerLives.reduce((n,x)=>n+x.feedCount,0);
+  const totalNoFood=grazerLives.reduce((n,x)=>n+x.noFoodCount,0);
+  const report={
     seeds:seedSummaries.length,
+    grazerIndividuals:grazerLives.length,
+    grazerBirthsPerSeed:summarize(seedSummaries.map(s=>s.grazerBirths)),
+    deaths:dead.length,
+    ageAtDeath:summarize(dead.map(x=>x.death.age)),
+    energyAtDeath:summarize(dead.map(x=>x.death.energy)),
+    feedEventsPerLife:summarize(grazerLives.map(x=>x.feedCount)),
+    assimilatedEnergyPerLife:summarize(grazerLives.map(x=>x.assimilated)),
+    noFoodEventsPerLife:summarize(grazerLives.map(x=>x.noFoodCount)),
+    reproductionChecksPerLife:summarize(grazerLives.map(x=>x.reproductionChecks)),
+    successfulReproductionsPerLife:summarize(grazerLives.map(x=>x.successfulReproductions)),
+    overallFeedToNoFoodRatio:totalFeed/(totalFeed+totalNoFood||1),
     extinctionCount:seedSummaries.filter(s=>s.extinctionTick!==null).length,
     firstLossByGroup:Object.fromEntries(['producer','grazer','decomposer'].map(type=>[
       type,seedSummaries.filter(s=>s.firstGroupLoss&&s.firstGroupLoss[type]===0).length
     ])),
     firstLossTick:summarize(seedSummaries.filter(s=>s.firstGroupLoss).map(s=>s.firstGroupLoss.tick)),
     extinctionTick:summarize(seedSummaries.filter(s=>s.extinctionTick!==null).map(s=>s.extinctionTick))
-  }));
+  };
+  assert.equal(report.seeds,100);
+  assert.ok(report.grazerIndividuals>0);
+  assert.ok(Number.isFinite(report.overallFeedToNoFoodRatio));
+  console.log('GRAZER_DIAGNOSTICS',JSON.stringify(report));
 });
