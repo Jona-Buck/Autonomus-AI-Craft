@@ -472,3 +472,14 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No production defaults were changed. The new option defaults to 1 and preserves the baseline trajectory in the explicit parity check. Strict persistence assertion remains intact.
 - **Next exact action:** inspect producer reproduction eligibility and energy trajectory by individual before testing another spatial intervention. Determine how many producers ever exceed the 1.18 reproduction threshold, how many eligible random checks occur, and why producer recruitment is so low before grazer collapse. Add diagnostics only; do not change growth, dispersal, or grazer parameters until this is measured.
 - main remains untouched. Current phase remains 8 — Testing and debugging; M2 — Ecological stability validation.
+
+
+## 2026-12-05 16:00 — producer recruitment instrumentation committed; CI pending
+- Resumed from the documented next action after the paired producer-offspring dispersal experiment: inspect producer reproduction eligibility and energy trajectory before attempting another ecological intervention.
+- Added an opt-in `producer-reproduction-check` observer event at the existing eligibility threshold (>1.18). It records the existing RNG roll, success decision, producer energy, nutrients, and water. A separate event records successful producer offspring and parent ID.
+- The existing random call is still made only when the producer exceeds the threshold; no additional random calls or parameter changes were introduced. The offspring placement and reproduction probability remain unchanged.
+- Added `tests/producer-recruitment-diagnostics.test.js`: observer-on/off trajectory parity for 10 seeds over 600 ticks, followed by 100-seed/2,400-tick aggregation of producer eligibility checks, successful checks, births, deaths, and energy at eligible checks.
+- Commits: instrumentation `569999741275cceac8a74272672c924fa1be81669deaf2719c097b5a20e03b4b`; diagnostic test `54f20c585fa43452d5c3c1ca36df029c5cc77bae56c12b690b9d0239420cab02`.
+- **Validation pending:** the new diagnostic has been pushed but no GitHub Actions result has been inspected in this execution. Do not claim test success or infer recruitment results until CI completes.
+- No production parameter, reproduction threshold, probability, growth rate, or movement rule was changed. The strict ecological persistence test remains intact. `main` was not modified.
+- **Exact next action:** inspect the push-triggered workflow for commit `54f20c585fa43452d5c3c1ca36df029c5cc77bae56c12b690b9d0239420cab02`. Verify observer parity and read the recruitment report. If eligible checks are rare, quantify how often producer energy approaches the threshold; if checks are common but successes rare, analyze probability and post-reproduction energy cost separately. Do not tune more than one factor in a paired-seed experiment.
