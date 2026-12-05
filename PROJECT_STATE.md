@@ -369,3 +369,16 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. No production default was promoted; no stability claim is made.
 - **Exact next action:** inspect the push-triggered Actions run for commit `621f5a7`. Verify default-strategy parity and read the full paired experiment report. If nearest selection improves recruitment but increases producer collapse, reject it as a production fix and investigate spatial patching/regeneration separately. If it improves both recruitment and producer retention, repeat with longer-horizon validation before considering promotion.
 - `main` was not modified; no branches were created or deleted.
+
+
+## 2026-12-05 05:57 — nearest-producer selection experiment verified
+- Inspected GitHub Actions run **47481279279**, job **145552570937**, for the nearest-foraging experiment. Checkout and Node setup succeeded; the test command ran. **24 tests passed and 1 failed**. The sole failure remains the existing strict 100-seed/12,000-tick trophic-persistence assertion; the new experiment and default-parity checks passed.
+- Paired experiment output across 100 seeds at 2,400 ticks:
+  - Legacy first-match: median 95 feeding events, 15 total grazer births, total intake 1,132.055219, median first-group loss tick 146, median extinction tick 289, 100/100 full extinctions.
+  - Nearest-producer: median 93 feeding events, 15 total grazer births, total intake 1,121.345336, median first-group loss tick 146, median extinction tick 292, 100/100 full extinctions.
+  - Median producer energy at the final checkpoint was zero in both conditions.
+- Conclusion: selecting the nearest available producer instead of the first matching producer does not improve encounters, recruitment, or persistence; it is slightly worse on the measured medians. Do not promote `nearest` as a production strategy. The legacy `first` strategy remains the default and explicit/default trajectory parity passed.
+- No production ecological parameters changed. The strict stress assertion was not weakened. No stability claim is made.
+- Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. The simulation remains unstable.
+- **Next exact action:** investigate spatial movement as a process rather than a scalar multiplier: measure whether the current bounded velocity random walk becomes trapped in short local paths and whether grazers revisit depleted patches. Add a diagnostics-only analysis of grazer path length, unique producer encounters, repeated producer IDs, and nearest-live-producer distance over individual lifetimes. Do not change movement or ecology parameters until those measurements distinguish path trapping from global producer depletion.
+- `main` remains untouched; all changes are on `week-2026-12-01-tidal-garden`.
