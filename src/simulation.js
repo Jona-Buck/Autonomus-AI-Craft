@@ -45,7 +45,7 @@ export class Pond {
       if(o.type==='producer'){
         const growth=this.sunlight*this.nutrients*this.water*.009*this.producerGrowthScale;
         o.energy+=growth-.0018;
-        if(o.energy>1.18){const roll=r.next();const success=roll<.035&&this.organisms.length<260;this.emit({kind:'producer-reproduction-check',tick:this.tick,id:o.id,type:'producer',eligible:true,roll,success,energy:o.energy,nutrients:this.nutrients,water:this.water});if(success){o.energy*=.58;const child=this.spawn('producer',clamp(o.x+r.between(-.035,.035)*this.producerDispersalScale,.02,.98),clamp(o.y+r.between(-.035,.035)*this.producerDispersalScale,.03,.97));this.emit({kind:'producer-reproduction',tick:this.tick,id:child.id,type:'producer',parentId:o.id,energy:child.energy})}}
+        if(o.energy>1.18){const roll=this.organisms.length<260?r.next():null;const success=roll!==null&&roll<.035;this.emit({kind:'producer-reproduction-check',tick:this.tick,id:o.id,type:'producer',eligible:true,roll,success,energy:o.energy,nutrients:this.nutrients,water:this.water});if(success){o.energy*=.58;const child=this.spawn('producer',clamp(o.x+r.between(-.035,.035)*this.producerDispersalScale,.02,.98),clamp(o.y+r.between(-.035,.035)*this.producerDispersalScale,.03,.97));this.emit({kind:'producer-reproduction',tick:this.tick,id:child.id,type:'producer',parentId:o.id,energy:child.energy})}}
       }else if(o.type==='grazer'){
         const radiusSquared=.003*this.feedingRadiusScale*this.feedingRadiusScale;
         let food=null;
