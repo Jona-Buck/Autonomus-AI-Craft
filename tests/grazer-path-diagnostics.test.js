@@ -6,76 +6,96 @@ const quantile=(values,p)=>{
   const sorted=[...values].sort((a,b)=>a-b);
   return sorted[Math.floor((sorted.length-1)*p)];
 };
+const summarize=values=>({count:values.length,p10:quantile(values,.1),median:quantile(values,.5),
+  p90:quantile(values,.9),mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null});
 
-test('grazer path and prey-revisit diagnostics across paired baseline seeds', {timeout:300000},()=>{
+test('grazer spatial access and complete lifetime path diagnostics across 100 baseline seeds',{timeout:300000},()=>{
   const lives=[];
-  const seedRows=[];
+  let grazerTicks=0, geometricRangeTicks=0, energyAvailableTicks=0;
+  let geometricProducerOpportunities=0, availableProducerOpportunities=0;
   for(let seed=1;seed<=100;seed++){
-    const current=new Map();
+    const current=new Map(), before=new Map();
     const pond=new Pond(seed,{observer:event=>{
       if(event.kind==='birth'&&event.type==='grazer'){
-        current.set(event.id,{id:event.id,seed,start:{x:null,y:null},pathLength:0,
-          uniquePrey:new Set(),preyVisits:new Map(),feedEvents:0,noFoodTicks:0,
-          nearestDistances:[],boundaryTicks:0,death:null});
+        current.set(event.id,{id:event.id,seed,pathLength:0,uniqueConsumed:new Set(),consumedVisits:new Map(),
+          feedEvents:0,noFoodTicks:0,geometricRangeTicks:0,positiveRangeTicks:0,nearestDistances:[],
+          boundaryTicks:0,death:null});
       }else if(event.type==='grazer'){
         const life=current.get(event.id);
         if(!life)return;
         if(event.kind==='feed'){
           life.feedEvents++;
-          life.uniquePrey.add(event.foodId);
-          life.preyVisits.set(event.foodId,(life.preyVisits.get(event.foodId)||0)+1);
+          life.uniqueConsumed.add(event.foodId);
+          life.consumedVisits.set(event.foodId,(life.consumedVisits.get(event.foodId)||0)+1);
         }else if(event.kind==='no-food')life.noFoodTicks++;
-        else if(event.kind==='death')life.death={tick:event.tick,age:event.age,reason:event.reason};
+        else if(event.kind==='death'){
+          const old=before.get(event.id);
+          if(old&&Number.isFinite(event.x)&&Number.isFinite(event.y))
+            life.pathLength+=Math.hypot(event.x-old.x,event.y-old.y);
+          life.death={tick:event.tick,age:event.age,reason:event.reason};
+        }
       }
     }});
     for(let tick=0;tick<2400&&pond.organisms.length;tick++){
-      const producers=pond.organisms.filter(o=>o.type==='producer'&&o.energy>0);
+      const producers=pond.organisms.filter(o=>o.type==='producer');
       const grazers=pond.organisms.filter(o=>o.type==='grazer');
-      const before=new Map(grazers.map(g=>[g.id,{x:g.x,y:g.y}]));
+      before.clear();
       for(const g of grazers){
-        const life=current.get(g.id);
-        if(!life)continue;
-        if(life.start.x===null)life.start={x:g.x,y:g.y};
-        if(producers.length){
-          let nearest=Infinity;
-          for(const p of producers)nearest=Math.min(nearest,Math.hypot(p.x-g.x,p.y-g.y));
-          life.nearestDistances.push(nearest);
+        before.set(g.id,{x:g.x,y:g.y});
+        const life=current.get(g.id); if(!life)continue;
+        grazerTicks++;
+        let geometric=0,available=0,nearest=Infinity;
+        for(const p of producers){
+          const d2=(p.x-g.x)**2+(p.y-g.y)**2;
+          nearest=Math.min(nearest,Math.sqrt(d2));
+          if(d2<.003){geometric++;if(p.energy>0)available++;}
         }
+        life.geometricRangeTicks+=geometric>0?1:0;
+        life.positiveRangeTicks+=available>0?1:0;
+        if(Number.isFinite(nearest))life.nearestDistances.push(nearest);
+        if(geometric){geometricRangeTicks++;geometricProducerOpportunities+=geometric;}
+        if(available){energyAvailableTicks++;availableProducerOpportunities+=available;}
       }
       pond.step();
+      const alive=new Set(pond.organisms.map(o=>o.id));
       for(const g of pond.organisms){
         if(g.type!=='grazer')continue;
         const old=before.get(g.id),life=current.get(g.id);
         if(!old||!life)continue;
-        const dx=g.x-old.x,dy=g.y-old.y;
-        life.pathLength+=Math.hypot(dx,dy);
+        life.pathLength+=Math.hypot(g.x-old.x,g.y-old.y);
         if(g.x<=.025||g.x>=.975||g.y<=.04||g.y>=.96)life.boundaryTicks++;
       }
+      // Death-tick movement is added from the death event above; survivors are added here.
+      for(const [id,life] of current) if(!alive.has(id)&&!life.death) {
+        // A missing individual without a death event is not silently assigned a path segment.
+      }
     }
-    const rowLives=[...current.values()];
-    lives.push(...rowLives);
-    const dead=rowLives.filter(x=>x.death);
-    seedRows.push({seed,individuals:rowLives.length,feedEvents:rowLives.reduce((s,x)=>s+x.feedEvents,0),
-      uniquePreyTotal:rowLives.reduce((s,x)=>s+x.uniquePrey.size,0),
-      deaths:dead.length,extinct:pond.organisms.length===0,final:pond.counts()});
+    lives.push(...current.values());
   }
-  const summarize=values=>({count:values.length,p10:quantile(values,.1),median:quantile(values,.5),
-    p90:quantile(values,.9),mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null});
   const dead=lives.filter(x=>x.death);
-  const allVisits=[...lives.flatMap(x=>[...x.preyVisits.values()])];
-  const repeatedVisits=lives.filter(x=>[...x.preyVisits.values()].some(n=>n>1)).length;
+  const visits=[...lives.flatMap(x=>[...x.consumedVisits.values()])];
+  const repeated=lives.filter(x=>[...x.consumedVisits.values()].some(n=>n>1)).length;
   const report={
-    seeds:100,individuals:lives.length,deadGrazers:dead.length,
-    pathLength:summarize(dead.map(x=>x.pathLength)),
-    uniquePreyPerLife:summarize(dead.map(x=>x.uniquePrey.size)),
+    seeds:100,grazerTicks,individuals:lives.length,deadGrazers:dead.length,
+    completePathLength: summarize(dead.map(x=>x.pathLength)),
+    uniqueActuallyConsumedProducersPerLife:summarize(dead.map(x=>x.uniqueConsumed.size)),
     feedEventsPerLife:summarize(dead.map(x=>x.feedEvents)),
-    nearestLiveProducerDistancePerTick:summarize(lives.flatMap(x=>x.nearestDistances)),
-    boundaryTicksPerLife:summarize(dead.map(x=>x.boundaryTicks)),
-    preyVisitCount:summarize(allVisits),
-    livesWithRepeatedPreyFraction:repeatedVisits/Math.max(1,dead.length),
-    worldsFullyExtinct:seedRows.filter(x=>x.extinct).length,
-    worldsWithAllGroups:seedRows.filter(x=>Object.values(x.final).every(n=>n>0)).length,
-    totalUniqueGrazerPreyLinks:seedRows.reduce((s,x)=>s+x.uniquePreyTotal,0)
+    nearestProducerDistancePerGrazerTick:summarize(lives.flatMap(x=>x.nearestDistances)),
+    grazerTicksWithAnyProducerInGeometricRange:geometricRangeTicks,
+    fractionGrazerTicksWithAnyProducerInGeometricRange:geometricRangeTicks/Math.max(1,grazerTicks),
+    grazerTicksWithAnyPositiveEnergyProducer:energyAvailableTicks,
+    fractionGrazerTicksWithPositiveEnergyProducer:energyAvailableTicks/Math.max(1,grazerTicks),
+    totalGeometricProducerOpportunities:geometricProducerOpportunities,
+    totalPositiveEnergyProducerOpportunities:availableProducerOpportunities,
+    consumedProducerVisitCounts:summarize(visits),
+    fractionLivesRevisitingConsumedProducer:repeated/Math.max(1,dead.length)
   };
-  console.log('GRAZER_PATH_DIAGNOSTICS',JSON.stringify(report));
+  console.log('GRAZER_SPATIAL_ACCESS_DIAGNOSTICS',JSON.stringify(report));
+  assertDiagnostic(report);
+});
+
+function assertDiagnostic(report){
+  if(report.individuals===0||report.grazerTicks===0)throw new Error('No grazer observations collected');
+  if(report.fractionGrazerTicksWithAnyPositiveEnergyProducer>report.fractionGrazerTicksWithAnyProducerInGeometricRange)
+    throw new Error('Positive-energy opportunities cannot exceed geometric opportunities');
 });
