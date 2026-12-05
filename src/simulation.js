@@ -82,7 +82,7 @@ export class Pond {
     const before=this.organisms.length;
     this.organisms=this.organisms.filter(o=>{
       const dead=o.energy<=.015||o.age>o.maxAge;
-      if(dead){this.detritus=clamp(this.detritus+.008);this.emit({kind:'death',tick:this.tick,id:o.id,type:o.type,age:o.age,energy:o.energy,maxAge:o.maxAge,reason:o.energy<=.015?'energy':'age'});}
+      if(dead){this.detritus=clamp(this.detritus+.008);this.emit({kind:'death',tick:this.tick,id:o.id,type:o.type,age:o.age,energy:o.energy,maxAge:o.maxAge,reason:o.energy<=.015?'energy':'age',x:o.x,y:o.y});}
       return !dead;
     });
     if(this.tick%4===0)this.record();
