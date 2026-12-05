@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Pond } from '../src/simulation.js';
 
+const lifeKey = (seed, id) => `${seed}:${id}`;
 const median = values => {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -15,7 +16,7 @@ function snapshot(pond) {
   });
 }
 
-test('producer birth energy diagnostics preserve trajectories and compare parent/offspring survival', { timeout: 300000 }, () => {
+test('producer birth energy diagnostics preserve trajectories and account for every offspring', { timeout: 300000 }, () => {
   for (let seed = 1; seed <= 10; seed++) {
     const plain = new Pond(seed);
     const observed = new Pond(seed, { observer: () => {} });
@@ -26,24 +27,27 @@ test('producer birth energy diagnostics preserve trajectories and compare parent
     assert.equal(snapshot(observed), snapshot(plain), `observer changed seed ${seed}`);
   }
 
+  // Organism IDs restart at 1 for every Pond. Seed must therefore be part of
+  // the key; otherwise later simulations overwrite earlier life histories.
   const lives = new Map();
   const births = [];
   const parentTransfers = [];
-  const perSeed = [];
 
   for (let seed = 1; seed <= 100; seed++) {
-    const ids = new Set();
     const pond = new Pond(seed, { observer: event => {
       if (event.kind === 'birth' && event.type === 'producer') {
-        ids.add(event.id);
-        lives.set(event.id, {
+        const key = lifeKey(seed, event.id);
+        assert.equal(lives.has(key), false, `duplicate producer ID within seed ${seed}: ${event.id}`);
+        lives.set(key, {
           seed, id: event.id, birthTick: event.tick, birthEnergy: event.energy,
           parentId: null, deathTick: null, deathAge: null, deathEnergy: null,
           deathReason: null
         });
       } else if (event.kind === 'producer-reproduction') {
-        const child = lives.get(event.id);
-        if (child) child.parentId = event.parentId;
+        const child = lives.get(lifeKey(seed, event.id));
+        assert.ok(child, `birth event has no preceding child registration: seed ${seed}, id ${event.id}`);
+        assert.equal(child.parentId, null, `child assigned more than once: seed ${seed}, id ${event.id}`);
+        child.parentId = event.parentId;
         births.push({ seed, tick: event.tick, childId: event.id,
           parentId: event.parentId, childEnergy: event.energy });
         parentTransfers.push({
@@ -52,27 +56,30 @@ test('producer birth energy diagnostics preserve trajectories and compare parent
           expectedAfter: event.parentEnergyBeforeBirth * 0.58
         });
       } else if (event.kind === 'death' && event.type === 'producer') {
-        const life = lives.get(event.id);
-        if (life) {
-          life.deathTick = event.tick;
-          life.deathAge = event.age;
-          life.deathEnergy = event.energy;
-          life.deathReason = event.reason;
-        }
+        const life = lives.get(lifeKey(seed, event.id));
+        assert.ok(life, `death has no birth record: seed ${seed}, id ${event.id}`);
+        assert.equal(life.deathTick, null, `duplicate death event: seed ${seed}, id ${event.id}`);
+        life.deathTick = event.tick;
+        life.deathAge = event.age;
+        life.deathEnergy = event.energy;
+        life.deathReason = event.reason;
       }
     }});
 
     for (let tick = 0; tick < 2400 && pond.organisms.length; tick++) pond.step();
-    const seedLives = [...lives.values()].filter(life => life.seed === seed);
-    const offspring = seedLives.filter(life => life.parentId !== null);
-    const parents = seedLives.filter(life => life.parentId === null);
-    perSeed.push({
-      seed, producerIndividuals: seedLives.length,
-      offspring: offspring.length,
-      parents: parents.length,
-      finalProducers: pond.counts().producer,
-      finalGrazers: pond.counts().grazer
-    });
+  }
+
+  const allLives = [...lives.values()];
+  const offspringLives = allLives.filter(life => life.parentId !== null);
+  const parentLives = allLives.filter(life => life.parentId === null);
+
+  assert.equal(offspringLives.length, births.length,
+    'every successful reproduction must map to exactly one offspring life history');
+  for (const birth of births) {
+    assert.ok(lives.has(lifeKey(birth.seed, birth.childId)),
+      `missing offspring record for seed ${birth.seed}, id ${birth.childId}`);
+    assert.ok(lives.has(lifeKey(birth.seed, birth.parentId)),
+      `missing parent record for seed ${birth.seed}, id ${birth.parentId}`);
   }
 
   for (const transfer of parentTransfers) {
@@ -89,17 +96,17 @@ test('producer birth energy diagnostics preserve trajectories and compare parent
     energyDeaths: group.filter(x => x.deathReason === 'energy').length,
     ageDeaths: group.filter(x => x.deathReason === 'age').length
   });
-  const offspringLives = [...lives.values()].filter(x => x.parentId !== null);
-  const parentLives = [...lives.values()].filter(x => x.parentId === null);
+  const seedsWithOffspring = new Set(offspringLives.map(x => x.seed)).size;
   console.log('PRODUCER_BIRTH_ENERGY_DIAGNOSTICS', JSON.stringify({
-    seeds: perSeed.length,
+    seeds: 100,
     successfulBirthEvents: births.length,
     parentEnergyTransfers: parentTransfers.length,
+    trackedProducerLives: allLives.length,
+    trackedOffspringLives: offspringLives.length,
     parentTransferMaxAbsoluteError: Math.max(0, ...parentTransfers.map(x => Math.abs(x.after - x.expectedAfter))),
     parents: summarize(parentLives),
     offspring: summarize(offspringLives),
-    seedsWithOffspring: perSeed.filter(x => x.offspring > 0).length,
-    perSeed
+    seedsWithOffspring
   }));
 
   assert.equal(parentTransfers.length, births.length);
