@@ -516,3 +516,15 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Existing paired 2x feeding-radius experiment in the same suite increased median feed events from 95 to 177 and total grazer births from 15 to 115, but still produced 100/100 extinctions; median extinction moved earlier from tick 289 to 246. More feeding alone did not restore persistence and may accelerate producer depletion.
 - **Next exact action:** inspect the birth-event/ID aggregation path. Reconcile all 90 successful birth IDs with offspring records; test parent-child ID uniqueness, lifecycle registration, and event ordering. Add an invariant that every successful birth creates exactly one offspring record. Re-run observer parity and diagnostics. Do not tune the 0.58 parent multiplier or feeding radius until this discrepancy is resolved.
 - Current phase: 8 — Testing and debugging; M2 — ecological stability validation. Project remains incomplete. No branch topology changes; no edits to `main`.
+
+
+## 2026-12-05 20:58 — producer life-history aggregation key corrected
+- Re-inspected the branch head, authoritative state, latest Actions run, simulation source, and producer birth-energy diagnostic.
+- Confirmed run 47551365671 completed with 28 passing tests and one failing test: the intentional long-horizon ecological-persistence assertion. The producer energy diagnostic itself passed, but its parent/offspring aggregation was invalid.
+- Root cause: each `Pond` restarts organism IDs at 1, while the diagnostic stored all 100 seeds in one global `Map` keyed only by organism ID. Later seeds overwrote earlier life histories. This explains why 90 birth events produced only four retained offspring records; it was a test-harness key collision, not evidence that the simulation failed to create 86 organisms.
+- Corrected the diagnostic to key every life history by the composite `seed:id`, reject duplicate IDs within a seed, require a preceding child birth record for every reproduction event, require parent records, reject duplicate death events, and assert that offspring life-history count equals successful birth-event count.
+- Test update committed as `6f890ad4434628f90aa172b282a49bd1f069135a177e1b3013784039b80af912`.
+- Production simulation code, random-call order, ecological parameters, and the strict persistence assertion were not changed.
+- **Validation pending:** the new push-triggered Actions run has not yet been inspected. Do not report the corrected parent/offspring distributions until the test passes and its log is reviewed.
+- **Exact next action:** inspect Actions for commit `6f890ad`; verify the new one-to-one birth/life-history invariant, observer parity, and updated parent-versus-offspring distributions. Then investigate the true ecological bottleneck without tuning multiple factors.
+- Branch remains `week-2026-12-01-tidal-garden`; `main` was not modified and no branches were created or deleted.
