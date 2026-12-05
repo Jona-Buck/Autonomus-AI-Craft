@@ -92,10 +92,10 @@ test('grazer spatial access and complete lifetime path diagnostics across 100 ba
   };
   console.log('GRAZER_SPATIAL_ACCESS_DIAGNOSTICS',JSON.stringify(report));
   assertDiagnostic(report);
-}
+});
 
 function assertDiagnostic(report){
   if(report.individuals===0||report.grazerTicks===0)throw new Error('No grazer observations collected');
   if(report.fractionGrazerTicksWithAnyPositiveEnergyProducer>report.fractionGrazerTicksWithAnyProducerInGeometricRange)
     throw new Error('Positive-energy opportunities cannot exceed geometric opportunities');
-});
+}
