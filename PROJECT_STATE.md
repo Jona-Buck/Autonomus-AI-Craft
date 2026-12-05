@@ -429,3 +429,16 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Corrected the test callback/helper closures in commit `4659eda`. This is a test-only correction; no model parameters or simulation behavior changed.
 - **Next exact action:** inspect the new push run for `4659eda`; require the diagnostic test to pass and read its report. Do not treat the earlier run as a valid spatial measurement.
 - The long-horizon persistence failure remains an intentional unresolved gate. `main` remains untouched.
+
+
+## 2026-12-05 13:04 — corrected spatial diagnostics and intervention evidence verified
+- Inspected the authoritative project state on `week-2026-12-01-tidal-garden` and decoded the complete job log for Actions run [47507176921](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/47507176921), job 145634005713, commit `4659eda`.
+- Runner setup, checkout, Node setup, and test invocation succeeded. **25 tests passed; 1 failed.** The sole failure is still the strict 100-seed long-horizon ecological-persistence assertion. The corrected spatial diagnostic itself passed; no syntax/infrastructure failure remains in this run.
+- Corrected spatial report across 100 seeds: 151,793 grazer-ticks; median nearest-producer distance 0.10223; positive/any producer in the feeding radius on 5.8579% of grazer-ticks (zero producer in range on 94.1427%); median displacement 0.0012707; boundary occupancy 0.1216%. This validates the geometric scarcity measurement, but does not establish a single cause.
+- The same log contains additional isolated experiments:
+  - Half grazer starvation cost: 34 total grazer births versus 15 baseline, but 0/100 worlds retained all trophic groups; median extinction tick 298 versus 289 baseline. Not a stability fix.
+  - 2x grazer displacement: median 135 feeding events and 24 births versus 95 and 15 baseline, but 0/100 worlds retained all groups; median extinction tick 285 versus 289. More movement alone is insufficient.
+  - 2x producer growth: 20 births versus 15 baseline; median extinction tick delayed to 843 from 289, but still 100/100 full extinctions and 0 worlds retaining all groups at the horizon. This delays collapse substantially but does not establish persistence; producer depletion and grazer loss remain visible in the timeline.
+- The corrected diagnostics and observer tests passed. The log still includes the existing strict persistence failure. Do not report the project as stable and do not promote any experimental parameter to production.
+- No source change or new experiment was made in this execution. `main` was not modified; branch topology was not changed.
+- **Next exact action:** inspect the actual producer reproduction/regeneration and grazer feeding chronology in source. Design one paired-seed experiment that tests spatially distributed producer renewal (or patch renewal) without simultaneously changing grazer movement, feeding radius, starvation, or reproduction thresholds. Track producer births/energy, grazer intake/recruitment, first trophic-group loss, and full extinction over the existing long horizon. Preserve the strict persistence assertion.
