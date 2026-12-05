@@ -5,12 +5,13 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1,grazerLifespanScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
     this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
     this.feedingRadiusScale=Number.isFinite(feedingRadiusScale)&&feedingRadiusScale>=0?feedingRadiusScale:1;
     this.producerGrowthScale=Number.isFinite(producerGrowthScale)&&producerGrowthScale>=0?producerGrowthScale:1;
     this.grazerStarvationScale=Number.isFinite(grazerStarvationScale)&&grazerStarvationScale>=0?grazerStarvationScale:1;
+    this.grazerLifespanScale=Number.isFinite(grazerLifespanScale)&&grazerLifespanScale>=0?grazerLifespanScale:1;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -22,7 +23,8 @@ export class Pond {
   emit(event){if(this.observer)this.observer(event)}
   spawn(type,x=this.random.between(.04,.96),y=this.random.between(.08,.92)){
     const traits={producer:[.7,150],grazer:[.8,115],decomposer:[.65,180]}[type];
-    const o={id:this.nextId++,type,x,y,energy:this.random.between(.55,1),age:0,maxAge:traits[1]*this.random.between(.7,1.3),size:this.random.between(2.2,4.4),phase:this.random.next()*6.28,vx:this.random.between(-.0015,.0015),vy:this.random.between(-.001,.001)};
+    const lifespanScale=type==='grazer'?this.grazerLifespanScale:1;
+    const o={id:this.nextId++,type,x,y,energy:this.random.between(.55,1),age:0,maxAge:traits[1]*this.random.between(.7,1.3)*lifespanScale,size:this.random.between(2.2,4.4),phase:this.random.next()*6.28,vx:this.random.between(-.0015,.0015),vy:this.random.between(-.001,.001)};
     this.organisms.push(o);this.emit({kind:'birth',tick:this.tick,id:o.id,type:o.type,parentId:null,energy:o.energy});return o;
   }
   step(){
