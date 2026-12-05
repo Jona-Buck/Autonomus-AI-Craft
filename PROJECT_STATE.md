@@ -421,3 +421,11 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No ecological parameters, movement, feeding, reproduction, or production defaults were changed. No result from the new diagnostic is claimed yet; GitHub Actions must validate it.
 - **Next exact action:** inspect the push-triggered Actions run for commit `b53cc40`. Confirm the diagnostic test passes and review its emitted report. Check observer parity and the existing full suite. If the run exposes any failure beyond the known long-horizon persistence gate, fix that before interpreting the new metrics.
 - Phase remains 8 — Testing and debugging; M2 — Ecological stability validation. The 100-seed persistence criterion remains strict and unresolved. `main` was not modified.
+
+
+## 2026-12-05 11:00 — first CI exposed diagnostic syntax error; corrected
+- Push run **47507134187** for the diagnostic commits executed the Node test suite. It reported 24 passing tests and 2 failures: the known ecological persistence gate plus a syntax error in `tests/grazer-path-diagnostics.test.js` (incorrect closure after the test callback).
+- The simulation death-event position addition and the diagnostic measurements were otherwise loaded; the spatial diagnostic test did not execute due to the syntax error.
+- Corrected the test callback/helper closures in commit `4659eda`. This is a test-only correction; no model parameters or simulation behavior changed.
+- **Next exact action:** inspect the new push run for `4659eda`; require the diagnostic test to pass and read its report. Do not treat the earlier run as a valid spatial measurement.
+- The long-horizon persistence failure remains an intentional unresolved gate. `main` remains untouched.
