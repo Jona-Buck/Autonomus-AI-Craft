@@ -5,7 +5,7 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1,grazerLifespanScale=1,foragingStrategy='first'}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1,grazerLifespanScale=1,foragingStrategy='first',producerDispersalScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
     this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
     this.feedingRadiusScale=Number.isFinite(feedingRadiusScale)&&feedingRadiusScale>=0?feedingRadiusScale:1;
@@ -13,6 +13,7 @@ export class Pond {
     this.grazerStarvationScale=Number.isFinite(grazerStarvationScale)&&grazerStarvationScale>=0?grazerStarvationScale:1;
     this.grazerLifespanScale=Number.isFinite(grazerLifespanScale)&&grazerLifespanScale>=0?grazerLifespanScale:1;
     this.foragingStrategy=foragingStrategy==='nearest'?'nearest':'first';
+    this.producerDispersalScale=Number.isFinite(producerDispersalScale)&&producerDispersalScale>=0?producerDispersalScale:1;
     this.seed=seed>>>0;this.random=new Random(this.seed);this.tick=0;this.day=1;
     this.nutrients=.62;this.water=.82;this.detritus=.18;this.sunlight=.55;
     this.organisms=[];this.nextId=1;this.history=[];
@@ -44,7 +45,7 @@ export class Pond {
       if(o.type==='producer'){
         const growth=this.sunlight*this.nutrients*this.water*.009*this.producerGrowthScale;
         o.energy+=growth-.0018;
-        if(o.energy>1.18&&r.next()<.035&&this.organisms.length<260){o.energy*=.58;this.spawn('producer',clamp(o.x+r.between(-.035,.035),.02,.98),clamp(o.y+r.between(-.035,.035),.03,.97))}
+        if(o.energy>1.18&&r.next()<.035&&this.organisms.length<260){o.energy*=.58;this.spawn('producer',clamp(o.x+r.between(-.035,.035)*this.producerDispersalScale,.02,.98),clamp(o.y+r.between(-.035,.035)*this.producerDispersalScale,.03,.97))}
       }else if(o.type==='grazer'){
         const radiusSquared=.003*this.feedingRadiusScale*this.feedingRadiusScale;
         let food=null;
