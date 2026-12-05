@@ -27,8 +27,6 @@ test('producer birth energy diagnostics preserve trajectories and account for ev
     assert.equal(snapshot(observed), snapshot(plain), `observer changed seed ${seed}`);
   }
 
-  // Organism IDs restart at 1 for every Pond. Seed must therefore be part of
-  // the key; otherwise later simulations overwrite earlier life histories.
   const lives = new Map();
   const births = [];
   const parentTransfers = [];
@@ -40,16 +38,15 @@ test('producer birth energy diagnostics preserve trajectories and account for ev
         assert.equal(lives.has(key), false, `duplicate producer ID within seed ${seed}: ${event.id}`);
         lives.set(key, {
           seed, id: event.id, birthTick: event.tick, birthEnergy: event.energy,
-          parentId: null, deathTick: null, deathAge: null, deathEnergy: null,
-          deathReason: null
+          maxAge: event.maxAge, parentId: null, deathTick: null, deathAge: null,
+          deathEnergy: null, deathReason: null
         });
       } else if (event.kind === 'producer-reproduction') {
         const child = lives.get(lifeKey(seed, event.id));
         assert.ok(child, `birth event has no preceding child registration: seed ${seed}, id ${event.id}`);
         assert.equal(child.parentId, null, `child assigned more than once: seed ${seed}, id ${event.id}`);
         child.parentId = event.parentId;
-        births.push({ seed, tick: event.tick, childId: event.id,
-          parentId: event.parentId, childEnergy: event.energy });
+        births.push({ seed, tick: event.tick, childId: event.id, parentId: event.parentId, childEnergy: event.energy });
         parentTransfers.push({
           before: event.parentEnergyBeforeBirth,
           after: event.parentEnergyAfterBirth,
@@ -81,22 +78,33 @@ test('producer birth energy diagnostics preserve trajectories and account for ev
     assert.ok(lives.has(lifeKey(birth.seed, birth.parentId)),
       `missing parent record for seed ${birth.seed}, id ${birth.parentId}`);
   }
-
   for (const transfer of parentTransfers) {
     assert.ok(Number.isFinite(transfer.before) && Number.isFinite(transfer.after));
     assert.ok(Math.abs(transfer.after - transfer.expectedAfter) < 1e-12,
       'parent energy after birth must equal the existing 0.58 multiplier');
   }
 
-  const summarize = group => ({
-    count: group.length,
-    medianAgeAtDeath: median(group.filter(x => x.deathAge !== null).map(x => x.deathAge)),
-    medianBirthEnergy: median(group.map(x => x.birthEnergy)),
-    medianDeathEnergy: median(group.filter(x => x.deathEnergy !== null).map(x => x.deathEnergy)),
-    energyDeaths: group.filter(x => x.deathReason === 'energy').length,
-    ageDeaths: group.filter(x => x.deathReason === 'age').length
+  const summarize = group => {
+    const deaths = group.filter(x => x.deathAge !== null);
+    return {
+      count: group.length,
+      medianBirthTick: median(group.map(x => x.birthTick)),
+      medianConfiguredMaxAge: median(group.map(x => x.maxAge)),
+      medianAgeAtDeath: median(deaths.map(x => x.deathAge)),
+      medianLifespanFraction: median(deaths.map(x => x.deathAge / x.maxAge)),
+      medianBirthEnergy: median(group.map(x => x.birthEnergy)),
+      medianDeathEnergy: median(deaths.map(x => x.deathEnergy)),
+      energyDeaths: deaths.filter(x => x.deathReason === 'energy').length,
+      ageDeaths: deaths.filter(x => x.deathReason === 'age').length
+    };
+  };
+  const cohortSummary = [0, 120, 240].map((start, index, starts) => {
+    const end = starts[index + 1] ?? Infinity;
+    const cohort = offspringLives.filter(x => x.birthTick >= start && x.birthTick < end);
+    return { fromTick: start, toTickExclusive: end, ...summarize(cohort) };
   });
   const seedsWithOffspring = new Set(offspringLives.map(x => x.seed)).size;
+
   console.log('PRODUCER_BIRTH_ENERGY_DIAGNOSTICS', JSON.stringify({
     seeds: 100,
     successfulBirthEvents: births.length,
@@ -106,8 +114,11 @@ test('producer birth energy diagnostics preserve trajectories and account for ev
     parentTransferMaxAbsoluteError: Math.max(0, ...parentTransfers.map(x => Math.abs(x.after - x.expectedAfter))),
     parents: summarize(parentLives),
     offspring: summarize(offspringLives),
+    offspringBirthTickCohorts: cohortSummary,
     seedsWithOffspring
   }));
 
   assert.equal(parentTransfers.length, births.length);
+  assert.ok(allLives.every(x => Number.isFinite(x.maxAge) && x.maxAge > 0),
+    'every producer life must carry its configured maximum age');
 });
