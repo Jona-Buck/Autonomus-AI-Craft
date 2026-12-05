@@ -382,3 +382,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. The simulation remains unstable.
 - **Next exact action:** investigate spatial movement as a process rather than a scalar multiplier: measure whether the current bounded velocity random walk becomes trapped in short local paths and whether grazers revisit depleted patches. Add a diagnostics-only analysis of grazer path length, unique producer encounters, repeated producer IDs, and nearest-live-producer distance over individual lifetimes. Do not change movement or ecology parameters until those measurements distinguish path trapping from global producer depletion.
 - `main` remains untouched; all changes are on `week-2026-12-01-tidal-garden`.
+
+
+## 2026-12-05 06:57 — grazer path/revisit diagnostics queued
+- Re-read the authoritative state, simulation source, and current diagnostics on the weekly branch before making changes. Repository default remains `main`; work remains on `week-2026-12-01-tidal-garden`.
+- Reviewed the completed nearest-producer experiment: first-match and nearest selection were effectively equivalent for recruitment and persistence; all 100 worlds fully collapsed by the 2,400-tick horizon. No production strategy change is justified.
+- Added `tests/grazer-path-diagnostics.test.js` in commit `52ccf89a573830643befd2ce5ec25289c71750018ca6daf93dcd5f9d96298cd4`. The test-only harness measures individual grazer path length, unique prey IDs, repeated prey visits, feeding events, nearest-live-producer distance, and boundary occupancy across 100 baseline seeds. It does not alter production simulation code or parameters.
+- Validation is pending. No test result from this new diagnostic is claimed.
+- Current phase remains **8 — Testing and debugging**, milestone **M2 — Ecological stability validation**. The strict 100-seed/12,000-tick persistence criterion remains unsatisfied.
+- **Exact next action:** inspect the push-triggered Actions run for commit `52ccf89`. Confirm the diagnostic report is emitted and internally plausible. Use path-length and prey-ID distributions to distinguish movement-path trapping/repeated local depletion from global producer depletion. Do not change movement, radius, metabolism, lifespan, or producer growth until the diagnostics isolate a mechanism.
+- No changes were made to `main`; no branches were created or deleted.
