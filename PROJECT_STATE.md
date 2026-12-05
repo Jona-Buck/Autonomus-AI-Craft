@@ -411,3 +411,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - No production code, ecological parameters, test expectations, or branch topology were changed in this run. No new stability claim is made. The failed persistence gate remains intact.
 - **Next exact action:** correct the diagnostics harness to account for the death-tick movement segment and separately count (a) producers geometrically in range before movement, (b) positive-energy producers in range, (c) producer IDs actually consumed, and (d) revisits to already-depleted producers. Then run the same 100 deterministic seeds. Only after these categories are separated should an opt-in spatial-memory/avoid-depleted-patch policy be tested as a single paired-seed intervention.
 - `main` remains untouched; no branches were created or deleted.
+
+
+## 2026-12-05 10:59 — corrected spatial-access instrumentation committed; CI pending
+- Re-read the authoritative state, simulation source, and prior path diagnostic before editing. Work remains on `week-2026-12-01-tidal-garden`; no branch topology changes.
+- Added final coordinates `x` and `y` to observer death events (commit `8d3f16c`). This is diagnostic payload only; it is emitted after the organism's movement update and does not change simulation arithmetic or RNG use.
+- Reworked `tests/grazer-path-diagnostics.test.js` to separately count per-grazer-tick: any producer geometrically in range, any positive-energy producer in range, nearest producer distance, and actually consumed producer IDs/revisits. The death event's final position is now used with the pre-step position to include the final movement segment for organisms removed on that tick.
+- Diagnostic test commits: `1242895` (new measurement categories) and `b53cc40` (syntax correction to helper closure).
+- No ecological parameters, movement, feeding, reproduction, or production defaults were changed. No result from the new diagnostic is claimed yet; GitHub Actions must validate it.
+- **Next exact action:** inspect the push-triggered Actions run for commit `b53cc40`. Confirm the diagnostic test passes and review its emitted report. Check observer parity and the existing full suite. If the run exposes any failure beyond the known long-horizon persistence gate, fix that before interpreting the new metrics.
+- Phase remains 8 — Testing and debugging; M2 — Ecological stability validation. The 100-seed persistence criterion remains strict and unresolved. `main` was not modified.
