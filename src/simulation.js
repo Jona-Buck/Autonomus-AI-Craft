@@ -27,7 +27,7 @@ export class Pond {
     const traits={producer:[.7,150],grazer:[.8,115],decomposer:[.65,180]}[type];
     const lifespanScale=type==='grazer'?this.grazerLifespanScale:1;
     const o={id:this.nextId++,type,x,y,energy:this.random.between(.55,1),age:0,maxAge:traits[1]*this.random.between(.7,1.3)*lifespanScale,size:this.random.between(2.2,4.4),phase:this.random.next()*6.28,vx:this.random.between(-.0015,.0015),vy:this.random.between(-.001,.001)};
-    this.organisms.push(o);this.emit({kind:'birth',tick:this.tick,id:o.id,type:o.type,parentId:null,energy:o.energy});return o;
+    this.organisms.push(o);this.emit({kind:'birth',tick:this.tick,id:o.id,type:o.type,parentId:null,energy:o.energy,maxAge:o.maxAge});return o;
   }
   step(){
     this.tick++;this.day=1+Math.floor(this.tick/240);
@@ -62,7 +62,6 @@ export class Pond {
         if(food){
           const intake=Math.min(.13,food.energy);
           food.energy-=intake;
-          // Preserve the model's existing assimilation ratio while never creating energy from an empty prey.
           const assimilated=intake*(.018/.13);
           o.energy+=assimilated;
           this.emit({kind:'feed',tick:this.tick,id:o.id,type:'grazer',foodId:food.id,intake,assimilated,energyAfter:o.energy});
