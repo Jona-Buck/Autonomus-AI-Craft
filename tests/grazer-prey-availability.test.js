@@ -63,3 +63,25 @@ test('100-seed foraging scan separates geometric absence from depleted prey', ()
   assert.equal(totals.noProducerInRange + totals.onlyDepletedProducersInRange + totals.atLeastOneViableProducerInRange, totals.grazerScans);
   console.log('GRAZER_PREY_AVAILABILITY_REPORT', JSON.stringify(report));
 });
+
+test('prey-availability observer preserves deterministic trajectories', () => {
+  const plain = new Pond(424242);
+  let scanEvents = 0;
+  const observed = new Pond(424242, { observer: event => {
+    if (event.kind === 'grazer-foraging-scan') scanEvents++;
+  }});
+  for (let tick = 0; tick < 240; tick++) {
+    plain.step();
+    observed.step();
+    const snapshot = pond => ({
+      tick: pond.tick,
+      nutrients: pond.nutrients,
+      water: pond.water,
+      detritus: pond.detritus,
+      sunlight: pond.sunlight,
+      organisms: pond.organisms
+    });
+    assert.deepEqual(snapshot(observed), snapshot(plain));
+  }
+  assert.ok(scanEvents > 0);
+});
