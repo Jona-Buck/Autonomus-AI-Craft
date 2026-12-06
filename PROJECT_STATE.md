@@ -812,3 +812,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The log also confirms the observer-on/off trajectory parity test passed; diagnostic instrumentation did not change deterministic trajectories in its test window.
 - No production parameters or simulation behavior changed. Strict persistence assertion remains intact. No changes to main; no branches created or deleted.
 - Exact next action: inspect movement/space topology and test one spatially targeted intervention only in an isolated experiment harness. Since simply doubling movement/radius did not improve persistence, investigate whether producers and grazers are spatially segregated or whether producer density collapses before grazers can reproduce. Do not stack parameter changes. Preserve 100-seed reporting and observer parity.
+
+
+## 2026-12-06 20:05 — spatial occupancy diagnostic added
+- Re-inspected the authoritative project state and active branch before continuing. Active branch remains `week-2026-12-01-tidal-garden`; no changes to `main`.
+- Confirmed the latest verified result remains run 47676849146: 38 passed, 1 intentional ecological persistence assertion failed. The prey-availability observer parity check passed.
+- Added `tests/spatial-occupancy-diagnostics.test.js` in commit `cbc820c320ce16914092157821af2b02150870991fd206a8a3a605eb590d57c9`. It measures producer/grazer population counts, occupied grid cells, shared occupied cells, grazer same-cell overlap, and nearest-producer distance at nine fixed checkpoints across 100 deterministic seeds.
+- Added a paired trajectory-equivalence test for the measurement harness. The new tests are committed but not yet run by GitHub Actions; no results are claimed.
+- This diagnostic is deliberately test-only. It does not alter production parameters, simulation arithmetic, random-call order, or default behavior.
+- **Exact next action:** inspect the push-triggered workflow for commit `cbc820c`; retrieve `SPATIAL_OCCUPANCY_REPORT`, check its denominator and checkpoint consistency, then distinguish broad producer scarcity from spatial segregation. Do not select or apply a production intervention until these measurements are validated.
+- Remaining: validate the new diagnostic, interpret spatial occupancy over time, then design one isolated causal experiment. Keep the 100-seed long-horizon persistence assertion enabled.
