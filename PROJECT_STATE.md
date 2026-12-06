@@ -795,3 +795,10 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The Actions run found for the first instrumentation commit is 47676760592 (#155). It ran before the opt-in guard and before the new test file was committed; it therefore does not validate the new diagnostic. Existing suite outcome was 36 passed / 1 failed, with only the ecological persistence assertion failing. The new prey-availability test has not yet been verified by CI.
 - No production parameters, feeding decisions, movement, or reproduction behavior were changed. No result from the new diagnostic is claimed. main remains untouched.
 - Exact resume point: inspect Actions for the latest branch head/commit ac550c4719911eed39f79ff3c4704d58e03614da8f5b5269726e489a2c9c0892. If no workflow was triggered for the later commits, use an available safe workflow trigger or wait for the next normal push-triggered run. Retrieve GRAZER_PREY_AVAILABILITY_REPORT; validate observer-on/off trajectory parity, then interpret the three mutually exclusive availability categories. Do not tune any ecological parameter until the report separates geometric absence from depleted local prey.
+
+
+## 2026-12-06 18:03 — observer parity guard added
+- Added a second test to tests/grazer-prey-availability.test.js comparing full deterministic pond snapshots for observer-off versus observer-on runs using the same seed over 240 ticks. This directly guards against the new diagnostic observer changing simulation trajectories.
+- The parity test is committed as d29bea9aded5d8d508bac03ffe81401c0ddf2522964f5f2dd6802f997ded6928.
+- The new diagnostic and parity tests are committed but have not yet been executed by GitHub Actions. No pass is claimed. A workflow lookup for the diagnostic-test commit returned no run; the earlier run was attached to the initial source-instrumentation commit and predates the new test.
+- Next action: wait for/inspect a push-triggered workflow on the current branch head d29bea9aded5d8d508bac03ffe81401c0ddf2522964f5f2dd6802f997ded6928. Verify the 100-seed availability report and observer parity before drawing conclusions. Keep all ecological parameters unchanged.
