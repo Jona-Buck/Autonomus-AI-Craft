@@ -681,3 +681,22 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Validation is pending: the new test has not yet been executed by GitHub Actions in this session. Do not claim it passes until the push-triggered run and its job log are inspected.
 - Current phase remains 8 — Testing and debugging; milestone M2 — ecological stability validation. Strict persistence assertion remains enabled. All production defaults remain unchanged.
 - **Exact resume point:** inspect the push-triggered Actions run for `fc7115f4`; confirm the diagnostic executes and inspect `PRODUCER_DEMOGRAPHY_REPORT`. Compare full-cohort births/deaths by interval and death reasons. If report is missing, inspect the job log and test discovery rather than inferring results. Do not change parameters until the full-cohort demography supports one isolated causal hypothesis.
+
+
+## 2026-12-06 11:59 — producer demography report validated
+- Inspected branch state and latest commit chain. Active branch remains `week-2026-12-01-tidal-garden`; head at start of this session was `5415fa955e590e5c652ebce6379fdeb0295a3f4089c01905a1dfb6f05b31d7d3`. `main` was not touched.
+- Added `tests/producer-demography-diagnostics.test.js` and corrected its initial-population statistic before validating it. Commits: `a1e419fd0e887171b41aec6107219c5f4e14ed4ec85afc4ece17084fb5338b6a` (initial harness) and `fc7115f4f767fb2014440f261f644bade2c5781862af7486e634818c7bbd0f25` (actual per-seed initial counts).
+- The Actions run for `fc7115f4` is **47641431345**, job **146056497239**. Checkout, Node setup, and test invocation passed. The new producer-demography test passed and emitted `PRODUCER_DEMOGRAPHY_REPORT`. Overall suite: **33 passed, 1 failed**; the only failure is the existing strict 100-seed long-horizon trophic-persistence assertion. This is a genuine ecological outcome, not runner/setup failure.
+- Full-cohort producer demography (100 seeds; extinct seeds remain zeros):
+  - Initial producer population: exactly 42 per seed; 4,200 total.
+  - By tick 120: mean producer population 23.42; 1,858 producer deaths accumulated in interval (0,120], comprising 1,382 energy deaths and 476 age deaths; no producer births.
+  - By tick 146: 2 producer births and 832 deaths in (120,146], of which 798 age deaths and 34 energy deaths.
+  - By tick 160: 36 births and 436 age deaths in (146,160].
+  - By tick 180: 43 births and 610 age deaths in (160,180].
+  - By tick 200: 9 births and 464 age deaths in (180,200].
+  - By tick 220: no births/deaths in the interval; 100-seed cohort mean producer population remains 0.9 (median 1).
+  - Across the reported death life histories: 2,784 age deaths; median age 150 and median energy at age death 0.9369. 1,416 energy deaths; median age 26 and median energy at death 0.
+  - Through tick 200, cumulative births in the reported intervals are only 90 against 4,200 deaths; this is a severe producer replacement deficit. The report's age/energy death categories sum to 4,200 deaths through tick 200.
+- Interpretation: the producer collapse is not explained by grazing alone. Early energy deaths are substantial, followed by a large wave of age-related deaths while producers still carry high median energy. Recruitment is very low relative to turnover. This strongly supports a combined mortality/recruitment imbalance, but does not yet isolate which single parameter or mechanism is the best intervention. Do not infer that increasing lifespan or reproduction alone will solve it.
+- No production parameters or simulation behavior were changed. The new test is diagnostic-only. The strict persistence assertion remains enabled.
+- **Exact next action:** quantify producer age distribution and reproduction-eligibility timing by seed, and compare the energy available to producers against the growth drain before first deaths. Then design one isolated experiment (likely a producer life-history factor, not a bundle) with paired seeds and keep production defaults unchanged. Preserve full-cohort denominators.
