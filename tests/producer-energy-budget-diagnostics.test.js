@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Pond } from '../src/simulation.js';
 
 const median = values => {
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = [...values].filter(Number.isFinite).sort((a, b) => a - b);
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
 };
 const sumEnergy = (organisms, type) =>
@@ -17,7 +17,7 @@ test('producer energy budgets identify the collapse window without changing dyna
   for (let seed = 1; seed <= seeds; seed++) {
     const events = [];
     const pond = new Pond(seed, { observer: event => events.push(event) });
-    let previousProducerEnergy = sumEnergy(pond.organisms, 'producer');
+    let previousCheckpointProducerEnergy = null;
 
     for (let tick = 1; tick <= Math.max(...checkpoints) && pond.organisms.length; tick++) {
       const nutrientsBefore = pond.nutrients;
@@ -44,7 +44,10 @@ test('producer energy budgets identify the collapse window without changing dyna
           grazerCount: counts.grazer,
           decomposerCount: counts.decomposer,
           producerEnergy,
-          producerEnergyDelta: producerEnergy - previousProducerEnergy,
+          // Compare successive checkpoints, not the immediately preceding tick.
+          producerEnergyDelta: previousCheckpointProducerEnergy === null
+            ? null
+            : producerEnergy - previousCheckpointProducerEnergy,
           grazerIntakeFromProducers: intake,
           producerReproductionTransfers: parentTransfer,
           producerEnergyLostAtDeath: deadEnergy,
@@ -57,8 +60,8 @@ test('producer energy budgets identify the collapse window without changing dyna
           waterDelta: pond.water - waterBefore,
           producerCountBefore
         });
+        previousCheckpointProducerEnergy = producerEnergy;
       }
-      previousProducerEnergy = producerEnergy;
     }
   }
 
@@ -73,7 +76,7 @@ test('producer energy budgets identify the collapse window without changing dyna
     ];
     report[tick] = { sampledSeeds: samples.length };
     for (const field of fields) {
-      const values = samples.map(row => row[field]);
+      const values = samples.map(row => row[field]).filter(Number.isFinite);
       report[tick][field] = {
         median: median(values),
         mean: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
@@ -84,15 +87,17 @@ test('producer energy budgets identify the collapse window without changing dyna
   console.log('PRODUCER_ENERGY_BUDGET_REPORT', JSON.stringify({
     seeds,
     checkpoints: report,
-    interpretationNote: 'Energy deltas are net observed changes. Grazing intake, parent-to-offspring transfer, and energy carried by producer deaths are separately attributed event flows; do not sum them as independent gross losses without accounting for timing.'
+    interpretationNote: 'Energy deltas are net checkpoint-to-checkpoint changes. The first checkpoint has no prior checkpoint and therefore no delta. Grazing intake, parent-to-offspring transfer, and energy carried by producer deaths are separately attributed event flows; do not sum them as independent gross losses without accounting for timing. Checkpoint sample counts are conditional on each seed still having organisms.'
   }));
 
-  assert.equal(Object.values(rows).every(samples => samples.length > 0), true);
+  assert.ok(Object.values(rows).some(samples => samples.length > 0),
+    'at least one checkpoint must contain observations');
   for (const samples of Object.values(rows)) {
     for (const row of samples) {
       assert.ok(Number.isFinite(row.producerEnergy));
       assert.ok(Number.isFinite(row.nutrients));
       assert.ok(Number.isFinite(row.water));
+      assert.ok(row.producerEnergyDelta === null || Number.isFinite(row.producerEnergyDelta));
     }
   }
 });
