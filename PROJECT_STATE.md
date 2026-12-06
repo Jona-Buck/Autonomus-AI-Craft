@@ -757,3 +757,14 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The log also reconfirms the spatial baseline: across 151,793 grazer-ticks, producer was within feeding radius on 5.86% of observations; median nearest-producer distance 0.10223 versus baseline radius about 0.05477. The movement-scale 2 experiment previously increased feeds by 46.4% and births from 15 to 24 but likewise did not improve persistence.
 - No production parameters, simulation behavior, or strict persistence assertion changed. No changes to `main`; no branches created or deleted.
 - **Exact next action:** do not stack larger movement/radius. Inspect the feeding target-selection algorithm and producer spatial distribution/energy depletion. Design one diagnostic to distinguish repeated targeting of depleted local producers from true lack of producers in the wider neighborhood. Preserve paired-seed reporting and full-cohort denominators; keep production defaults unchanged until one causal mechanism is isolated.
+
+
+## 2026-12-06 17:04 — prey target-selection experiment added
+- Re-read the authoritative state, active branch source, spatial diagnostics, and radius experiment before selecting the next isolated hypothesis.
+- Source inspection confirms the default grazer strategy uses `producers.find(...)`, selecting the first eligible producer in organism-array order within range. An optional `foragingStrategy='nearest'` path already exists and selects the nearest positive-energy producer; default remains `first`.
+- Added `tests/grazer-target-selection-experiment.test.js`, comparing `first` against `nearest` across the same 100 starting seeds, with full-horizon population outcomes, first group loss, extinction, feeding/no-food events, assimilated energy, and grazer births. The experiment changes only the test constructor option; production defaults and simulation source remain unchanged.
+- Test commit: `96fd4a7611ff4248500d42fe934085ca107aa559bd0be8d6b5801ac77907c18f`.
+- Validation is pending GitHub Actions. No result or ecological improvement is claimed yet.
+- Interpretation caution: the paired runs share initial seeds but may diverge in RNG consumption after event-dependent reproduction; this is not strict common-random-number coupling.
+- Current phase remains 8 — Testing and debugging; M2 — ecological stability validation. The 100-seed strict persistence assertion remains enabled. No production parameters changed; `main` was not modified.
+- **Exact next action:** inspect push-triggered Actions for commit `96fd4a7`; retrieve `GRAZER_TARGET_SELECTION_REPORT` from the test job log. If the nearest strategy improves feeding but not group retention, reject it as a persistence fix and investigate local producer depletion/energy availability rather than expanding radius again.
