@@ -768,3 +768,19 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Interpretation caution: the paired runs share initial seeds but may diverge in RNG consumption after event-dependent reproduction; this is not strict common-random-number coupling.
 - Current phase remains 8 — Testing and debugging; M2 — ecological stability validation. The 100-seed strict persistence assertion remains enabled. No production parameters changed; `main` was not modified.
 - **Exact next action:** inspect push-triggered Actions for commit `96fd4a7`; retrieve `GRAZER_TARGET_SELECTION_REPORT` from the test job log. If the nearest strategy improves feeding but not group retention, reject it as a persistence fix and investigate local producer depletion/energy availability rather than expanding radius again.
+
+
+## 2026-12-06 17:04 — nearest-prey target selection experiment verified
+- Inspected push-triggered Actions run **47670785436** (#152), job **146149152675**, for experiment commit `96fd4a7611ff4248500d42fe934085ca107aa559bd0be8d6b5801ac77907c18f`. Checkout, Node setup, and test invocation succeeded. Overall suite: **36 passed, 1 failed**; the only failure is the existing strict 100-seed/12,000-tick trophic-persistence assertion. The new target-selection test passed.
+- New `GRAZER_TARGET_SELECTION_REPORT`, 100 paired starting seeds, default first-eligible producer versus nearest positive-energy producer:
+  - Feeds: **9,279 → 9,182** (-1.0%).
+  - No-food events: **142,514 → 142,615**.
+  - Assimilated energy: **156.746 → 155.263**.
+  - Grazer births: **15 → 15**.
+  - All-group retention: **0/100 → 0/100**; full extinctions: **100/100 → 100/100**.
+  - Median first-group loss: **146 → 146**; median extinction: **289 → 292**.
+  - Paired seeds with more feeds under nearest: 27/100; paired seeds retaining more groups: 0/100.
+- An older paired nearest-foraging experiment already in the suite independently reports median feeds 95 vs 93, births 15 vs 15, retention 0/100 in both, and median extinction 289 vs 292. The two diagnostics are directionally consistent: nearest selection does not improve the ecological outcome.
+- Interpretation: reject nearest-prey selection as a persistence intervention. It slightly reduces aggregate feeding/assimilation in this model; the baseline first-match policy is not the primary explanation for sparse encounters. Do not change the production default.
+- All changes in this run are test-only plus project-state documentation. No production parameters or simulation behavior changed. Strict persistence assertion remains enabled; `main` remains untouched.
+- **Exact next action:** inspect local producer depletion and grazer overlap at feeding time, including how many in-range candidates have positive energy versus exhausted energy, and how often the first-match policy skips depleted candidates before finding a viable one. Build a diagnostic-only event/report that separates geometric absence from depleted-prey availability. Do not increase movement or radius again without evidence.
