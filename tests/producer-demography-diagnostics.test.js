@@ -21,12 +21,14 @@ test('producer demography reports age and energy deaths with full-cohort denomin
   const intervals = Object.fromEntries(checkpoints.map(tick => [tick, []]));
   const deathSamples = { age: [], energy: [] };
   let initialProducerTotal = 0;
+  const initialProducersPerSeed = [];
 
   for (let seed = 1; seed <= seeds; seed++) {
     const events = [];
     const pond = new Pond(seed, { observer: event => events.push(event) });
     const initialProducers = pond.organisms.filter(o => o.type === 'producer').length;
     initialProducerTotal += initialProducers;
+    initialProducersPerSeed.push(initialProducers);
     let eventCursor = 0;
     let previousCheckpoint = 0;
 
@@ -60,10 +62,7 @@ test('producer demography reports age and energy deaths with full-cohort denomin
   const report = {
     seeds,
     initialProducerTotal,
-    initialProducersPerSeed: stats(Array(seeds).fill(0).map((_, index) => {
-      // The total is retained above; cohort checkpoint metrics below use all seeds.
-      return index < seeds ? 0 : 0;
-    })),
+    initialProducersPerSeed: stats(initialProducersPerSeed),
     checkpoints: Object.fromEntries(checkpoints.map(tick => {
       const rows = intervals[tick];
       return [tick, {
