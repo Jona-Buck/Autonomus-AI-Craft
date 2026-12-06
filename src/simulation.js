@@ -59,6 +59,9 @@ export class Pond {
         }else{
           food=producers.find(p=>(p.x-o.x)**2+(p.y-o.y)**2<radiusSquared&&p.energy>0);
         }
+        const inRangeProducers=producers.filter(p=>(p.x-o.x)**2+(p.y-o.y)**2<radiusSquared);
+        const positiveEnergyCandidates=inRangeProducers.filter(p=>p.energy>0);
+        this.emit({kind:'grazer-foraging-scan',tick:this.tick,id:o.id,type:'grazer',inRangeCount:inRangeProducers.length,positiveEnergyCount:positiveEnergyCandidates.length,depletedInRangeCount:inRangeProducers.length-positiveEnergyCandidates.length,selectedFoodId:food?.id??null});
         if(food){
           const intake=Math.min(.13,food.energy);
           food.energy-=intake;
