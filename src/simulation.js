@@ -5,11 +5,11 @@ export class Random {
   between(a,b){return a+(b-a)*this.next()}
 }
 export class Pond {
-  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,grazerStarvationScale=1,grazerLifespanScale=1,foragingStrategy='first',producerDispersalScale=1}={}){
+  constructor(seed=20261203,{observer=null,movementScale=1,feedingRadiusScale=1,producerGrowthScale=1,producerReproductionScale=1,grazerStarvationScale=1,grazerLifespanScale=1,foragingStrategy='first',producerDispersalScale=1}={}){
     this.observer=typeof observer==='function'?observer:null;
     this.movementScale=Number.isFinite(movementScale)&&movementScale>=0?movementScale:1;
     this.feedingRadiusScale=Number.isFinite(feedingRadiusScale)&&feedingRadiusScale>=0?feedingRadiusScale:1;
-    this.producerGrowthScale=Number.isFinite(producerGrowthScale)&&producerGrowthScale>=0?producerGrowthScale:1;
+    this.producerGrowthScale=Number.isFinite(producerGrowthScale)&&producerGrowthScale>=0?producerGrowthScale:1;this.producerReproductionScale=Number.isFinite(producerReproductionScale)&&producerReproductionScale>=0?producerReproductionScale:1;
     this.grazerStarvationScale=Number.isFinite(grazerStarvationScale)&&grazerStarvationScale>=0?grazerStarvationScale:1;
     this.grazerLifespanScale=Number.isFinite(grazerLifespanScale)&&grazerLifespanScale>=0?grazerLifespanScale:1;
     this.foragingStrategy=foragingStrategy==='nearest'?'nearest':'first';
@@ -45,7 +45,7 @@ export class Pond {
       if(o.type==='producer'){
         const growth=this.sunlight*this.nutrients*this.water*.009*this.producerGrowthScale;
         o.energy+=growth-.0018;
-        if(o.energy>1.18){const roll=this.organisms.length<260?r.next():null;const success=roll!==null&&roll<.035;this.emit({kind:'producer-reproduction-check',tick:this.tick,id:o.id,type:'producer',eligible:true,roll,success,energy:o.energy,nutrients:this.nutrients,water:this.water});if(success){const parentEnergyBeforeBirth=o.energy;o.energy*=.58;const parentEnergyAfterBirth=o.energy;const child=this.spawn('producer',clamp(o.x+r.between(-.035,.035)*this.producerDispersalScale,.02,.98),clamp(o.y+r.between(-.035,.035)*this.producerDispersalScale,.03,.97));this.emit({kind:'producer-reproduction',tick:this.tick,id:child.id,type:'producer',parentId:o.id,energy:child.energy,parentEnergyBeforeBirth,parentEnergyAfterBirth})}}
+        if(o.energy>1.18){const roll=this.organisms.length<260?r.next():null;const success=roll!==null&&roll<Math.min(1,.035*this.producerReproductionScale);this.emit({kind:'producer-reproduction-check',tick:this.tick,id:o.id,type:'producer',eligible:true,roll,success,energy:o.energy,nutrients:this.nutrients,water:this.water});if(success){const parentEnergyBeforeBirth=o.energy;o.energy*=.58;const parentEnergyAfterBirth=o.energy;const child=this.spawn('producer',clamp(o.x+r.between(-.035,.035)*this.producerDispersalScale,.02,.98),clamp(o.y+r.between(-.035,.035)*this.producerDispersalScale,.03,.97));this.emit({kind:'producer-reproduction',tick:this.tick,id:child.id,type:'producer',parentId:o.id,energy:child.energy,parentEnergyBeforeBirth,parentEnergyAfterBirth})}}
       }else if(o.type==='grazer'){
         const radiusSquared=.003*this.feedingRadiusScale*this.feedingRadiusScale;
         let food=null;
