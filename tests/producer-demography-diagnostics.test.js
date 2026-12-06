@@ -6,13 +6,13 @@ const median = values => {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
 };
-const stats = values => ({
+const stats = values => values.length ? ({
   n: values.length,
   median: median(values),
   mean: values.reduce((sum, value) => sum + value, 0) / values.length,
   min: Math.min(...values),
   max: Math.max(...values)
-});
+}) : ({ n: 0, median: null, mean: null, min: null, max: null });
 
 test('producer demography reports age and energy deaths with full-cohort denominators', { timeout: 300000 }, () => {
   const seeds = 100;
@@ -20,6 +20,7 @@ test('producer demography reports age and energy deaths with full-cohort denomin
   const cohort = Object.fromEntries(checkpoints.map(tick => [tick, []]));
   const intervals = Object.fromEntries(checkpoints.map(tick => [tick, []]));
   const deathSamples = { age: [], energy: [] };
+  const activeProducerSamples = Object.fromEntries(checkpoints.map(tick => [tick, { age: [], energy: [] }]));
   let initialProducerTotal = 0;
   const initialProducersPerSeed = [];
 
@@ -41,6 +42,11 @@ test('producer demography reports age and energy deaths with full-cohort denomin
         e.kind === 'producer-reproduction' && e.tick > previousCheckpoint && e.tick <= checkpoint);
       const deaths = checkpointEvents.filter(e =>
         e.kind === 'death' && e.type === 'producer' && e.tick > previousCheckpoint && e.tick <= checkpoint);
+      const eligibilityChecks = checkpointEvents.filter(e =>
+        e.kind === 'producer-reproduction-check' && e.tick > previousCheckpoint && e.tick <= checkpoint);
+      const activeProducers = pond.organisms.filter(o => o.type === 'producer');
+      activeProducerSamples[checkpoint].age.push(...activeProducers.map(o => o.age));
+      activeProducerSamples[checkpoint].energy.push(...activeProducers.map(o => o.energy));
       const population = pond.organisms.filter(o => o.type === 'producer').length;
 
       cohort[checkpoint].push(population);
@@ -48,7 +54,10 @@ test('producer demography reports age and energy deaths with full-cohort denomin
         births: births.length,
         deaths: deaths.length,
         ageDeaths: deaths.filter(e => e.reason === 'age').length,
-        energyDeaths: deaths.filter(e => e.reason === 'energy').length
+        energyDeaths: deaths.filter(e => e.reason === 'energy').length,
+        eligibleChecks: eligibilityChecks.length,
+        successfulChecks: eligibilityChecks.filter(e => e.success).length,
+        eligibleEnergy: eligibilityChecks.map(e => e.energy)
       });
       for (const death of deaths) deathSamples[death.reason].push({
         age: death.age,
@@ -72,6 +81,11 @@ test('producer demography reports age and energy deaths with full-cohort denomin
         deathsPerSeed: stats(rows.map(row => row.deaths)),
         ageDeathsPerSeed: stats(rows.map(row => row.ageDeaths)),
         energyDeathsPerSeed: stats(rows.map(row => row.energyDeaths)),
+        eligibleChecksPerSeed: stats(rows.map(row => row.eligibleChecks)),
+        successfulChecksPerSeed: stats(rows.map(row => row.successfulChecks)),
+        energyAtEligibility: stats(rows.flatMap(row => row.eligibleEnergy)),
+        activeProducerAge: stats(activeProducerSamples[tick].age),
+        activeProducerEnergy: stats(activeProducerSamples[tick].energy),
         cohortBirths: rows.reduce((sum, row) => sum + row.births, 0),
         cohortDeaths: rows.reduce((sum, row) => sum + row.deaths, 0)
       }];
