@@ -739,3 +739,21 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - Added a separate test-only paired-seed feeding-radius experiment at feedingRadiusScale=2 in tests/grazer-radius-experiment.test.js. It measures the same cohort outcomes and feeding/no-food/birth counts while leaving the production default unchanged. Commit: 47a33020a4b714b21bb0ab64c7a0a473a2fa279002bf0042b9c26c72e16f81d6. Actions validation is pending; no result is claimed.
 - Current phase remains 8 — Testing and debugging; M2 — ecological stability validation. No production parameters changed. The strict stress assertion remains enabled.
 - Exact resume point: inspect the push-triggered Actions run for commit 47a33020a4b714b21bb0ab64c7a0a473a2fa279002bf0042b9c26c72e16f81d6 and retrieve GRAZER_RADIUS_PAIRED_REPORT. Compare feeding frequency and population outcomes. If radius 2x improves recruitment but not persistence, examine spatial prey selection/producer depletion as the next isolated mechanism. Do not combine radius, movement, starvation, or reproduction changes.
+
+
+## 2026-12-06 16:00 — feeding-radius experiment validated
+- Inspected the authoritative project state on `week-2026-12-01-tidal-garden` and retrieved the complete Actions job log for run **47658862574**, job **146111526387**, associated with radius experiment commit `47a33020a4b714b21bb0ab64c7a0a473a2fa279002bf0042b9c26c72e16f81d6`.
+- Runner setup, checkout, Node 22, and test invocation succeeded. The radius diagnostic passed and emitted `GRAZER_RADIUS_PAIRED_REPORT`. Overall test suite: **35 passed, 1 failed**. The sole failure is the existing strict 100-seed/12,000-tick persistence assertion; all 100 worlds still go extinct. This is not a runner failure.
+- Paired starting-seed results, feedingRadiusScale 1 versus 2:
+  - Total grazer feeding events: **9,279 → 17,599** (+89.7%).
+  - No-food events: **142,514 → 146,396** (increase; event counts depend on divergent trajectories and are not a per-tick rate by themselves).
+  - Grazer births: **15 → 115**.
+  - Seeds retaining all trophic groups: **0/100 → 0/100**; fully extinct: **100/100 → 100/100**.
+  - Median first-group-loss tick: **146 → 150**; mean 146.03 → 160.3.
+  - Median total-extinction tick: **290 → 260**; mean 286.73 → 268.27.
+  - First lost group: baseline producers 1 / grazers 99; radius 2 producers 12 / grazers 86 / decomposers 2.
+  - Only 5 paired seeds had earlier first group loss at 2x; none retained more trophic groups.
+- Interpretation: doubling feeding radius substantially increases recorded feeding and grazer births, but does not improve persistence and is associated with earlier median total extinction. It also shifts which trophic group fails first in some seeds. Do not adopt radius 2 as a fix. The comparison uses the same initial seeds, but trajectories and RNG streams can diverge after event-dependent reproduction; it is not strict common-random-number coupling.
+- The log also reconfirms the spatial baseline: across 151,793 grazer-ticks, producer was within feeding radius on 5.86% of observations; median nearest-producer distance 0.10223 versus baseline radius about 0.05477. The movement-scale 2 experiment previously increased feeds by 46.4% and births from 15 to 24 but likewise did not improve persistence.
+- No production parameters, simulation behavior, or strict persistence assertion changed. No changes to `main`; no branches created or deleted.
+- **Exact next action:** do not stack larger movement/radius. Inspect the feeding target-selection algorithm and producer spatial distribution/energy depletion. Design one diagnostic to distinguish repeated targeting of depleted local producers from true lack of producers in the wider neighborhood. Preserve paired-seed reporting and full-cohort denominators; keep production defaults unchanged until one causal mechanism is isolated.
