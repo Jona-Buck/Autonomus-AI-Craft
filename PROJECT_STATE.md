@@ -802,3 +802,13 @@ Read this file and inspect branch head. Continue by instrumenting grazer feeding
 - The parity test is committed as d29bea9aded5d8d508bac03ffe81401c0ddf2522964f5f2dd6802f997ded6928.
 - The new diagnostic and parity tests are committed but have not yet been executed by GitHub Actions. No pass is claimed. A workflow lookup for the diagnostic-test commit returned no run; the earlier run was attached to the initial source-instrumentation commit and predates the new test.
 - Next action: wait for/inspect a push-triggered workflow on the current branch head d29bea9aded5d8d508bac03ffe81401c0ddf2522964f5f2dd6802f997ded6928. Verify the 100-seed availability report and observer parity before drawing conclusions. Keep all ecological parameters unchanged.
+
+
+## 2026-12-06 19:03 — prey-availability diagnostic verified
+- Inspected authoritative state and current weekly branch; branch remains week-2026-12-01-tidal-garden. Retrieved push workflow for exact head commit d29bea9aded5d8d508bac03ffe81401c0ddf2522964f5f2dd6802f997ded6928.
+- GitHub Actions run 47676849146 (#159), job 146168520395, completed. Checkout, Node setup, and test invocation succeeded. Test suite: 38 passed, 1 failed. The only failure is the existing strict 100-seed/12,000-tick persistence assertion; it remains a real ecological collapse, not infrastructure failure.
+- Verified GRAZER_PREY_AVAILABILITY_REPORT across 100 seeds and 151,793 grazer scans: no producer geometrically in range 142,489 (93.8706%); only depleted producers in range 25 (0.0165%); at least one viable producer in range 9,279 (6.1129%). Selected food events 9,279; no-food events 142,514. The three categories sum exactly to all scans.
+- This resolves the prior ambiguity: almost all failed feeding decisions are caused by geometric absence, not depleted local prey. Depleted-only cases are negligible. The main bottleneck is spatial encounter geometry. The report's 9,279 viable scans align with the feeding event count.
+- The log also confirms the observer-on/off trajectory parity test passed; diagnostic instrumentation did not change deterministic trajectories in its test window.
+- No production parameters or simulation behavior changed. Strict persistence assertion remains intact. No changes to main; no branches created or deleted.
+- Exact next action: inspect movement/space topology and test one spatially targeted intervention only in an isolated experiment harness. Since simply doubling movement/radius did not improve persistence, investigate whether producers and grazers are spatially segregated or whether producer density collapses before grazers can reproduce. Do not stack parameter changes. Preserve 100-seed reporting and observer parity.
