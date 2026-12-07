@@ -56,3 +56,17 @@ Before running the experiment, inspect the existing test harness and reuse its s
 
 ## Exact resume point
 Continue on `week-2026-12-01-tidal-garden`. Inspect test files and current branch head before writing. Implement one paired test-only `producerDispersalScale` experiment, preserving all production defaults and the strict persistence assertion. Never edit `main`; never delete branches; never claim stability without repeatable multi-seed evidence.
+
+
+## Paired producer-dispersal experiment — 2026-12-07 02:03
+- Reworked `tests/producer-dispersal-experiment.test.js` as a test-only paired intervention.
+- Arms: baseline `producerDispersalScale=1` and predeclared alternative `=2`; seeds 1–100; common 2,400-tick horizon; all other constructor options identical.
+- The test now checks implicit-default versus explicit-scale-1 trajectory equality for seeds 1–10 over 600 ticks.
+- Per-seed metrics include producer births/deaths, grazer births, first grazer loss, first trophic-group loss, full extinction, final counts, producer occupied 10×10 cells, producer radial spread, and median/p90 nearest-producer distance at 120-tick checkpoints.
+- Report includes per-arm medians and paired median deltas; missing values are excluded from paired deltas rather than treated as zero.
+- Production code and defaults were not changed.
+- Commit: `d5806f35728b8bd17bcba8b2f147e983c6ab5888d34a6eebf5deaf8555b05e9e`.
+- Validation status: GitHub Actions result not yet observed in this execution; do not treat the experiment as validated until the new run completes and its report is inspected.
+
+## Updated resume point
+Wait for CI on commit `d5806f35728b8bd17bcba8b2f147e983c6ab5888d34a6eebf5deaf8555b05e9e`. Inspect the paired report and compare per-seed deltas. If the experiment fails for a test defect, fix the test without changing production rules. If results show an effect, require an independent confirmation before considering any production change. Preserve the 100-seed × 12,000-tick persistence assertion.
