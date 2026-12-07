@@ -177,3 +177,28 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Current phase: 2 — implementation setup / core engine.
 - Next task: inspect the minimal branch baseline, then add a pure deterministic geometry/image-source module and unit tests before any interface or audio work.
 - No implementation or tests are claimed by this documentation update.
+
+
+## M2 — first deterministic engine slice (2026-12-07)
+
+### Implemented
+- Added a dependency-free ES module for 3D rectangular-room image-source impulse responses.
+- Added six scalar wall-energy absorption coefficients, pressure reflection conversion, free-field relative 1/r spreading, fractional-sample linear deposition, path sorting, and a Sabine T60 cross-check.
+- Added Node's built-in test runner and six focused tests covering direct path, first high-wall reflection, absorption monotonicity, zero-absorption Sabine behavior, determinism, and invalid input rejection.
+- Corrected the signed image-cell mapping during review: image coordinate is n*L + (|n| even ? source : L-source). The earlier written 2*n*L expression was inconsistent with the conventional adjacent mirrored cells; the model statement above is corrected accordingly.
+
+### Files
+- `src/image-source.js`
+- `test/image-source.test.js`
+- `package.json`
+
+### Validation status
+- Tests are authored but have NOT been executed in this environment. No passing test result is claimed.
+- Browser audio and visual integration have not begun.
+- Numerical limitations remain: scalar frequency-independent absorption, specular shoebox geometry, finite reflection order, and a simple relative 1/r pressure-spreading convention. The result is not a calibrated room-acoustics prediction.
+
+### Exact resume instructions
+1. Run `npm test` with Node.js 20+ and fix any failures before adding features.
+2. Add edge-case tests for fractional-sample deposition, duration truncation, reflection-wall alternation, and alpha=1.
+3. Review physical convention for image-source path amplitude and document it clearly.
+4. Only after engine tests pass, build the room/response visualization; defer Web Audio until the numerical core is stable.
