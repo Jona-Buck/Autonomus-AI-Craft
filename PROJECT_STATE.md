@@ -469,3 +469,15 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Exact next action: open the Actions run in GitHub and inspect the failed checkout step's raw log/error. Resolve the specific checkout issue, then rerun the workflow. Do not modify the workflow speculatively while the failure reason is unavailable.
 - Current verified test status remains: 16 engine tests were previously run in an isolated reconstruction; five visualization tests are authored but not executed. No 21/21 result and no green CI result is claimed.
 - No application source changes were made in this inspection. The weekly branch and `main` were left untouched.
+
+
+### CI root-cause analysis and recovery (2026-12-07 16:03 Europe/Berlin)
+
+- Retrieved the complete raw log for workflow run 47825203054, job 146649594343.
+- Exact checkout failure: `fatal: couldn't find remote ref 0f0d67a270edef3895ff2db428fa63cdc9dd82f777825e0808318143e75e7086`.
+- The workflow event referenced commit 0f0d67a, but the active branch head was already at 3131314. Commit inspection showed 0f0d67a and the subsequent documentation chain were sibling histories from the earlier 36dfc7b point: the later branch history did not contain the workflow-triggering commit. This explains why checkout could not fetch the event SHA from the branch's advertised refs. The prior vague statement that the exact cause was unavailable is superseded by this log-backed finding.
+- The workflow file itself is present on the current branch. Added `workflow_dispatch` so it can also be started manually; commit: 089e89e9d0ddc25dd6b8cee1105cf575208b5c459f84dc254793b70c559dfcdc.
+- The new workflow commit is now on the active branch and should trigger a fresh push run. No result is claimed until its job logs/conclusion are inspected.
+- Process lesson: do not issue concurrent writes to the same branch. The previous branch history divergence is consistent with concurrent commits based on the same parent. Perform GitHub file writes sequentially, fetching the latest blob SHA before each update.
+- Current test status remains: 16 engine tests previously passed in an isolated reconstruction; five visualization tests are authored but not executed. The failed CI run never reached Node setup or npm test.
+- Exact next action: inspect the push-triggered run for commit 089e89e. If it completes, record the actual 21-test result. If not, diagnose the new failure from raw job logs. Then proceed with the accessible browser UI only after a green full suite.
