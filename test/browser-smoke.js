@@ -9,7 +9,7 @@ const root = resolve(process.cwd());
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    const requested = decodeURIComponent(new URL(req.url, "http://localhost").pathname);\n    const pathname = requested === "/" ? "/index.html" : requested;
     const file = resolve(root, "." + pathname);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
     const data = await readFile(file);
