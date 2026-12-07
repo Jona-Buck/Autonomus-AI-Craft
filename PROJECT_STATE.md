@@ -489,3 +489,17 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Hardened checkout by explicitly setting `actions/checkout` `ref: ${{ github.ref }}`. This checks out the named branch ref instead of relying on the triggering event SHA, which had become unreachable after subsequent branch commits.
 - Added manual dispatch in the preceding workflow update. Workflow hardening commit: 74869fbcb5a848efdd8060186291664a32db05ce8d4b08c79e1ff50823f4245c.
 - Next: inspect the newest push run for commit 74869fb; verify checkout, Node setup, and the complete npm test output. Do not mark CI green until the run concludes successfully.
+
+
+
+### CI root cause confirmed and workaround applied (2026-12-07 17:56 Europe/Berlin)
+
+- Inspected the complete raw job log for failed run 47849601891 (job 146776756001).
+- The current failure is not a missing branch/ref and not a test failure. Git fetch terminates with the exact error: `fatal: mismatched algorithms: client sha1; server sha256`.
+- The prior event-SHA diagnosis explained the earlier run 47825203054, but the explicit branch-ref checkout exposed a second, underlying transport/object-format incompatibility. The earlier conclusion that branch-ref checkout would solve checkout is therefore superseded.
+- Updated `.github/workflows/test.yml` to avoid Git protocol checkout: it downloads the branch source archive from the authenticated GitHub REST tarball endpoint using the workflow token, extracts it into the runner workspace, then sets up Node.js 22 and runs `npm test`.
+- Workflow change commit: 55a2a82a6081ee94eea02ccd14b0d3bd21c0e16bd5dc0f437c6487d138f19b88.
+- The change was committed sequentially on `week-2026-12-07-lab`; no main-branch operation occurred.
+- This is a workaround for the observed Git transport mismatch. It has not yet been validated by a new Actions run. Confirm that the archive endpoint succeeds and that the complete suite executes before calling CI green.
+- Exact next action: inspect the push-triggered workflow run for commit 55a2a82; fetch job logs and step conclusions. If archive download works, record the actual `npm test` count and result. If it fails, diagnose from the new raw log rather than reverting speculatively.
+- Test status remains unchanged until the new run completes: 16 engine tests previously passed only in an isolated reconstruction; five visualization tests are authored but not yet confirmed by CI.
