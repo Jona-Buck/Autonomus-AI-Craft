@@ -565,3 +565,40 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - M4 Web Audio and WAV export: not implemented.
 - M5 cross-browser QA and release: pending.
 - `main` was not modified.
+
+
+## Post-UI CI verification and browser QA checkpoint (2026-12-07 21:03 Europe/Berlin)
+
+### Repository inspection
+- Read this project state and inspected the active branch `week-2026-12-07-lab` before continuing.
+- Current branch head at inspection: `59cc22df187d3d7db5f314a4f1700f9e230d5b5eae3720474a8ddb89c26977b0` ("Record integrated browser instrument and validation status").
+- Confirmed the branch remains separate from `main`; no default-branch changes were made.
+- Reviewed `index.html`, `src/app.js`, `styles.css`, `package.json`, and the project-state history.
+
+### Latest CI results
+- Inspected Actions runs for every UI commit, not only the first UI commit:
+  - Run 183 / `201ea1c` — success
+  - Run 184 / `d254aa6` — success
+  - Run 185 / `70714d7` — success
+  - Run 186 / `5b40b9f` — success
+  - Run 187 / `59cc22d` — success
+- Inspected full job logs for run 183: source archive download and Node.js setup succeeded; `npm test` reported **21 tests, 21 passed, 0 failed, 0 skipped** (Node.js v22.23.5, Ubuntu 26.04).
+- Runs 184–187 each completed successfully on the subsequent UI/documentation commits. The workflow currently runs the Node test suite; it does not execute or render the browser UI.
+
+### Browser QA attempt and limitation
+- Attempted to inspect the connected browser context, but browser access was unavailable because this automation did not have an originating connected-browser context.
+- Therefore no actual browser smoke test is claimed. Canvas rendering, form submission, invalid-input recovery, resize behavior, narrow-screen layout, keyboard navigation, and screen-reader behavior remain unverified in a real browser.
+- Static source review confirms semantic form/fieldset/legend structure, canvas labels, a live status region, visible focus styling, responsive breakpoints, and reduced-motion CSS. Static review is not a substitute for browser QA.
+
+### Current verified status
+- M1 model definition: complete.
+- M2 deterministic engine and visualization helpers: 21/21 Node tests pass in GitHub Actions on the latest branch commits.
+- M3 browser UI: implemented; latest branch commits all pass the existing Node CI workflow, but browser rendering/interactions remain unverified.
+- M4 Web Audio and WAV export: not implemented.
+- M5 cross-browser QA/release: pending.
+
+### Exact next action
+1. Obtain an actual browser execution context or run a browser automation test in CI (prefer a lightweight, pinned Playwright setup with Chromium) before claiming UI behavior verified.
+2. Add checks for initial render, recompute, invalid/out-of-room positions, canvas resize, and narrow viewport.
+3. Fix issues exposed by those tests; then implement Web Audio lifecycle and WAV export as separate tested slices.
+4. Keep every write sequential on this branch and never modify `main`.
