@@ -631,3 +631,39 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add a reproducible browser test environment (prefer pinned Playwright + Chromium in CI) only with a lockfile and tested installation; verify initial render, recompute, invalid coordinate handling, canvas sizing, and mobile viewport.
 3. Fix any browser issues before starting Web Audio and WAV export.
 4. Keep GitHub writes sequential on this branch; never modify main or delete previous branches.
+
+
+## Automation checkpoint — post-correction CI verification (2026-12-07 23:04 Europe/Berlin)
+
+### Repository and branch
+- Re-read the authoritative state and inspected `package.json`, `index.html`, `src/app.js`, `.github/workflows/test.yml`, and `README.md` on `week-2026-12-07-lab`.
+- The active branch remains `week-2026-12-07-lab`. No write was made to `main`; no prior branch was deleted or rewritten.
+- The latest UI correction commit `dd7dfb7e1fa4bb3fa9a8c0246f595f783e1739c87d45ac20b44f4a76dea6ef87` has an associated completed successful push workflow run: ID `47917160649`, run number 189, job ID `146970074165`.
+
+### CI result — independently inspected
+- Retrieved the complete raw log for job `146970074165`.
+- Source archive download: success.
+- Node.js setup: success (Node v22.23.5; npm 10.9.9).
+- `npm test`: success.
+- Exact TAP summary: **21 tests, 21 passed, 0 failed, 0 skipped**, duration 145.360079 ms.
+- The log also contains a non-blocking hosted-runner warning that `actions/setup-node@v4` targets Node.js 20 and is being forced onto Node.js 24 by the runner. The project's test runtime is Node.js 22.23.5. Revisit action version compatibility when a stable compatible release is available; do not make an unverified version bump.
+- This run validates the pure Node test suite, not browser execution.
+
+### Source review findings
+- Confirmed the stale initial response label correction is present: the initial HTML now reports 16,000 samples at 16 kHz, consistent with the app's fixed 16 kHz computation.
+- Reviewed the current app wiring, model validation delegation, canvas drawing, resize observer, status feedback, and documented limitations.
+- No source defect was established strongly enough to justify a speculative code change in this pass.
+- No real browser was available to this automation. Actual canvas rendering, form submission, validation recovery, resizing, mobile layout, keyboard/screen-reader behavior remain unverified.
+
+### Current verified status
+- M1 model definition: complete.
+- M2 deterministic engine and visualization helpers: **21/21** confirmed in GitHub Actions run 189.
+- M3 browser UI: implemented and statically reviewed; browser execution remains pending.
+- M4 Web Audio and WAV export: not implemented.
+- M5 browser QA and release: pending.
+
+### Exact next action
+1. Add a reproducible browser-level test path (prefer pinned Playwright and Chromium with a committed lockfile) only after verifying the dependency and CI setup; test initial render, recompute, invalid coordinates, canvas resize, and a narrow viewport.
+2. Fix any issues revealed by actual browser execution.
+3. Only after browser behavior is stable, implement Web Audio lifecycle, dry/wet comparison, and local WAV export in separately tested increments.
+4. Keep GitHub writes sequential on this branch; never modify `main` or remove earlier branches.
