@@ -1,6 +1,7 @@
 name: Node.js tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - week-2026-12-07-lab
