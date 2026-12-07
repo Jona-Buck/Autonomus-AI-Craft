@@ -202,3 +202,28 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add edge-case tests for fractional-sample deposition, duration truncation, reflection-wall alternation, and alpha=1.
 3. Review physical convention for image-source path amplitude and document it clearly.
 4. Only after engine tests pass, build the room/response visualization; defer Web Audio until the numerical core is stable.
+
+
+## M2 follow-up — edge-case coverage and execution status (2026-12-07)
+
+### Repository inspection
+- Re-read this state file, `package.json`, `src/image-source.js`, and the existing six tests on `week-2026-12-07-lab`.
+- The package uses Node's built-in test runner (`npm test`) and declares Node.js >=20.
+- The six original tests are present. They have not been executed in this automation session.
+- The connector returned no push workflow runs for the previously reported test commit; therefore no CI pass is inferred.
+
+### Additional tests authored
+- Added `test/image-source-edge.test.js` covering fractional-sample interpolation and amplitude-sum preservation, a fully absorbing reflection wall, alternating high/low wall hits for a second-order image, and direct-only output at reflection order zero.
+- These tests are committed but have NOT been executed. Do not describe them as passing until a Node.js 20+ test run confirms that.
+
+### Review notes and limitations
+- The engine's returned amplitudes are relative to the direct-path distance, not absolute calibrated sound pressure. Keep this explicit in UI labels and documentation.
+- A response duration that clips the second interpolation tap at its final sample can lose part of that path's discrete amplitude. Consider either documenting this truncation or rejecting/renormalizing boundary arrivals with an explicit tested policy before release.
+- The current model is an early specular shoebox approximation with scalar absorption and finite order; it is not a full room-acoustics solver.
+- Do not begin audio/UI work until automated tests have actually run and numerical conventions are reviewed.
+
+### Exact next action
+1. Run `npm test` with Node.js 20+ in a real checkout of this branch.
+2. Fix any failing test or implementation defect; do not weaken expected physical invariants merely to obtain a green run.
+3. Decide and test the final-sample interpolation/truncation policy.
+4. Only then add further engine invariants and begin visualization.
