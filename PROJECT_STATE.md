@@ -247,3 +247,26 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add a duration-boundary test for the chosen policy.
 3. Run the full suite in the actual Node.js >=20 checkout/CI environment.
 4. Only after numerical conventions are stable, proceed to visualization.
+
+
+## M2 boundary policy and regression validation (2026-12-07)
+
+### Decision
+- The finite response buffer represents sample indices 0 through N-1, where N = ceil(durationSeconds * sampleRate).
+- A path is included only when its fractional sample position q is <= N-1, so every non-zero linear-interpolation tap fits in the buffer.
+- A fractional arrival after N-1 is omitted as a whole path. It is not partially deposited and is not renormalized. An arrival exactly at N-1 is retained in the final sample.
+- This policy makes the finite observation window explicit and avoids silently losing part of an included path's amplitude.
+
+### Implementation
+- Updated src/image-source.js to enforce the complete interpolation-support rule and document it at the calculation function.
+- Extended test/image-source-edge.test.js with one regression for a fractional arrival beyond the final sample and one for an arrival exactly on the final sample.
+
+### Validation
+- Reconstructed the branch's committed engine and both test files in an isolated local workspace and ran npm test with Node.js v22.16.0.
+- Result: 12 tests passed, 0 failed.
+- This is an isolated execution of the retrieved branch contents. It is not a GitHub Actions run and does not verify browser behavior.
+
+### Remaining limitations and next action
+- Relative 1/r pressure spreading and scalar frequency-independent absorption remain approximations; output is not calibrated SPL or a certified room prediction.
+- Browser visualization, Web Audio graph lifecycle, WAV export, and cross-browser QA are not implemented or verified.
+- Next: add an independent property test for path ordering/finite output and inspect computational bounds at maximum reflection order; then begin the visualization only if those checks remain stable.
