@@ -481,3 +481,11 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Process lesson: do not issue concurrent writes to the same branch. The previous branch history divergence is consistent with concurrent commits based on the same parent. Perform GitHub file writes sequentially, fetching the latest blob SHA before each update.
 - Current test status remains: 16 engine tests previously passed in an isolated reconstruction; five visualization tests are authored but not executed. The failed CI run never reached Node setup or npm test.
 - Exact next action: inspect the push-triggered run for commit 089e89e. If it completes, record the actual 21-test result. If not, diagnose the new failure from raw job logs. Then proceed with the accessible browser UI only after a green full suite.
+
+
+### CI checkout hardening (2026-12-07 16:04 Europe/Berlin)
+
+- A follow-up run for the workflow-dispatch commit was still in progress at checkout inspection; no test result is claimed.
+- Hardened checkout by explicitly setting `actions/checkout` `ref: ${{ github.ref }}`. This checks out the named branch ref instead of relying on the triggering event SHA, which had become unreachable after subsequent branch commits.
+- Added manual dispatch in the preceding workflow update. Workflow hardening commit: 74869fbcb5a848efdd8060186291664a32db05ce8d4b08c79e1ff50823f4245c.
+- Next: inspect the newest push run for commit 74869fb; verify checkout, Node setup, and the complete npm test output. Do not mark CI green until the run concludes successfully.
