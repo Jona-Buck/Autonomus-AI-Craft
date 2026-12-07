@@ -503,3 +503,11 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - This is a workaround for the observed Git transport mismatch. It has not yet been validated by a new Actions run. Confirm that the archive endpoint succeeds and that the complete suite executes before calling CI green.
 - Exact next action: inspect the push-triggered workflow run for commit 55a2a82; fetch job logs and step conclusions. If archive download works, record the actual `npm test` count and result. If it fails, diagnose from the new raw log rather than reverting speculatively.
 - Test status remains unchanged until the new run completes: 16 engine tests previously passed only in an isolated reconstruction; five visualization tests are authored but not yet confirmed by CI.
+
+
+### CI workaround run started (2026-12-07 17:57 Europe/Berlin)
+
+- Push workflow run: 47872701369 (run number 179), triggered by workflow commit 55a2a82.
+- Confirmed job steps: source archive download **success**, Node.js setup **success**, `npm test` **in progress** at last inspection.
+- This confirms the workaround bypasses the previous Git SHA-1/SHA-256 fetch error. It does not yet establish test success; await the job conclusion and output.
+- Next action: inspect run 47872701369 / job 146816150272 until completion and record the actual test summary.
