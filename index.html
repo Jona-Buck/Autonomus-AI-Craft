@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <meta name="description" content="Lokales, interaktives Labor zur vereinfachten Simulation früher Raumreflexionen.">
+  <title>ROOM / LAB — Acoustic Field Instrument</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Room Lab Startseite"><span class="brand-mark">R<span>/</span>L</span><span>FIELD INSTRUMENT <small>ACOUSTIC RESEARCH / 01</small></span></a>
+    <div class="top-meta"><span class="live-dot"></span> LOCAL SIMULATION <span class="meta-divider">/</span> NO CLOUD</div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><p class="eyebrow">INTERACTIVE ACOUSTICS · IMAGE-SOURCE MODEL</p><h1>Shape the room.<br><em>Read the sound.</em></h1><p class="lede">Ein experimentelles Instrument für frühe Schallreflexionen in einem rechteckigen Raum. Verändere die Geometrie und beobachte, wie sich Laufzeiten und Impulsantwort verändern.</p></div>
+      <div class="intro-index"><span>MODEL</span><strong>03D</strong><span>SPECULAR / FINITE ORDER</span></div>
+    </section>
+    <section class="workspace" aria-label="Raumeditor und Simulation">
+      <aside class="panel controls">
+        <div class="panel-heading"><span class="eyebrow">01 / PARAMETERS</span><span class="step">INPUT</span></div>
+        <form id="controls">
+          <fieldset><legend>ROOM GEOMETRY <span>METRES</span></legend>
+            <div class="triple">
+              <label>Width <input name="width" type="number" min="1" max="40" step=".1" value="8" required></label>
+              <label>Depth <input name="depth" type="number" min="1" max="40" step=".1" value="6" required></label>
+              <label>Height <input name="height" type="number" min="1" max="15" step=".1" value="3" required></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>POSITIONS <span>METRES · XYZ</span></legend>
+            <div class="position-block"><b><i class="source-key"></i> SOURCE</b><div class="triple">
+              <label>X <input name="sx" type="number" step=".1" value="2"></label><label>Y <input name="sy" type="number" step=".1" value="2"></label><label>Z <input name="sz" type="number" step=".1" value="1.4"></label>
+            </div></div>
+            <div class="position-block"><b><i class="receiver-key"></i> RECEIVER</b><div class="triple">
+              <label>X <input name="rx" type="number" step=".1" value="5.5"></label><label>Y <input name="ry" type="number" step=".1" value="4"></label><label>Z <input name="rz" type="number" step=".1" value="1.2"></label>
+            </div></div>
+          </fieldset>
+          <fieldset><legend>SURFACE ABSORPTION <span>ENERGY COEFFICIENT</span></legend>
+            <label class="range-label">All six surfaces <output id="abs-value">0.20</output></label>
+            <input name="absorption" id="absorption" type="range" min="0" max="1" step=".01" value=".2">
+            <div class="range-ends"><span>0 · REFLECTIVE</span><span>1 · ABSORBING</span></div>
+          </fieldset>
+          <fieldset><legend>CALCULATION <span>BOUNDED</span></legend>
+            <label class="stack-label">Maximum reflection order <output id="order-value">4</output></label>
+            <input name="order" id="order" type="range" min="0" max="8" step="1" value="4">
+            <label class="stack-label duration-label">Response window <output id="duration-value">1.00 s</output></label>
+            <input name="duration" id="duration" type="range" min=".1" max="2.5" step=".05" value="1">
+          </fieldset>
+          <button class="run-button" type="submit"><span>↗</span> RECOMPUTE FIELD</button>
+          <p class="form-note">All calculations run locally in this browser.</p>
+        </form>
+      </aside>
+      <div class="visual-column">
+        <section class="panel scene-panel">
+          <div class="panel-heading"><span class="eyebrow">02 / SPATIAL FIELD</span><span class="step">XY PLAN · TOP VIEW</span></div>
+          <div class="scene-wrap"><canvas id="room-canvas" aria-label="Draufsicht des Raums mit Schallquelle und Empfänger"></canvas><div class="scene-legend"><span><i class="source-key"></i> SOURCE</span><span><i class="receiver-key"></i> RECEIVER</span><span><i class="path-key"></i> DIRECT PATH</span></div></div>
+          <div class="scene-foot"><span>HEIGHT IS USED IN THE 3D MODEL</span><span id="room-size">8.0 × 6.0 × 3.0 M</span></div>
+        </section>
+        <section class="panel response-panel">
+          <div class="panel-heading"><span class="eyebrow">03 / IMPULSE RESPONSE</span><span class="step">RELATIVE AMPLITUDE</span></div>
+          <canvas id="wave-canvas" aria-label="Berechnete Impulsantwort als Wellenform"></canvas>
+          <div class="scene-foot"><span>TIME →</span><span id="response-meta">48,000 SAMPLES · 48 KHZ</span></div>
+        </section>
+        <section class="metrics" aria-live="polite">
+          <article class="metric"><span class="eyebrow">EARLY PATHS</span><strong id="path-count">—</strong><small>within response window</small></article>
+          <article class="metric"><span class="eyebrow">FIRST ARRIVAL</span><strong id="first-arrival">—</strong><small>direct sound · milliseconds</small></article>
+          <article class="metric"><span class="eyebrow">SABINE ESTIMATE</span><strong id="t60">—</strong><small>diffuse-field T60 · seconds</small></article>
+        </section>
+      </div>
+    </section>
+    <div id="status" class="status" role="status">Ready. Adjust parameters and recompute.</div>
+    <section class="method">
+      <span class="eyebrow">MODEL NOTES / IMPORTANT LIMITS</span>
+      <p>This instrument uses a finite-order 3D shoebox image-source model for specular early reflections. Absorption is frequency-independent and amplitudes are relative, not calibrated sound-pressure levels. Sabine T60 is a separate diffuse-field estimate—not the decay time of this finite impulse response. Diffraction, room modes and measured materials are not modelled.</p>
+    </section>
+  </main>
+  <footer><span>ROOM / LAB — EXPERIMENTAL ACOUSTIC INSTRUMENT</span><span>NO AUDIO IS RECORDED OR UPLOADED</span></footer>
+</body>
+</html>
