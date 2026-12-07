@@ -270,3 +270,34 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Relative 1/r pressure spreading and scalar frequency-independent absorption remain approximations; output is not calibrated SPL or a certified room prediction.
 - Browser visualization, Web Audio graph lifecycle, WAV export, and cross-browser QA are not implemented or verified.
 - Next: add an independent property test for path ordering/finite output and inspect computational bounds at maximum reflection order; then begin the visualization only if those checks remain stable.
+
+
+## M2 independent validation pass (2026-12-07 09:00 Europe/Berlin)
+
+### Repository inspection
+- Re-read PROJECT_STATE.md, package.json, src/image-source.js, test/image-source.test.js, and test/image-source-edge.test.js from week-2026-12-07-lab.
+- Confirmed the repository contains the 6 core tests and 6 edge tests. The earlier 12-test claim is consistent with the currently committed test files.
+- The workflow-run lookup for the previously cited documentation commit returned no push runs; no GitHub Actions result is inferred.
+
+### Re-execution
+- Reconstructed the exact retrieved engine and both committed test files in an isolated local workspace, including the repository package.json test command.
+- Runtime: Node.js v22.16.0.
+- Command: npm test.
+- Result: 12 tests passed, 0 failed.
+
+### Additional property/performance probes (not committed tests)
+- Reflection orders 4, 8, and 12 produced 129, 826, and 2,625 retained paths respectively for the documented fixtures.
+- Every response sample and every returned path numeric field was finite in these fixtures.
+- Returned paths were monotonically ordered by arrival time, with reflection order as the tie-breaker.
+- A 2,000-sample response completed in approximately 1.1 ms, 4.0 ms, and 5.8 ms respectively in this local runtime. These are indicative local measurements, not performance guarantees.
+- The configured order-12 bound enumerates 15,625 integer triples before the L1-order filter; this is a small bounded search. The response buffer remains the dominant memory cost at the 10-million-sample cap (approximately 40 MB for Float32Array, excluding path objects/runtime overhead).
+
+### Verification scope and limitations
+- All tests were run against retrieved committed source in an isolated reconstructed workspace, not a checked-out Git repository and not GitHub Actions.
+- Property/performance probes were ad hoc and are not yet persisted as automated tests.
+- Browser visualization, Web Audio lifecycle, WAV export, and browser compatibility remain unimplemented/unverified.
+
+### Exact next action
+1. Convert the finite-output, chronological-ordering, and maximum-order checks into repeatable automated tests.
+2. Review resource caps and memory behavior at the maximum response length; consider a lower practical UI default while retaining an explicit safe ceiling.
+3. Only after these engine invariants are committed and tested, begin the room/response visualization.
