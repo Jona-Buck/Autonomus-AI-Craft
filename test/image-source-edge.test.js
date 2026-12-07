@@ -48,3 +48,23 @@ test("zero reflection order contains only the direct path", () => {
   assert.equal(result.paths.length, 1);
   assert.deepEqual(result.paths[0].image, source);
 });
+
+test("fractional arrival beyond final sample is omitted without partial energy", () => {
+  const result = calculateImpulseResponse(room, source, receiver, DEFAULT_ABSORPTION, {
+    maxOrder: 0, speedOfSound: 10, sampleRate: 95, durationSeconds: 0.1
+  });
+  assert.equal(result.response.length, 10);
+  assert.equal(result.paths.length, 0);
+  assert.equal(result.response.reduce((sum, value) => sum + value, 0), 0);
+});
+
+test("arrival exactly on final sample is retained", () => {
+  const result = calculateImpulseResponse(room, source, receiver, DEFAULT_ABSORPTION, {
+    maxOrder: 0, speedOfSound: 10, sampleRate: 90, durationSeconds: 0.1
+  });
+  assert.equal(result.response.length, 9);
+  assert.equal(result.paths.length, 1);
+  assert.equal(result.paths[0].samplePosition, 9);
+  assert.equal(result.response[8], 0);
+  assert.equal(result.response[8], 0); // last valid index is 8; q=9 is outside this buffer
+});
