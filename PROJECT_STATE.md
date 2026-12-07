@@ -329,3 +329,36 @@ The image-source core uses no random numbers. Identical validated inputs and set
 1. Add a practical UI response-length budget and validate memory/performance without attempting the full 10-million-sample cap by default.
 2. Start the room geometry and response visualization only after this resource budget is documented.
 3. Keep Web Audio integration behind explicit user interaction and test its lifecycle separately.
+
+
+
+## M2 numerical edge-case correction — coincident source/receiver (2026-12-07 11:04 Europe/Berlin)
+
+### Repository inspection
+- Read this state file, the active branch, package.json, the simulation source, and all three existing test files before changing code.
+- Confirmed the branch is `week-2026-12-07-lab`; no main-branch changes were made.
+
+### Finding and correction
+- The relative spreading amplitude previously used `directDistance / max(pathDistance, minDistance)`.
+- If source and receiver occupy the same point (currently permitted by input validation), `directDistance` is zero and every path receives zero amplitude. This silently collapses a degenerate but accepted input to silence.
+- Changed the reference numerator to `max(directDistance, minDistance)`. The direct path therefore remains unity under the documented minimum-distance regularization, while ordinary non-coincident cases are unchanged.
+
+### Regression coverage
+- Added `test/image-source-degenerate.test.js` asserting a coincident source/receiver produces one finite direct path with amplitude 1.
+- Commits:
+  - Source correction: `705b5ede8206a78df13089361ff7011d955dd809dc2e152e753d08fe79a05486`
+  - Regression test: `2278cfb588a37e85d878414e980aa7c4db0f56ed52118e4da3cf12e3f6043fbd`
+
+### Validation status
+- Ran a focused Node.js 22.16.0 check of the revised regularization expression; it returned a finite unity amplitude for the coincident case.
+- The complete repository test suite has NOT been executed after these changes. Do not claim the new test or full suite passes yet.
+- No GitHub Actions result is claimed.
+
+### Next action
+1. Run `npm test` in a checkout of this branch using Node.js >=20.
+2. Review whether accepting coincident source/receiver is desirable for the user-facing workflow; if not, retain the robust core behavior but disallow it in the UI with a clear message.
+3. Continue the practical response-buffer budget and visualization only after the full suite passes.
+
+### Remaining limitations
+- The model still uses scalar frequency-independent absorption and relative 1/r spreading, not calibrated SPL.
+- Browser visualization, Web Audio lifecycle, WAV export, and cross-browser QA remain unimplemented/unverified.
