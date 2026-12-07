@@ -1,0 +1,25 @@
+name: Node.js tests
+
+on:
+  push:
+    branches:
+      - week-2026-12-07-lab
+  pull_request:
+    branches:
+      - week-2026-12-07-lab
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run test suite
+        run: npm test
