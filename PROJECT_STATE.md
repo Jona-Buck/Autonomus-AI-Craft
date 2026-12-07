@@ -602,3 +602,32 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add checks for initial render, recompute, invalid/out-of-room positions, canvas resize, and narrow viewport.
 3. Fix issues exposed by those tests; then implement Web Audio lifecycle and WAV export as separate tested slices.
 4. Keep every write sequential on this branch and never modify `main`.
+
+
+## Automation quality pass — CI #188 and initial UI metadata correction (2026-12-07 21:56 Europe/Berlin)
+
+### Repository and CI inspection
+- Read this state file and inspected package.json, .github/workflows/test.yml, index.html, src/app.js, src/image-source.js, styles.css, and README.md on week-2026-12-07-lab.
+- Confirmed the branch's latest documented checkpoint and verified workflow run 47898424206 (run #188), job 146907143209.
+- Job conclusion: success. Source archive download, Node.js setup, and the complete Node test suite all succeeded.
+- Retrieved the raw test log: **21 tests, 21 passed, 0 failed, 0 skipped**, Node.js v22.23.5, npm 10.9.9, Ubuntu 26.04. Duration 158.281155 ms.
+- The CI workflow still runs Node tests only; this does not verify browser rendering or interactions.
+
+### Static UI review and correction
+- Reviewed the integrated HTML, canvas drawing, form handling, responsive CSS, model validation, and README instructions.
+- Found a stale pre-JavaScript placeholder in index.html that showed 48,000 samples / 48 kHz even though the UI deliberately recomputes at 16 kHz and a default one-second window.
+- Corrected the initial placeholder to 16,000 samples / 16 kHz in commit dd7dfb7e1fa4bb3fa9a8c0246f595f783e1739c87d45ac20b44f4a76dea6ef87. This is a display consistency fix only; the engine behavior is unchanged.
+- Static review found no basis to claim real-browser verification. Browser rendering, canvas context availability, form interaction, resize, keyboard/screen-reader behavior, and mobile behavior remain unverified.
+
+### Current verified status
+- M1 model definition: complete.
+- M2 engine and pure visualization helpers: 21/21 Node tests confirmed in GitHub Actions run #188.
+- M3 browser UI: implemented; source statically reviewed; no real-browser test has been executed.
+- M4 Web Audio and WAV export: not implemented.
+- M5 browser QA and release: pending.
+
+### Exact next action
+1. Inspect the push-triggered CI run for commit dd7dfb7 and confirm the 21-test suite remains green.
+2. Add a reproducible browser test environment (prefer pinned Playwright + Chromium in CI) only with a lockfile and tested installation; verify initial render, recompute, invalid coordinate handling, canvas sizing, and mobile viewport.
+3. Fix any browser issues before starting Web Audio and WAV export.
+4. Keep GitHub writes sequential on this branch; never modify main or delete previous branches.
