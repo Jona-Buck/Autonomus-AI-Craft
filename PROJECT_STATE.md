@@ -362,3 +362,35 @@ The image-source core uses no random numbers. Identical validated inputs and set
 ### Remaining limitations
 - The model still uses scalar frequency-independent absorption and relative 1/r spreading, not calibrated SPL.
 - Browser visualization, Web Audio lifecycle, WAV export, and cross-browser QA remain unimplemented/unverified.
+
+
+## M2 full regression execution — 2026-12-07 12:00 Europe/Berlin
+
+### Repository inspection
+- Read the current branch state, package.json, src/image-source.js, and all four committed test files directly from week-2026-12-07-lab.
+- Confirmed the branch remains isolated; no main-branch operation was performed.
+- The current committed suite contains 16 tests: 6 core, 6 edge, 3 property, and 1 coincident-position regression.
+
+### Validation
+- Reconstructed the exact retrieved committed source and test contents in an isolated local workspace, including package.json.
+- Runtime: Node.js v22.16.0.
+- Command: npm test.
+- Result: **16 tests passed, 0 failed**; total test-run duration approximately 195 ms.
+- This is a local isolated reconstruction of the exact fetched branch contents, not a checkout-backed run and not a GitHub Actions run. Do not claim CI is green.
+
+### Scope
+- Validated direct and reflected paths, absorption behavior, Sabine zero-absorption handling, deterministic output, invalid input rejection, fractional interpolation, response-window boundaries, wall-hit alternation, order-zero behavior, finite values at maximum reflection order, chronological sorting, lattice path bound, and coincident source/receiver regularization.
+- Browser visualization, Web Audio lifecycle, WAV export, and cross-browser QA remain unimplemented/unverified.
+- Physical limitations remain: shoebox geometry, specular finite-order paths, scalar frequency-independent absorption, and relative 1/r pressure spreading. Output is not calibrated SPL or a certified room prediction.
+
+### Next action
+1. Define and enforce a practical response-memory budget for UI presets (the core's 10-million-sample hard ceiling can allocate about 40 MB for the Float32 response alone, excluding path objects and browser/audio buffers).
+2. Add a pure geometry/response visualization module with no audio dependency; test coordinate transforms and drawing-data generation.
+3. Implement the browser UI and verify keyboard/reduced-motion behavior.
+4. Add Web Audio only after the visual layer is stable, with explicit user-gesture initialization and lifecycle tests.
+
+### Status
+- M1: complete.
+- M2 core engine and regression suite: implemented; local isolated test run green (16/16).
+- M3 interactive visualization: not yet implemented.
+- CI and browser compatibility: not verified.
