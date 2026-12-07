@@ -111,3 +111,69 @@ Finish method comparison and freeze the smallest technically credible first rele
 3. Finish M1 by recording the selected physical model, formulas, units, deterministic seed strategy, and acceptance tests.
 4. Only then create implementation files.
 5. Commit coherent work on this branch only. Preserve all earlier weekly branches and never touch `main`.
+
+
+## M1 — model and first-release scope frozen (2026-12-07)
+
+### Selected method
+Use a deterministic 3D shoebox image-source model for the first release. Each specular reflection is represented by a mirrored source. For a source position S=(sx,sy,sz), receiver R=(rx,ry,rz), room dimensions L=(Lx,Ly,Lz), and integer image indices (nx,ny,nz), image coordinates are generated independently per axis as:
+
+x_image = 2*nx*Lx + (nx even ? sx : Lx-sx)
+(and equivalently for y and z).
+
+Enumerate bounded integer image indices and retain paths up to a user-selected maximum reflection order, where order is |nx|+|ny|+|nz|. This conventional shoebox construction is deterministic and is appropriate for clear early-reflection timing. It is not a full wave solver.
+
+### Path and impulse-response equations
+For each image i:
+- distance r_i = EuclideanDistance(image_i, receiver), metres.
+- arrival time t_i = r_i / c, seconds.
+- sample position q_i = t_i * sampleRate.
+- pressure reflection magnitude per wall hit is sqrt(1-alpha_wall), with scalar energy absorption alpha_wall in [0,1].
+- path pressure amplitude is the product of the relevant wall pressure-reflection magnitudes divided by max(r_i, r_min), with a documented free-field spreading convention. The direct path has no wall factors.
+- Add each path into a mono floating-point impulse response using linear interpolation between floor(q_i) and ceil(q_i), preserving fractional-sample timing and deterministic summation.
+
+Constants and units:
+- room dimensions and coordinates: metres; require 0 < source/receiver coordinate < corresponding room dimension.
+- speed of sound: c = 331.3 + 0.606*T in m/s, T in °C; constrain the supported UI range and label this as a near-room-temperature approximation.
+- sample rate: samples/second; impulse response duration: seconds.
+- scalar wall absorption alpha is an energy fraction, not a pressure coefficient. Frequency-dependent absorption is deferred.
+
+### Statistical cross-check
+Display Sabine's diffuse-field estimate T60 = 0.161 * V / A seconds (SI units), where V=Lx*Ly*Lz m³ and A=sum(alpha_j*S_j) m² over the six room surfaces. If A is zero, T60 is undefined/infinite and must be displayed as such, never silently clamped. Sabine is a statistical estimate, not the decay time of the finite early-reflection response; label it accordingly.
+
+### First-release scope (frozen)
+Included:
+1. Rectangular 3D room with six scalar absorption controls (paired opposite walls may share controls in the initial UI).
+2. Source and receiver positions with validation.
+3. Deterministic image-source early-reflection impulse response with configurable reflection order and duration/sample rate caps.
+4. Visualization of room geometry, image/arrival timeline, and response waveform.
+5. Local synthetic test tone/noise source, Web Audio playback through a locally generated impulse response, explicit user-gesture audio start, A/B dry/wet.
+6. Local WAV export; no upload, account, backend, paid API, or third-party IR assets.
+7. Sabine T60 as a clearly separated diffuse-field estimate.
+
+Deferred: arbitrary polygons, diffraction, frequency-dependent materials, low-frequency modal/wave simulation, full stochastic ray tracing, measured-IR import, network sharing, and claims of calibrated room prediction. Do not silently imply these are supported.
+
+### Determinism
+The image-source core uses no random numbers. Identical validated inputs and settings must produce byte-for-byte identical Float32 response buffers. If a synthetic diffuse tail is considered later, it must use an explicit seeded PRNG and be tested separately; it is not part of M1.
+
+### M1 acceptance criteria
+- Direct path arrives at distance/c and has no reflection attenuation.
+- A single axis-aligned first-order image has the analytically expected distance, arrival time, and wall factor.
+- Increasing absorption never increases any path's magnitude for otherwise identical geometry.
+- Zero absorption area yields infinite/undefined Sabine T60.
+- Fractional sample arrivals are linearly distributed across adjacent samples and preserve amplitude sum.
+- Degenerate dimensions, out-of-room positions, non-finite values, invalid absorption, excessive order, and excessive response duration are rejected with actionable errors.
+- Fixed inputs yield identical response samples.
+- Geometry and response calculations are independent of DOM and Web Audio.
+
+### Method comparison decision
+- Image-source method: selected for deterministic early specular reflections in a rectangular room; produces explicit arrival times and a complete early-response buffer.
+- Stochastic ray tracing: deferred because it estimates energy transport statistically, introduces sampling variance and is less suitable as the first deterministic impulse-response core.
+- Sabine: retained only as a cheap diffuse-field RT60 cross-check; it does not produce an impulse response.
+- Hybrid late-field modelling: deferred until the early response, audio lifecycle, and tests are stable.
+
+### M1 completion and next action
+- M1 research/model definition: complete.
+- Current phase: 2 — implementation setup / core engine.
+- Next task: inspect the minimal branch baseline, then add a pure deterministic geometry/image-source module and unit tests before any interface or audio work.
+- No implementation or tests are claimed by this documentation update.
