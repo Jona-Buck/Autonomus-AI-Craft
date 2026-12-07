@@ -76,6 +76,10 @@ export function calculateImpulseResponse(room, source, receiver, absorption, inp
   const response = new Float32Array(sampleCount);
   const paths = [];
   const directDistance = Math.hypot(sx - rx, sy - ry, sz - rz);
+  // Normalize relative spreading against the same finite reference distance.
+  // This keeps the response finite and the direct-path amplitude at unity even
+  // when source and receiver coincide in a deliberately degenerate test case.
+  const referenceDistance = Math.max(directDistance, options.minDistance);
 
   for (let nx = -options.maxOrder; nx <= options.maxOrder; nx++) {
     for (let ny = -options.maxOrder; ny <= options.maxOrder; ny++) {
@@ -99,7 +103,7 @@ export function calculateImpulseResponse(room, source, receiver, absorption, inp
           axisWallFactor(nx, absorption.xMin, absorption.xMax) *
           axisWallFactor(ny, absorption.yMin, absorption.yMax) *
           axisWallFactor(nz, absorption.zMin, absorption.zMax);
-        const amplitude = wallFactor * directDistance / Math.max(distance, options.minDistance);
+        const amplitude = wallFactor * referenceDistance / Math.max(distance, options.minDistance);
         const path = { image, order, distance, arrivalSeconds, samplePosition, amplitude };
         paths.push(path);
 
