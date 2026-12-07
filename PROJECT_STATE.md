@@ -70,3 +70,16 @@ Continue on `week-2026-12-01-tidal-garden`. Inspect test files and current branc
 
 ## Updated resume point
 Wait for CI on commit `d5806f35728b8bd17bcba8b2f147e983c6ab5888d34a6eebf5deaf8555b05e9e`. Inspect the paired report and compare per-seed deltas. If the experiment fails for a test defect, fix the test without changing production rules. If results show an effect, require an independent confirmation before considering any production change. Preserve the 100-seed × 12,000-tick persistence assertion.
+
+
+## Paired producer-dispersal CI result — 2026-12-07 02:58 Europe/Berlin
+- Workflow run 47726576106 for commit d5806f35728b8bd17bcba8b2f147e983c6ab5888d34a6eebf5deaf8555b05e9e completed with failure: 40/41 tests passed; the sole failure remains the pre-existing 100-seed × 12,000-tick persistence assertion.
+- The new paired producer-dispersal experiment executed and emitted PRODUCER_DISPERSAL_PAIRED_REPORT for seeds 1–100, scales 1 vs 2, horizon 2,400 ticks.
+- Aggregate medians were identical between arms: producer births 1, producer deaths 43, grazer births 0, first grazer loss tick 146; all 100 seeds fully extinct and zero horizon survivors in both arms.
+- At tick 120 both arms also had identical reported medians: 23 producers, 20 occupied producer cells, mean radial spread 0.335326, grazer nearest-producer median distance 0.114726, p90 0.158797.
+- Every reported paired median delta was 0; no seed had later grazer loss in the alternative arm. This is no evidence of benefit for dispersal scale 2 under this test/horizon. It does not prove exact trajectory identity for all seeds; the report only summarizes selected paired metrics.
+- The new test itself completed; full workflow remains red solely because of the strict persistence test. Production code/defaults unchanged.
+- Important measurement limitation: the test stops each pond when all organisms are gone, so its timeline contains fewer than 20 checkpoints for many seeds (174 total per arm). The 2,400-tick horizon is an upper bound, not 2,400 observed ticks for extinct ponds.
+
+## Resume decision
+Do not adopt producerDispersalScale=2. Treat the result as a negative/neutral experiment. Preserve this branch and all findings. Next work should inspect the test's paired per-seed distribution and then design a different isolated hypothesis only if the underlying production mechanism supports it. Keep the 12,000-tick persistence assertion unchanged.
