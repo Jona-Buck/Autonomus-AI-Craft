@@ -511,3 +511,16 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Confirmed job steps: source archive download **success**, Node.js setup **success**, `npm test` **in progress** at last inspection.
 - This confirms the workaround bypasses the previous Git SHA-1/SHA-256 fetch error. It does not yet establish test success; await the job conclusion and output.
 - Next action: inspect run 47872701369 / job 146816150272 until completion and record the actual test summary.
+
+
+### CI full regression suite — verified success (2026-12-07 18:58 Europe/Berlin)
+
+- Inspected completed GitHub Actions run 47872701369 (run number 179), job 146816150272.
+- Job conclusion: **success**. All four substantive steps completed: source archive download, Node.js setup, and `npm test` (plus job setup).
+- Runtime: Node.js v22.23.5, npm 10.9.9 on Ubuntu 26.04.
+- Exact test summary from raw job log: **21 tests, 21 passed, 0 failed, 0 skipped**, test duration 157.788621 ms.
+- This is the first verified full-suite GitHub Actions result for this weekly branch. The archive-download workaround successfully bypassed the runner's Git SHA-1/SHA-256 fetch incompatibility.
+- Non-blocking runner warning: an action targeting Node.js 20 is being forced onto Node.js 24 by the hosted runner. The project test runtime itself is Node.js 22.23.5; monitor action compatibility and update pinned action versions when appropriate.
+- Scope remains limited to automated Node tests. Browser UI, actual rendering, Web Audio lifecycle, WAV export, physical calibration, and cross-browser behavior are not verified or complete.
+- Next task: implement an accessible browser UI consuming the tested geometry and waveform projection modules; add browser-level checks and retain explicit model limitations.
+- No changes to `main`; existing weekly branches remain preserved.
