@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+
+const root = resolve(process.cwd());
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    const file = resolve(root, "." + pathname);
+    if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
+    const data = await readFile(file);
+    res.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" });
+    res.end(data);
+  } catch {
+    res.writeHead(404); res.end("Not found");
+  }
+});
+await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
+
+const profile = "/tmp/room-lab-chrome-profile";
+const chrome = spawn(process.env.CHROME_PATH || "google-chrome", [
+  "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+  "--remote-debugging-port=9222", "--user-data-dir=" + profile,
+  "--window-size=1280,1000", "http://127.0.0.1:4173/"
+], { stdio: "ignore" });
+
+let socket;
+try {
+  let target;
+  for (let attempt = 0; attempt < 80; attempt++) {
+    try {
+      const targets = await (await fetch("http://127.0.0.1:9222/json")).json();
+      target = targets.find(item => item.type === "page");
+      if (target) break;
+    } catch {}
+    await delay(250);
+  }
+  assert.ok(target?.webSocketDebuggerUrl, "Chrome DevTools page target did not start");
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolveOpen, reject) => {
+    socket.addEventListener("open", resolveOpen, { once: true });
+    socket.addEventListener("error", reject, { once: true });
+  });
+  let nextId = 0;
+  const pending = new Map();
+  socket.addEventListener("message", event => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+    }
+  });
+  const command = (method, params = {}) => new Promise((resolveCommand, reject) => {
+    const id = ++nextId;
+    pending.set(id, { resolve: resolveCommand, reject: reject });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async expression => {
+    const result = await command("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+    return result.result.value;
+  };
+
+  await command("Page.enable");
+  await command("Runtime.enable");
+  await delay(500);
+  const initial = await evaluate(`({
+    title: document.title,
+    pathCount: document.querySelector("#path-count")?.textContent,
+    roomCanvas: (() => { const c=document.querySelector("#room-canvas"); return {width:c?.getBoundingClientRect().width,height:c?.getBoundingClientRect().height,context:!!c?.getContext("2d")}; })(),
+    waveCanvas: (() => { const c=document.querySelector("#wave-canvas"); return {width:c?.getBoundingClientRect().width,height:c?.getBoundingClientRect().height,context:!!c?.getContext("2d")}; })()
+  })`);
+  assert.match(initial.title, /ROOM \/ LAB/);
+  assert.notEqual(initial.pathCount, "—", "Initial simulation did not render metrics");
+  for (const canvas of [initial.roomCanvas, initial.waveCanvas]) {
+    assert.ok(canvas.width > 0 && canvas.height > 0 && canvas.context, "Canvas must have a visible size and 2D context");
+  }
+
+  await evaluate(`(() => {
+    const input=document.querySelector('[name="width"]');
+    input.value="10"; input.dispatchEvent(new Event("input",{bubbles:true}));
+    document.querySelector("#controls").requestSubmit();
+  })()`);
+  const recomputed = await evaluate('({size:document.querySelector("#room-size").textContent,status:document.querySelector("#status").dataset.state})');
+  assert.match(recomputed.size, /^10\.0/);
+  assert.equal(recomputed.status, "success");
+
+  await evaluate(`(() => {
+    const input=document.querySelector('[name="sx"]');
+    input.value="99";
+    document.querySelector("#controls").requestSubmit();
+  })()`);
+  const invalid = await evaluate('({state:document.querySelector("#status").dataset.state,message:document.querySelector("#status").textContent})');
+  assert.equal(invalid.state, "error", "Out-of-room source position must produce a visible validation error");
+  assert.match(invalid.message, /inside the room/i);
+
+  await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await delay(250);
+  const mobile = await evaluate(`({
+    viewport: document.documentElement.clientWidth,
+    room: document.querySelector("#room-canvas").getBoundingClientRect().width,
+    wave: document.querySelector("#wave-canvas").getBoundingClientRect().width
+  })`);
+  assert.ok(mobile.viewport <= 390 && mobile.room > 0 && mobile.wave > 0, "Canvases must remain laid out at a narrow viewport");
+  console.log("Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, and 390px viewport.");
+} finally {
+  try { socket?.close(); } catch {}
+  chrome.kill("SIGTERM");
+  server.close();
+}
