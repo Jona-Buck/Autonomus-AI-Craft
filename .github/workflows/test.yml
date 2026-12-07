@@ -32,5 +32,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run test suite
+      - name: Run unit tests
         run: npm test
+      - name: Set up Chromium
+        uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Run browser smoke tests
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node test/browser-smoke.js
