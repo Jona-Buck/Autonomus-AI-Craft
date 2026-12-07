@@ -458,3 +458,14 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - The push-triggered workflow was discovered after the initial lookup: run ID `47825203054`, workflow **Node.js tests**, job `test`.
 - At the latest job inspection, checkout was still in progress; Node setup and `npm test` were pending. No test result or conclusion is available yet.
 - Next trigger should inspect run `47825203054` and record its final job conclusion and test output before proceeding with the browser UI.
+
+
+### CI result inspection (2026-12-07 14:59 Europe/Berlin)
+
+- Inspected workflow run 47825203054 (Node.js tests) after the previous session.
+- The run is completed with conclusion **failure**. Job `test` failed at step 2, **Check out repository**. Node.js setup and `npm test` were skipped; therefore this run provides no test result for the 21-test suite.
+- The Actions job response did not expose a log URL or checkout error text. The exact underlying cause cannot be established from the available run metadata; do not guess that it is a test failure or claim a permission issue without the checkout log.
+- Inspected the committed workflow and package manifest. Workflow targets pushes and pull requests for `week-2026-12-07-lab`, uses `actions/checkout@v4`, `actions/setup-node@v4`, Node.js 22, and runs `npm test`. Package script is `node --test`; engine requirement is Node >=20.
+- Exact next action: open the Actions run in GitHub and inspect the failed checkout step's raw log/error. Resolve the specific checkout issue, then rerun the workflow. Do not modify the workflow speculatively while the failure reason is unavailable.
+- Current verified test status remains: 16 engine tests were previously run in an isolated reconstruction; five visualization tests are authored but not executed. No 21/21 result and no green CI result is claimed.
+- No application source changes were made in this inspection. The weekly branch and `main` were left untouched.
