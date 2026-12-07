@@ -45,7 +45,7 @@ function validateRoom(room, source, receiver, absorption, options) {
 }
 
 function axisImage(source, length, n) {
-  return 2 * n * length + (Math.abs(n) % 2 === 0 ? source : length - source);
+  return n * length + (Math.abs(n) % 2 === 0 ? source : length - source);
 }
 
 function axisWallFactor(n, lowAlpha, highAlpha) {
