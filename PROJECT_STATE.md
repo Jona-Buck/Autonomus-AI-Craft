@@ -524,3 +524,44 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Scope remains limited to automated Node tests. Browser UI, actual rendering, Web Audio lifecycle, WAV export, physical calibration, and cross-browser behavior are not verified or complete.
 - Next task: implement an accessible browser UI consuming the tested geometry and waveform projection modules; add browser-level checks and retain explicit model limitations.
 - No changes to `main`; existing weekly branches remain preserved.
+
+
+## M3 browser instrument — first integrated UI slice (2026-12-07 20:04 Europe/Berlin)
+
+### Repository and continuity check
+- Read this project state and inspected the active weekly branch before implementation.
+- Confirmed active branch: `week-2026-12-07-lab`; previous weekly branches remain preserved.
+- Inspected the engine, visualization API, package manifest, and CI workflow.
+- Confirmed GitHub Actions run 47872701369 / job 146816150272 completed successfully: **21 tests passed, 0 failed, 0 skipped**, Node.js v22.23.5 on Ubuntu 26.04.
+
+### Implemented in this session
+- Added `index.html`: German-language, accessible semantic shell for a local browser instrument.
+- Added `src/app.js`: wires the validated image-source engine and pure projection helpers to editable room/source/receiver parameters, absorption/order/duration controls, XY plan canvas, waveform canvas, early-path count, direct arrival, and Sabine estimate.
+- Added `styles.css`: responsive dark technical interface, mobile layout, visible keyboard focus, and reduced-motion handling.
+- Added `README.md`: local serving instructions, controls, model assumptions, privacy and limitations.
+- UI uses a bounded 16 kHz sample rate and a 2.5-second maximum response window. It does not request microphone access or send data anywhere.
+- Commits, created sequentially on this branch:
+  - `201ea1c0252252c5bc4de4aefac379a5517ea450e09f3630a7f6c8d8e13247bc` — HTML shell
+  - `d254aa67f150c978917504e5cb700d133e7686b76a0ae53d600be6b5da51393f` — browser integration
+  - `70714d7e95b20437eadd1f5042bac6cbae688b612c58fd73eedef575278573ea` — responsive styling
+  - `5b40b9fcea9bc272a61e5624c5f854a210227195521c0c56813a13ead8ab1830` — documentation
+
+### Validation status
+- The 21-test Node suite is confirmed green on the pre-UI engine/visualization commit (run 47872701369).
+- New UI files have not yet been exercised in a browser in this session. A push-triggered CI run for the latest UI commits must be inspected; no browser rendering or interaction success is claimed.
+- Potential follow-up: browser-level smoke tests, validation feedback for out-of-room positions, and responsive canvas sizing review.
+- Audio playback and WAV export remain unimplemented.
+
+### Exact next action
+1. Inspect the latest push workflow run after the UI commits and confirm the unchanged Node suite still passes.
+2. Run an actual browser smoke test if a browser execution environment is available; verify initial render, parameter submission, invalid input handling, resize, and narrow-screen layout.
+3. Fix any issues revealed by those checks before adding audio.
+4. Keep Web Audio deferred until UI interaction and error handling are stable.
+
+### Current status
+- M1 model definition: complete.
+- M2 deterministic engine: implemented; 21/21 confirmed in GitHub Actions.
+- M3 browser UI: first integrated slice implemented; browser validation pending.
+- M4 Web Audio and WAV export: not implemented.
+- M5 cross-browser QA and release: pending.
+- `main` was not modified.
