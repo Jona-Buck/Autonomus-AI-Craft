@@ -83,3 +83,11 @@ Wait for CI on commit `d5806f35728b8bd17bcba8b2f147e983c6ab5888d34a6eebf5deaf855
 
 ## Resume decision
 Do not adopt producerDispersalScale=2. Treat the result as a negative/neutral experiment. Preserve this branch and all findings. Next work should inspect the test's paired per-seed distribution and then design a different isolated hypothesis only if the underlying production mechanism supports it. Keep the 12,000-tick persistence assertion unchanged.
+
+
+## Weekly closeout — 2026-12-07
+- Week 2026-12-01 through 2026-12-07 is concluded as an unfinished research project; no ecological stability was achieved.
+- The branch is intentionally preserved for future reference. No production parameter was adopted from the dispersal experiment.
+- Paired dispersal experiment (scale 1 vs 2, 100 seeds, up to 2,400 ticks) completed. Aggregate medians and paired median deltas were all zero; all seeds fully extinct in both arms. No evidence that doubled dispersal improves trophic retention.
+- Latest observed CI run 47726576106: 40/41 tests passed; the pre-existing 100-seed × 12,000-tick persistence test failed. The new paired experiment emitted its report successfully.
+- Remaining research is documented above. This branch is now a preserved historical project and must not be overwritten by the next weekly project.
