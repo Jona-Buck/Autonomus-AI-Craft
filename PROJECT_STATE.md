@@ -422,3 +422,33 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add a minimal accessible browser view (SVG or Canvas) consuming these pure projection functions, with responsive sizing and reduced-motion-safe behavior.
 3. Keep Web Audio deferred until the visual layer is stable and its browser lifecycle can be tested.
 4. Keep all labels explicit that amplitudes are relative, not calibrated SPL.
+
+
+## M3 validation and CI setup (2026-12-07 13:56 Europe/Berlin)
+
+### Repository inspection
+- Read the authoritative project state, package.json, simulation engine, all four engine test files, visualization module, and visualization tests from `week-2026-12-07-lab`.
+- Confirmed the branch contains the renderer-independent visualization foundation and five authored visualization tests.
+- The visualization tests had not been executed according to the prior state. No browser UI or audio layer exists yet.
+
+### CI added
+- Added `.github/workflows/test.yml` to run `npm test` on pushes and pull requests targeting `week-2026-12-07-lab` using Node.js 22.
+- Workflow commit: `0f0d67a270edef3895ff2db428fa63cdc9dd82f777825e0808318143e75e7086`.
+- Immediate workflow-run lookup for this push returned no runs. Therefore CI execution is not yet confirmed; do not claim a green Actions run.
+
+### Review findings
+- Reviewed the five visualization tests against the current implementation. Their assertions are consistent with the implemented projection and waveform APIs by inspection, but this is not a substitute for execution.
+- Waveform generation is peak-preserving by absolute magnitude per bucket; it intentionally does not reconstruct every oscillation when downsampling. Dense waveform detail may require a min/max envelope in a later refinement.
+- Room visualization is an XY plan projection; z is validated but not drawn.
+
+### Current status
+- M1: complete.
+- M2 engine: 16 tests previously passed in an isolated reconstruction; no CI result is inferred.
+- M3 pure visualization data layer: implemented; five tests authored, execution pending.
+- Browser interface, accessibility/browser checks, Web Audio, and WAV export: not implemented or verified.
+
+### Exact next action
+1. Check whether the new push-triggered Actions workflow has started and inspect its job result/logs.
+2. If no workflow run appears, diagnose repository Actions permissions/settings or workflow discovery; do not fabricate a local test result.
+3. Once the full 21-test suite passes, implement a small accessible browser UI consuming `projectRoom` and `buildWaveform`; keep the pure engine independent of DOM/audio.
+4. Add manual browser QA notes only after an actual browser run.
