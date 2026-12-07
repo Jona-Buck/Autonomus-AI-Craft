@@ -63,6 +63,8 @@ function axisWallFactor(n, lowAlpha, highAlpha) {
  * Deterministic 3-D shoebox image-source response.
  * Absorption values are energy fractions; returned path amplitudes are pressure amplitudes.
  * The 1/r spreading convention is relative to the direct-path distance.
+ * Only arrivals whose complete linear-interpolation support fits in the response
+ * buffer are included; late arrivals are omitted rather than partially deposited.
  */
 export function calculateImpulseResponse(room, source, receiver, absorption, inputOptions = {}) {
   const options = { ...DEFAULTS, ...inputOptions };
@@ -88,7 +90,10 @@ export function calculateImpulseResponse(room, source, receiver, absorption, inp
         const distance = Math.hypot(image[0] - rx, image[1] - ry, image[2] - rz);
         const arrivalSeconds = distance / options.speedOfSound;
         const samplePosition = arrivalSeconds * options.sampleRate;
-        if (samplePosition >= sampleCount) continue;
+
+        // A fractional arrival needs both floor(q) and floor(q)+1.
+        // Exclude the whole path if either tap would fall outside the finite buffer.
+        if (samplePosition > sampleCount - 1) continue;
 
         const wallFactor =
           axisWallFactor(nx, absorption.xMin, absorption.xMax) *
@@ -101,7 +106,7 @@ export function calculateImpulseResponse(room, source, receiver, absorption, inp
         const lo = Math.floor(samplePosition);
         const fraction = samplePosition - lo;
         response[lo] += amplitude * (1 - fraction);
-        if (lo + 1 < sampleCount) response[lo + 1] += amplitude * fraction;
+        if (fraction > 0) response[lo + 1] += amplitude * fraction;
       }
     }
   }
