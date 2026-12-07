@@ -394,3 +394,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - M2 core engine and regression suite: implemented; local isolated test run green (16/16).
 - M3 interactive visualization: not yet implemented.
 - CI and browser compatibility: not verified.
+
+
+## M3 visualization foundation (2026-12-07 12:56 Europe/Berlin)
+
+### Repository inspection
+- Confirmed branches: main, week-2026-12-01-tidal-garden, and week-2026-12-07-lab.
+- Active branch head before this session was 140affa; no main-branch operation was performed.
+- Re-read this project state, package.json, the deterministic engine, and the core test suite.
+- Package test command is `node --test`; declared runtime is Node.js >=20.
+
+### Implemented
+- Added `src/visualization.js` with renderer-independent 2D room-plan projection and bounded waveform polyline generation.
+- Room projection preserves plan aspect ratio, centers the room in the requested viewport, maps source/receiver coordinates, and validates geometry/bounds.
+- Waveform projection scans finite samples, downsamples to a configurable point ceiling while retaining the strongest signed sample in each bucket, and handles empty/silent responses.
+- Added `test/visualization.test.js` with five tests for aspect ratio/point mapping, invalid bounds, bounded signed waveform peaks, empty/silent data, and non-finite samples.
+- Commits: `11018fe34ff73225483216a5186819c70319b9e710374a055e72ee8311796468` (module), `e4082e0661e492605777efff0a8ec8a9814f72e3ed24b104c6ca1bb779fe9fa4` (tests).
+
+### Validation and limitations
+- The new files are committed, but no test execution was available in this connector-only session. Do not claim the new five tests pass or update the prior 16/16 result to 21/21.
+- No DOM, Canvas, SVG, Web Audio, or browser UI has been added. This is a pure geometry/data layer only.
+- Potential next review: waveform bucket semantics are peak-preserving but can hide multiple oscillations within one bucket; increase maxPoints or use min/max envelopes for dense signals if needed.
+- The room view is an XY plan projection; z is validated but intentionally not represented in this 2D view.
+
+### Exact next action
+1. Run `npm test` in a real Node.js >=20 checkout and resolve any failures.
+2. Add a minimal accessible browser view (SVG or Canvas) consuming these pure projection functions, with responsive sizing and reduced-motion-safe behavior.
+3. Keep Web Audio deferred until the visual layer is stable and its browser lifecycle can be tested.
+4. Keep all labels explicit that amplitudes are relative, not calibrated SPL.
