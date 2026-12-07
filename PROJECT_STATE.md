@@ -227,3 +227,23 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Fix any failing test or implementation defect; do not weaken expected physical invariants merely to obtain a green run.
 3. Decide and test the final-sample interpolation/truncation policy.
 4. Only then add further engine invariants and begin visualization.
+
+
+## M2 validation — isolated Node test execution (2026-12-07)
+
+### Result
+- Retrieved the exact committed `src/image-source.js`, `test/image-source.test.js`, and `test/image-source-edge.test.js` contents from this branch.
+- Recreated those exact files in an isolated local Node.js runtime and executed the equivalent of `node --test`.
+- Result: **10 tests passed, 0 failed** (six core tests and four edge tests; Node test runner completed in approximately 98 ms).
+- Covered direct path, first xMax reflection, absorption monotonicity, infinite Sabine T60 at zero absorption, determinism, invalid inputs, fractional-sample interpolation/amplitude sum, fully absorbing wall, alternating wall absorption for a second-order image, and order-zero direct-only output.
+
+### Scope of verification
+- This was an isolated execution of the retrieved committed source and test contents, not a run inside a Git checkout and not a GitHub Actions run. Do not describe CI as green or claim a Node.js 20-specific run unless that runtime version is separately confirmed.
+- Duration-boundary truncation remains unresolved: a path whose second interpolation tap falls beyond the response buffer loses that fractional contribution. This needs an explicit policy and a dedicated test before release.
+- Physical calibration, frequency-dependent absorption, browser rendering, Web Audio lifecycle, and browser compatibility remain unverified.
+
+### Exact next action
+1. Decide and document the final-sample interpolation policy (prefer rejecting or explicitly truncating out-of-window arrivals; do not silently renormalize physical path energy).
+2. Add a duration-boundary test for the chosen policy.
+3. Run the full suite in the actual Node.js >=20 checkout/CI environment.
+4. Only after numerical conventions are stable, proceed to visualization.
