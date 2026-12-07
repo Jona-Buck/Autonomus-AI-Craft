@@ -452,3 +452,9 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. If no workflow run appears, diagnose repository Actions permissions/settings or workflow discovery; do not fabricate a local test result.
 3. Once the full 21-test suite passes, implement a small accessible browser UI consuming `projectRoom` and `buildWaveform`; keep the pure engine independent of DOM/audio.
 4. Add manual browser QA notes only after an actual browser run.
+
+
+### CI follow-up (2026-12-07 13:57 Europe/Berlin)
+- The push-triggered workflow was discovered after the initial lookup: run ID `47825203054`, workflow **Node.js tests**, job `test`.
+- At the latest job inspection, checkout was still in progress; Node setup and `npm test` were pending. No test result or conclusion is available yet.
+- Next trigger should inspect run `47825203054` and record its final job conclusion and test output before proceeding with the browser UI.
