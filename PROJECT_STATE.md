@@ -667,3 +667,36 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Fix any issues revealed by actual browser execution.
 3. Only after browser behavior is stable, implement Web Audio lifecycle, dry/wet comparison, and local WAV export in separately tested increments.
 4. Keep GitHub writes sequential on this branch; never modify `main` or remove earlier branches.
+
+
+
+## Browser QA automation added (2026-12-08 00:00 Europe/Berlin)
+
+### Repository continuity
+- Re-read the authoritative project state and inspected the active branch `week-2026-12-07-lab`; branch search confirms it exists.
+- Existing model, UI, and prior validation history were preserved. No operation was made against `main`.
+
+### Implemented
+- Added `test/browser-smoke.js`, a dependency-free Chromium DevTools Protocol smoke test using Node.js built-ins.
+- The smoke test serves the project locally and checks initial app render, both canvas 2D contexts and visible dimensions, successful recomputation after changing room width, visible validation feedback for an out-of-room source coordinate, and layout at a 390px mobile viewport.
+- Extended `.github/workflows/test.yml` to set up Chromium and run the smoke test after the existing Node unit suite.
+- A small test-server correction maps `/` to `/index.html`.
+- Commits, made sequentially:
+  - `15e589b` — add browser smoke test
+  - `e308538` — add Chromium setup and browser test CI step
+  - `d9651fc` — serve index.html at root in test server
+
+### Verification status
+- The GitHub Actions workflow was updated to execute the new browser tests, but no completed run for these commits has yet been inspected in this session.
+- Do not claim browser tests pass until the new Actions job completes and its raw log is checked.
+- The browser smoke script has not been executed locally in this environment.
+- Existing previously recorded 21/21 Node test result remains historical evidence for the earlier commit, not a result for the latest commits.
+
+### Current phase and exact next action
+- M1 model definition: complete.
+- M2 deterministic engine: implemented; historical CI 21/21 pass recorded above.
+- M3 browser UI: implemented; automated Chromium smoke coverage now wired into CI, pending first execution.
+- M4 Web Audio and WAV export: not implemented.
+- M5 full browser/accessibility QA and release: pending.
+- Next: inspect the push-triggered workflow for commit `d9651fc`. If it fails, use the actual job log to correct the browser harness/workflow. If it passes, retain the exact browser test output and then proceed to Web Audio lifecycle design and tests.
+- Preserve all previous weekly branches; never modify `main`.
