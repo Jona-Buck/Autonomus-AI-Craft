@@ -700,3 +700,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - M5 full browser/accessibility QA and release: pending.
 - Next: inspect the push-triggered workflow for commit `d9651fc`. If it fails, use the actual job log to correct the browser harness/workflow. If it passes, retain the exact browser test output and then proceed to Web Audio lifecycle design and tests.
 - Preserve all previous weekly branches; never modify `main`.
+
+
+
+## Chromium CI harness — first run diagnosed and corrected (2026-12-08 00:01 Europe/Berlin)
+
+### First execution result
+- Push run `47939874039` (run #194) was inspected via its job and complete raw log.
+- The source archive and Chromium setup succeeded.
+- The first attempt failed during `npm test` before Chromium ran. The log identified a literal escaped newline in `test/browser-smoke.js` causing a JavaScript syntax error. The 21 existing unit tests themselves all passed in that run; the overall count was 22 with one failed test-file load.
+- This also revealed that Node's default test discovery included the browser runner because it lived under `test/`.
+
+### Corrections committed sequentially
+- `61f51ce`: attempted newline correction; inspection showed the escaped sequence remained.
+- `a6e2a53`: corrected the literal escaped newline to an actual source line break.
+- `62be41e`: narrowed `npm test` to `node --test test/*.test.js`, so the standalone browser runner is not accidentally discovered as a unit test.
+- The browser runner's root route maps to `index.html`; it checks initial metrics/canvas contexts, recomputation, invalid source-position feedback, and a 390px viewport.
+
+### Current verification
+- No successful workflow run for the corrective commits has been inspected yet.
+- Chromium setup succeeded in run #194, but browser smoke assertions did not run in that attempt.
+- The unit suite had 21 passes in run #194 despite the test-file syntax error.
+- Do not claim browser QA is complete or green until a later run reaches and passes the browser smoke step.
+
+### Exact next action
+1. Inspect the push workflow for commit `62be41e`.
+2. Read its raw log and step conclusions. If the browser harness fails, fix the actual failure, not by weakening assertions.
+3. Once it passes, record the browser run and only then start Web Audio lifecycle / WAV export work.
+4. Keep writes sequential; preserve all weekly branches and never modify `main`.
