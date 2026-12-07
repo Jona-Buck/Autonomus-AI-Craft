@@ -301,3 +301,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 1. Convert the finite-output, chronological-ordering, and maximum-order checks into repeatable automated tests.
 2. Review resource caps and memory behavior at the maximum response length; consider a lower practical UI default while retaining an explicit safe ceiling.
 3. Only after these engine invariants are committed and tested, begin the room/response visualization.
+
+
+## M2 independent invariants — persistent regression tests (2026-12-07 09:56 Europe/Berlin)
+
+### Repository reconciliation
+- Inspected the actual weekly branch state, package.json, engine source, both existing test files, and the complete project state history.
+- Confirmed that the prior 12-test claim corresponds to six core tests plus six edge tests already committed. Earlier statements about 12 tests were not a substitute for checking the current tree; this run reconciled the exact files.
+- Confirmed no push workflow runs were returned for the latest prior documentation commit. No CI success is inferred.
+
+### New committed coverage
+- Added test/image-source-properties.test.js with three repeatable checks: finite response/path values at reflection order 12, chronological path ordering with reflection-order tie-break, and the maximum L1 lattice enumeration bound.
+- Commit: d5c7e004c95612371f06995dd77655d9cd3eca4f897c58c3a308ab2e1b2d182a
+
+### Validation
+- Reconstructed the exact branch engine and all three committed test files in an isolated workspace using Node.js v22.16.0 and ran npm test.
+- Result: 15 tests passed, 0 failed.
+- This is local execution of retrieved/committed contents, not a GitHub Actions run and not browser QA.
+- Maximum-order probe at a 10-second, 48 kHz response was not run; the persisted maximum-order test uses 10 seconds at the engine default 48 kHz, but its assertions concern path-count bound only. The finite-value maximum-order check uses 0.25 seconds at 8 kHz.
+
+### Remaining limitations
+- The 10-million-sample cap permits a Float32 response allocation of roughly 40 MB before path objects and runtime overhead; practical UI defaults should be substantially lower.
+- Browser visualization, Web Audio lifecycle, WAV export, and cross-browser QA remain unimplemented/unverified.
+- The model remains a finite-order, scalar-absorption shoebox approximation with relative 1/r pressure spreading, not calibrated SPL or a certified room prediction.
+
+### Exact next action
+1. Add a practical UI response-length budget and validate memory/performance without attempting the full 10-million-sample cap by default.
+2. Start the room geometry and response visualization only after this resource budget is documented.
+3. Keep Web Audio integration behind explicit user interaction and test its lifecycle separately.
