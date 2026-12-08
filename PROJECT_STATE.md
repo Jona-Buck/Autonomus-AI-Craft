@@ -806,3 +806,27 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add a browser test that clicks the export control, captures the download, and validates RIFF/WAVE metadata and PCM payload length.
 3. Only then implement user-gesture Web Audio setup, offline convolution, dry/wet playback, and idempotent stop/dispose behavior.
 4. Keep all writes sequential on this branch. Never modify `main` or remove earlier branches.
+
+
+## Automation session 11 — WAV download browser verification (2026-12-08 04:00 Europe/Berlin)
+
+### Repository and CI inspection
+- Read the current PROJECT_STATE.md, package.json, index.html, src/app.js, src/wav.js, test/browser-smoke.js, and workflow definition on week-2026-12-07-lab.
+- Confirmed the branch workflow for export integration commit 57dd157a6c4d86908b6268a949a508c953ff547e8adf9928fc556cfaf99cc1f1: GitHub Actions run #206 (ID 47967212731) completed successfully.
+- The workflow includes unit tests and Chromium smoke tests. The successful result applies to the export integration commit before the additional browser-download assertion below.
+
+### Implemented in this session
+- Extended test/browser-smoke.js to configure Chromium download behavior, click the actual WAV export button after a successful recomputation, wait for a completed .wav file, and inspect its RIFF/WAVE markers, mono channel count, 16 kHz sample rate, 16-bit PCM format, and consistency between file length and data chunk size.
+- The test uses a temporary download directory and removes it during cleanup.
+- New commit: 06b8f5772afa5b0fb6de9d2174b6ea038864b07f777aaa0d99b8c72344665d96 — verify downloaded WAV file in Chromium.
+
+### Verification status
+- Run #206 is green for the preceding integration commit; it does not include this new browser download assertion.
+- The new browser test has been committed but its own GitHub Actions run has not yet been inspected. Do not claim the download assertion passes until that run completes and its job log is checked.
+- Audio playback, Web Audio graph lifecycle, dry/wet comparison, and convolution of a test signal remain unimplemented.
+
+### Exact next action
+1. Inspect the push workflow for the browser-test commit above and read the complete job log.
+2. If the WAV download assertion fails, diagnose the actual CDP/download behavior and correct the harness without weakening RIFF/WAVE assertions.
+3. Once it passes, design and implement a user-gesture Web Audio lifecycle with explicit start, stop, and disposal behavior, then add offline audio tests before connecting the controls.
+4. Keep writes sequential on this branch. Never modify main, force-update refs, or delete prior branches.
