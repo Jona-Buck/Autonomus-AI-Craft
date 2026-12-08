@@ -3,7 +3,7 @@
  * AudioContext is constructed only from the caller's explicit start gesture.
  * A local oscillator feeds parallel dry and ConvolverNode wet paths.
  */
-export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext } = {}) {
+export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext, onEnded = () => {} } = {}) {
   let context = null;
   let active = null;
   let disposed = false;
@@ -75,8 +75,10 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext }
 
     active = { source: oscillator, nodes, dryGain, wetGain };
     oscillator.onended = () => {
-      if (active?.source === oscillator) active = null;
+      const endedNaturally = active?.source === oscillator;
+      if (endedNaturally) active = null;
       disconnect(nodes);
+      if (endedNaturally) onEnded();
     };
     oscillator.start();
     oscillator.stop(context.currentTime + duration);
