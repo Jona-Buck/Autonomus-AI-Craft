@@ -19,9 +19,14 @@ Run the test suite with `npm test`. Serve the repository root with any static HT
 
 The initial UI uses a 16 kHz response sample rate and a bounded 2.5-second maximum window to keep browser memory predictable.
 
-## Audio processing status
+## Audio processing
 
-The WAV encoder and browser download path are implemented and were verified in Chromium CI (run #208). A dependency-free offline mono convolution utility is also available in `src/convolution.js`, with focused Node tests. The convolution utility is not yet connected to the UI. Real-time Web Audio playback, a generated test signal, dry/wet controls, and wet-render export are not implemented yet.
+- Real-time preview uses a local oscillator and a browser-native `ConvolverNode` with parallel dry/wet paths. The wet slider updates both gain nodes during playback.
+- The impulse-response export writes the calculated IR as mono 16-bit PCM WAV at 16 kHz.
+- The rendered-audio export generates a short, locally synthesized 440 Hz tone, applies full linear convolution with the current impulse response, and exports the resulting tone plus room tail as mono PCM16 WAV.
+- The offline renderer uses bounded direct convolution. To remain within the convolution safety budget even at the maximum response window, the exported test burst is 25 ms; the longer room response supplies the audible tail.
+- Peak normalization is applied only when needed to keep PCM samples within a 0.95 peak ceiling. The applied gain is reported in the audio status.
+- No microphone, upload, account, backend, or external audio asset is used.
 
 ## Model limitations
 
