@@ -1191,3 +1191,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. Keep the model's scientific limitations visible: scalar frequency-independent absorption, shoebox geometry, finite specular image-source order, and approximate Sabine T60.
 4. Do not claim physical speaker output or broad browser compatibility without those tests.
 5. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
+
+
+## Automation quality review — 2026-12-08 18:56 Europe/Berlin
+
+### Repository and branch review
+- Re-read the authoritative project state and inspected the active branch, README, application HTML, stylesheet, offline renderer, browser smoke test, and workflow.
+- Active branch remains `week-2026-12-07-lab`; no source files were changed in this review and `main` was not touched.
+- Confirmed the documented successful Actions run #248 (ID `48100013463`) has a completed job with every step successful, including Node tests, Chromium setup, and browser smoke. Its tested source SHA is `30f83c113a6eb7987cbf03397a24a9b5e09564ca03d14152c52b079259c0c6c6`.
+- The latest recorded branch head in the previous state entry is `a5e3f728`, a documentation-only descendant of the tested source commit. The connector's branch search confirmed the weekly branch exists but did not expose its head SHA; do not infer a newer head from that search result.
+
+### QA review findings
+- README accurately distinguishes the impulse-response WAV from the rendered 440 Hz tone-plus-room-tail WAV.
+- The browser smoke script verifies both downloads separately, including RIFF/WAVE structure, mono PCM16, 16 kHz, payload length, non-silent rendered samples, response tail, and peak ceiling.
+- The interface exposes keyboard focus styling and reduced-motion handling. Metrics and status use live regions; the two canvases have descriptive accessible labels.
+- Remaining UX/accessibility work is a focused keyboard/screen-reader pass on grouped numeric controls, range outputs, audio action state announcements, and narrow-screen control order. No defect was confirmed by source inspection alone.
+- GitHub Actions currently uses `actions/setup-node@v4` and `browser-actions/setup-chrome@v1`; prior run notes report a Node 20 action-runtime deprecation warning. Do not upgrade versions without checking supported release/runtime compatibility and verifying a new run.
+
+### Current verified status and limitations
+- 39/39 unit tests and the Chromium smoke suite passed on run #248 for commit `30f83c1`.
+- The rendered WAV browser test checks metadata, payload, non-silence, tail length, and peak. It does not establish perceptual quality or actual loudspeaker output.
+- No physical listening test or cross-browser compatibility test has been performed.
+- No product code change or new test was justified by this review; no artificial commit was created.
+
+### Exact next action
+1. Perform a manual keyboard-only and screen-reader-oriented pass; fix only confirmed usability defects.
+2. Check current supported major versions of the two GitHub Actions and update them only if compatible with the workflow and runner; verify with a fresh CI run.
+3. If a browser test is added, exercise the actual Play/Stop/live-Wet controls and inspect AudioContext state and scheduled completion without claiming physical listening.
+4. Keep all work on `week-2026-12-07-lab`; preserve `main` and all historical weekly branches.
