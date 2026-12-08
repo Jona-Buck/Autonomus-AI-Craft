@@ -39,14 +39,14 @@
             </div></div>
           </fieldset>
           <fieldset><legend>SURFACE ABSORPTION <span>ENERGY COEFFICIENT</span></legend>
-            <label class="range-label">All six surfaces <output id="abs-value">0.20</output></label>
+            <label class="range-label" for="absorption">All six surfaces <output id="abs-value">0.20</output></label>
             <input name="absorption" id="absorption" type="range" min="0" max="1" step=".01" value=".2">
             <div class="range-ends"><span>0 · REFLECTIVE</span><span>1 · ABSORBING</span></div>
           </fieldset>
           <fieldset><legend>CALCULATION <span>BOUNDED</span></legend>
-            <label class="stack-label">Maximum reflection order <output id="order-value">4</output></label>
+            <label class="stack-label" for="order">Maximum reflection order <output id="order-value">4</output></label>
             <input name="order" id="order" type="range" min="0" max="8" step="1" value="4">
-            <label class="stack-label duration-label">Response window <output id="duration-value">1.00 s</output></label>
+            <label class="stack-label duration-label" for="duration">Response window <output id="duration-value">1.00 s</output></label>
             <input name="duration" id="duration" type="range" min=".1" max="2.5" step=".05" value="1">
           </fieldset>
           <button class="run-button" type="submit"><span>↗</span> RECOMPUTE FIELD</button>
@@ -56,12 +56,12 @@
       <div class="visual-column">
         <section class="panel scene-panel">
           <div class="panel-heading"><span class="eyebrow">02 / SPATIAL FIELD</span><span class="step">XY PLAN · TOP VIEW</span></div>
-          <div class="scene-wrap"><canvas id="room-canvas" aria-label="Draufsicht des Raums mit Schallquelle und Empfänger"></canvas><div class="scene-legend"><span><i class="source-key"></i> SOURCE</span><span><i class="receiver-key"></i> RECEIVER</span><span><i class="path-key"></i> DIRECT PATH</span></div></div>
+          <div class="scene-wrap"><canvas id="room-canvas" role="img" aria-label="Draufsicht des Raums mit Schallquelle und Empfänger"></canvas><div class="scene-legend"><span><i class="source-key"></i> SOURCE</span><span><i class="receiver-key"></i> RECEIVER</span><span><i class="path-key"></i> DIRECT PATH</span></div></div>
           <div class="scene-foot"><span>HEIGHT IS USED IN THE 3D MODEL</span><span id="room-size">8.0 × 6.0 × 3.0 M</span></div>
         </section>
         <section class="panel response-panel">
           <div class="panel-heading"><span class="eyebrow">03 / IMPULSE RESPONSE</span><span class="step">RELATIVE AMPLITUDE</span></div>
-          <canvas id="wave-canvas" aria-label="Berechnete Impulsantwort als Wellenform"></canvas>
+          <canvas id="wave-canvas" role="img" aria-label="Berechnete Impulsantwort als Wellenform"></canvas>
           <div class="scene-foot"><span>TIME →</span><span id="response-meta">16,000 SAMPLES · 16 KHZ</span></div>
           <div class="audio-controls">
   <label class="stack-label" for="wet-mix">Wet mix <output id="wet-value">75%</output></label>
