@@ -33,7 +33,7 @@ test("wet zero returns a dry tone with the full response-length padding", () => 
 
 test("rejects invalid rate, frequency, duration, impulse, and peak limit", () => {
   const base = { impulseResponse: new Float32Array([1]), sampleRate: 8000, duration: 0.1 };
-  assert.throws(() => renderRoomTone({ ...base, sampleRate: 1000 }), /sample rate/);
+  assert.throws(() => renderRoomTone({ ...base, sampleRate: 1000 }), /Sample rate/);
   assert.throws(() => renderRoomTone({ ...base, frequency: 4000 }), /Nyquist/);
   assert.throws(() => renderRoomTone({ ...base, duration: 11 }), /at most 10/);
   assert.throws(() => renderRoomTone({ ...base, impulseResponse: new Float32Array() }), /non-empty/);
