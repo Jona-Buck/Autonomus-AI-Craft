@@ -1007,3 +1007,32 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Inspect the workflow triggered by the final commit `9690d50`.
 - Confirm Node tests and Chromium smoke test both pass.
 - Next: add browser-level verification of AudioContext graph creation and live wet mix, using a controlled test signal or browser instrumentation; do not claim physical listening verification from headless CI.
+
+
+## Automation session 12 — live wet test double corrected (2026-12-08 13:02 Europe/Berlin)
+
+### Repository inspection
+- Read this state file, the active branch head, `src/audio.js`, `src/app.js`, `test/audio.test.js`, and the workflow definition on `week-2026-12-07-lab`.
+- Active branch remains `week-2026-12-07-lab`; no change to `main` or historical branches.
+
+### CI diagnosis
+- Inspected push workflow run #230 (ID `48045166192`, head `9690d508`). It failed in unit tests before Chromium.
+- Raw job log: 34/35 tests passed. The new live-wet test expected `setWet(0.2)` to return true, but got false.
+- Root cause was the test double, not the application adapter: `FakeNode.stop()` synchronously invoked `onended`, whereas the production call `oscillator.stop(context.currentTime + duration)` schedules a future stop and the browser dispatches `ended` later. The mock prematurely cleared `active` before the live-mix assertion.
+
+### Correction committed
+- Changed the fake node's `stop()` to model scheduling only.
+- Added an explicit `finish()` helper to simulate the later natural `ended` event.
+- Extended the live-wet test to verify the engine remains active after scheduling, updates both gains, then becomes inactive and disconnects nodes after the simulated end event.
+- Test file commit: `5d89b6c8a3f9aebf826d14f1e5a8e2a5f2145f6bd01df021f982502bfbeefb2e`.
+
+### Verification status
+- No local Node runtime is available through this GitHub connector, and no new CI result has been observed yet. Do not claim the corrected test passes until a new push run completes.
+- Previous run #226 remains the last successful full suite (34/34) and predates live-wet control.
+
+### Exact next action
+1. Inspect the push workflow triggered by the test correction commit.
+2. Verify the unit test and Chromium smoke steps both complete.
+3. If successful, record the exact totals and run SHA.
+4. Next engineering task: browser-level Web Audio graph/lifecycle verification; do not claim physical speaker output from headless CI.
+
