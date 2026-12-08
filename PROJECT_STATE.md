@@ -1036,3 +1036,30 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. If successful, record the exact totals and run SHA.
 4. Next engineering task: browser-level Web Audio graph/lifecycle verification; do not claim physical speaker output from headless CI.
 
+
+
+## Automation verification — 2026-12-08 14:00 Europe/Berlin
+
+### Repository and branch inspection
+- Re-read the authoritative PROJECT_STATE.md and inspected the active branch, latest commits, audio implementation, application integration, tests, workflow, and browser smoke script.
+- Active branch: `week-2026-12-07-lab`; head: `813ebb90a8d9cab885d7d48da614f3e0d263696b55fdc79a689bdcff1509203d`. The branch remains separate from `main`.
+- The current committed audio test uses a deferred `finish()` event to model the asynchronous `onended` behavior; it verifies live dry/wet gain updates and disconnection after natural completion.
+
+### Verified CI result — run #233
+- Run ID: `48055662170`; head commit: `813ebb9`; conclusion: **success**.
+- All six job steps completed, including source archive download, Node.js setup, unit tests, Chromium setup, and browser smoke tests.
+- Raw log confirms **35 tests passed, 0 failed, 0 skipped** under Node.js 22.
+- Chromium 161.0.8209.0 browser smoke passed: initial render, canvas contexts, recomputation, invalid-coordinate feedback, 390 px viewport, and actual WAV download with RIFF/WAVE, mono, 16 kHz, PCM16, and payload-length checks.
+- This confirms the live wet-mix lifecycle test and existing app/browser smoke path. It does NOT prove audible output on physical speakers, cross-browser compatibility, or export of a convolved test-tone recording. Current WAV export is the generated impulse response, not a rendered wet audition.
+
+### Current implementation review
+- `src/audio.js`: local oscillator → parallel dry and ConvolverNode wet paths; live gain updates; guarded stop/dispose lifecycle.
+- `src/app.js`: user-gesture play, stop, wet slider, local impulse-response WAV export, pagehide disposal.
+- `test/browser-smoke.js`: real Chromium download inspection for the impulse-response WAV; no actual playback capture yet.
+- A non-blocking GitHub Actions warning notes Node 20 action-runtime deprecation; Node test runtime itself is set to 22. Do not change action versions speculatively without checking compatible releases.
+
+### Current phase and next work
+- Phase: integration and browser QA; not complete.
+- Completed: deterministic shoebox image-source engine, visualization, WAV impulse-response export, Web Audio dry/wet audition graph, live wet-mix control, 35-test CI suite, Chromium smoke/download verification.
+- Remaining: browser-level playback verification (AudioContext state and scheduled completion), actual wet/dry rendered-audio export if retained in scope, race/restart edge cases, accessibility and cross-browser QA, documentation and limitations review.
+- Next focused task: strengthen browser automation to exercise the actual Play/Stop/Wet controls using Chromium's Web Audio implementation and observable graph/context state; then implement a deterministic offline render/export of the synthetic test tone convolved with the generated impulse response, with bounded memory and WAV regression tests. Do not describe the current IR export as a wet recording.
