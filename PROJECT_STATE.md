@@ -1107,3 +1107,29 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - The app integration was re-fetched and checked: one import for `renderRoomTone`, one export handler, and the HTML button ID matches. The source is 246 lines and no duplicate module body is present.
 - CI remains unverified for the corrected test. Do not infer success from the 38 passing tests in the earlier run.
 - Next: locate a push run for head `876907b` (or later) and confirm all 39 tests plus Chromium smoke. If no run exists, use the repository's workflow dispatch UI/action with the current branch; do not make further meaningless source commits just to force CI.
+
+
+## Automation verification — 2026-12-08 15:58 Europe/Berlin
+
+### Repository and CI inspection
+- Re-read the current project state and inspected the active branch, offline renderer, renderer tests, app export handler, WAV encoder, browser smoke script, and CI workflow.
+- Active branch remains `week-2026-12-07-lab`; no changes to `main` or historical branches.
+- Corrected renderer test commit `e10d0b11` has a completed successful GitHub Actions run #243 (ID `48077507943`). Raw job log confirms **39 tests passed, 0 failed, 0 skipped** on Node.js 22.23.5. Chromium setup and the existing browser smoke test also completed successfully.
+- A subsequent run #244 (ID `48077536529`) failed with the earlier lowercase `/sample rate/` expectation, even though its commit `876907b` is a direct descendant of `e10d0b1` (confirmed by commit comparison: ahead by one, behind by zero). The current branch test file contains the corrected `/Sample rate/` expectation. This demonstrates that the branch-name archive URL can deliver a stale snapshot despite linear commit history.
+
+### CI reproducibility correction
+- Updated `.github/workflows/test.yml` so the source archive URL uses the immutable triggering commit SHA (`GITHUB_SHA`) instead of the moving branch name (`GITHUB_REF_NAME`). This makes each run test the exact event commit and prevents branch-archive cache/ref races from silently selecting an older tree.
+- Workflow change commit: `080d64599160f8c8e5e32c12fcb57cec4fd636d952b753f8fd3e48b8df535459`.
+- The workflow correction itself still requires its own Actions run to complete; do not claim the pinned-SHA change is CI-verified until that run passes.
+
+### Verified product state and remaining limitations
+- Offline renderer unit tests are CI-confirmed at 39/39 on run #243.
+- Existing Chromium smoke confirms initial rendering, recomputation, invalid-coordinate feedback, narrow viewport layout, and the original impulse-response WAV download.
+- The browser smoke script does not yet click and inspect the new rendered-tone export. The 25 ms excitation plus convolution-tail output is unit-tested, but the rendered WAV's actual browser download metadata/content remains unverified.
+- Physical speaker output and cross-browser compatibility remain unverified. The renderer uses direct convolution and intentionally short excitation to remain within the explicit operation budget.
+
+### Exact next action
+1. Inspect the push workflow for commit `080d6459`; verify the downloaded archive corresponds to that exact SHA and all 39 tests plus Chromium smoke pass.
+2. Extend browser smoke coverage to click `#export-render-wav` and verify the second WAV's RIFF/WAVE header, mono PCM16 format, 16 kHz rate, expected sample count (400-sample 25 ms excitation plus full response tail), non-zero payload, and bounded peak.
+3. Reassess the 25 ms excitation's usefulness and the direct-convolution limit before lengthening it; do not remove safety bounds without a measured alternative.
+4. Continue sequential writes on this branch only. Never modify `main` or delete previous branches.
