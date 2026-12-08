@@ -893,3 +893,11 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. Make start, stop, and dispose safe to call repeatedly; handle unsupported AudioContext and suspended/closed states without uncaught errors.
 4. Generate a short deterministic local test signal (no microphone) and convolve it with the current impulse response; add dry/wet playback and tests for output duration and peak handling.
 5. Keep all Git writes sequential on this branch. Never modify `main`, force-update refs, or delete prior branches.
+
+
+### Follow-up verification — GitHub Actions run #212 (2026-12-08 05:59 Europe/Berlin)
+- Inspected push workflow run ID `47990776276` for the convolution test commit `b0daebef335e867fa2bceb7a71c3f3a695deff8b315d563e5abe7b20c2a832d7`.
+- Job `test` completed with conclusion `success`; unit tests, Chromium setup, and browser smoke steps all completed successfully.
+- Raw job log reports **31 tests passed, 0 failed, 0 skipped**. This includes all five new convolution tests plus the existing engine, visualization, and WAV tests.
+- Chromium 161.0.8209.0 smoke checks passed for the existing UI and WAV download flow. This does not test Web Audio playback because no audio adapter is integrated yet.
+- The subsequent README and PROJECT_STATE documentation-only commits were created after run #212 and have no separate CI run confirmed.
