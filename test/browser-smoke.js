@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { extname, resolve, sep } from "node:path";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
@@ -23,6 +24,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
 
 const profile = "/tmp/room-lab-chrome-profile";
+const downloadDir = await mkdtemp(resolve(tmpdir(), "room-lab-download-"));
 const chrome = spawn(process.env.CHROME_PATH || "google-chrome", [
   "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
   "--remote-debugging-port=9222", "--user-data-dir=" + profile,
@@ -91,6 +93,27 @@ try {
   assert.match(recomputed.size, /^10\.0/);
   assert.equal(recomputed.status, "success");
 
+  await command("Page.setDownloadBehavior", { behavior: "allow", downloadPath: downloadDir });
+  await evaluate('document.querySelector("#export-wav").click()');
+  let downloads = [];
+  for (let attempt = 0; attempt < 80; attempt++) {
+    downloads = await readdir(downloadDir);
+    const completed = downloads.find(name => name.endsWith(".wav"));
+    if (completed) {
+      const wav = await readFile(resolve(downloadDir, completed));
+      assert.equal(wav.toString("ascii", 0, 4), "RIFF");
+      assert.equal(wav.toString("ascii", 8, 12), "WAVE");
+      assert.equal(wav.toString("ascii", 36, 40), "data");
+      assert.equal(wav.readUInt16LE(22), 1, "WAV must be mono");
+      assert.equal(wav.readUInt32LE(24), 16000, "WAV sample rate must be 16 kHz");
+      assert.equal(wav.readUInt16LE(34), 16, "WAV must be 16-bit PCM");
+      assert.equal(wav.length, 44 + wav.readUInt32LE(40), "WAV payload length must match its header");
+      break;
+    }
+    await delay(100);
+  }
+  assert.ok(downloads.some(name => name.endsWith(".wav")), "Export button must produce a completed WAV download");
+
   await evaluate(`(() => {
     const input=document.querySelector('[name="sx"]');
     input.value="99";
@@ -108,9 +131,10 @@ try {
     wave: document.querySelector("#wave-canvas").getBoundingClientRect().width
   })`);
   assert.ok(mobile.viewport <= 390 && mobile.room > 0 && mobile.wave > 0, "Canvases must remain laid out at a narrow viewport");
-  console.log("Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, and 390px viewport.");
+  console.log("Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and WAV download metadata.");
 } finally {
   try { socket?.close(); } catch {}
   chrome.kill("SIGTERM");
   server.close();
+  await rm(downloadDir, { recursive: true, force: true });
 }
