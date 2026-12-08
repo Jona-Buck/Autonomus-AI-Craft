@@ -3,3 +3,9 @@
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}button:focus-visible,input:focus-visible{outline-offset:3px}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.controls{order:2}.visual-column{order:1}.intro-index{display:none}.scene-wrap canvas{height:290px}}@media(max-width:560px){.top-meta{font-size:8px}.shell{padding-top:34px}.intro{margin-bottom:24px}.lede{font-size:13px}.controls,.scene-panel,.response-panel{padding:16px}.scene-wrap canvas{height:230px}.metrics{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:1fr auto;align-items:center}.metric strong{grid-column:2;grid-row:1/3}.metric small{grid-column:1}.method{grid-template-columns:1fr;gap:8px}footer{flex-direction:column}.scene-foot{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Local audio audition controls */
+.audio-controls { margin: 1.1rem 0; padding: 1rem; border: 1px solid #34464d; background: rgba(17,26,30,.55); }
+.audio-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; margin-top: .8rem; }
+.run-button.secondary { background: transparent; border: 1px solid #52666c; color: #d7e1e2; }
+.audio-controls input[type="range"] { width: 100%; }
+@media (max-width: 520px) { .audio-actions { grid-template-columns: 1fr; } }
