@@ -14,6 +14,16 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext }
     }
   }
 
+  function setWet(wet) {
+    if (!Number.isFinite(wet) || wet < 0 || wet > 1) {
+      throw new RangeError("Wet mix must be between 0 and 1.");
+    }
+    if (!active) return false;
+    active.dryGain.gain.value = 1 - wet;
+    active.wetGain.gain.value = wet;
+    return true;
+  }
+
   function stop() {
     if (!active) return;
     const run = active;
@@ -63,7 +73,7 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext }
     dryGain.connect(context.destination);
     wetGain.connect(context.destination);
 
-    active = { source: oscillator, nodes };
+    active = { source: oscillator, nodes, dryGain, wetGain };
     oscillator.onended = () => {
       if (active?.source === oscillator) active = null;
       disconnect(nodes);
@@ -81,5 +91,5 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext }
     context = null;
   }
 
-  return Object.freeze({ start, stop, dispose });
+  return Object.freeze({ start, stop, setWet, dispose });
 }
