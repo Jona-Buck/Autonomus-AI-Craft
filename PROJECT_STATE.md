@@ -1160,3 +1160,34 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. Confirm Chromium waits for the application and both WAV exports pass their independent metadata/content checks.
 4. If browser smoke still fails, use the new exact assertion/log and diagnose the actual failure; do not weaken the checks or add fixed sleeps as a substitute.
 5. Keep all work on `week-2026-12-07-lab`; never modify `main` or delete prior branches.
+
+
+## Automation verification — 2026-12-08 18:05 Europe/Berlin
+
+### Repository and branch verification
+- Re-read this project state and inspected the active weekly branch and the latest Chromium workflow run.
+- Active branch: `week-2026-12-07-lab`.
+- Branch head at inspection: `a5e3f728992e4823ae62f67fb82f37e47a3374bd4e1b57f5fb13b27124b9bff1` (documentation-only commit after the tested source commit).
+- The workflow run tested immutable source commit `30f83c113a6eb7987cbf03397a24a9b5e09564ca03d14152c52b079259c0c6c6`, not the later documentation-only branch head.
+
+### Run #248 — confirmed success
+- Workflow run ID: `48100013463`; event: push; conclusion: success.
+- Job ID: `147596481435`; every step completed successfully, including Node.js tests, Chromium setup, and browser smoke.
+- Raw Node test log: 39 tests, 39 passed, 0 failed, 0 skipped.
+- Raw Chromium output: `Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.`
+- The browser test therefore verified the separate rendered-tone WAV download and its payload/peak/tail checks in Chromium, not merely the impulse-response export.
+- Chromium version reported by the run: 161.0.8210.0.
+- Non-blocking warnings observed: Node.js 20 action-runtime deprecation notice (actions/setup-node@v4 and browser-actions/setup-chrome@v1 currently target Node.js 20 but were forced onto Node.js 24); Node's punycode deprecation warning. No test failure resulted.
+
+### Current verified status
+- Deterministic room engine and offline convolution renderer: covered by passing unit tests.
+- Browser initialization, responsive 390px viewport, recalculation, invalid-coordinate feedback, both WAV exports, and rendered-tone payload/peak/tail checks: passed in Chromium on commit `30f83c1`.
+- Physical loudspeaker output and cross-browser compatibility remain unverified.
+- The later branch-head commit `a5e3f72` only updates documentation; no source changes after the tested commit were found in the inspected recent history.
+
+### Exact next actions
+1. Inspect the complete product experience for remaining UX/accessibility gaps; do not add features merely to create activity.
+2. Consider updating GitHub Actions dependencies to versions that explicitly support the current runner runtime, after checking compatibility and testing the change.
+3. Keep the model's scientific limitations visible: scalar frequency-independent absorption, shoebox geometry, finite specular image-source order, and approximate Sabine T60.
+4. Do not claim physical speaker output or broad browser compatibility without those tests.
+5. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
