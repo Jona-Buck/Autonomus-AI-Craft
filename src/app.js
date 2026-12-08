@@ -1,13 +1,17 @@
 import { calculateImpulseResponse, estimateSabineT60 } from "./image-source.js";
 import { projectRoom, buildWaveform } from "./visualization.js";
+import { encodeMonoPcm16Wav } from "./wav.js";
 
 const form = document.querySelector("#controls");
 const roomCanvas = document.querySelector("#room-canvas");
 const waveCanvas = document.querySelector("#wave-canvas");
 const status = document.querySelector("#status");
+const exportButton = document.querySelector("#export-wav");
 const $ = (id) => document.getElementById(id);
 const number = (name) => Number(form.elements[name].value);
 const ctxOptions = { alpha: false };
+const SAMPLE_RATE = 16000;
+let currentResponse = null;
 
 function canvasContext(canvas) {
   const rect = canvas.getBoundingClientRect();
@@ -98,11 +102,12 @@ function recompute() {
   const model = readModel();
   const order = number("order");
   const durationSeconds = number("duration");
-  const sampleRate = 16000;
   const result = calculateImpulseResponse(model.room, model.source, model.receiver, model.absorption, {
-    maxOrder: order, durationSeconds, sampleRate
+    maxOrder: order, durationSeconds, sampleRate: SAMPLE_RATE
   });
   const sabine = estimateSabineT60(model.room, model.absorption);
+  currentResponse = result.response;
+  exportButton.disabled = false;
   drawRoom(model.room, model.source, model.receiver, result.paths);
   drawWave(result.response);
   $("path-count").textContent = String(result.paths.length).padStart(2, "0");
@@ -114,11 +119,37 @@ function recompute() {
   status.dataset.state = "success";
 }
 
+function exportImpulseResponse() {
+  if (!currentResponse) return;
+  try {
+    const wav = encodeMonoPcm16Wav(currentResponse, SAMPLE_RATE);
+    const blob = new Blob([wav], { type: "audio/wav" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "room-lab-impulse-response-16000Hz-mono.wav";
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "WAV export created locally · mono · 16-bit PCM · 16 kHz";
+    status.dataset.state = "success";
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : "WAV export failed.";
+    status.dataset.state = "error";
+  }
+}
+
+exportButton.addEventListener("click", exportImpulseResponse);
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
     recompute();
   } catch (error) {
+    currentResponse = null;
+    exportButton.disabled = true;
     status.textContent = error instanceof Error ? error.message : "Calculation failed.";
     status.dataset.state = "error";
   }
@@ -143,6 +174,7 @@ observer.observe(roomCanvas);
 observer.observe(waveCanvas);
 
 try { recompute(); } catch (error) {
+  exportButton.disabled = true;
   status.textContent = error.message;
   status.dataset.state = "error";
 }
