@@ -930,3 +930,16 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. If CI passes, add browser-level checks for the explicit audio gesture and safe unsupported-AudioContext handling where deterministic; do not assert physical speaker output in headless CI.
 4. Add an explicitly labelled wet-render WAV export only after its gain and duration semantics are tested.
 5. Preserve this weekly branch and all previous branches; never modify `main`, force-update refs, or delete branches.
+
+### Audio adapter CI diagnosis and correction (2026-12-08 07:02 Europe/Berlin)
+- First push workflow run #221 (ID 47998973577) failed in the first audio test before Chromium. The fake AudioContext recorded four nodes (Convolver, Oscillator, dry Gain, wet Gain), while the initial assertion incorrectly expected two.
+- The test was corrected to expect four nodes and assert the actual dry gain (0.25) and wet gain (0.75) separately. This preserves the implementation and strengthens the routing assertion; it does not weaken the test.
+- A subsequent workflow run #222 (ID 47998991916) still executed the earlier test snapshot and reported the same stale assertion. The branch file was then fetched and confirmed to contain the corrected four-node assertions.
+- Latest source correction commit: `403b1a0`. A fresh documentation commit follows this correction to ensure a new push-triggered workflow evaluates the corrected tree.
+- Until that fresh workflow completes successfully, unit tests and Chromium checks for the new audio integration remain unverified. The earlier 31/31 run #212 applies only to the pre-audio-integration baseline.
+
+### Exact resume action
+1. Inspect the new workflow run triggered by the latest state commit and verify it contains the corrected `context.nodes.length === 4` assertion.
+2. Confirm all audio adapter tests, existing engine/WAV tests, and Chromium smoke/download checks pass.
+3. If successful, record the run number and exact count. If another failure occurs, diagnose the current source snapshot and logs before changing code.
+4. Do not claim real speaker output or cross-browser behavior from headless CI.
