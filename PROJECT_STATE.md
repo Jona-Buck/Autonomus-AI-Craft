@@ -901,3 +901,32 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Raw job log reports **31 tests passed, 0 failed, 0 skipped**. This includes all five new convolution tests plus the existing engine, visualization, and WAV tests.
 - Chromium 161.0.8209.0 smoke checks passed for the existing UI and WAV download flow. This does not test Web Audio playback because no audio adapter is integrated yet.
 - The subsequent README and PROJECT_STATE documentation-only commits were created after run #212 and have no separate CI run confirmed.
+
+
+## Automation session 11 — Web Audio audition integration (2026-12-08 07:00 Europe/Berlin)
+
+### Repository inspection
+- Re-read PROJECT_STATE.md, app entry point, HTML, convolution module, image-source engine, WAV encoder, package metadata, and README on the active weekly branch.
+- Confirmed the branch `week-2026-12-07-lab` exists. All writes in this session targeted this branch; `main` and earlier weekly branches were not modified.
+- Previous confirmed CI baseline remains run #212: 31 tests passed, including the then-current Chromium smoke and WAV download checks. That run predates this session's audio adapter and UI changes.
+
+### Implemented
+- Added `src/audio.js`, a browser-native Web Audio adapter. AudioContext construction and resume occur only after the explicit Play button gesture. A generated 440 Hz oscillator feeds parallel dry and ConvolverNode wet paths; no microphone, network, or uploaded audio is involved.
+- Added bounded input validation for impulse response, sample rate, wet mix, tone frequency, and duration. Stop and dispose are idempotent; pagehide disposes the context.
+- Added `test/audio.test.js` with a fake AudioContext covering convolver routing, impulse buffer transfer, dry/wet gain, repeated stop/dispose, disposed-state rejection, and invalid input rejection.
+- Added Play/Stop and Wet mix controls to the browser UI; playback is enabled only after a successful room recomputation. Added responsive control styling.
+- Commits created sequentially: `c47dc8a` audio adapter; `bcc31fc` lifecycle tests; `fa904c4` app integration; `b6f4dd1` UI controls; `bf4d49e` valid-response control state; `7a81bd9` responsive styling.
+
+### Verification status and limitations
+- The new adapter tests and browser UI have NOT yet been executed by GitHub Actions in this session. Do not claim them passing until the push workflow for the latest commit completes and its job log is inspected.
+- The current playback is a 440 Hz sine test tone through the calculated impulse response, not arbitrary imported music or microphone audio.
+- The UI wet mix is applied in the Web Audio graph. The existing WAV export still exports the impulse response itself; it does not yet export the rendered wet tone.
+- The offline convolution utility remains separately available and tested in the earlier CI run; this session's real-time path uses native ConvolverNode.
+- Cross-browser, accessibility, actual speaker output, and device-specific audio latency remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for commit `7a81bd9a3f614d14d8699656119ce5cefa130bb2bf8fa5a625eda1eac14215b0`; inspect all unit and Chromium steps and raw logs.
+2. Fix any actual failure without weakening assertions. Ensure Play/Stop and wet control are present and that the browser harness still verifies WAV download.
+3. If CI passes, add browser-level checks for the explicit audio gesture and safe unsupported-AudioContext handling where deterministic; do not assert physical speaker output in headless CI.
+4. Add an explicitly labelled wet-render WAV export only after its gain and duration semantics are tested.
+5. Preserve this weekly branch and all previous branches; never modify `main`, force-update refs, or delete branches.
