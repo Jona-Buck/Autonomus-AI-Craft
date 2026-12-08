@@ -7,7 +7,8 @@ class FakeNode {
   connect(node) { this.connections.push(node); }
   disconnect() { this.disconnected = true; }
   start() { this.started = true; }
-  stop() { if (this.stopped) throw new Error("already stopped"); this.stopped = true; this.onended?.(); }
+  stop() { if (this.stopped) throw new Error("already stopped"); this.stopped = true; }
+  finish() { this.onended?.(); }
 }
 class FakeContext {
   static instances = [];
@@ -70,7 +71,11 @@ test("updates dry and wet gains while playback is active", async () => {
   assert.equal(nodes[2].gain.value, 0.8);
   assert.equal(nodes[3].gain.value, 0.2);
   assert.throws(() => engine.setWet(1.1), /Wet mix/);
-  engine.stop();
+  // AudioBufferSourceNode.stop(when) schedules an end; it does not fire onended synchronously.
+  assert.equal(engine.setWet(0.5), true);
+  nodes[1].finish(); // simulate the browser's later natural end event
   assert.equal(engine.setWet(0.5), false);
+  assert.ok(nodes.every(node => node.disconnected));
+  engine.stop();
   await engine.dispose();
 });
