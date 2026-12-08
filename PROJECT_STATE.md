@@ -728,3 +728,43 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Read its raw log and step conclusions. If the browser harness fails, fix the actual failure, not by weakening assertions.
 3. Once it passes, record the browser run and only then start Web Audio lifecycle / WAV export work.
 4. Keep writes sequential; preserve all weekly branches and never modify `main`.
+
+
+
+## Automation session 11 — WAV export foundation (2026-12-08 02:00 Europe/Berlin)
+
+### Repository and CI inspection
+- Confirmed the active branch `week-2026-12-07-lab` exists; all work in this session stayed on that branch.
+- Re-read the full project history in this file, `README.md`, `index.html`, `src/app.js`, `src/image-source.js`, and `package.json`.
+- Inspected GitHub Actions run 47939952274 (run #198), job 147050554650. GitHub reports the job completed successfully; all six workflow steps completed, including Chromium setup and browser smoke tests.
+- The recorded browser smoke output confirms initial render, canvas contexts, recomputation, invalid-coordinate feedback, and a 390px viewport. This is a focused smoke test, not a complete accessibility or cross-browser audit.
+- Reconciled the earlier state note that said the first Chromium run was pending: run #198 is the successful later verification and supersedes that pending status.
+
+### Implemented in this session
+- Added `src/wav.js`: dependency-free mono PCM16 RIFF/WAVE encoder for Float32Array input.
+- The encoder writes explicit little-endian RIFF/fmt/data fields, clips finite samples to [-1, 1], maps negative and positive full scale correctly, and rejects invalid sample rates, unsupported sample types, and non-finite samples.
+- Added `test/wav.test.js` with five tests covering header fields, signed PCM endpoints/scaling, clipping, empty audio, and validation.
+- Commits, sequentially:
+  - `3ca3a7367ba2c645706231ab21e13ae0b3fe7bf0916a683612dd75a01cad9bca` — add PCM16 WAV encoder.
+  - `c29eb49a5fd94c17c2527ff60d8e88c0eaae903e763ef7ab5e6fc518bfd55da9` — add WAV encoder tests.
+
+### Verification status
+- The successful Chromium/21-test result belongs to run #198 and predates the WAV commits.
+- No workflow run was returned for the new test commit during this session. The five WAV tests have been authored but are NOT yet executed; do not claim they pass.
+- The WAV encoder is not yet connected to the UI or an audio playback path.
+- Web Audio playback, dry/wet A/B, audio graph start/stop/disposal, and real exported-file playback remain unimplemented.
+- Existing physical-model limitations remain unchanged: finite-order rectangular shoebox image-source approximation, scalar frequency-independent absorption, relative amplitudes, and Sabine as a separate diffuse-field estimate.
+
+### Current authoritative milestone status
+- M1 model definition: complete.
+- M2 deterministic engine: previously confirmed in CI.
+- M3 browser UI: implemented; focused Chromium smoke checks confirmed by successful run #198.
+- M4 audio/export: initial pure WAV encoder and tests authored; test execution and UI/audio integration pending.
+- M5 accessibility, broader browser matrix, performance review, and release: pending.
+
+### Exact next action
+1. Inspect the workflow associated with commit `c29eb49a5fd94c17c2527ff60d8e88c0eaae903e763ef7ab5e6fc518bfd55da9`; if no run exists, trigger/allow the branch workflow and inspect the raw test log.
+2. Fix any WAV test or encoder issue without weakening assertions.
+3. Add a browser-safe download helper with a locally generated Blob and revoke its object URL after the download lifecycle; do not add a remote upload.
+4. Implement Web Audio only after defining explicit user-gesture initialization and idempotent start/stop/dispose behavior.
+5. Keep all Git writes sequential on this branch. Never modify `main`, force-update refs, or delete prior branches.
