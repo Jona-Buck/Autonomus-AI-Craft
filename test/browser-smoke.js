@@ -71,7 +71,17 @@ try {
 
   await command("Page.enable");
   await command("Runtime.enable");
-  await delay(500);
+  // Wait for the module script and its initial simulation; fixed sleeps are flaky on CI.
+  let ready = false;
+  for (let attempt = 0; attempt < 80; attempt++) {
+    ready = await evaluate(`document.readyState === "complete" &&
+      document.title.includes("ROOM / LAB") &&
+      document.querySelector("#status")?.dataset.state === "success" &&
+      !document.querySelector("#export-render-wav")?.disabled`);
+    if (ready) break;
+    await delay(100);
+  }
+  assert.ok(ready, "Application module must finish its initial simulation before assertions");
   const initial = await evaluate(`({
     title: document.title,
     pathCount: document.querySelector("#path-count")?.textContent,
@@ -112,7 +122,32 @@ try {
     }
     await delay(100);
   }
-  assert.ok(downloads.some(name => name.endsWith(".wav")), "Export button must produce a completed WAV download");
+  assert.ok(downloads.some(name => name.endsWith(".wav")), "Impulse-response export must produce a completed WAV download");
+
+  await evaluate('document.querySelector("#export-render-wav").click()');
+  const renderedName = "room-lab-rendered-440Hz-wet-75pct.wav";
+  let renderedWav = null;
+  for (let attempt = 0; attempt < 80; attempt++) {
+    if ((await readdir(downloadDir)).includes(renderedName)) {
+      renderedWav = await readFile(resolve(downloadDir, renderedName));
+      break;
+    }
+    await delay(100);
+  }
+  assert.ok(renderedWav, "Rendered-tone export must produce its own WAV download");
+  assert.equal(renderedWav.toString("ascii", 0, 4), "RIFF");
+  assert.equal(renderedWav.toString("ascii", 8, 12), "WAVE");
+  assert.equal(renderedWav.readUInt16LE(22), 1, "Rendered WAV must be mono");
+  assert.equal(renderedWav.readUInt32LE(24), 16000, "Rendered WAV must be 16 kHz");
+  assert.equal(renderedWav.readUInt16LE(34), 16, "Rendered WAV must be PCM16");
+  assert.equal(renderedWav.length, 44 + renderedWav.readUInt32LE(40), "Rendered WAV payload length must match its header");
+  assert.ok(renderedWav.length > 44 + 16000, "Rendered WAV must contain the excitation and room-response tail");
+  let renderedPeak = 0;
+  for (let offset = 44; offset + 1 < renderedWav.length; offset += 2) {
+    renderedPeak = Math.max(renderedPeak, Math.abs(renderedWav.readInt16LE(offset)) / 32768);
+  }
+  assert.ok(renderedPeak > 0.001, "Rendered WAV must contain non-silent audio");
+  assert.ok(renderedPeak <= 0.951, "Rendered WAV must respect the documented 0.95 peak ceiling");
 
   await evaluate(`(() => {
     const input=document.querySelector('[name="sx"]');
@@ -131,7 +166,7 @@ try {
     wave: document.querySelector("#wave-canvas").getBoundingClientRect().width
   })`);
   assert.ok(mobile.viewport <= 390 && mobile.room > 0 && mobile.wave > 0, "Canvases must remain laid out at a narrow viewport");
-  console.log("Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and WAV download metadata.");
+  console.log("Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.");
 } finally {
   try { socket?.close(); } catch {}
   chrome.kill("SIGTERM");
