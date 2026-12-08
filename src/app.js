@@ -1,12 +1,17 @@
 import { calculateImpulseResponse, estimateSabineT60 } from "./image-source.js";
 import { projectRoom, buildWaveform } from "./visualization.js";
 import { encodeMonoPcm16Wav } from "./wav.js";
+import { createAudioEngine } from "./audio.js";
 
 const form = document.querySelector("#controls");
 const roomCanvas = document.querySelector("#room-canvas");
 const waveCanvas = document.querySelector("#wave-canvas");
 const status = document.querySelector("#status");
 const exportButton = document.querySelector("#export-wav");
+const playButton = document.querySelector("#play-audio");
+const stopButton = document.querySelector("#stop-audio");
+const audioStatus = document.querySelector("#audio-status");
+const audioEngine = createAudioEngine();
 const $ = (id) => document.getElementById(id);
 const number = (name) => Number(form.elements[name].value);
 const ctxOptions = { alpha: false };
@@ -142,6 +147,24 @@ function exportImpulseResponse() {
 }
 
 exportButton.addEventListener("click", exportImpulseResponse);
+
+playButton.addEventListener("click", async () => {
+  if (!currentResponse) return;
+  playButton.disabled = true;
+  audioStatus.textContent = "Starting local audio…";
+  try {
+    const wet = Number($("wet-mix").value);
+    await audioEngine.start({ impulseResponse: currentResponse, sampleRate: SAMPLE_RATE, wet, frequency: 440, duration: 3 });
+    audioStatus.textContent = "Playing 440 Hz test tone · " + Math.round(wet * 100) + "% wet";
+    stopButton.disabled = false;
+  } catch (error) {
+    audioStatus.textContent = error instanceof Error ? error.message : "Audio playback could not start.";
+  } finally { playButton.disabled = false; }
+});
+stopButton.addEventListener("click", () => { audioEngine.stop(); stopButton.disabled = true; audioStatus.textContent = "Playback stopped."; });
+$("wet-mix").addEventListener("input", () => { $("wet-value").textContent = Math.round(Number($("wet-mix").value) * 100) + "%"; });
+window.addEventListener("pagehide", () => { void audioEngine.dispose(); }, { once: true });
+
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
