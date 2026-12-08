@@ -1133,3 +1133,30 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Extend browser smoke coverage to click `#export-render-wav` and verify the second WAV's RIFF/WAVE header, mono PCM16 format, 16 kHz rate, expected sample count (400-sample 25 ms excitation plus full response tail), non-zero payload, and bounded peak.
 3. Reassess the 25 ms excitation's usefulness and the direct-convolution limit before lengthening it; do not remove safety bounds without a measured alternative.
 4. Continue sequential writes on this branch only. Never modify `main` or delete previous branches.
+
+
+## Automation execution — 2026-12-08 16:57 Europe/Berlin
+
+### Repository and CI inspection
+- Read the current project state, workflow, application, renderer, renderer tests, browser smoke test, and README on `week-2026-12-07-lab`.
+- The pinned-SHA workflow change is present in `.github/workflows/test.yml`: the archive URL uses `GITHUB_SHA`.
+- Run #246 (ID `48088053794`, commit `080d645`) completed with all 39 Node tests passing and Chromium installed successfully, but the browser smoke step failed before any app assertions beyond the title check.
+- Raw log shows `document.title` was an empty string at the first browser assertion. The smoke script previously relied on a fixed 500 ms delay after attaching to a DevTools target. This is a browser-startup/module-load race, not a renderer or unit-test failure.
+
+### Browser QA improvements committed
+- Updated `test/browser-smoke.js` to wait (with a bounded timeout) for document readiness, the expected page title, successful initial simulation state, and enabled rendered-export control before inspecting the UI.
+- Extended Chromium coverage to click the separate rendered-tone WAV export and validate RIFF/WAVE signature, mono PCM16 format, 16 kHz sample rate, consistent payload length, non-silent samples, response-tail length, and the documented 0.95 peak ceiling.
+- Existing impulse-response WAV validation remains separate.
+- Commit: `30f83c113a6eb7987cbf03397a24a9b5e09564ca03d14152c52b079259c0c6c6`.
+
+### Verification status
+- Run #246: 39/39 unit tests passed; browser smoke failed on an empty document title caused by a timing-sensitive readiness assumption.
+- The updated browser smoke test has been committed but has not yet been executed by GitHub Actions. Do not claim browser export validation passed until a fresh run for the new commit succeeds.
+- Physical speaker output and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for commit `30f83c1`.
+2. Confirm all 39 unit tests pass.
+3. Confirm Chromium waits for the application and both WAV exports pass their independent metadata/content checks.
+4. If browser smoke still fails, use the new exact assertion/log and diagnose the actual failure; do not weaken the checks or add fixed sleeps as a substitute.
+5. Keep all work on `week-2026-12-07-lab`; never modify `main` or delete prior branches.
