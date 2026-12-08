@@ -1329,3 +1329,30 @@ Close the real-time audio UI lifecycle gap identified in the previous state: aft
 3. If CI passes, record the exact tested SHA and result.
 4. Continue remaining accessibility/runtime compatibility review only after lifecycle verification.
 5. Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
+
+
+## Automation execution — 2026-12-09 00:57 Europe/Berlin
+
+### Focused objective
+Diagnose the newly added Play/Stop/live-Wet/natural-end Chromium lifecycle assertions after the first CI run.
+
+### Repository and CI inspection
+- Confirmed active branch `week-2026-12-07-lab`, head before this update `ba6d03b`; no changes to `main` or historical branches.
+- Inspected failed runs #260 (commit `e6f4eaa`) and #261 (commit `ba6d03b`). Both completed all 39 Node unit tests successfully and installed Chromium 161.
+- Both failed at the same browser assertion: “Play must start the audio engine and enable Stop” at `test/browser-smoke.js:175`.
+- Root cause: the smoke test invoked `HTMLElement.click()`, which dispatches an untrusted synthetic click. Web Audio's `AudioContext.resume()` requires user activation; the synthetic click does not reproduce a real user gesture. The assertion therefore tested the automation technique rather than the intended user interaction.
+
+### Corrective test change
+- Replaced the synthetic Play clicks with Chrome DevTools Protocol `Input.dispatchMouseEvent` press/release events at the actual button center. These are browser input events and exercise the user-activation path.
+- Kept the Play/Stop, live Wet, restart, and natural completion assertions intact; no assertion was weakened.
+- Updated `test/browser-smoke.js` only. This is a test-harness correction, not a change to the audio engine.
+
+### Verification status
+- The two prior lifecycle runs are red because the browser test used an untrusted click. Node tests were green (39/39) in both.
+- The corrected trusted-input test is committed; its new CI run has not yet been observed in this execution.
+- Physical speaker output, manual keyboard/screen-reader review, and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for the trusted-input test commit and read the browser job log.
+2. If Play now starts, confirm live Wet, manual Stop, restart, and natural completion all pass; otherwise diagnose the next concrete failure.
+3. Keep all work on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
