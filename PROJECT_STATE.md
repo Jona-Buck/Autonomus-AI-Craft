@@ -1063,3 +1063,38 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Completed: deterministic shoebox image-source engine, visualization, WAV impulse-response export, Web Audio dry/wet audition graph, live wet-mix control, 35-test CI suite, Chromium smoke/download verification.
 - Remaining: browser-level playback verification (AudioContext state and scheduled completion), actual wet/dry rendered-audio export if retained in scope, race/restart edge cases, accessibility and cross-browser QA, documentation and limitations review.
 - Next focused task: strengthen browser automation to exercise the actual Play/Stop/Wet controls using Chromium's Web Audio implementation and observable graph/context state; then implement a deterministic offline render/export of the synthetic test tone convolved with the generated impulse response, with bounded memory and WAV regression tests. Do not describe the current IR export as a wet recording.
+
+
+## Automation execution — 2026-12-08 15:04 Europe/Berlin
+
+### Repository inspection
+- Read this project state and inspected the current branch implementation, convolution module, WAV encoder, app integration, HTML controls, tests, and README.
+- Active branch remains `week-2026-12-07-lab`; no changes were made to `main`.
+- Existing `src/convolution.js` provides bounded full linear convolution (maximum 20 million multiply operations and 2 million output samples); `src/wav.js` encodes mono PCM16.
+
+### Implemented in this session
+- Added `src/audio-render.js`: deterministic local 440 Hz tone generation with short cosine fades, full wet/dry convolution, and transparent peak normalization to a configurable ceiling.
+- Added `test/audio-render.test.js`: determinism, output/tail length, wet=0 behavior, normalization, and invalid input coverage.
+- Connected a separate rendered-audio WAV export action in `src/app.js` and `index.html`. Existing impulse-response export remains separate and unchanged in purpose.
+- The rendered burst is deliberately 25 ms. This keeps direct convolution within its existing operation budget even for the maximum 2.5 s IR at 16 kHz; the output includes the full IR tail. The UI status reports normalization gain.
+- Updated README audio documentation.
+
+### Commits
+- Renderer: `782e9647c64316484ccb377ed13f64de64be6ccdaa01ad09605d0b577bf9b9f8`
+- Renderer tests: `62bd46379abe56c3dcf2c2a3a52bf73463bed1289a188891d1aa1cd7fd758f70`
+- UI integration: `bd2944561ac26f5317b9ad800ccdf2f40fc0641e07c722ca742144736514d194`
+- UI control: `9e18b432722edcd0a04acd4ff950f3e5ae342e5d042ee9566ed51397688c70b7`
+- Runtime bound: `ccff4f19caabefa85bfb682bb3aff36743cc1c04992d8bd9f03c52ad502f5464`
+- Documentation: `edc77345aab9f036e02f8bb543e48b540324853eae2e630fdc0eec28d1590a5d`
+
+### Validation
+- GitHub Actions push run #240 (ID `48077399300`) was observed in progress for app-integration commit `bd29445`; no final result was available at the time of this update.
+- The latest README-only commit does not trigger a workflow under the current path filters. No local Node runtime or browser was available in this execution environment.
+- Do not claim the new renderer tests or browser download are passing until the CI run is completed and, if necessary, a run is triggered for the final source state.
+
+### Remaining / exact resume instructions
+1. Inspect run #240 and its job logs; confirm the four new renderer tests pass.
+2. Trigger/observe a test run for the final source head if the workflow path filters did not include the renderer test or final app edits.
+3. Inspect the final app bundle for browser runtime errors; verify rendered WAV download signature, RIFF length, PCM format, sample count, and tail.
+4. Review whether 25 ms is a useful enough excitation burst; consider a faster FFT/overlap-add implementation before lengthening it. Do not silently remove convolution safety bounds.
+5. Keep physical speaker output and cross-browser compatibility marked unverified unless separately tested.
