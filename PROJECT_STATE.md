@@ -1272,3 +1272,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Extend browser testing for Play/Stop/live-Wet state and natural playback completion, inspecting AudioContext state without claiming physical listening.
 3. Continue manual keyboard/screen-reader QA where an actual assistive-technology environment is available.
 4. Preserve `main` and all prior weekly branches; all work stays on `week-2026-12-07-lab`.
+
+
+## Automation verification — 2026-12-08 21:58 Europe/Berlin
+
+### Repository and CI inspection
+- Re-read the full project state, current browser smoke test, HTML, and workflow on `week-2026-12-07-lab`.
+- Confirmed push workflow run #254 (ID `48148290205`) was triggered by accessibility-test commit `2ba08d0fb0d1994660bdf6abcf01352e32a7826f96954408e6d4ae3a37450932`.
+- Job `test` completed successfully; all steps passed, including Node tests and Chromium smoke.
+- Raw job log confirms **39 tests passed, 0 failed**. Chromium smoke completed successfully.
+
+### Accessibility assertions now CI-verified
+- The browser smoke script in the tested commit checks that the absorption, reflection-order, and response-duration range controls have non-empty associated labels and matching `for`/input IDs.
+- It also checks both canvas elements expose `role="img"` and the expected descriptive German accessible names.
+- Since run #254 tests the exact commit containing these assertions and its browser-smoke step passed, these specific DOM-level accessibility assertions are now CI-verified.
+
+### Current verified status and limitations
+- Run #254: 39/39 unit tests and Chromium browser smoke passed for commit `2ba08d0`.
+- Browser smoke also covers initial rendering, recomputation, invalid-coordinate feedback, 390px viewport, and both WAV exports.
+- This is DOM-level accessibility verification, not a manual keyboard-only or screen-reader assessment.
+- Play/Stop/live-Wet lifecycle and natural playback completion are not yet covered by the browser smoke test.
+- Physical loudspeaker output and cross-browser compatibility remain unverified.
+- Non-blocking warnings remain: Node `punycode` deprecation and action-runtime notices for `actions/setup-node@v4` and `browser-actions/setup-chrome@v1` being forced from Node.js 20 to Node.js 24. No dependency upgrade was made without compatibility review.
+
+### Exact next action
+1. Add focused Chromium coverage for Play, Stop, live Wet changes, and natural playback completion; assert AudioContext/source lifecycle and UI status, without claiming physical listening.
+2. Perform manual keyboard-only and screen-reader testing when a real assistive-technology environment is available.
+3. Review supported GitHub Actions releases/runtime compatibility before changing action versions, then verify with a fresh CI run.
+4. Continue only on `week-2026-12-07-lab`; preserve `main` and all historical weekly branches.
