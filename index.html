@@ -63,6 +63,8 @@
           <div class="panel-heading"><span class="eyebrow">03 / IMPULSE RESPONSE</span><span class="step">RELATIVE AMPLITUDE</span></div>
           <canvas id="wave-canvas" aria-label="Berechnete Impulsantwort als Wellenform"></canvas>
           <div class="scene-foot"><span>TIME →</span><span id="response-meta">16,000 SAMPLES · 16 KHZ</span></div>
+          <button id="export-wav" class="run-button" type="button" disabled>↓ EXPORT IMPULSE RESPONSE · WAV</button>
+          <p class="form-note">Exportiert die berechnete mono Impulsantwort als 16-Bit-PCM-WAV. Relative Modellamplituden, keine kalibrierte Aufnahme.</p>
         </section>
         <section class="metrics" aria-live="polite">
           <article class="metric"><span class="eyebrow">EARLY PATHS</span><strong id="path-count">—</strong><small>within response window</small></article>
