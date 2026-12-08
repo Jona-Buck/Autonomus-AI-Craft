@@ -25,7 +25,7 @@ jobs:
           curl --fail --location --retry 3 \
             --header "Authorization: Bearer $GH_TOKEN" \
             --header "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
             | tar -xz --strip-components=1 -C "$RUNNER_TEMP/source"
           cp -a "$RUNNER_TEMP/source/." "$GITHUB_WORKSPACE/"
       - name: Set up Node.js
