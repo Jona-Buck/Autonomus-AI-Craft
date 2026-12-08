@@ -147,9 +147,9 @@ function exportRenderedTone() {
   if (!currentResponse) return;
   try {
     const wet = Number($("wet-mix").value);
-    currentRender = renderRoomTone({ impulseResponse: currentResponse, sampleRate: SAMPLE_RATE, frequency: 440, duration: 3, wet });
+    currentRender = renderRoomTone({ impulseResponse: currentResponse, sampleRate: SAMPLE_RATE, frequency: 440, duration: 0.025, wet });
     downloadWav(currentRender.samples, "room-lab-rendered-440Hz-wet-" + Math.round(wet * 100) + "pct.wav");
-    audioStatus.textContent = "Rendered WAV exported · " + Math.round(wet * 100) + "% wet · peak gain " + currentRender.normalizationGain.toFixed(3);
+    audioStatus.textContent =  "Rendered 25 ms tone + room tail exported · " + Math.round(wet * 100) + "% wet · peak gain " + currentRender.normalizationGain.toFixed(3);
   } catch (error) {
     audioStatus.textContent = error instanceof Error ? error.message : "Rendered audio export failed.";
   }
