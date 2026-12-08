@@ -59,3 +59,18 @@ test("rejects invalid signal and settings before creating an audio context", asy
   await assert.rejects(() => engine.start({ impulseResponse: new Float32Array([1]), sampleRate: 16000, frequency: 0 }), /frequency/);
   assert.equal(FakeContext.instances.length, 0);
 });
+
+test("updates dry and wet gains while playback is active", async () => {
+  FakeContext.instances.length = 0;
+  const engine = createAudioEngine({ AudioContextCtor: FakeContext });
+  assert.equal(engine.setWet(0.4), false);
+  await engine.start({ impulseResponse: new Float32Array([1]), sampleRate: 16000, wet: 0.75 });
+  const nodes = FakeContext.instances[0].nodes;
+  assert.equal(engine.setWet(0.2), true);
+  assert.equal(nodes[2].gain.value, 0.8);
+  assert.equal(nodes[3].gain.value, 0.2);
+  assert.throws(() => engine.setWet(1.1), /Wet mix/);
+  engine.stop();
+  assert.equal(engine.setWet(0.5), false);
+  await engine.dispose();
+});
