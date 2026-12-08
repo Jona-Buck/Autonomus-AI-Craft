@@ -768,3 +768,13 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. Add a browser-safe download helper with a locally generated Blob and revoke its object URL after the download lifecycle; do not add a remote upload.
 4. Implement Web Audio only after defining explicit user-gesture initialization and idempotent start/stop/dispose behavior.
 5. Keep all Git writes sequential on this branch. Never modify `main`, force-update refs, or delete prior branches.
+
+
+
+### WAV encoder isolated validation — 2026-12-08 02:05 Europe/Berlin
+- Recreated the exact committed `src/wav.js` and `test/wav.test.js` contents in a temporary local workspace.
+- Executed `npm test` with Node.js v22.16.0.
+- Result: **5 tests passed, 0 failed**. Header fields, PCM signed scaling, clipping, empty data, and invalid input handling all passed.
+- Scope: isolated execution of the retrieved files, not a GitHub Actions run and not a test of the full repository suite.
+- The latest WAV test commit and this state update have no confirmed push-triggered workflow result yet.
+- Next: connect the encoder to a user-triggered local download and then add the Web Audio playback lifecycle; keep the engine independent of browser APIs.
