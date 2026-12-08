@@ -1098,3 +1098,12 @@ The image-source core uses no random numbers. Identical validated inputs and set
 3. Inspect the final app bundle for browser runtime errors; verify rendered WAV download signature, RIFF length, PCM format, sample count, and tail.
 4. Review whether 25 ms is a useful enough excitation burst; consider a faster FFT/overlap-add implementation before lengthening it. Do not silently remove convolution safety bounds.
 5. Keep physical speaker output and cross-browser compatibility marked unverified unless separately tested.
+
+
+### Follow-up CI diagnosis — offline renderer
+- Run #240 (ID `48077399300`) executed 39 tests: 38 passed, 1 failed. The only failure was a case-sensitive test assertion expecting lowercase `sample rate`, while the renderer correctly reports `Sample rate`. The rendering and other validation tests passed.
+- Corrected the assertion in `test/audio-render.test.js` (commit `e10d0b1`).
+- Added a small source comment to `src/app.js` (commit `876907b`) to ensure a push affecting the app path is available for CI; no new run was returned by the commit-runs lookup at the time of this note.
+- The app integration was re-fetched and checked: one import for `renderRoomTone`, one export handler, and the HTML button ID matches. The source is 246 lines and no duplicate module body is present.
+- CI remains unverified for the corrected test. Do not infer success from the 38 passing tests in the earlier run.
+- Next: locate a push run for head `876907b` (or later) and confirm all 39 tests plus Chromium smoke. If no run exists, use the repository's workflow dispatch UI/action with the current branch; do not make further meaningless source commits just to force CI.
