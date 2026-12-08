@@ -94,6 +94,22 @@ try {
     assert.ok(canvas.width > 0 && canvas.height > 0 && canvas.context, "Canvas must have a visible size and 2D context");
   }
 
+  const accessibility = await evaluate(`({
+    absorption: (() => { const e=document.querySelector("#absorption"); return {label:e.labels?.[0]?.textContent?.trim(),forValue:e.labels?.[0]?.htmlFor}; })(),
+    order: (() => { const e=document.querySelector("#order"); return {label:e.labels?.[0]?.textContent?.trim(),forValue:e.labels?.[0]?.htmlFor}; })(),
+    duration: (() => { const e=document.querySelector("#duration"); return {label:e.labels?.[0]?.textContent?.trim(),forValue:e.labels?.[0]?.htmlFor}; })(),
+    roomCanvas: (() => { const e=document.querySelector("#room-canvas"); return {role:e.getAttribute("role"),name:e.getAttribute("aria-label")}; })(),
+    waveCanvas: (() => { const e=document.querySelector("#wave-canvas"); return {role:e.getAttribute("role"),name:e.getAttribute("aria-label")}; })()
+  })`);
+  for (const [name, control] of Object.entries({absorption:accessibility.absorption,order:accessibility.order,duration:accessibility.duration})) {
+    assert.equal(control.forValue, name, name + " range must be associated with its visible label");
+    assert.ok(control.label, name + " range label must not be empty");
+  }
+  assert.equal(accessibility.roomCanvas.role, "img", "Room canvas must expose image semantics");
+  assert.match(accessibility.roomCanvas.name || "", /Raum.*Quelle.*Empfänger/i, "Room canvas must expose its German accessible name");
+  assert.equal(accessibility.waveCanvas.role, "img", "Waveform canvas must expose image semantics");
+  assert.match(accessibility.waveCanvas.name || "", /Impulsantwort.*Wellenform/i, "Waveform canvas must expose its German accessible name");
+
   await evaluate(`(() => {
     const input=document.querySelector('[name="width"]');
     input.value="10"; input.dispatchEvent(new Event("input",{bubbles:true}));
