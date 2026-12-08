@@ -1300,3 +1300,32 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Perform manual keyboard-only and screen-reader testing when a real assistive-technology environment is available.
 3. Review supported GitHub Actions releases/runtime compatibility before changing action versions, then verify with a fresh CI run.
 4. Continue only on `week-2026-12-07-lab`; preserve `main` and all historical weekly branches.
+
+
+## Automation execution — 2026-12-08 22:56 Europe/Berlin
+
+### Focused objective
+Close the real-time audio UI lifecycle gap identified in the previous state: after the oscillator ends naturally, the Stop button previously remained enabled and the status still implied playback was active.
+
+### Changes committed on the weekly branch
+- Extended `createAudioEngine` with an optional `onEnded` callback.
+- The callback fires only when the currently active source ends naturally. Manual stop clears the active source first, so it does not produce a misleading natural-completion announcement.
+- The application now disables Stop and announces “Playback finished.” after natural completion.
+- Chromium smoke coverage now starts playback, changes Wet while playing, manually stops, restarts, waits for natural completion, and checks the resulting control/status state.
+- Commits (sequential, same branch):
+  - `6f905d2` audio-engine completion callback
+  - `4d1dd8b` UI completion-state handling
+  - `e6f4eaa` browser lifecycle assertions
+
+### Verification
+- Changes were committed through the GitHub contents API on `week-2026-12-07-lab`.
+- No local Node or Chromium execution was available in this session.
+- The new browser assertions have not yet been confirmed by GitHub Actions. The existing run #254 remains the last confirmed green run for the earlier commit `2ba08d0`.
+- Manual speaker listening, physical audio-device behavior, manual keyboard/screen-reader review, and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for commit `e6f4eaa` and inspect job logs.
+2. If the 39 Node tests or Chromium lifecycle assertions fail, diagnose and correct the specific issue; do not weaken assertions.
+3. If CI passes, record the exact tested SHA and result.
+4. Continue remaining accessibility/runtime compatibility review only after lifecycle verification.
+5. Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
