@@ -69,6 +69,20 @@ try {
     return result.result.value;
   };
 
+  // Use real CDP input events for Web Audio: HTMLElement.click() is synthetic
+  // and does not provide the trusted user activation required by AudioContext.resume().
+  const clickTrusted = async selector => {
+    const rect = await evaluate(`(() => {
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) throw new Error("Missing control: " + ${JSON.stringify(selector)});
+      const r = element.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y });
+    await command("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", clickCount: 1 });
+    await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: rect.x, y: rect.y, button: "left", clickCount: 1 });
+  };
+
   await command("Page.enable");
   await command("Runtime.enable");
   // Wait for the module script and its initial simulation; fixed sleeps are flaky on CI.
@@ -165,7 +179,7 @@ try {
   assert.ok(renderedPeak > 0.001, "Rendered WAV must contain non-silent audio");
   assert.ok(renderedPeak <= 0.951, "Rendered WAV must respect the documented 0.95 peak ceiling");
 
-  await evaluate('document.querySelector("#play-audio").click()');
+  await clickTrusted("#play-audio");
   let playing = false;
   for (let attempt = 0; attempt < 40; attempt++) {
     playing = await evaluate('!document.querySelector("#stop-audio").disabled && document.querySelector("#audio-status").textContent.includes("Playing 440 Hz")');
