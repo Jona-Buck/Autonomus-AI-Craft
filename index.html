@@ -73,7 +73,8 @@
   <p id="audio-status" class="form-note" role="status">Audio starts only after you press Play. No microphone is used.</p>
 </div>
 <button id="export-wav" class="run-button" type="button" disabled>↓ EXPORT IMPULSE RESPONSE · WAV</button>
-          <p class="form-note">Exportiert die berechnete mono Impulsantwort als 16-Bit-PCM-WAV. Relative Modellamplituden, keine kalibrierte Aufnahme.</p>
+          <button id="export-render-wav" class="run-button secondary" type="button" disabled>↓ EXPORT RENDERED 440 HZ AUDIO · WAV</button>
+          <p class="form-note">Der zweite Export faltet einen lokalen 440-Hz-Testton mit der Impulsantwort. Die Ausgabe wird bei Bedarf transparent auf maximal 0,95 Peak normalisiert. Beide WAV-Dateien bleiben lokal.</p>
         </section>
         <section class="metrics" aria-live="polite">
           <article class="metric"><span class="eyebrow">EARLY PATHS</span><strong id="path-count">—</strong><small>within response window</small></article>
