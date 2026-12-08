@@ -778,3 +778,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Scope: isolated execution of the retrieved files, not a GitHub Actions run and not a test of the full repository suite.
 - The latest WAV test commit and this state update have no confirmed push-triggered workflow result yet.
 - Next: connect the encoder to a user-triggered local download and then add the Web Audio playback lifecycle; keep the engine independent of browser APIs.
+
+
+## Automation session 11 — WAV export integration (2026-12-08)
+
+### Repository and CI verification
+- Read this project state and inspected the current branch's app, HTML, WAV encoder, and package metadata before editing.
+- Confirmed the WAV encoder test commit `c29eb49a5fd94c17c2527ff60d8e88c0eaae903e763ef7ab5e6fc518bfd55da9` has a successful GitHub Actions push run #202 (run ID 47958754432). Both the Node.js unit-test step and Chromium smoke-test step completed successfully. This confirms the WAV encoder tests and browser smoke workflow at that commit, not the later integration commits below.
+
+### Implemented
+- Added a disabled-until-valid local WAV export control beneath the impulse-response plot.
+- Connected the current deterministic Float32 impulse response to the existing PCM16 encoder.
+- Export creates a local `audio/wav` Blob and downloads a mono 16-bit PCM file at 16 kHz; no upload or server is involved.
+- On failed recomputation, the export is disabled and stale response data is cleared.
+- Commits, sequentially:
+  - `1c118385f48df1b598999ca8e55c0d7e280d2229e9b5130749b53a31b0df1da9` — add WAV export control.
+  - `57dd157a6c4d86908b6268a949a508c953ff547e8adf9928fc556cfaf99cc1f1` — connect local export to current response.
+
+### Verification and limitations
+- Existing WAV encoder tests were confirmed passing in GitHub Actions run #202 before this integration.
+- The new UI integration commits have not yet had their own CI/browser result inspected in this session. Do not claim the new download flow is browser-tested until a workflow for commit `57dd157a6c4d86908b6268a949a508c953ff547e8adf9928fc556cfaf99cc1f1` completes successfully.
+- This exports the simulated impulse response itself; it does not yet synthesize or convolve a test signal, provide dry/wet A/B playback, or implement an AudioContext lifecycle.
+- The generated WAV contains relative model amplitudes and is not a calibrated recording.
+
+### Exact next action
+1. Inspect the push workflow for the integration commit and review all test steps.
+2. Add a browser test that clicks the export control, captures the download, and validates RIFF/WAVE metadata and PCM payload length.
+3. Only then implement user-gesture Web Audio setup, offline convolution, dry/wet playback, and idempotent stop/dispose behavior.
+4. Keep all writes sequential on this branch. Never modify `main` or remove earlier branches.
