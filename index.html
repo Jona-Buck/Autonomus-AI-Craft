@@ -63,7 +63,16 @@
           <div class="panel-heading"><span class="eyebrow">03 / IMPULSE RESPONSE</span><span class="step">RELATIVE AMPLITUDE</span></div>
           <canvas id="wave-canvas" aria-label="Berechnete Impulsantwort als Wellenform"></canvas>
           <div class="scene-foot"><span>TIME →</span><span id="response-meta">16,000 SAMPLES · 16 KHZ</span></div>
-          <button id="export-wav" class="run-button" type="button" disabled>↓ EXPORT IMPULSE RESPONSE · WAV</button>
+          <div class="audio-controls">
+  <label class="stack-label" for="wet-mix">Wet mix <output id="wet-value">75%</output></label>
+  <input id="wet-mix" type="range" min="0" max="1" step=".01" value=".75">
+  <div class="audio-actions">
+    <button id="play-audio" class="run-button" type="button" disabled>▶ PLAY 440 HZ TEST TONE</button>
+    <button id="stop-audio" class="run-button secondary" type="button" disabled>■ STOP</button>
+  </div>
+  <p id="audio-status" class="form-note" role="status">Audio starts only after you press Play. No microphone is used.</p>
+</div>
+<button id="export-wav" class="run-button" type="button" disabled>↓ EXPORT IMPULSE RESPONSE · WAV</button>
           <p class="form-note">Exportiert die berechnete mono Impulsantwort als 16-Bit-PCM-WAV. Relative Modellamplituden, keine kalibrierte Aufnahme.</p>
         </section>
         <section class="metrics" aria-live="polite">
