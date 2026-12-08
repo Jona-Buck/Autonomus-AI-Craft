@@ -830,3 +830,24 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. If the WAV download assertion fails, diagnose the actual CDP/download behavior and correct the harness without weakening RIFF/WAVE assertions.
 3. Once it passes, design and implement a user-gesture Web Audio lifecycle with explicit start, stop, and disposal behavior, then add offline audio tests before connecting the controls.
 4. Keep writes sequential on this branch. Never modify main, force-update refs, or delete prior branches.
+
+
+## Automation session 11 — WAV download CI verification (2026-12-08 05:02 Europe/Berlin)
+
+### Confirmed result
+- Inspected push workflow run #208 (ID 47975609710) for commit 06b8f5772afa5b0fb6de9d2174b6ea038864b07f777aaa0d99b8c72344665d96.
+- Job `test` completed with conclusion `success`; all seven substantive steps completed successfully, including unit tests, Chromium setup, and browser smoke tests.
+- Raw job log reports **26 tests passed, 0 failed**.
+- Chromium 161.0.8208.0 installed successfully.
+- Browser smoke output explicitly confirms initial render, canvas contexts, recomputation, invalid-coordinate feedback, 390px viewport, and WAV download metadata.
+- The download assertion checked RIFF/WAVE markers, mono channel count, 16 kHz sample rate, 16-bit PCM, and consistency of file length with the data chunk size.
+
+### Verification boundary
+- This confirms the WAV download path and browser smoke suite on the tested Ubuntu/Chromium CI environment. It does not confirm Web Audio playback, convolution of an input signal, dry/wet A/B, accessibility, or cross-browser compatibility.
+- No new application code was necessary in this session; the pending verification task is resolved.
+
+### Exact next action
+1. Design the Web Audio lifecycle before wiring UI: initialize/resume only from a user gesture; make start/stop/dispose idempotent; handle suspended/closed contexts and unsupported APIs.
+2. Add deterministic tests for offline convolution and lifecycle/error handling using synthetic signals; avoid microphone access and network services.
+3. Connect a generated test signal to the locally computed impulse response, add dry/wet comparison, and retain the existing WAV export semantics unless a separately tested wet-render export is added.
+4. Keep changes sequential on `week-2026-12-07-lab`; never modify `main` or remove earlier branches.
