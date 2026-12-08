@@ -150,6 +150,7 @@ function exportImpulseResponse() {
   }
 }
 
+// Keep the offline excitation short: direct convolution is bounded by the core operation budget.
 function exportRenderedTone() {
   if (!currentResponse) return;
   try {
