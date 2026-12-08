@@ -163,7 +163,13 @@ playButton.addEventListener("click", async () => {
   } finally { playButton.disabled = false; }
 });
 stopButton.addEventListener("click", () => { audioEngine.stop(); stopButton.disabled = true; audioStatus.textContent = "Playback stopped."; });
-$("wet-mix").addEventListener("input", () => { $("wet-value").textContent = Math.round(Number($("wet-mix").value) * 100) + "%"; });
+$("wet-mix").addEventListener("input", () => {
+  const wet = Number($("wet-mix").value);
+  $("wet-value").textContent = Math.round(wet * 100) + "%";
+  try { audioEngine.setWet(wet); } catch (error) {
+    audioStatus.textContent = error instanceof Error ? error.message : "Wet mix could not be updated.";
+  }
+});
 window.addEventListener("pagehide", () => { void audioEngine.dispose(); }, { once: true });
 
 
