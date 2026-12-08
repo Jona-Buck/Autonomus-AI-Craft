@@ -943,3 +943,10 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Confirm all audio adapter tests, existing engine/WAV tests, and Chromium smoke/download checks pass.
 3. If successful, record the run number and exact count. If another failure occurs, diagnose the current source snapshot and logs before changing code.
 4. Do not claim real speaker output or cross-browser behavior from headless CI.
+
+### Automation follow-up — fresh audio CI diagnosis (2026-12-08 07:57 Europe/Berlin)
+- Inspected push workflow run #224 (ID 47999048031) for commit 4061e6786e7518dc382cc53af4521cdcf66f30703f5e163c00b789fc7467f679. It failed during unit tests; Chromium steps were skipped.
+- The raw log shows 33/34 passing and one failure at test/audio.test.js:38: expected 2 nodes, actual 4. All other 33 tests passed.
+- Independently fetched the current branch's test/audio.test.js; its blob contains the corrected assertion for four nodes and verifies dry gain 0.25 and wet gain 0.75. Commit 403b1a02542ea564ca04287a80f9cab721c26944531459b71896d3a9c8f68211 contains exactly that correction. This is an apparent mismatch between the source currently served for the branch and the source snapshot used by run #224; do not assume the CI failure is fixed until a fresh run against the current tree proves it.
+- No application code changed in this follow-up. Audio playback remains unverified in a real browser; headless CI must not be described as proof of physical speaker output.
+- Next: trigger a fresh push run from the current branch head, verify its archive includes the four-node test assertion, then inspect all unit and Chromium steps. If mismatch persists, diagnose branch/ref/archive behavior before editing source again.
