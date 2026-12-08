@@ -1219,3 +1219,28 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Check current supported major versions of the two GitHub Actions and update them only if compatible with the workflow and runner; verify with a fresh CI run.
 3. If a browser test is added, exercise the actual Play/Stop/live-Wet controls and inspect AudioContext state and scheduled completion without claiming physical listening.
 4. Keep all work on `week-2026-12-07-lab`; preserve `main` and all historical weekly branches.
+
+
+## Automation accessibility pass — 2026-12-08 20:04 Europe/Berlin
+
+### Repository inspection
+- Read PROJECT_STATE.md, the active branch workflow, README, HTML, app module, stylesheet, and Chromium smoke test.
+- Active branch: `week-2026-12-07-lab`; repository default branch remains `main`. No changes were made to `main` or historical weekly branches.
+- Confirmed the documented run #248 (ID `48100013463`) tested source commit `30f83c1`: 39/39 Node tests passed and Chromium smoke passed, including both WAV downloads. Physical speaker output and cross-browser compatibility remain unverified.
+
+### Confirmed accessibility improvement
+- Static inspection found three range controls whose visible text was not programmatically associated with their inputs: absorption, reflection order, and response duration.
+- Added explicit `for` associations to those labels.
+- Added explicit `role="img"` to both descriptive canvases so their existing German accessible names are exposed as visual content rather than relying on the canvas default role.
+- HTML change commit: `0501398a28f24d9790e1d37e1e21376b07b5dba55b24dabf67e6719a341ad25f`.
+
+### Verification and limitations
+- This was a source-level accessibility correction. No local browser, keyboard-only, or screen-reader execution was available in this run.
+- No new CI result is claimed for this HTML commit. The existing Chromium test does not yet assert accessible names/roles or exercise the live Play/Stop/Wet lifecycle.
+- Remaining: add browser assertions for accessible labels/roles; inspect audio completion UI state; perform manual keyboard and screen-reader testing; review compatible GitHub Actions runtime upgrades before changing action versions.
+
+### Exact next action
+1. Inspect the push workflow triggered by the HTML commit and confirm unit + Chromium tests.
+2. Extend browser smoke assertions to verify the three range labels and both canvas roles/names.
+3. Test the live audio controls and natural playback completion in Chromium; keep physical speaker output marked unverified.
+4. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical branch.
