@@ -35,8 +35,9 @@ test("starts a local oscillator through a convolver with the supplied impulse", 
   assert.equal(context.state, "running");
   assert.deepEqual(Array.from(context.buffer.data), [1, .5]);
   assert.equal(context.buffer.rate, 16000);
-  assert.equal(context.nodes.length, 2);
-  assert.equal(context.nodes[1].gain.value, .75);
+  assert.equal(context.nodes.length, 4);
+  assert.equal(context.nodes[2].gain.value, .25);
+  assert.equal(context.nodes[3].gain.value, .75);
   await engine.dispose();
   assert.equal(context.state, "closed");
 });
