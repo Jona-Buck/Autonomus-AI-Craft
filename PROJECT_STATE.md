@@ -950,3 +950,11 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Independently fetched the current branch's test/audio.test.js; its blob contains the corrected assertion for four nodes and verifies dry gain 0.25 and wet gain 0.75. Commit 403b1a02542ea564ca04287a80f9cab721c26944531459b71896d3a9c8f68211 contains exactly that correction. This is an apparent mismatch between the source currently served for the branch and the source snapshot used by run #224; do not assume the CI failure is fixed until a fresh run against the current tree proves it.
 - No application code changed in this follow-up. Audio playback remains unverified in a real browser; headless CI must not be described as proof of physical speaker output.
 - Next: trigger a fresh push run from the current branch head, verify its archive includes the four-node test assertion, then inspect all unit and Chromium steps. If mismatch persists, diagnose branch/ref/archive behavior before editing source again.
+
+
+### Automation follow-up — stale archive confirmed and fresh CI trigger (2026-12-08 09:01 Europe/Berlin)
+- Inspected push workflow run #223 (ID 47999007753), associated with the audio-test correction commit. Its job failed in unit tests before Chromium; raw log confirms the archived test still asserted `context.nodes.length === 2` and failed with actual 4.
+- Fetched the current branch file `test/audio.test.js` directly from GitHub. Its current content asserts four nodes and verifies dry/wet gain values 0.25/0.75. This confirms the run archive was stale relative to the current branch file; it does not prove a successful current-tree test.
+- No application or test source was changed in this session. The audio adapter implementation remains unverified by CI.
+- Triggered a fresh push workflow by committing this diagnostic record to the same weekly branch. Next action: inspect that new run and confirm the archive includes the four-node assertion. If it still contains the stale two-node assertion, stop editing tests and investigate the workflow's source-archive/ref resolution.
+- Preserve all branches; do not modify main or force-update refs.
