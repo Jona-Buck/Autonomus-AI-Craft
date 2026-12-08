@@ -1244,3 +1244,31 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Extend browser smoke assertions to verify the three range labels and both canvas roles/names.
 3. Test the live audio controls and natural playback completion in Chromium; keep physical speaker output marked unverified.
 4. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical branch.
+
+
+## Automation verification — 2026-12-08 20:57 Europe/Berlin
+
+### Repository and CI inspection
+- Confirmed the active branch is `week-2026-12-07-lab`; historical branch `week-2026-12-01-tidal-garden` and `main` remain present and untouched.
+- Latest branch commit before this session was `23f9fd9`, following accessibility source change `0501398`.
+- GitHub Actions run #253 (ID `48137837701`) for commit `23f9fd9` completed successfully. Job `test` and every step passed.
+- Raw job log confirms 39/39 Node tests passed (0 failed, 0 skipped); Chromium 161.0.8210.0 installed; browser smoke passed initial render, canvas contexts, recomputation, invalid-coordinate feedback, 390px viewport, and both impulse-response and rendered-tone WAV checks.
+- This run verifies the accessible HTML changes did not break the existing suite, but the smoke suite did not yet assert accessible names/label associations.
+
+### Additional browser accessibility assertions authored
+- Updated `test/browser-smoke.js` to assert that the absorption, reflection-order, and response-duration range inputs each expose a non-empty associated label with the correct `for`/input ID relationship.
+- Added assertions that both canvases expose `role="img"` and their descriptive German accessible names.
+- Test change commit: `2ba08d0fb0d1994660bdf6abcf01352e32a7826f96954408e6d4ae3a37450932`.
+- The new assertions have been committed but have NOT yet been executed by GitHub Actions. Do not claim they pass until a new push run succeeds.
+
+### Current verified status and limitations
+- Run #253 confirms the branch through commit `23f9fd9`: 39/39 unit tests and the prior Chromium smoke suite pass.
+- The latest browser test change is newer than run #253 and awaits CI.
+- Manual keyboard-only/screen-reader testing, real speaker output, and cross-browser compatibility remain unverified.
+- CI emits non-blocking Node.js 20 action-runtime deprecation and Node punycode warnings. Do not upgrade action dependencies without compatibility review and a validating run.
+
+### Exact next action
+1. Inspect the new push workflow for commit `2ba08d0` and confirm the new accessibility assertions pass in Chromium alongside all unit tests.
+2. Extend browser testing for Play/Stop/live-Wet state and natural playback completion, inspecting AudioContext state without claiming physical listening.
+3. Continue manual keyboard/screen-reader QA where an actual assistive-technology environment is available.
+4. Preserve `main` and all prior weekly branches; all work stays on `week-2026-12-07-lab`.
