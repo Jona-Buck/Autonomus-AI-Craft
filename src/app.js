@@ -113,6 +113,7 @@ function recompute() {
   const sabine = estimateSabineT60(model.room, model.absorption);
   currentResponse = result.response;
   exportButton.disabled = false;
+  playButton.disabled = false;
   drawRoom(model.room, model.source, model.receiver, result.paths);
   drawWave(result.response);
   $("path-count").textContent = String(result.paths.length).padStart(2, "0");
@@ -173,6 +174,9 @@ form.addEventListener("submit", (event) => {
   } catch (error) {
     currentResponse = null;
     exportButton.disabled = true;
+    playButton.disabled = true;
+    audioEngine.stop();
+    stopButton.disabled = true;
     status.textContent = error instanceof Error ? error.message : "Calculation failed.";
     status.dataset.state = "error";
   }
@@ -198,6 +202,7 @@ observer.observe(waveCanvas);
 
 try { recompute(); } catch (error) {
   exportButton.disabled = true;
+  playButton.disabled = true;
   status.textContent = error.message;
   status.dataset.state = "error";
 }
