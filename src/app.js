@@ -13,7 +13,10 @@ const exportRenderButton = document.querySelector("#export-render-wav");
 const playButton = document.querySelector("#play-audio");
 const stopButton = document.querySelector("#stop-audio");
 const audioStatus = document.querySelector("#audio-status");
-const audioEngine = createAudioEngine();
+const audioEngine = createAudioEngine({ onEnded: () => {
+  stopButton.disabled = true;
+  audioStatus.textContent = "Playback finished.";
+} });
 const $ = (id) => document.getElementById(id);
 const number = (name) => Number(form.elements[name].value);
 const ctxOptions = { alpha: false };
