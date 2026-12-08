@@ -985,3 +985,25 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - Actual browser Web Audio start/stop behavior and rendered wet-audio export: not yet browser-verified / not implemented.
 - Next: add a deterministic browser-level Web Audio lifecycle check where supported (including unsupported API and suspended/resume failure paths); inspect start/stop race and repeated-start behavior; then implement a tested offline wet-render WAV export only if output duration, peak/clipping, and dry/wet semantics are explicit.
 - Do not claim physical speaker output from headless CI. Preserve all branches and never modify `main`.
+
+
+## Execution update — 2026-12-08 11:58 Europe/Berlin
+
+### Repository verification
+- Confirmed active branch `week-2026-12-07-lab`; historical branches and `main` were not modified.
+- Confirmed workflow run #227 for commit `22bf3ed` completed successfully. Its job steps include Node unit tests, Chromium setup, and browser smoke tests. This run predates the changes below.
+
+### Completed in this session
+- Added `audioEngine.setWet(wet)`, validating the 0–1 range and updating active dry/wet gain nodes without restarting playback.
+- Connected the Wet mix slider to the active audio graph.
+- Added a unit test for live gain updates, inactive state, and invalid values.
+- Commits: `1df4c39` (audio engine), `e4bb36d` (UI binding), `9690d50` (unit test).
+
+### Verification
+- No test result is claimed for these three new commits yet. A fresh workflow run must execute against the final branch head.
+- The existing browser smoke test verifies rendering, responsive layout, validation feedback, and impulse-response WAV download. It does not yet verify audible Web Audio output or live wet automation in a real browser.
+
+### Current task / resume
+- Inspect the workflow triggered by the final commit `9690d50`.
+- Confirm Node tests and Chromium smoke test both pass.
+- Next: add browser-level verification of AudioContext graph creation and live wet mix, using a controlled test signal or browser instrumentation; do not claim physical listening verification from headless CI.
