@@ -851,3 +851,45 @@ The image-source core uses no random numbers. Identical validated inputs and set
 2. Add deterministic tests for offline convolution and lifecycle/error handling using synthetic signals; avoid microphone access and network services.
 3. Connect a generated test signal to the locally computed impulse response, add dry/wet comparison, and retain the existing WAV export semantics unless a separately tested wet-render export is added.
 4. Keep changes sequential on `week-2026-12-07-lab`; never modify `main` or remove earlier branches.
+
+
+## Automation session 11 — offline convolution foundation (2026-12-08 05:59 Europe/Berlin)
+
+### Repository and continuity
+- Re-read the authoritative project state, current application entry point, HTML, WAV encoder, WAV tests, and package metadata on `week-2026-12-07-lab`.
+- Confirmed the branch exists. No changes were made to `main` or any earlier weekly branch.
+- Previous verified milestone remains GitHub Actions run #208: 26 tests passed, including the Chromium WAV-download assertion. That run predates this session's new convolution module.
+
+### Implemented
+- Added `src/convolution.js`, a dependency-free deterministic mono full-linear-convolution utility.
+- Supports a linear dry/wet blend, with documented unnormalised gain behavior and explicit output tail of N + M - 1 samples.
+- Added bounds for output length and multiply count to prevent accidental excessive CPU/memory use.
+- Rejects wrong buffer types, empty buffers, invalid mix values, and non-finite samples.
+- Added `test/convolution.test.js` with five tests: unit impulse identity, known full convolution, dry-only output, mixed delayed response, and invalid input handling.
+- Corrected README audio claims: local WAV export is implemented and Chromium-verified; convolution is a tested utility but is not yet connected to the UI; Web Audio playback remains unimplemented.
+- Commits, sequentially:
+  - `4de820bf7acd5d616ada076740b1e90904a76c359c4b4d8250ad5576dd9ee55a` — add offline mono convolution utility.
+  - `b0daebef335e867fa2bceb7a71c3f3a695deff8b315d563e5abe7b20c2a832d7` — add convolution tests.
+  - `536bbb2397254a992d2049e8a761b896a31a5b863d14867ff7985eb4900533ea` — correct README audio/export status.
+
+### Validation
+- Executed the exact new convolution source and test logic in an isolated Node.js runtime with `node --test`.
+- Result: **5 tests passed, 0 failed**.
+- This isolated run validates the new utility only. The full repository test suite and a GitHub Actions run for the new commits have not yet been confirmed.
+- No Web Audio API or browser playback code was added. No microphone permission is requested.
+
+### Current milestone status
+- M1 model definition: complete.
+- M2 deterministic image-source engine: previously CI-verified.
+- M3 browser UI and focused Chromium QA: previously CI-verified.
+- M4 local PCM16 WAV encoder/download: previously CI-verified by run #208.
+- M4 offline convolution primitive: implemented; five isolated tests passed; not yet integrated into the browser.
+- Web Audio playback, generated test signal, dry/wet UI, wet-render WAV export: pending.
+- M5 accessibility, broader browser matrix, performance review, and release QA: pending.
+
+### Exact next action
+1. Inspect the push workflow for the latest branch commits and verify the full suite, including the five new convolution tests.
+2. If CI passes, add a browser-native audio adapter that is initialized/resumed only by explicit user interaction.
+3. Make start, stop, and dispose safe to call repeatedly; handle unsupported AudioContext and suspended/closed states without uncaught errors.
+4. Generate a short deterministic local test signal (no microphone) and convolve it with the current impulse response; add dry/wet playback and tests for output duration and peak handling.
+5. Keep all Git writes sequential on this branch. Never modify `main`, force-update refs, or delete prior branches.
