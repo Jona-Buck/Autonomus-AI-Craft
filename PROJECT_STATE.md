@@ -958,3 +958,30 @@ The image-source core uses no random numbers. Identical validated inputs and set
 - No application or test source was changed in this session. The audio adapter implementation remains unverified by CI.
 - Triggered a fresh push workflow by committing this diagnostic record to the same weekly branch. Next action: inspect that new run and confirm the archive includes the four-node assertion. If it still contains the stale two-node assertion, stop editing tests and investigate the workflow's source-archive/ref resolution.
 - Preserve all branches; do not modify main or force-update refs.
+
+
+### Automation session 11 — fresh audio integration CI verified (2026-12-08 10:59 Europe/Berlin)
+
+#### Repository and branch verification
+- Read the current PROJECT_STATE.md, Web Audio adapter, audio lifecycle tests, and CI workflow from `week-2026-12-07-lab`.
+- Confirmed current branch head is commit `f273cd8b3e52623203e455d7224208c5bc3260cc5e7cc9d676d33c96e810060b`; the latest push workflow run #226 targets that exact SHA.
+- No changes were made to `main` or earlier weekly branches.
+
+#### CI result — verified from job steps and raw logs
+- GitHub Actions run #226 (ID `48015804385`) completed successfully.
+- Job steps all completed: source archive download, Node.js setup, unit tests, Chromium setup, browser smoke tests.
+- Raw Node test summary: **34 tests passed, 0 failed, 0 skipped**. This includes the corrected four-node audio graph test and assertions for dry gain 0.25 / wet gain 0.75.
+- Chromium 161.0.8209.0 setup succeeded. Browser smoke passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and WAV download metadata.
+- This confirms the current branch snapshot's unit tests and existing browser smoke suite. It does NOT prove audible output through physical speakers, real-time acoustic correctness, or cross-browser compatibility. The browser smoke script does not yet exercise the Web Audio graph.
+
+#### Audio implementation review
+- `src/audio.js` constructs/resumes AudioContext from the explicit start call, creates a local oscillator, and routes parallel dry and ConvolverNode wet paths.
+- The current test double verifies routing, supplied impulse-buffer contents, sample rate, wet/dry gain values, repeated stop/dispose, and invalid input rejection.
+- Current implementation is a short 440 Hz synthetic audition only; no microphone or arbitrary file import. Existing WAV export still exports the impulse response, not the rendered wet tone.
+
+#### Current status and exact next task
+- Audio adapter unit tests: CI-confirmed.
+- Full current CI suite and existing Chromium smoke: CI-confirmed (34/34, run #226).
+- Actual browser Web Audio start/stop behavior and rendered wet-audio export: not yet browser-verified / not implemented.
+- Next: add a deterministic browser-level Web Audio lifecycle check where supported (including unsupported API and suspended/resume failure paths); inspect start/stop race and repeated-start behavior; then implement a tested offline wet-render WAV export only if output duration, peak/clipping, and dry/wet semantics are explicit.
+- Do not claim physical speaker output from headless CI. Preserve all branches and never modify `main`.
