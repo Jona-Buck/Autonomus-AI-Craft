@@ -165,6 +165,39 @@ try {
   assert.ok(renderedPeak > 0.001, "Rendered WAV must contain non-silent audio");
   assert.ok(renderedPeak <= 0.951, "Rendered WAV must respect the documented 0.95 peak ceiling");
 
+  await evaluate('document.querySelector("#play-audio").click()');
+  let playing = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    playing = await evaluate('!document.querySelector("#stop-audio").disabled && document.querySelector("#audio-status").textContent.includes("Playing 440 Hz")');
+    if (playing) break;
+    await delay(50);
+  }
+  assert.ok(playing, "Play must start the audio engine and enable Stop");
+  await evaluate(`(() => {
+    const wet=document.querySelector("#wet-mix");
+    wet.value="0.35"; wet.dispatchEvent(new Event("input",{bubbles:true}));
+  })()`);
+  assert.equal(await evaluate('document.querySelector("#wet-value").textContent'), "35%", "Wet control must update during playback");
+  await evaluate('document.querySelector("#stop-audio").click()');
+  assert.equal(await evaluate('document.querySelector("#stop-audio").disabled'), true, "Stop must disable after manual stop");
+  assert.equal(await evaluate('document.querySelector("#audio-status").textContent'), "Playback stopped.");
+
+  await evaluate('document.querySelector("#play-audio").click()');
+  let restarted = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    restarted = await evaluate('!document.querySelector("#stop-audio").disabled');
+    if (restarted) break;
+    await delay(50);
+  }
+  assert.ok(restarted, "Playback must be restartable after manual stop");
+  await delay(3300);
+  const naturalEnd = await evaluate(`({
+    stopDisabled: document.querySelector("#stop-audio").disabled,
+    status: document.querySelector("#audio-status").textContent
+  })`);
+  assert.equal(naturalEnd.stopDisabled, true, "Stop must disable after natural playback completion");
+  assert.equal(naturalEnd.status, "Playback finished.", "Natural completion must be announced");
+
   await evaluate(`(() => {
     const input=document.querySelector('[name="sx"]');
     input.value="99";
