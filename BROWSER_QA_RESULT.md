@@ -47,3 +47,15 @@ The automated smoke test does **not** establish physical loudspeaker output, a c
 ## Next action
 
 When a real device/browser environment is available, perform speaker/listening QA and keyboard/screen-reader review. Add another browser to the matrix only when it can be run and its result recorded. Do not claim manual checks based on CI alone.
+
+
+## Follow-up automated verification — run #278
+
+- Workflow run: #278 (ID 48318537845)
+- Tested commit: `c80f0939aed38f8eefc69cdab27e3d28d257f5f2722397dd6dd11143d6f5a9ad`
+- Job `test` (ID 148354474781): **success**.
+- All six substantive workflow steps completed successfully: source download, Node.js setup, unit tests, Chromium setup, and browser smoke tests (plus job setup).
+- The persistent project state records 39 tests passed, 0 failed. The browser smoke coverage remains the checks listed above; this does not add physical listening or manual accessibility evidence.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48318537845
+
+This is the newest verified application/QA workflow evidence. The later commit `837a5ec79476b52704a39db19d307f62ed44bfffb9f4dafec704acbc2ce08ac0` only updates PROJECT_STATE.md; no push workflow run or status check was returned for that SHA at the time of this inspection.
