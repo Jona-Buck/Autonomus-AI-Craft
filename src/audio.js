@@ -58,18 +58,21 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext, 
     // at 44.1 or 48 kHz. Resample locally through OfflineAudioContext so the
     // browser's band-limited AudioBufferSource resampler is used rather than
     // assigning a mismatched buffer or applying a low-quality linear shortcut.
-    if (!OfflineAudioContextCtor) {
-      throw new Error("OfflineAudioContext is required to resample the room response for this audio device.");
-    }
     const sourceBuffer = context.createBuffer(1, impulseResponse.length, sampleRate);
     sourceBuffer.copyToChannel(impulseResponse, 0);
-    const targetLength = Math.max(1, Math.ceil(impulseResponse.length * context.sampleRate / sampleRate));
-    const offline = new OfflineAudioContextCtor(1, targetLength, context.sampleRate);
-    const resampler = offline.createBufferSource();
-    resampler.buffer = sourceBuffer;
-    resampler.connect(offline.destination);
-    resampler.start(0);
-    const irBuffer = await offline.startRendering();
+    let irBuffer = sourceBuffer;
+    if (context.sampleRate !== sampleRate) {
+      if (!OfflineAudioContextCtor) {
+        throw new Error("OfflineAudioContext is required to resample the room response for this audio device.");
+      }
+      const targetLength = Math.max(1, Math.ceil(impulseResponse.length * context.sampleRate / sampleRate));
+      const offline = new OfflineAudioContextCtor(1, targetLength, context.sampleRate);
+      const resampler = offline.createBufferSource();
+      resampler.buffer = sourceBuffer;
+      resampler.connect(offline.destination);
+      resampler.start(0);
+      irBuffer = await offline.startRendering();
+    }
     const convolver = context.createConvolver();
     convolver.normalize = false;
     convolver.buffer = irBuffer;
