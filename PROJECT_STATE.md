@@ -1461,3 +1461,22 @@ Resolve the repeated Chromium Play-button failure using the diagnostic state fro
 - Run #267 remains red for its tested earlier implementation; do not describe it as a product regression or a passing run.
 - Next: inspect the push workflow for `7fc0441cef8be2eb705086727198511d0ce34ac50ff8e25c6e47709cf8cbf6b7`; confirm all unit tests, then Chromium Play/Stop/live-Wet/restart/natural-end.
 - Preserve `main` and every historical weekly branch.
+
+
+## Audio lifecycle verification — 2026-12-09 05:03 Europe/Berlin
+
+### CI result for the resampling follow-up
+- GitHub Actions run #270 (ID 48217619513) tested commit `7fc0441cef8be2eb705086727198511d0ce34ac50ff8e25c6e47709cf8cbf6b7`.
+- Workflow conclusion: **success**. The single `test` job completed successfully.
+- All job steps passed: source download, Node.js setup, unit tests, Chromium setup, and browser smoke tests.
+- This confirms the committed sample-rate handling and the existing browser smoke lifecycle assertions (Play, live Wet, manual Stop, restart, and natural completion) passed in the GitHub Actions Chromium environment for this exact SHA.
+- Run URL: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48217619513
+
+### Remaining verification limits
+- This CI run does not establish physical loudspeaker output, manual keyboard-only or screen-reader usability, or compatibility across browsers/devices.
+- Earlier failed runs remain part of the history and are not rewritten; the verified result applies specifically to the tested SHA above.
+
+### Exact next action
+1. Review the current app for any remaining release-blocking defects and check whether manual accessibility validation can be performed in an actual assistive-technology environment.
+2. Record any further work only when supported by concrete findings; avoid redundant commits.
+3. Continue on `week-2026-12-07-lab`; preserve `main` and all historical weekly branches.
