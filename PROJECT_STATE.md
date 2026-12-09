@@ -41,3 +41,13 @@ Automated CI does not establish physical speaker output/listening quality, manua
 
 ## Repository preservation
 At last branch inspection, the repository contained `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. Main head at that inspection: `948d80d047a01cd91d0f5fc80b08c3ef3c671eeef0314a6876dd57ff057fb55a`. No branch was created, deleted, or force-updated in this execution.
+
+## CI migration verification — 2026-12-10
+- Workflow migration commit `386d9f7163ebd1f45fc9db0921b3e375bf0496a3e10b74a225aec29c2ee0e312` was verified by GitHub Actions run #285 (ID `48414820727`): job `test` completed successfully; all six substantive steps succeeded.
+- Follow-up state-documentation commit `13ac3fb3ac75e661f22f6963a84f20e278f3ed4307b156269d59e0217ce253be` was verified by run #286 (ID `48414854884`): job `test` completed successfully; all six substantive steps succeeded.
+- Both raw job logs report **39 passed, 0 failed** and a successful Chromium browser smoke test covering initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Chromium installed successfully as **160.0.8195.19** in both runs.
+- The logs contain no Node 20 runtime-migration or punycode deprecation warning.
+- Important distinction: workflow `setup-node` selected project Node.js **22**; this is separate from the JavaScript runtime used internally by the action implementations. The successful runs verify the updated workflow end-to-end, but the job logs do not independently expose the internal action runtime version.
+- Links: [run #285](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48414820727) · [run #286](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48414854884).
+- Next: keep automated CI green; perform physical audio, keyboard-only, screen-reader, and additional-browser QA only with suitable real devices/environments. Do not change product code without a reproducible defect and regression test.
