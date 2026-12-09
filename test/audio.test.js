@@ -13,7 +13,7 @@ class FakeNode {
 class FakeContext {
   static instances = [];
   constructor() {
-    this.state = "suspended"; this.currentTime = 0; this.destination = new FakeNode();
+    this.state = "suspended"; this.sampleRate = 16000; this.currentTime = 0; this.destination = new FakeNode();
     this.nodes = []; FakeContext.instances.push(this);
   }
   async resume() { this.state = "running"; }
