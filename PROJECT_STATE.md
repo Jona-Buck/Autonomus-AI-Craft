@@ -1417,3 +1417,28 @@ Resolve the repeated Chromium Play-button failure using the diagnostic state fro
 2. If Play starts, verify live Wet, manual Stop, restart, and natural completion in the same browser run.
 3. If it still fails, inspect the new diagnostic and consider asserting button viewport coordinates before dispatch; do not weaken the test or bypass user activation.
 4. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
+
+
+## Audio sample-rate mismatch diagnosis and correction — 2026-12-09 04:00 Europe/Berlin
+
+### Evidence from failed browser run #265
+- Run ID: 48210180690, triggered by commit `ba16852008e6d6ad050f8712f6bdea57bbe75ab815f74050cbe2d026e07cdd51`.
+- All **39/39 Node unit tests passed** and Chromium 161 installed successfully.
+- The browser lifecycle test reached the Play handler. Its diagnostic status exposed the actual application error: `Failed to set the 'buffer' property on 'ConvolverNode': The buffer sample rate of 16000 does not match the context rate of 44100 Hz.`
+- Therefore the previous off-screen click hypothesis was incorrect. The Play event was being handled; audio setup failed because the simulation IR is 16 kHz while the device AudioContext ran at 44.1 kHz.
+
+### Product correction committed
+- Updated `src/audio.js` in commit `79d8f102012cdf351d8f4bf95da86f5a5627c3607ef5f94593c90f0b4ced69ac`.
+- Before assigning the IR to ConvolverNode, the engine now creates a source AudioBuffer at the simulation sample rate and renders it through an OfflineAudioContext at the live AudioContext sample rate. This uses the browser's audio resampling path and satisfies ConvolverNode's same-rate requirement.
+- The implementation fails with an explicit explanatory message if OfflineAudioContext is unavailable; it does not silently degrade or mislabel the sample rate.
+
+### Verification status
+- The code correction is committed on `week-2026-12-07-lab`.
+- No CI result for commit `79d8f102` has yet been inspected. The 39/39 result belongs to the previous commit and does not verify this correction.
+- Browser validation must confirm that the ConvolverNode accepts the resampled buffer and then complete live Wet, manual Stop, restart, and natural-end assertions.
+- Physical loudspeaker output, manual keyboard/screen-reader review, and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for commit `79d8f102012cdf351d8f4bf95da86f5a5627c3607ef5f94593c90f0b4ced69ac` and read the complete browser job result.
+2. If the lifecycle passes, record the exact run and tested SHA. If not, diagnose the next concrete Web Audio failure without weakening assertions.
+3. Keep all work on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
