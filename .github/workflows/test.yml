@@ -29,13 +29,14 @@ jobs:
             | tar -xz --strip-components=1 -C "$RUNNER_TEMP/source"
           cp -a "$RUNNER_TEMP/source/." "$GITHUB_WORKSPACE/"
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Run unit tests
         run: npm test
       - name: Set up Chromium
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@v2.2.0
         id: chrome
       - name: Run browser smoke tests
         env:
