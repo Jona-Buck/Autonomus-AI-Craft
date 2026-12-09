@@ -1442,3 +1442,22 @@ Resolve the repeated Chromium Play-button failure using the diagnostic state fro
 1. Inspect the push workflow for commit `79d8f102012cdf351d8f4bf95da86f5a5627c3607ef5f94593c90f0b4ced69ac` and read the complete browser job result.
 2. If the lifecycle passes, record the exact run and tested SHA. If not, diagnose the next concrete Web Audio failure without weakening assertions.
 3. Keep all work on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
+
+
+## Sample-rate fix follow-up — 2026-12-09 04:15 Europe/Berlin
+
+### CI result for first resampling implementation
+- Run #267 (ID `48217560936`) tested commit `79d8f102012cdf351d8f4bf95da86f5a5627c3607ef5f94593c90f0b4ced69ac`.
+- It failed during unit tests before Chromium setup: 36 passed, 3 failed. The three audio-engine tests use a fake AudioContext without OfflineAudioContext; their fake context represents the same 16 kHz rate as the impulse response, so resampling should not be required.
+- The original browser run #265 supplied the real product defect: ConvolverNode rejected a 16 kHz buffer in a 44.1 kHz AudioContext.
+
+### Follow-up correction
+- Commit `93dc03106c12adc79a71684fccd2532a48c5f27a7d00df4b0c57402b73170a01`: reuse the source AudioBuffer directly when context.sampleRate equals the IR sample rate; only invoke OfflineAudioContext when rates differ.
+- Commit `7fc0441cef8be2eb705086727198511d0ce34ac50ff8e25c6e47709cf8cbf6b7`: set the fake test context's sampleRate to 16 kHz so the unit fixture accurately represents the no-resampling case.
+- This keeps the production resampling path for 44.1/48 kHz devices and removes an unnecessary dependency from equal-rate contexts.
+
+### Current verification
+- The follow-up commits are on `week-2026-12-07-lab`; no CI run for the latest test commit has yet been confirmed.
+- Run #267 remains red for its tested earlier implementation; do not describe it as a product regression or a passing run.
+- Next: inspect the push workflow for `7fc0441cef8be2eb705086727198511d0ce34ac50ff8e25c6e47709cf8cbf6b7`; confirm all unit tests, then Chromium Play/Stop/live-Wet/restart/natural-end.
+- Preserve `main` and every historical weekly branch.
