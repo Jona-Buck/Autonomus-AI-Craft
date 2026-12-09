@@ -1,31 +1,43 @@
 # Project State
 
-_Last updated: 2026-12-09 20:00 Europe/Berlin_
+_Last updated: 2026-12-09 22:56 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
 - Week: 2026-12-07 to 2026-12-13
 - Branch: `week-2026-12-07-lab`
 - Phase: 10 — automated quality assurance; manual device/accessibility QA remains open.
-- Current implementation is preserved; no new application defect was established in this execution.
+- Current implementation is preserved; no application defect has been established in this execution.
 
-## Current verified CI result
-- GitHub Actions run #282, ID `48356697829`, tested exact branch-head commit `8fef594c42b383487f5f3293e96fecd5a740a8f21cfba56f7a12e14231f9f992`.
+## Latest verified application CI
+- GitHub Actions run #282, ID `48356697829`, tested exact commit `8fef594c42b383487f5f3293e96fecd5a740a8f21cfba56f7a12e14231f9f992`.
 - Conclusion: **success**. Job `test` (ID `148491763328`) and all six substantive steps completed successfully.
 - Node.js v22.23.5; npm 10.9.9.
 - Unit tests: **39 passed, 0 failed**.
 - Chromium: **161.0.8212.0** installed successfully.
 - Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
-- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48356697829
+- Raw log: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48356697829
+
+## CI maintenance completed in this execution
+- Inspected the raw #282 log and confirmed GitHub's Node 20 action-runtime migration warning.
+- Updated `.github/workflows/test.yml` on this branch:
+  - `actions/setup-node@v4` → `actions/setup-node@v7`
+  - `browser-actions/setup-chrome@v1` → `browser-actions/setup-chrome@v2.2.0`
+  - Explicitly set `package-manager-cache: false`; this workflow does not need implicit dependency caching.
+- Workflow update commit: `386d9f7163ebd1f45fc9db0921b3e375bf0496a3e10b74a225aec29c2ee0e312`.
+- Official action documentation/release information checked: setup-node v7 uses Node 24 and documents its runner requirement; setup-chrome v2.2.0 uses Node 24. This directly addresses the prior action-runtime warning.
+- The push workflow query immediately after the update returned no runs. Therefore the updated workflow has **not yet been verified**; do not claim the warning is resolved until its CI run completes.
 
 ## Verification limits
-This is automated CI evidence only. It does not establish physical speaker output or listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. A Node deprecation warning for the `punycode` module and an Actions warning about Node 20 runtime migration appeared; neither failed this run.
+Automated CI does not establish physical speaker output/listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. These require suitable hands-on environments.
 
-## Current phase and next task
-- Last completed task: inspect the actual branch head, verify run #282 and inspect its raw job log.
-- Next task: perform physical listening/speaker QA, keyboard-only QA, screen-reader QA, and cross-browser/device checks only when suitable real environments are available.
+## Current task and resume instructions
+- Last completed: inspect the exact #282 raw job log; make a narrowly scoped CI action-runtime migration.
+- Current next task: locate the push workflow for commit `386d9f7` (and the following state-documentation commit), inspect job logs, and verify Node 24 action runtimes and all tests.
+- If the workflow fails, diagnose and fix only the concrete failure, then rerun.
+- After CI is green, perform speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
 - Do not change application code without a reproducible defect and regression test.
 - Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
 
 ## Repository preservation
-At inspection, the repository contained `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. The current branch head was `8fef594c42b383487f5f3293e96fecd5a740a8f21cfba56f7a12e14231f9f992`; main head was `948d80d047a01cd91d0f5fc80b08c3ef3c671eeef0314a6876dd57ff057fb55a`. No branch was created, deleted, or force-updated in this execution.
+At last branch inspection, the repository contained `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. Main head at that inspection: `948d80d047a01cd91d0f5fc80b08c3ef3c671eeef0314a6876dd57ff057fb55a`. No branch was created, deleted, or force-updated in this execution.
