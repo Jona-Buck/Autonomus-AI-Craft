@@ -77,6 +77,7 @@ try {
     const rect = await evaluate(`(() => {
       const element = document.querySelector(${JSON.stringify(selector)});
       if (!element) throw new Error("Missing control: " + ${JSON.stringify(selector)});
+      element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       const r = element.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0 || element.disabled) {
         throw new Error("Control is not interactable: " + ${JSON.stringify(selector)});
