@@ -72,15 +72,20 @@ try {
   // Use real CDP input events for Web Audio: HTMLElement.click() is synthetic
   // and does not provide the trusted user activation required by AudioContext.resume().
   const clickTrusted = async selector => {
+    await command("Page.bringToFront");
+    await command("Emulation.setFocusEmulationEnabled", { enabled: true });
     const rect = await evaluate(`(() => {
       const element = document.querySelector(${JSON.stringify(selector)});
       if (!element) throw new Error("Missing control: " + ${JSON.stringify(selector)});
       const r = element.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || element.disabled) {
+        throw new Error("Control is not interactable: " + ${JSON.stringify(selector)});
+      }
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     })()`);
-    await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y });
-    await command("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", clickCount: 1 });
-    await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: rect.x, y: rect.y, button: "left", clickCount: 1 });
+    await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y, button: "none" });
+    await command("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", buttons: 1, clickCount: 1 });
+    await command("Input.dispatchMouseEvent", { type: "mouseReleased", x: rect.x, y: rect.y, button: "left", buttons: 0, clickCount: 1 });
   };
 
   await command("Page.enable");
@@ -186,7 +191,16 @@ try {
     if (playing) break;
     await delay(50);
   }
-  assert.ok(playing, "Play must start the audio engine and enable Stop");
+  if (!playing) {
+    const diagnostic = await evaluate(`({
+      status: document.querySelector("#audio-status").textContent,
+      playDisabled: document.querySelector("#play-audio").disabled,
+      stopDisabled: document.querySelector("#stop-audio").disabled,
+      focused: document.hasFocus(),
+      visibility: document.visibilityState
+    })`);
+    assert.fail("Play must start the audio engine and enable Stop; browser state: " + JSON.stringify(diagnostic));
+  }
   await evaluate(`(() => {
     const wet=document.querySelector("#wet-mix");
     wet.value="0.35"; wet.dispatchEvent(new Event("input",{bubbles:true}));
