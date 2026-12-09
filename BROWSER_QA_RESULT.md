@@ -1,49 +1,49 @@
-# Browser QA result — 2026-12-08
+# Browser QA result — reconciled 2026-12-09
 
-## Verified GitHub Actions run
+## Historical snapshot
 
-- Workflow run: 47939952274 (run #198)
+The original 2026-12-08 entry below described an earlier milestone (run #198). Its statement that Web Audio and WAV export were not implemented is historical and is superseded by the current repository state and README. It is retained here as a record of what that earlier run actually checked.
+
+- Historical run: #198 (ID 47939952274)
+- Historical checks: 21 Node tests and initial-render/canvas/recompute/invalid-coordinate/390px viewport smoke checks.
+- Historical run does not verify later audio or export functionality.
+
+## Latest verified automated run
+
+- Workflow run: #276 (ID 48308051494)
 - Branch: `week-2026-12-07-lab`
-- Job: `test`, job ID `147050554650`
-- Job conclusion: **success**
-- Runner: Ubuntu 26.04.1
-- Node.js: v22.23.5; npm 10.9.9
-- Chromium: 161.0.8208.0
+- Tested commit: `04a77eb8e902e37e606a7ed66a8600842cb0dac851987eabf5183d0696f2d64e`
+- Job: `test` (job ID 148317548560)
+- Conclusion: **success**
+- Node.js: runner-configured Node.js (see workflow setup); test output reports 39 tests, 39 passed, 0 failed.
+- Chromium: 161.0.8211.0; installation succeeded.
 
-## Automated unit tests
+### Checks confirmed by the job log
 
-The raw TAP log reports:
-- Tests: 21
-- Passed: 21
-- Failed: 0
-- Skipped: 0
-- Duration: 122.784433 ms
+- All 39 Node tests passed.
+- Browser smoke test passed:
+  - initial render and canvas contexts
+  - recompute
+  - invalid-coordinate feedback
+  - 390px viewport
+  - impulse-response WAV payload
+  - rendered-tone WAV payload, peak, and tail checks
 
-## Chromium smoke tests
+Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48308051494
 
-The completed browser step ran `node test/browser-smoke.js` and reported:
+## What this does not verify
 
-`Browser smoke tests passed: initial render, canvas contexts, recompute, invalid-coordinate feedback, and 390px viewport.`
+The automated smoke test does **not** establish physical loudspeaker output, a complete manual Web Audio listening test, keyboard-only usability, screen-reader behavior, or compatibility across a browser/device matrix. Those remain manual QA tasks.
 
-This verifies the specific automated Chromium smoke checks in CI. It does not constitute a full accessibility audit, screen-reader test, cross-browser matrix, or manual visual review.
-
-## Workflow notes
-
-- Repository source archive download succeeded.
-- Chromium setup succeeded.
-- The workflow still emits a non-blocking hosted-runner warning: actions/setup-node@v4 and browser-actions/setup-chrome@v1 target Node.js 20 and are currently forced to Node.js 24 by the runner. Do not bump action versions without verifying compatible releases.
-- No application code change was required by this QA run.
-
-## Current milestone status
+## Current milestone interpretation
 
 - M1 model definition: complete.
-- M2 deterministic engine: 21/21 Node tests pass in CI.
-- M3 browser UI: implemented; the listed Chromium smoke checks pass in CI.
-- M4 Web Audio and WAV export: not implemented.
-- M5 broader accessibility, cross-browser QA, and release: pending.
+- M2 deterministic image-source engine: implemented; current CI test suite passes.
+- M3 room/response visualization: implemented; listed Chromium render/recompute/responsive checks pass.
+- WAV export: implemented; CI validates the impulse-response and rendered-tone WAV payloads.
+- Real-time Web Audio preview: implemented in the application; the current smoke log does not claim a full listening or physical-device test.
+- Broader accessibility and cross-browser QA: pending.
 
 ## Next action
 
-Design and implement Web Audio lifecycle separately from the numerical engine: explicit user-gesture initialization, robust start/stop/dispose behavior, dry/wet A/B control, and local WAV export. Add deterministic tests for WAV encoding and lifecycle-adjacent logic; keep browser-dependent behavior covered by Chromium tests.
-
-No changes to `main`; no prior weekly branches deleted or rewritten.
+When a real device/browser environment is available, perform speaker/listening QA and keyboard/screen-reader review. Add another browser to the matrix only when it can be run and its result recorded. Do not claim manual checks based on CI alone.
