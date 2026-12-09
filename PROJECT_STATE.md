@@ -1356,3 +1356,34 @@ Diagnose the newly added Play/Stop/live-Wet/natural-end Chromium lifecycle asser
 1. Inspect the push workflow for the trusted-input test commit and read the browser job log.
 2. If Play now starts, confirm live Wet, manual Stop, restart, and natural completion all pass; otherwise diagnose the next concrete failure.
 3. Keep all work on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
+
+
+## Automation execution — 2026-12-09 01:57 Europe/Berlin
+
+### Focused objective
+Investigate the failed trusted-input Chromium attempt and make the browser harness reliably focus the page before dispatching real input.
+
+### CI evidence
+- Workflow run #261 (ID `48191651488`) is associated with commit `b6cade0998c4c0edb5d6c81a964607315c664ea524f1b0108e3cc68bb024bdec`.
+- All 39 Node tests passed; Chromium 161 installed successfully.
+- Browser smoke still failed at the Play lifecycle assertion. The job log did not expose the audio status/error or page focus state, so the exact runtime cause is not yet established.
+- The previous change used CDP mouse events but did not explicitly bring the page to the foreground or enable focus emulation. This is now addressed in the test harness.
+
+### New diagnostic/test-harness commit
+- Commit: `a84b2887697111c29a934dbb110957e541a76f63576c759e0ca190edea35b3db`.
+- Before trusted mouse input, the harness now calls `Page.bringToFront` and `Emulation.setFocusEmulationEnabled`.
+- The click helper rejects invisible/disabled controls and dispatches explicit mouse button state transitions.
+- If Play still fails, the assertion now includes audio status, Play/Stop disabled state, document focus, and visibility state to make the next diagnosis evidence-based.
+- This is a test-harness change only; product audio code was not modified.
+
+### Verification status
+- The new commit has been pushed to `week-2026-12-07-lab`.
+- At inspection time, GitHub had not yet returned a push workflow run for the new SHA. No test result is claimed for this change.
+- Run #261 remains red; 39/39 unit tests passed, browser lifecycle test failed.
+- Manual speaker output, keyboard/screen-reader review, and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Query push workflow runs for commit `a84b2887697111c29a934dbb110957e541a76f63576c759e0ca190edea35b3db`.
+2. Inspect the browser job log. If it fails, use the added diagnostic state to isolate focus, activation, AudioContext state, or an app-level error.
+3. Do not weaken lifecycle assertions or use autoplay flags that bypass user-gesture behavior.
+4. Keep all work on `week-2026-12-07-lab`; preserve `main` and all historical branches.
