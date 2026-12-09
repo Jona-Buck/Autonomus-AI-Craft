@@ -3,7 +3,7 @@
  * AudioContext is constructed only from the caller's explicit start gesture.
  * A local oscillator feeds parallel dry and ConvolverNode wet paths.
  */
-export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext, onEnded = () => {} } = {}) {
+export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext, OfflineAudioContextCtor = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext, onEnded = () => {} } = {}) {
   let context = null;
   let active = null;
   let disposed = false;
@@ -53,8 +53,23 @@ export function createAudioEngine({ AudioContextCtor = globalThis.AudioContext, 
     await context.resume();
     if (context.state !== "running") throw new Error("The audio context could not be started. Use the play control again.");
 
-    const irBuffer = context.createBuffer(1, impulseResponse.length, sampleRate);
-    irBuffer.copyToChannel(impulseResponse, 0);
+    // ConvolverNode requires its buffer sample rate to match the AudioContext.
+    // The simulation/export rate is fixed at 16 kHz, while devices commonly run
+    // at 44.1 or 48 kHz. Resample locally through OfflineAudioContext so the
+    // browser's band-limited AudioBufferSource resampler is used rather than
+    // assigning a mismatched buffer or applying a low-quality linear shortcut.
+    if (!OfflineAudioContextCtor) {
+      throw new Error("OfflineAudioContext is required to resample the room response for this audio device.");
+    }
+    const sourceBuffer = context.createBuffer(1, impulseResponse.length, sampleRate);
+    sourceBuffer.copyToChannel(impulseResponse, 0);
+    const targetLength = Math.max(1, Math.ceil(impulseResponse.length * context.sampleRate / sampleRate));
+    const offline = new OfflineAudioContextCtor(1, targetLength, context.sampleRate);
+    const resampler = offline.createBufferSource();
+    resampler.buffer = sourceBuffer;
+    resampler.connect(offline.destination);
+    resampler.start(0);
+    const irBuffer = await offline.startRendering();
     const convolver = context.createConvolver();
     convolver.normalize = false;
     convolver.buffer = irBuffer;
