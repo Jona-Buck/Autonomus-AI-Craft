@@ -1387,3 +1387,33 @@ Investigate the failed trusted-input Chromium attempt and make the browser harne
 2. Inspect the browser job log. If it fails, use the added diagnostic state to isolate focus, activation, AudioContext state, or an app-level error.
 3. Do not weaken lifecycle assertions or use autoplay flags that bypass user-gesture behavior.
 4. Keep all work on `week-2026-12-07-lab`; preserve `main` and all historical branches.
+
+
+## Automation execution — 2026-12-09 03:04 Europe/Berlin
+
+### Focused objective
+Resolve the repeated Chromium Play-button failure using the diagnostic state from run #263.
+
+### Evidence from run #263
+- Run ID: 48200705703; head commit: a84b2887697111c29a934dbb110957e541a76f63576c759e0ca190edea35b3db.
+- All **39/39 Node tests passed**; Chromium 161 installed successfully.
+- Browser smoke failed at the first Play assertion. Diagnostic state was: status still contained the preceding rendered-WAV export message, Play enabled, Stop disabled, document focused, visibility visible.
+- This means the Play click handler had not updated the UI. Focus and visibility were already correct, so the prior focus hypothesis was not supported by the evidence.
+- Source inspection showed the audio controls are below the long response/export section. The CDP helper measured the button center but did not scroll it into the viewport. In headless Chromium, dispatching pointer input at an off-viewport coordinate does not activate the control.
+
+### Corrective test-harness change
+- Updated `clickTrusted` in `test/browser-smoke.js` to call `scrollIntoView({ block: "center", inline: "center", behavior: "instant" })` before measuring the button center and dispatching CDP mouse events.
+- This preserves genuine browser input and does not bypass Web Audio's user-activation policy or weaken the lifecycle assertions.
+- Commit: `ba16852008e6d6ad050f8712f6bdea57bbe75ab815f74050cbe2d026e07cdd51`.
+
+### Verification status
+- The scroll-into-view correction is committed on `week-2026-12-07-lab`.
+- No CI run for this new commit has yet been inspected; do not claim the browser lifecycle test passes.
+- Run #263 remains failed at the Play assertion; all 39 Node tests passed.
+- Physical speaker output, manual keyboard/screen-reader review, and cross-browser compatibility remain unverified.
+
+### Exact next action
+1. Inspect the push workflow for commit `ba16852008e6d6ad050f8712f6bdea57bbe75ab815f74050cbe2d026e07cdd51`.
+2. If Play starts, verify live Wet, manual Stop, restart, and natural completion in the same browser run.
+3. If it still fails, inspect the new diagnostic and consider asserting button viewport coordinates before dispatch; do not weaken the test or bypass user activation.
+4. Continue only on `week-2026-12-07-lab`; preserve `main` and every historical weekly branch.
