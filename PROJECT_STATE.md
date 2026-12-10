@@ -52,3 +52,11 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Workflow downloaded `actions/setup-node@v7` and `browser-actions/setup-chrome@v2.2.0`; no Node 20 runtime-migration or punycode warning appeared.
 - Project runtime remains Node.js 22; this is distinct from the internal runtime of the actions.
 - Next: hands-on hardware/accessibility QA when suitable devices are available. No application changes are justified by current evidence.
+
+## Latest verification — 2026-12-10 06:02 Europe/Berlin
+- Documentation commit `295d78c2c1942e55517f705aff074d9d44d9dd9d3e8305262d514d8aa0c83c5f` was verified by GitHub Actions run #290 (ID `48469159330`): job `test` (ID `148888698513`) completed successfully; all six substantive steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Workflow used `actions/setup-node@v7` with project Node.js **22.23.5** and `browser-actions/setup-chrome@v2.2.0`; no Node 20 migration or punycode warning appeared.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48469159330
+- Manual speaker/listening, keyboard-only, screen-reader, and additional-browser/device QA remain unverified and require suitable hands-on environments.
+- Resume: do not modify product code without a reproducible defect and regression test. Continue on this weekly branch only; preserve `main` and historical branches.
