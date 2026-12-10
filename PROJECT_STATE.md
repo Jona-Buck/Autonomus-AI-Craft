@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-10 10:01 Europe/Berlin_
+_Last updated: 2026-12-10 11:00 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -10,12 +10,12 @@ _Last updated: 2026-12-10 10:01 Europe/Berlin_
 - Current implementation is preserved; no application defect has been established in this execution.
 
 ## Latest verified application CI
-- GitHub Actions run #292, ID `48483993959`, tested exact commit `226e8dc3d272a93868d9e427daae0a7848efae6d52cb151fd4be393379e78b14`.
-- Conclusion: **success**. Job `test` (ID `148938230151`) and all six substantive steps completed successfully.
+- GitHub Actions run #293, ID `48510345166`, tested exact commit `985cfae1ca4ea18beded706df35713a01b9da0c5cdfd3a55cbd25556354fba06`.
+- Conclusion: **success**. Job `test` (ID `149026685506`) and all six substantive steps completed successfully.
 - Unit tests: **39 passed, 0 failed**.
 - Chromium: **160.0.8195.19** installed successfully.
 - Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
-- Raw log: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48483993959
+- Raw log: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48510345166
 
 ## CI maintenance completed
 - Updated `.github/workflows/test.yml`:
@@ -30,6 +30,7 @@ _Last updated: 2026-12-10 10:01 Europe/Berlin_
   - Run #290 (ID `48469159330`) successful on documentation commit `295d78c2`.
   - Run #291 (ID `48476457271`) successful on documentation commit `71dc916f`.
   - Run #292 (ID `48483993959`) successful on documentation commit `226e8dc3`.
+  - Run #293 (ID `48510345166`) successful on documentation commit `985cfae1`.
 - Latest raw log confirms 39/39 unit tests and successful Chromium smoke tests.
 - Workflow uses `actions/setup-node@v7` and `browser-actions/setup-chrome@v2.2.0`; no Node 20 migration or punycode warning appeared in the inspected run.
 - Project runtime remains Node.js 22; this is distinct from the internal runtime of the actions.
@@ -38,7 +39,7 @@ _Last updated: 2026-12-10 10:01 Europe/Berlin_
 Automated CI does not establish physical speaker output/listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. These require suitable hands-on environments.
 
 ## Current task and resume instructions
-- Last completed: verified run #292 against exact commit `226e8dc3`, including decoded raw job log.
+- Last completed: verified run #293 against exact commit `985cfae1`, including decoded raw job log.
 - Current task: perform physical speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
 - Automated CI migration and subsequent documentation commits are verified; no further workflow changes are currently justified.
 - Do not change application code without a reproducible defect and regression test.
@@ -48,9 +49,9 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Confirmed branches: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`.
 - No branch was created, deleted, or force-updated in this execution.
 
-## Latest verification — 2026-12-10 10:01 Europe/Berlin
-- Run #292: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48483993959
-- Exact tested commit: `226e8dc3d272a93868d9e427daae0a7848efae6d52cb151fd4be393379e78b14`.
+## Latest verification — 2026-12-10 11:00 Europe/Berlin
+- Run #293: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48510345166
+- Exact tested commit: `985cfae1ca4ea18beded706df35713a01b9da0c5cdfd3a55cbd25556354fba06`.
 - All six substantive workflow steps succeeded; job conclusion: success.
 - Decoded raw job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and successful browser smoke coverage including both WAV export checks.
 - No Node 20 migration or punycode warning appeared in the inspected job log.
