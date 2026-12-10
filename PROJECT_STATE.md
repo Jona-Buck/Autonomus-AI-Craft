@@ -59,4 +59,5 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - QA record update commit: `90480f4acdcca2669baa2a15586f0f73fc2d44be6533d056d075618b64a0142c`.
 - No application code changed. No branch was created, deleted, or force-updated. `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
-- Next: verify CI for the documentation update commit; then wait for a real manual QA environment before changing product code.
+- CI follow-up: no push-triggered workflow run or combined status check was returned for documentation commits `90480f4` and `5da6e87` at this inspection. The successful application verification remains run #297 on `f19d6185`; do not describe the documentation commits as CI-tested.
+- Next: if a workflow is expected for documentation-only changes, inspect its path filters/trigger configuration in a future run; otherwise wait for a real manual QA environment before changing product code.
