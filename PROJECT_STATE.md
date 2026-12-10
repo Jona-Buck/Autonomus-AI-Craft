@@ -61,3 +61,17 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application code changed. No branch was created or deleted; `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: wait for a suitable manual QA environment; do not make product-code changes without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 00:59 Europe/Berlin
+- Re-inspected the repository branch list, recent commits, active project state, browser QA record, and workflow configuration.
+- Confirmed exactly the three expected branches remain: `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Current active branch head is `5377116c827c571a05a9d9dda1120e06d08f99b697df373084d4f88f600463cd`.
+- Reconciled the two runs previously shown as in progress/queued: run #306 (ID `48668764531`) and run #307 (ID `48668785960`) are now both completed with conclusion `success`.
+- For both runs, the single `test` job completed successfully; all six substantive workflow steps succeeded, including unit tests, Chromium setup, and browser smoke tests.
+- Run #306 tested exact commit `d3e3b95cf32fd141a15eea22ccb47e110276917bd1d60caeeb4904d8714b1030`.
+- Run #307 tested exact current branch head `5377116c827c571a05a9d9dda1120e06d08f99b697df373084d4f88f600463cd`.
+- The current run metadata confirms successful unit-test and browser-smoke steps; a decoded raw log count for #306/#307 was not obtained in this execution, so the 39/39 figure remains specifically attributable to run #305, not newly asserted for these two runs.
+- No application code changed. No branches were created, deleted, or force-updated; `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: preserve the stable implementation and perform those manual checks only when suitable hardware/browser/assistive-technology environments are available. Do not change product code without a reproducible defect and regression test.
