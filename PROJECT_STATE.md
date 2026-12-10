@@ -50,3 +50,13 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Decoded raw job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and successful browser smoke coverage including both WAV export checks.
 - No application code was changed. No branch was created, deleted, or force-updated.
 - Next: hands-on hardware/accessibility QA only when suitable real devices and assistive-technology environments are available. No further code changes are justified by current evidence.
+
+## Latest execution — 2026-12-10 17:56 Europe/Berlin
+- Re-inspected the active branch, branch inventory, README, package metadata, browser QA record, latest verified commit, and run #297 job steps.
+- Confirmed branches remain `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Run #297 remains completed / success for exact commit `f19d61857a65a9ca8f086fd33860c32ae4b673d93a1a4d47e6d4968b87d5e640`; job `test` and all six substantive steps succeeded. Prior recorded raw-log inspection reports 39 passed, 0 failed.
+- Found and corrected a documentation inconsistency: `BROWSER_QA_RESULT.md` still named run #294 as latest despite run #297 being verified. The QA record now names #297 as latest and preserves #294 and #282 as historical checks.
+- QA record update commit: `90480f4acdcca2669baa2a15586f0f73fc2d44be6533d056d075618b64a0142c`.
+- No application code changed. No branch was created, deleted, or force-updated. `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: verify CI for the documentation update commit; then wait for a real manual QA environment before changing product code.
