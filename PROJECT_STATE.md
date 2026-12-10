@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-10 14:05 Europe/Berlin_
+_Last updated: 2026-12-10 14:56 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -45,7 +45,7 @@ _Last updated: 2026-12-10 14:05 Europe/Berlin_
 Automated CI does not establish physical speaker output/listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. These require suitable hands-on environments.
 
 ## Current task and resume instructions
-- Last completed: verified run #293 against exact commit `985cfae1`, including decoded raw job log.
+- Last completed: verified run #296 against exact commit `dfb3a2de`, including decoded raw job log; both documentation commits #295 and #296 passed CI.
 - Current task: perform physical speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
 - Automated CI migration and subsequent documentation commits are verified; no further workflow changes are currently justified.
 - Do not change application code without a reproducible defect and regression test.
@@ -62,3 +62,14 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Decoded raw job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and successful browser smoke coverage including both WAV export checks.
 - `BROWSER_QA_RESULT.md` reconciled with run #294; older run #282 retained as historical verification.
 - Next: hands-on hardware/accessibility QA when suitable devices are available. No application changes are justified by current evidence.
+
+
+## Latest verification — 2026-12-10 14:56 Europe/Berlin
+- Run #296: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48552563577
+- Exact tested commit: `dfb3a2de964e47ea659f5e9c522d8da5bd1abd0c757f8da22086c6d4be06e06b`.
+- Workflow status and conclusion: **completed / success**; job `test` (ID `149173138824`) succeeded.
+- All six substantive workflow steps succeeded: source archive, Node.js setup, unit tests, Chromium setup, browser smoke tests, and job completion.
+- Decoded job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and successful browser smoke coverage including both WAV export checks.
+- Run #295 also succeeded for exact documentation commit `4e04e3e3`: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48552536234
+- No application code was changed. No branch was created, deleted, or force-updated.
+- Next: hands-on hardware/accessibility QA only when suitable real devices and assistive-technology environments are available. No further code changes are justified by current evidence.
