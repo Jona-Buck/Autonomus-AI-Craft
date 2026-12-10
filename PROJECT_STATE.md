@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-09 22:56 Europe/Berlin_
+_Last updated: 2026-12-10 02:01 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -26,16 +26,16 @@ _Last updated: 2026-12-09 22:56 Europe/Berlin_
   - Explicitly set `package-manager-cache: false`; this workflow does not need implicit dependency caching.
 - Workflow update commit: `386d9f7163ebd1f45fc9db0921b3e375bf0496a3e10b74a225aec29c2ee0e312`.
 - Official action documentation/release information checked: setup-node v7 uses Node 24 and documents its runner requirement; setup-chrome v2.2.0 uses Node 24. This directly addresses the prior action-runtime warning.
-- The push workflow query immediately after the update returned no runs. Therefore the updated workflow has **not yet been verified**; do not claim the warning is resolved until its CI run completes.
+- Subsequent verification is complete: runs #285 and #286 both passed on the updated workflow. See the verification section below; the earlier empty query was only an initial timing observation.
 
 ## Verification limits
 Automated CI does not establish physical speaker output/listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. These require suitable hands-on environments.
 
 ## Current task and resume instructions
 - Last completed: inspect the exact #282 raw job log; make a narrowly scoped CI action-runtime migration.
-- Current next task: locate the push workflow for commit `386d9f7` (and the following state-documentation commit), inspect job logs, and verify Node 24 action runtimes and all tests.
-- If the workflow fails, diagnose and fix only the concrete failure, then rerun.
-- After CI is green, perform speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
+- Current next task: perform physical speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
+- The automated CI migration is verified by #285 and #286; no further workflow changes are currently justified.
+- Do not change application code without a reproducible defect and regression test.
 - Do not change application code without a reproducible defect and regression test.
 - Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
 
