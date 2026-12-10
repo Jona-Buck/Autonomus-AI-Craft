@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-10 02:01 Europe/Berlin_
+_Last updated: 2026-12-10 02:57 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -35,7 +35,6 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Last completed: inspect the exact #282 raw job log; make a narrowly scoped CI action-runtime migration.
 - Current next task: perform physical speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
 - The automated CI migration is verified by #285 and #286; no further workflow changes are currently justified.
-- Do not change application code without a reproducible defect and regression test.
 - Do not change application code without a reproducible defect and regression test.
 - Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
 
