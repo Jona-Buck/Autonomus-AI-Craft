@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-10 11:00 Europe/Berlin_
+_Last updated: 2026-12-10 14:05 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -10,6 +10,12 @@ _Last updated: 2026-12-10 11:00 Europe/Berlin_
 - Current implementation is preserved; no application defect has been established in this execution.
 
 ## Latest verified application CI
+- GitHub Actions run #294, ID `48520492564`, tested exact commit `4caac874ce4cc32f538b3443388c2966fe8e997ca70ebb9616c8e31bf717391a`.
+- Conclusion: **success**. Job `test` (ID `149061643551`) and all six substantive steps completed successfully.
+- Unit tests: **39 passed, 0 failed**.
+- Chromium: **160.0.8195.19** installed successfully.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Raw log: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48520492564
 - GitHub Actions run #293, ID `48510345166`, tested exact commit `985cfae1ca4ea18beded706df35713a01b9da0c5cdfd3a55cbd25556354fba06`.
 - Conclusion: **success**. Job `test` (ID `149026685506`) and all six substantive steps completed successfully.
 - Unit tests: **39 passed, 0 failed**.
@@ -49,10 +55,10 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Confirmed branches: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`.
 - No branch was created, deleted, or force-updated in this execution.
 
-## Latest verification — 2026-12-10 11:00 Europe/Berlin
-- Run #293: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48510345166
-- Exact tested commit: `985cfae1ca4ea18beded706df35713a01b9da0c5cdfd3a55cbd25556354fba06`.
+## Latest verification — 2026-12-10 14:05 Europe/Berlin
+- Run #294: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48520492564
+- Exact tested commit: `4caac874ce4cc32f538b3443388c2966fe8e997ca70ebb9616c8e31bf717391a`.
 - All six substantive workflow steps succeeded; job conclusion: success.
 - Decoded raw job log confirms **39 passed, 0 failed**, Chromium **160.0.8195.19**, and successful browser smoke coverage including both WAV export checks.
-- No Node 20 migration or punycode warning appeared in the inspected job log.
+- `BROWSER_QA_RESULT.md` reconciled with run #294; older run #282 retained as historical verification.
 - Next: hands-on hardware/accessibility QA when suitable devices are available. No application changes are justified by current evidence.
