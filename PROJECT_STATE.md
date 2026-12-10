@@ -1,29 +1,36 @@
 # Project State
 
-_Last updated: 2026-12-10 22:55 Europe/Berlin_
+_Last updated: 2026-12-11 00:03 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
 - Week: 2026-12-07 to 2026-12-13
 - Branch: `week-2026-12-07-lab`
 - Phase: 10 — automated quality assurance; manual device/accessibility QA remains open.
-- Current implementation is preserved; no application defect has been established in this execution.
+- Current implementation is preserved; no application defect has been established.
 
 ## Latest verified application CI
-- GitHub Actions run #302, ID `48635794089`, was triggered by a push to the exact browser-QA documentation commit `538a3e24856d50fc7d75f0ca8f5c6f76720698acd49cad734d493431de342ed2`.
-- Conclusion: **success**. Job `test` (ID `149471665528`) and all six substantive steps completed successfully.
-- Unit tests: **39 passed, 0 failed, 0 skipped**.
+- GitHub Actions run #305, ID `48656920873`, completed successfully on exact branch-head commit `f858a8a8ff0fd5fa58c2c1a9ce6a766bf41c3892b35f0f276c3ec6cff2c3d1eb`.
+- Job `test` (ID `149547131652`) and all six substantive workflow steps succeeded.
+- Unit tests: **39 passed, 0 failed, 0 skipped** (confirmed in decoded raw job log).
 - Node.js: `v22.23.5`; Chrome for Testing: **159.0.8154.59** (confirmed in raw job log).
 - Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
-- Raw log: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48635794089
+- Run #305: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48656920873
+- The combined commit-status endpoint returned no status entries for this SHA; the Actions push run itself is independently confirmed successful.
+
+## Other newly reconciled push runs
+- Run #304 (ID `48656901693`) — success for exact commit `9344b6c0ead61758dca6cfbf441d76c1fa68a66245114dddb1eb5fea7fee742b`.
+- Run #303 (ID `48635832276`) — success for exact commit `2f9bc54922b6eee07ecc1d675c2a8254f9ecdd5c945cb185dae507740eb6b9fa`.
+- Run #302 (ID `48635794089`) — success for exact commit `538a3e24856d50fc7d75f0ca8f5c6f76720698acd49cad734d493431de342ed2`.
+- Run #301 (ID `48599199744`) — success for exact commit `a909aaf80e5114a2cd1f5b161bdd3cc6dcad65b83a6b84cd278d971e2d12bcd1`.
+- Runs #303–#305 were discovered by reconciling the current branch head with the repository's Actions run history; the previous state document had stopped at #302.
 
 ## Previous verified runs
-- Run #301 (ID `48599199744`) successful for exact commit `a909aaf80e5114a2cd1f5b161bdd3cc6dcad65b83a6b84cd278d971e2d12bcd1`; 39/39 tests and browser smoke passed.
-- Run #297 (ID `48561931200`) successful for exact commit `f19d61857a65a9ca8f086fd33860c32ae4b673d93a1a4d47e6d4968b87d5e640`; 39/39 tests and browser smoke passed.
-- Run #296 (ID `48552563577`) successful for exact commit `dfb3a2de964e47ea659f5e9c522d8da5bd1abd0c757f8da22086c6d4be06e06b`; 39/39 tests, Chromium smoke passed.
-- Run #295 (ID `48552536234`) successful for exact documentation commit `4e04e3e3`.
+- Run #297 (ID `48561931200`) successful for exact commit `f19d61857a65a9ca8f086fd33860c32ae4b673d93a1a4d47e6d4968b87d5e640`.
+- Run #296 (ID `48552563577`) successful for exact commit `dfb3a2de964e47ea659f5e9c522d8da5bd1abd0c757f8da22086c6d4be06e06b`.
+- Run #295 (ID `48552536234`) successful for exact documentation commit `4e04e3e3ac7bd533d4b097bfb39517cd6f5ed6d07613cb5f35c520f5b1be2249`.
 - Run #294 (ID `48520492564`) successful for exact commit `4caac874ce4cc32f538b3443388c2966fe8e997ca70ebb9616c8e31bf717391a`.
-- Earlier migration and documentation verification remains recorded in repository history.
+- Earlier migration and documentation verification remains in repository history.
 
 ## CI maintenance completed
 - `actions/setup-node@v4` migrated to `actions/setup-node@v7`.
@@ -36,7 +43,7 @@ _Last updated: 2026-12-10 22:55 Europe/Berlin_
 Automated CI does not establish physical speaker output/listening quality, manual keyboard-only usability, screen-reader behavior, or compatibility across additional browsers/devices. These require suitable hands-on environments.
 
 ## Current task and resume instructions
-- Last completed: verified run #302 against exact commit `538a3e24856d50fc7d75f0ca8f5c6f76720698acd49cad734d493431de342ed2`, including job step summaries and decoded raw log.
+- Last completed: verified run #305 against exact branch-head commit `f858a8a8ff0fd5fa58c2c1a9ce6a766bf41c3892b35f0f276c3ec6cff2c3d1eb`, including job step summaries and decoded raw log.
 - Current task: perform physical speaker/listening, keyboard-only, screen-reader, and cross-browser/device QA only when suitable real environments are available.
 - Do not change application code without a reproducible defect and regression test.
 - Keep all work on `week-2026-12-07-lab`; never modify `main` or delete historical branches.
@@ -45,11 +52,12 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - Confirmed branches: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`.
 - No branch was created, deleted, or force-updated in this execution.
 
-## Latest execution — 2026-12-10 22:55 Europe/Berlin
+## Latest execution — 2026-12-11 00:03 Europe/Berlin
 - Read the active branch's `PROJECT_STATE.md`, `BROWSER_QA_RESULT.md`, and workflow configuration; confirmed all three expected branches remain present.
-- Found run #302 (ID `48635794089`) associated with exact commit `538a3e24856d50fc7d75f0ca8f5c6f76720698acd49cad734d493431de342ed2` via the push event.
-- Verified job `test` (ID `149471665528`) and all six substantive steps succeeded.
-- Decoded raw log confirms 39 passed, 0 failed, 0 skipped; Node.js v22.23.5; Chrome for Testing 159.0.8154.59; browser smoke passed both WAV export checks and the documented viewport/render checks.
+- Found runs #303, #304, and #305 on the active branch; all completed with conclusion `success`.
+- Verified #305 is for the exact current branch head `f858a8a8...`; job `test` and all six substantive steps succeeded.
+- Decoded raw job log confirms 39 passed, 0 failed, 0 skipped; Node.js v22.23.5; Chrome for Testing 159.0.8154.59; browser smoke passed both WAV export checks and render/responsive checks.
+- Combined commit-status endpoint returned an empty statuses array; the Actions workflow run is separately confirmed successful.
 - No application code changed. No branch was created or deleted; `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: wait for a suitable manual QA environment; do not make product-code changes without a reproducible defect and regression test.
