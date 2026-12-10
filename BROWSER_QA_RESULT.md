@@ -46,3 +46,14 @@ Automated smoke tests do **not** establish physical loudspeaker output or listen
 ## Next action
 
 When a real device/browser environment is available, perform speaker/listening QA and keyboard/screen-reader review. Add another browser to the matrix only when it can be run and its result recorded. Do not claim manual checks based on CI alone.
+
+
+## Reconciled documentation push runs — 2026-12-11
+- Run #306 (ID 48668764531): completed successfully for exact commit `d3e3b95cf32fd141a15eea22ccb47e110276917bd1d60caeeb4904d8714b1030`. The `test` job and all six substantive steps succeeded.
+- Run #307 (ID 48668785960): completed successfully for exact current branch-head commit `5377116c827c571a05a9d9dda1120e06d08f99b697df373084d4f88f600463cd`. The `test` job and all six substantive steps succeeded.
+- The run/job metadata confirms the unit-test and Chromium browser-smoke steps succeeded. The raw logs were not decoded in this reconciliation; no new numeric test count is claimed for #306 or #307.
+- Run #306: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48668764531
+- Run #307: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48668785960
+
+## Next action
+Continue with hands-on speaker/listening, keyboard-only, screen-reader, and broader browser/device QA when suitable environments are available. Do not infer these results from automated Chromium smoke tests.
