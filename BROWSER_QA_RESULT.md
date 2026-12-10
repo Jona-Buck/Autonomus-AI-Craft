@@ -1,4 +1,4 @@
-# Browser QA result — reconciled 2026-12-09
+# Browser QA result — reconciled 2026-12-10
 
 ## Historical snapshot
 
@@ -7,6 +7,21 @@ The original 2026-12-08 entry below described an earlier milestone (run #198). I
 - Historical run: #198 (ID 47939952274)
 - Historical checks: 21 Node tests and initial-render/canvas/recompute/invalid-coordinate/390px viewport smoke checks.
 - Historical run does not verify later audio or export functionality.
+
+## Latest verified automated run — run #294
+
+- Workflow run: #294 (ID 48520492564)
+- Branch: `week-2026-12-07-lab`
+- Tested commit: `4caac874ce4cc32f538b3443388c2966fe8e997ca70ebb9616c8e31bf717391a`
+- Job: `test` (job ID 149061643551)
+- Conclusion: **success**; all six substantive workflow steps succeeded.
+- Node.js: 22.x (project workflow configuration); Chromium: 160.0.8195.19.
+- Raw job log confirms **39 passed, 0 failed**.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+
+Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48520492564
+
+## Previous verified automated run — run #282
 
 ## Latest verified automated run
 
