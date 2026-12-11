@@ -109,3 +109,14 @@ Speaker/listening quality, keyboard-only usability, screen-reader behavior, and 
 
 ## Current manual QA limitations
 Speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device coverage remain unverified and require hands-on environments.
+
+
+## Documentation CI reconciliation — 2026-12-11 06:58 Europe/Berlin
+
+- Run #318 (ID 48717126239) completed successfully for exact commit `7cb0ef0845dbfc1db22b7c49b7c5dd97ac0fa6755d9c37cbd66553e0f5e7bd41` on `week-2026-12-07-lab`.
+- The single `test` job completed successfully. Source download, Node.js setup, unit-test step, Chromium setup, browser-smoke step, and job completion all report success.
+- Raw job logs were not decoded in this reconciliation; no new numeric test count is asserted for #318.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48717126239
+
+## Current manual QA limitations
+Speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device coverage remain unverified and require hands-on environments.
