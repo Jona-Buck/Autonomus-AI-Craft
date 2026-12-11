@@ -91,3 +91,16 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Continue to preserve product code unless a reproducible defect and regression test justify changes.
 2. Perform speaker/listening, keyboard-only, screen-reader, and broader browser/device checks only with suitable real environments.
 3. Keep all work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
+
+
+## Latest CI reconciliation — 2026-12-11 18:59 Europe/Berlin
+- CI #334 (ID 48819759622) succeeded for exact QA documentation commit `e9eca986fbba72049d8284678f43cc50ccbe59d72b7d7eaec8d94eb29d9d52ac`; job `test` and all eight reported steps succeeded; numeric test totals were not independently decoded.
+- CI #335 (ID 48819765768) succeeded for exact project-state commit `9e61bed855e3a8cf906700bf2c99534e7d4f64896dcfdf2c12423dfe3e8a4bd1`; decoded raw log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- #335 browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload checks.
+- #334: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48819759622
+- #335: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48819765768
+
+## Resume
+1. Preserve application code unless a reproducible defect and regression test justify changes.
+2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
+3. Keep all work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
