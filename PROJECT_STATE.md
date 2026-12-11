@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-11 10:01 Europe/Berlin_
+_Last updated: 2026-12-11 10:58 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -18,12 +18,13 @@ _Last updated: 2026-12-11 10:01 Europe/Berlin_
 - Broader accessibility and cross-browser/device QA: pending.
 
 ## Latest verified automated CI
-- Run #321 (ID 48732753061) succeeded for exact QA documentation commit `6e349b9bf6a18353b27c724e0de51e9d3cd97ea84c8fde945ee3771da51d30dd`.
+- Run #326 (ID 48750277583) succeeded for exact commit `fa2845e8b00eff21c732f1c77ade9fec30832432eccb349e8da5e1f323062676`.
 - Raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
-- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV export payload checks.
-- Run #323 (ID 48741193971) succeeded for exact QA documentation commit `3ff0bc20d3ee965dc82efcaad60ea32f6611d154f3ec9b7bf46b6d9c5e9a5447`. Its single test job and all six substantive steps succeeded. Raw logs were not decoded; no numeric test count is asserted.
-- #321: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48732753061
-- #323: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48741193971
+- Run #327 (ID 48750310070) succeeded for exact commit `ff200c78d69eb9d6bb352ce7b47eced5ecb4b3954db42ab7d8df967bd2015747`.
+- Raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Both runs passed browser smoke checks for initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload checks.
+- #326: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750277583
+- #327: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750310070
 - Earlier verified runs and exact commit mappings are retained in `BROWSER_QA_RESULT.md`.
 
 ## CI maintenance
@@ -53,23 +54,23 @@ _Last updated: 2026-12-11 10:01 Europe/Berlin_
 - Do not use paid APIs/services without explicit authorization.
 
 ## Current task
-Reconcile the latest documentation CI results and preserve the stable implementation. Manual QA remains conditional on suitable physical/browser/assistive-technology environments.
+Automated documentation CI has been reconciled through #327. Preserve the stable implementation; manual QA remains conditional on suitable physical/browser/assistive-technology environments.
 
 ## Last completed task
-- Verified run #323 for exact commit `3ff0bc20d3ee965dc82efcaad60ea32f6611d154f3ec9b7bf46b6d9c5e9a5447`; job and all six substantive steps succeeded.
-- Restored the full QA history after a documentation update was submitted with empty content, then rewrote the QA record with the preserved historical milestones and #323 reconciliation.
-- Updated `BROWSER_QA_RESULT.md` in commit `fa2845e8b00eff21c732f1c77ade9fec30832432eccb349e8da5e1f323062676`.
+- Inspected the repository state, branch heads, project state, QA record, recent branch commits, and workflow runs.
+- Verified #326 and #327 from run metadata, job steps, and decoded raw logs; each confirms 39/39 tests and successful Chromium browser smoke tests.
+- Appended exact commit-to-run mappings and test details to `BROWSER_QA_RESULT.md` and this file.
 
 ## Next task and exact resume instructions
-1. Verify the restored `BROWSER_QA_RESULT.md` content on this branch.
-2. Check the push workflow triggered by its restoration commit.
-3. Record the new QA documentation commit and CI result in this file and the QA record.
+1. Verify the CI run triggered by the new QA documentation commit.
+2. Verify the subsequent CI run triggered by this PROJECT_STATE update.
+3. If both succeed, record their exact commit/run mappings in both documentation files.
 4. Only conduct manual speaker/listening, keyboard-only, screen-reader, and additional browser/device QA when suitable environments are available.
 5. Preserve product code unless a reproducible defect and regression test justify a change.
 
 ## Test results
-- #321: 39 passed, 0 failed (decoded raw log).
-- #323: unit-test step and browser-smoke step succeeded; raw logs not decoded, numeric count not claimed.
+- #326: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
+- #327: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
 - Automated checks do not replace manual audio, accessibility, or broader compatibility testing.
 
 ## Repository preservation
