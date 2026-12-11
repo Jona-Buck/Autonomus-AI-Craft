@@ -110,3 +110,12 @@ When a real device/browser environment is available, perform speaker/listening Q
 - #335 browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
 - #334: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48819759622
 - #335: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48819765768
+
+
+## Documentation CI reconciliation — 2026-12-11 20:05 Europe/Berlin
+
+- #336 (ID 48842352268): success for exact QA documentation commit `9c1c5dee39707bd40e859b737e8a1a6f371c0a59df267380da1e17f8e4dedb04`; job `test` and all eight reported job steps succeeded. Numeric test totals were not independently decoded for this run.
+- #337 (ID 48842357382): success for exact PROJECT_STATE commit `bc20968b3bdba83696a9aa097a77901673bc7be3ba9e383cd59da41d53637bdd`; decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- #337 browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #336: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48842352268
+- #337: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48842357382
