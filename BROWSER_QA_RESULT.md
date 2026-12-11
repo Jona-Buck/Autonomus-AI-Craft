@@ -69,3 +69,16 @@ Continue with hands-on speaker/listening, keyboard-only, screen-reader, and broa
 
 ## Current manual QA limitations
 Speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device coverage remain unverified and require hands-on environments.
+
+
+## Documentation CI reconciliation — 2026-12-11 03:03 Europe/Berlin
+
+- Run #310 (ID 48686865717) completed successfully for exact commit `a75db809484f8ce10f4e63f47277e82334c49dabc6058690d5b401ec0a821887`.
+- Run #311 (ID 48686870596) completed successfully for exact commit `6f526a2fd411185f13f70de5837f4fd1da0c4029bc9c353e46d73fa7265db905`.
+- For both runs, job `test` and all six substantive steps succeeded, including unit tests and Chromium browser smoke tests.
+- Decoded raw logs independently confirm for each run: **39 passed, 0 failed, 0 skipped**; Chrome for Testing **159.0.8154.59**; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Run #310: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48686865717
+- Run #311: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48686870596
+
+## Current manual QA limitations
+Speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device coverage remain unverified and require hands-on environments.
