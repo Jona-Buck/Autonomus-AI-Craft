@@ -152,3 +152,14 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application defect identified; no application code changed.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: verify the push CI triggered by the QA-documentation commit above. Preserve the stable implementation; do not change product code without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 09:01 Europe/Berlin
+- Re-inspected repository metadata, active weekly branch state, browser QA record, and branch inventory.
+- Confirmed the repository is public, default branch is `main`, and the expected branches remain `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Verified push run #321 (ID `48732753061`) for exact QA documentation commit `6e349b9bf6a18353b27c724e0de51e9d3cd97ea84c8fde945ee3771da51d30dd`. Job `test` and all substantive steps succeeded.
+- Decoded raw log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV export payload checks.
+- Updated `BROWSER_QA_RESULT.md` with the exact run/commit mapping. Documentation commit: `3ff0bc20d3ee965dc82efcaad60ea32f6611d154f3ec9b7bf46b6d9c5e9a5447`.
+- No application defect identified and no application code changed. No branch was created or deleted; `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: reconcile CI for the new QA-record commit and the outstanding project-state documentation commit. Preserve the stable implementation; do not alter product code without a reproducible defect and regression test.
