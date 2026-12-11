@@ -127,3 +127,11 @@ When a real device/browser environment is available, perform speaker/listening Q
 - #339 (ID 48854455633): success; job `test` and all eight reported steps succeeded. Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; the same browser smoke checks passed. Exact head commit SHA was not exposed by the available run/job response, so no commit mapping is asserted.
 - #338: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48854448166
 - #339: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48854455633
+
+
+## Documentation CI reconciliation — 2026-12-11 21:00 Europe/Berlin
+
+- CI #341 (ID 48864051080): success for exact QA documentation commit `5aa5175769fce2b06c8f9d81c460127506798b3974ae5bcbc4c3860f80e93791`; job `test` and all eight reported steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #341: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48864051080
