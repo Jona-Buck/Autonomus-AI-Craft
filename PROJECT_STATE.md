@@ -108,3 +108,15 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application code changed. No branch was created, deleted, or force-updated; `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: verify the CI runs triggered by these latest two documentation commits. Preserve the stable implementation; do not change product code without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 05:02 Europe/Berlin
+- Inspected the active branch state, browser QA record, repository branches, recent commits, and Actions history before changes.
+- Confirmed the only branches are `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; active branch head before this documentation update was `e013d62d510b8d4c1ccc32ba3f9c5f09b029c16245b67d37def910443eebc62f`.
+- Reconciled runs #314 and #315. Both completed successfully on the active weekly branch and each tested its exact corresponding documentation commit: #314 tested `e6f20d65d2a9a7ba1fe1bddcd125e903c1f094a2e1d3e5275b11f1aa62170d66`; #315 tested `e013d62d510b8d4c1ccc32ba3f9c5f09b029c16245b67d37def910443eebc62f`.
+- Fetched both job logs. Each run's test summary independently confirms 39 tests, 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Both used Chrome for Testing 159.0.8154.59.
+- Both browser smoke tests passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks. All substantive workflow steps succeeded.
+- Updated `BROWSER_QA_RESULT.md` and this state file with exact run/commit mapping and raw-log test counts. The new documentation commits will trigger CI; their run results are not yet available in this record.
+- No application code changed. No branch was created, deleted, or force-updated; `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: verify CI for these two documentation commits. Preserve the stable implementation; do not change product code without a reproducible defect and regression test.
