@@ -57,3 +57,15 @@ When a real device/browser environment is available, perform speaker/listening Q
 
 ## Next action
 Continue with hands-on speaker/listening, keyboard-only, screen-reader, and broader browser/device QA when suitable environments are available. Do not infer these results from automated Chromium smoke tests.
+
+
+## Documentation CI reconciliation — 2026-12-11
+
+- Run #308 (ID 48677505378) completed successfully for exact commit `995fa9652113`. Job `test` succeeded; unit-test and Chromium browser-smoke workflow steps both succeeded.
+- Run #309 (ID 48677510104) completed successfully for exact commit `7db15dcb4404`. Job `test` succeeded; unit-test and Chromium browser-smoke workflow steps both succeeded.
+- Both runs include successful setup, source download, Node.js setup, unit tests, Chromium setup, and browser smoke steps. No new numeric test count is claimed because raw job logs were not decoded in this execution.
+- Run #308: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48677505378
+- Run #309: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48677510104
+
+## Current manual QA limitations
+Speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device coverage remain unverified and require hands-on environments.
