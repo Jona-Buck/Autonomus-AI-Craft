@@ -79,3 +79,15 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Repository default branch: `main`.
 - No branch was created or deleted in this execution.
 - `main` was not modified.
+
+
+## Latest CI reconciliation — 2026-12-11 16:58 Europe/Berlin
+- CI #332 (ID 48809048506) completed successfully; job `test` and all eight reported steps succeeded.
+- Decoded raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed render, canvas, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload checks.
+- QA history appended to `BROWSER_QA_RESULT.md`; exact run head commit was not exposed, so no commit mapping is claimed.
+
+## Resume
+1. Continue to preserve product code unless a reproducible defect and regression test justify changes.
+2. Perform speaker/listening, keyboard-only, screen-reader, and broader browser/device checks only with suitable real environments.
+3. Keep all work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
