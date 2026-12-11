@@ -135,3 +135,12 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
 - Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
 - #341: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48864051080
+
+
+## Documentation CI reconciliation — 2026-12-11 23:58 Europe/Berlin
+
+- #342 (ID 48864057048): success for exact project-state commit `65a96563b7a37f1bb749cb3ad0c5a6220a4ab61cd838aa87e8fd9f2692efb568`; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
+- #343 (ID 48874318800): success for exact QA documentation commit `205adb8925d74a2ba17682732dfb0fd47752134706b9d8ab5198c324903a578d`; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded in this reconciliation.
+- #344 (ID 48874332628): success for exact project-state commit `12c4a6b3cbc8a2c38b17e016d00779901626a6b42dd15d6a4c9103a5e7c80ee7`; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
+- Run links: [#342](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48864057048) · [#343](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48874318800) · [#344](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48874332628)
+- The available run/job metadata confirms successful completion of the unit-test and browser-smoke steps, but did not expose decoded raw test totals here; no numeric count is asserted.
