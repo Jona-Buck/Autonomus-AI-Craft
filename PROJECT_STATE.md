@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-11 14:57 Europe/Berlin_
+_Last updated: 2026-12-11 16:02 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -54,7 +54,7 @@ _Last updated: 2026-12-11 14:57 Europe/Berlin_
 - Do not use paid APIs/services without explicit authorization.
 
 ## Current task
-Automated QA history is reconciled through #329. The QA documentation update is commit `4f13d36fa41d56ca85897b98f6a12810e2469804eb6a82b01db6b39c8a738275`; no push-triggered workflow run was returned for it at inspection time. Preserve the stable implementation; manual QA remains conditional on suitable physical/browser/assistive-technology environments.
+Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca85897b98f6a12810e2469804eb6a82b01db6b39c8a738275` passed as #330; this state commit `d33a623e3da0cdb0df9206abc22dfac1df145b80cf7f394d30f0cfcc2bd8b693` passed as #331. Preserve the stable implementation; manual QA remains conditional on suitable physical/browser/assistive-technology environments.
 
 ## Last completed task
 - Inspected the repository state, branch heads, project state, QA record, recent branch commits, and workflow runs.
@@ -62,16 +62,16 @@ Automated QA history is reconciled through #329. The QA documentation update is 
 - Appended exact commit-to-run mappings and test details to `BROWSER_QA_RESULT.md` and this file.
 
 ## Next task and exact resume instructions
-1. Check whether a workflow run appears for QA documentation commit `4f13d36fa41d56ca85897b98f6a12810e2469804eb6a82b01db6b39c8a738275`.
-2. Verify the workflow run for the subsequent PROJECT_STATE update.
-3. Record exact commit/run mappings only after successful verification.
-4. Only conduct manual speaker/listening, keyboard-only, screen-reader, and additional browser/device QA when suitable environments are available.
-5. Preserve product code unless a reproducible defect and regression test justify a change.
+1. Confirm push-triggered CI for the new QA reconciliation commit and this state update when the next execution begins.
+2. Only conduct manual speaker/listening, keyboard-only, screen-reader, and additional browser/device QA when suitable environments are available.
+3. Preserve product code unless a reproducible defect and regression test justify a change.
 
 ## Test results
 - #326: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
 - #327: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
 - #329: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log; browser smoke and WAV export payload checks passed.
+- #330: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log; browser smoke and WAV export payload checks passed.
+- #331: workflow job and all substantive steps succeeded; numeric test totals not independently decoded.
 - Automated checks do not replace manual audio, accessibility, or broader compatibility testing.
 
 ## Repository preservation
