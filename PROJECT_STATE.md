@@ -155,3 +155,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 2. Preserve application code absent a reproducible defect and regression test.
 3. Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA remain pending until suitable real environments are available.
 4. Keep work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-11 23:58 Europe/Berlin
+
+- Re-inspected the active branch state, QA history, recent commits, branch inventory, and latest Actions runs.
+- Branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branch was created or deleted. `main` was not modified.
+- Reconciled the previously missing documentation CI results:
+  - #342 (ID 48864057048), exact head commit `65a96563b7a37f1bb749cb3ad0c5a6220a4ab61cd838aa87e8fd9f2692efb568`: workflow success; all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke.
+  - #343 (ID 48874318800), exact head commit `205adb8925d74a2ba17682732dfb0fd47752134706b9d8ab5198c324903a578d`: workflow success; all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke.
+  - #344 (ID 48874332628), exact head commit `12c4a6b3cbc8a2c38b17e016d00779901626a6b42dd15d6a4c9103a5e7c80ee7`: workflow success; all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke.
+- Numeric test totals for #342–#344 were not independently decoded in this reconciliation; no numeric count is asserted.
+- Appended these exact commit/run mappings and the evidence limitation to `BROWSER_QA_RESULT.md` in commit `8a7c87bf4a7c28f3dd96048529655cd27183ba15575d5646990fddc702a81d2f`.
+- Updated this project state after the QA-history commit to preserve sequential same-branch writes.
+
+## Current phase and next exact action
+- Phase remains automated QA / documentation reconciliation; product implementation is preserved and no reproducible application defect is established.
+- Next: verify the push-triggered CI for QA-history commit `8a7c87bf4a7c28f3dd96048529655cd27183ba15575d5646990fddc702a81d2f` and this state update after it completes. Record numeric test totals only if raw logs are actually decoded.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Preserve product code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
