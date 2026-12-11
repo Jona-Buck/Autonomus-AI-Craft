@@ -142,3 +142,16 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Verify the push-triggered workflow for the QA-history commit above and this state update on the next run.
 2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
 3. Preserve application code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
+
+
+## Latest CI reconciliation — 2026-12-11 21:00 Europe/Berlin
+- CI #341 (ID 48864051080) succeeded for exact QA documentation commit `5aa5175769fce2b06c8f9d81c460127506798b3974ae5bcbc4c3860f80e93791`.
+- All eight reported workflow steps succeeded. Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- QA evidence was appended to `BROWSER_QA_RESULT.md` in commit `205adb8925d74a2ba17682732dfb0fd47752134706b9d8ab5198c324903a578d`.
+
+## Next exact action
+1. Verify the push-triggered CI for QA commit `205adb8925d74a2ba17682732dfb0fd47752134706b9d8ab5198c324903a578d`.
+2. Preserve application code absent a reproducible defect and regression test.
+3. Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA remain pending until suitable real environments are available.
+4. Keep work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
