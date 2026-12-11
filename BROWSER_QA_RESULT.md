@@ -130,3 +130,12 @@ Speaker/listening quality, keyboard-only usability, screen-reader behavior, and 
 - Decoded raw logs independently confirm for each run: **39 tests, 39 passed, 0 failed**; Chrome for Testing **159.0.8154.59**; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
 - Run #319: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48724774777
 - Run #320: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48724777428
+
+
+## Documentation CI reconciliation — 2026-12-11 09:01 Europe/Berlin
+
+- Run #321 (ID 48732753061) completed successfully for the QA documentation commit `6e349b9bf6a18353b27c724e0de51e9d3cd97ea84c8fde945ee3771da51d30dd` on `week-2026-12-07-lab`.
+- The single `test` job and all substantive steps succeeded: source download, Node.js setup, unit tests, Chromium setup, and browser smoke tests.
+- Decoded raw job log confirms **39 tests, 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing **159.0.8154.59**.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48732753061
