@@ -116,3 +116,18 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Verify the push-triggered CI for the new QA-history commit and this state update.
 2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
 3. Preserve product code unless a reproducible defect and regression test justify changes; keep work on `week-2026-12-07-lab` and never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-11 20:05 Europe/Berlin
+- Re-read this state and the complete QA history from the active branch before acting.
+- Confirmed branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branches were created or deleted.
+- Confirmed CI #336 success for QA commit `9c1c5dee39707bd40e859b737e8a1a6f371c0a59df267380da1e17f8e4dedb04` (all eight reported job steps succeeded; numeric test count not independently decoded).
+- Confirmed CI #337 success for prior state commit `bc20968b3bdba83696a9aa097a77901673bc7be3ba9e383cd59da41d53637bdd`; raw log decoded as 39/39 passed, zero failures/skips, browser smoke and WAV payload checks passed.
+- Appended both exact run mappings and test evidence to `BROWSER_QA_RESULT.md` (new QA commit `09fba9b339b742b523fc8d2a78350f8eb59a136b3addbc8c315c2e7d39104026`), then read the file back and confirmed the entries.
+- New QA commit's push workflow #338 (ID 48854448166) was queued at the last check; it has not yet been claimed successful.
+- Updated this state document after the QA file, preserving sequential same-branch writes.
+
+## Next exact action
+1. Check CI #338 for QA commit `09fba9b339b742b523fc8d2a78350f8eb59a136b3addbc8c315c2e7d39104026` and the push workflow for this state commit.
+2. Record their outcomes only after completed runs are inspected; do not infer test counts without decoded logs.
+3. Keep the existing implementation unchanged absent a reproducible defect. Manual speaker/listening, keyboard, screen-reader, and additional browser/device checks remain blocked on suitable real environments.
