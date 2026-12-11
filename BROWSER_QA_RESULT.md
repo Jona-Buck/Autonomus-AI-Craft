@@ -1,0 +1,63 @@
+# Browser QA result — reconciled 2026-12-11
+
+## Latest verified automated run — run #305
+
+- Workflow run: #305 (ID 48656920873)
+- Branch: `week-2026-12-07-lab`
+- Tested commit: `f858a8a8ff0fd5fa58c2c1a9ce6a766bf41c3892b35f0f276c3ec6cff2c3d1eb`
+- Job: `test` (job ID 149547131652); all six substantive workflow steps succeeded.
+- Node.js: `v22.23.5`; Chrome for Testing: `159.0.8154.59`.
+- Raw job log confirms **39 passed, 0 failed, 0 skipped**.
+- Browser smoke covered initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48656920873
+
+## Earlier verified runs
+
+- #304 (48656901693): success, commit `9344b6c0ead61758dca6cfbf441d76c1fa68a66245114dddb1eb5fea7fee742b`.
+- #303 (48635832276): success, commit `2f9bc54922b6eee07ecc1d675c2a8254f9ecdd5c945cb185dae507740eb6b9fa`.
+- #302 (48635794089): success, commit `538a3e24856d50fc7d75f0ca8f5c6f76720698acd49cad734d493431de342ed2`.
+- #301 (48599199744): success, commit `a909aaf80e5114a2cd1f5b161bdd3cc6dcad65b83a6b84cd278d971e2d12bcd1`.
+- #297 (48561931200): success; 39 passed.
+- #296 (48552563577): success; 39 passed.
+- #295 (48552536234): success, documentation commit.
+- #294 (48520492564): success; 39 passed.
+- #282 (48356697829): earlier successful 39-test/browser-smoke milestone.
+- #198 (47939952274): earlier 21-test milestone; did not cover later audio/export functionality.
+
+## Documentation CI reconciliation
+
+- #306 (48668764531): success for `d3e3b95cf32fd141a15eea22ccb47e110276917bd1d60caeeb4904d8714b1030`.
+- #307 (48668785960): success for `5377116c827c571a05a9d9dda1120e06d08f99b697df373084d4f88f600463cd`.
+- #308 (48677505378): success for `995fa9652113`.
+- #309 (48677510104): success for `7db15dcb4404`.
+- #310 (48686865717): success for `a75db809484f8ce10f4e63f47277e82334c49dabc6058690d5b401ec0a821887`.
+- #311 (48686870596): success for `6f526a2fd411185f13f70de5837f4fd1da0c4029bc9c353e46d73fa7265db905`.
+- #312 (48695097457): success for `2d4ba9b8a6f21caf7a4976548cbb0a480da37d96065a9eaf7209619ac8fe4648`.
+- #313 (48695101181): success for `09df6fea58c527fe4861518f93c199d435f6b2b00518dc136a561548f8370b80`.
+- #314 (48702361476): success for `e6f20d65d2a9a7ba1fe1bddcd125e903c1f094a2e1d3e5275b11f1aa62170d66`.
+- #315 (48702365588): success for `e013d62d510b8d4c1ccc32ba3f9c5f09b029c16245b67d37def910443eebc62f`.
+- #318 (48717126239): success for `7cb0ef0845dbfc1db22b7c49b7c5dd97ac0fa6755d9c37cbd66553e0f5e7bd41`; job and all substantive steps succeeded; raw logs not decoded.
+- #319 (48724774777): success for `d1257abf497ed3688b66bbf167e63a69ca60b72c954fa515b69d4fdf8060daea`.
+- #320 (48724777428): success for `11d4e60a77e9e67bd10d46a17ba8dcc23ba21efdf9d7ea35dcad6cc626fbaec7`.
+- #319 and #320 raw logs each confirm **39 passed, 0 failed**; Chromium 159.0.8154.59; browser smoke and both WAV export payload checks succeeded.
+- #321 (48732753061): success for QA documentation commit `6e349b9bf6a18353b27c724e0de51e9d3cd97ea84c8fde945ee3771da51d30dd`; raw log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js 22.23.5 and Chrome 159.0.8154.59; browser smoke and both WAV exports succeeded.
+- #323 (48741193971): success for exact QA documentation commit `3ff0bc20d3ee965dc82efcaad60ea32f6611d154f3ec9b7bf46b6d9c5e9a5447`; job `test` and all six substantive steps succeeded. Raw logs were not decoded, so no numeric test count is asserted.
+- #321: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48732753061
+- #323: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48741193971
+
+## What automated QA does not verify
+
+Automated smoke tests do **not** establish physical loudspeaker output or listening quality, complete manual Web Audio listening, keyboard-only usability, screen-reader behavior, or compatibility across a broader browser/device matrix. These require hands-on environments.
+
+## Current milestone interpretation
+
+- M1 model definition: complete.
+- M2 deterministic image-source engine: implemented; current CI test suite passes.
+- M3 room/response visualization: implemented; listed Chromium render/recompute/responsive checks pass.
+- WAV export: implemented; CI validates impulse-response and rendered-tone WAV payloads.
+- Real-time Web Audio preview: implemented in the application; CI does not claim a full listening or physical-device test.
+- Broader accessibility and cross-browser QA: pending.
+
+## Next action
+
+When a real device/browser environment is available, perform speaker/listening QA and keyboard/screen-reader review. Add another browser to the matrix only when it can be run and its result recorded. Do not claim manual checks based on automated Chromium smoke tests.
