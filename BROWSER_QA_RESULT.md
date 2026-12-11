@@ -73,3 +73,12 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Browser smoke passed the same render, recompute, responsive viewport, and WAV export checks.
 - #326: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750277583
 - #327: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750310070
+
+
+## Documentation CI reconciliation — 2026-12-11 14:57 Europe/Berlin
+
+- #329 (ID 48759209035): success for exact commit `fa17376c1ce1df45cffbe6e4e96c828bae21478894c1dad931dc9eb838b09157`.
+- Raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Job `test` and all substantive workflow steps succeeded.
+- #329: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48759209035
