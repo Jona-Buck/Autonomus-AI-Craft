@@ -120,3 +120,14 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application code changed. No branch was created, deleted, or force-updated; `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: verify CI for these two documentation commits. Preserve the stable implementation; do not change product code without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 05:57 Europe/Berlin
+- Re-read the active branch's `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` before acting.
+- Reconciled the two documentation commits listed in the previous checkpoint: run #314 (ID `48702361476`) completed successfully for exact commit `e6f20d65d2a9a7ba1fe1bddcd125e903c1f094a2e1d3e5275b11f1aa62170d66`; run #315 (ID `48702365588`) completed successfully for exact commit `e013d62d510b8d4c1ccc32ba3f9c5f09b029c16245b67d37def910443eebc62f`. Both Actions runs report conclusion `success`.
+- The current checkpoint confirms the automated CI results recorded in the QA file. No new raw-log test counts were collected in this execution; the documented 39/39 counts remain attributed to the decoded logs for #314 and #315.
+- No application defect or new automated test result was identified. No application code changed.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device QA remain unverified and require suitable hands-on environments.
+- Repository branch preservation remains required: keep work on `week-2026-12-07-lab`; do not modify `main`, delete branches, or force-update refs.
+- Next: wait for suitable manual QA hardware/accessibility environments. Preserve the stable implementation; only change product code in response to a reproducible defect with a regression test.
+- This state-only update triggers a new push workflow; its run ID and result are not yet available at the time of this record.
