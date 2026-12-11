@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-11 10:58 Europe/Berlin_
+_Last updated: 2026-12-11 14:57 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** Project 2026-W50 (name intentionally withheld until the first usable release)
@@ -54,7 +54,7 @@ _Last updated: 2026-12-11 10:58 Europe/Berlin_
 - Do not use paid APIs/services without explicit authorization.
 
 ## Current task
-Automated documentation CI has been reconciled through #327. Preserve the stable implementation; manual QA remains conditional on suitable physical/browser/assistive-technology environments.
+Automated QA history is reconciled through #329. The QA documentation update is commit `4f13d36fa41d56ca85897b98f6a12810e2469804eb6a82b01db6b39c8a738275`; no push-triggered workflow run was returned for it at inspection time. Preserve the stable implementation; manual QA remains conditional on suitable physical/browser/assistive-technology environments.
 
 ## Last completed task
 - Inspected the repository state, branch heads, project state, QA record, recent branch commits, and workflow runs.
@@ -62,15 +62,16 @@ Automated documentation CI has been reconciled through #327. Preserve the stable
 - Appended exact commit-to-run mappings and test details to `BROWSER_QA_RESULT.md` and this file.
 
 ## Next task and exact resume instructions
-1. Verify the CI run triggered by the new QA documentation commit.
-2. Verify the subsequent CI run triggered by this PROJECT_STATE update.
-3. If both succeed, record their exact commit/run mappings in both documentation files.
+1. Check whether a workflow run appears for QA documentation commit `4f13d36fa41d56ca85897b98f6a12810e2469804eb6a82b01db6b39c8a738275`.
+2. Verify the workflow run for the subsequent PROJECT_STATE update.
+3. Record exact commit/run mappings only after successful verification.
 4. Only conduct manual speaker/listening, keyboard-only, screen-reader, and additional browser/device QA when suitable environments are available.
 5. Preserve product code unless a reproducible defect and regression test justify a change.
 
 ## Test results
 - #326: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
 - #327: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log.
+- #329: 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; decoded raw log; browser smoke and WAV export payload checks passed.
 - Automated checks do not replace manual audio, accessibility, or broader compatibility testing.
 
 ## Repository preservation
