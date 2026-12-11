@@ -104,3 +104,15 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Preserve application code unless a reproducible defect and regression test justify changes.
 2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
 3. Keep all work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
+
+
+## Latest CI reconciliation — 2026-12-11 20:05 Europe/Berlin
+- CI #336 (ID 48842352268) succeeded for exact QA documentation commit `9c1c5dee39707bd40e859b737e8a1a6f371c0a59df267380da1e17f8e4dedb04`; job `test` and all eight reported steps succeeded. Numeric test totals were not independently decoded.
+- CI #337 (ID 48842357382) succeeded for exact PROJECT_STATE commit `bc20968b3bdba83696a9aa097a77901673bc7be3ba9e383cd59da41d53637bdd`; raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- #337 browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- QA history updated in `BROWSER_QA_RESULT.md` with exact commit-to-run mappings.
+
+## Resume
+1. Verify the push-triggered CI for the new QA-history commit and this state update.
+2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
+3. Preserve product code unless a reproducible defect and regression test justify changes; keep work on `week-2026-12-07-lab` and never modify `main` or remove historical branches.
