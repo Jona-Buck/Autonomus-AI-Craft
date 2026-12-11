@@ -131,3 +131,14 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Check CI #338 for QA commit `09fba9b339b742b523fc8d2a78350f8eb59a136b3addbc8c315c2e7d39104026` and the push workflow for this state commit.
 2. Record their outcomes only after completed runs are inspected; do not infer test counts without decoded logs.
 3. Keep the existing implementation unchanged absent a reproducible defect. Manual speaker/listening, keyboard, screen-reader, and additional browser/device checks remain blocked on suitable real environments.
+
+
+## Latest CI reconciliation — 2026-12-11 20:59 Europe/Berlin
+- CI #338 (ID 48854448166) succeeded for exact QA documentation commit `09fba9b339b742b523fc8d2a78350f8eb59a136b3addbc8c315c2e7d39104026`; all eight reported steps succeeded. Decoded raw log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Chrome for Testing 159.0.8154.59; browser smoke and both WAV payload checks passed.
+- CI #339 (ID 48854455633) succeeded; all eight reported steps succeeded. Decoded raw log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Chrome for Testing 159.0.8154.59; browser smoke and both WAV payload checks passed. Exact head commit SHA was not exposed, so no commit mapping is asserted.
+- QA history was updated in `BROWSER_QA_RESULT.md` and its resulting commit is `5aa5175769fce2b06c8f9d81c460127506798b3974ae5bcbc4c3860f80e93791`.
+
+## Next exact action
+1. Verify the push-triggered workflow for the QA-history commit above and this state update on the next run.
+2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
+3. Preserve application code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab`; do not modify `main` or remove historical branches.
