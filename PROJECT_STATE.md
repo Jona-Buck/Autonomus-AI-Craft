@@ -97,3 +97,14 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application code changed. No branch created/deleted/force-updated; `main` untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require hands-on environments.
 - Next: verify CI for this latest QA documentation commit; otherwise preserve the stable implementation and avoid product-code changes without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 03:58 Europe/Berlin
+- Re-read this state file, browser QA record, workflow configuration, and branch list before making changes.
+- Confirmed branches remain exactly: `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Reconciled the two previously unverified documentation commits. Run #312 (ID 48695097457) completed successfully for exact commit `2d4ba9b8a6f21caf7a4976548cbb0a480da37d96065a9eaf7209619ac8fe4648`; run #313 (ID 48695101181) completed successfully for exact commit `09df6fea58c527fe4861518f93c199d435f6b2b00518dc136a561548f8370b80`.
+- Both runs have one successful `test` job and all six substantive workflow steps succeeded. Decoded raw logs independently confirm 39 passed, 0 failed, 0 skipped for each; Chrome for Testing 159.0.8154.59; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Updated `BROWSER_QA_RESULT.md` and this state file with the exact run-to-commit mapping. These documentation updates will themselves trigger CI; their new run IDs are not yet available at the time of this record.
+- No application code changed. No branch was created, deleted, or force-updated; `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: verify the CI runs triggered by these latest two documentation commits. Preserve the stable implementation; do not change product code without a reproducible defect and regression test.
