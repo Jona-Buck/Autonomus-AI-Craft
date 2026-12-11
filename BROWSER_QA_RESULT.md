@@ -61,3 +61,15 @@ Automated smoke tests do **not** establish physical loudspeaker output or listen
 ## Next action
 
 When a real device/browser environment is available, perform speaker/listening QA and keyboard/screen-reader review. Add another browser to the matrix only when it can be run and its result recorded. Do not claim manual checks based on automated Chromium smoke tests.
+
+
+## Documentation CI reconciliation — 2026-12-11 10:58 Europe/Berlin
+
+- #326 (ID 48750277583): success for exact commit `fa2845e8b00eff21c732f1c77ade9fec30832432eccb349e8da5e1f323062676`.
+- Raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV export payload checks.
+- #327 (ID 48750310070): success for exact commit `ff200c78d69eb9d6bb352ce7b47eced5ecb4b3954db42ab7d8df967bd2015747`.
+- Raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed the same render, recompute, responsive viewport, and WAV export checks.
+- #326: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750277583
+- #327: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48750310070
