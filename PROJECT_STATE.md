@@ -75,3 +75,15 @@ Automated CI does not establish physical speaker output/listening quality, manua
 - No application code changed. No branches were created, deleted, or force-updated; `main` remains untouched.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
 - Next: preserve the stable implementation and perform those manual checks only when suitable hardware/browser/assistive-technology environments are available. Do not change product code without a reproducible defect and regression test.
+
+
+## Latest execution — 2026-12-11 02:02 Europe/Berlin
+- Inspected repository metadata, active project state, browser QA record, branch list, and recent GitHub Actions run history.
+- Confirmed the repository default branch is `main`; all work remains on `week-2026-12-07-lab`.
+- Confirmed exactly three expected branches remain: `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Reconciled documentation push runs #308 and #309: both completed successfully. Run #308 tested exact commit `995fa9652113`; run #309 tested exact commit `7db15dcb4404` (the previously recorded active branch head).
+- For both runs, job `test` and all six substantive steps succeeded: source download, Node.js setup, unit tests, Chromium setup, and browser smoke test (plus job setup). Raw logs were not decoded; no new numeric test count is asserted.
+- Updated `BROWSER_QA_RESULT.md` with these exact run/commit relationships. The documentation update is now committed separately; its own push CI has not yet been verified.
+- No application code changed. No branch was created, deleted, or force-updated; `main` remains untouched.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader cross-browser/device QA remain unverified and require suitable hands-on environments.
+- Next: verify the CI run triggered by this documentation update, then preserve the stable implementation until a suitable hands-on QA environment or reproducible product defect is available.
