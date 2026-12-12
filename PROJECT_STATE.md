@@ -407,3 +407,20 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `f6dd3b53c7d4c4061e5ea01b283d521f8447e2eb2c9081231d8acd0174bb570f` and this state update after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 14:05 Europe/Berlin
+
+- Re-read the active branch project state and QA history before acting.
+- Confirmed the active weekly branch is `week-2026-12-07-lab`; all writes in this checkpoint target this branch only. No changes were made to `main`, and no branches were created or deleted.
+- Inspected CI #371 (ID 48971958595): job `test` completed successfully; all eight reported workflow steps succeeded, including unit tests, Chromium setup, and browser smoke tests.
+- The available job response did not expose raw logs or numeric test totals; no numeric test count is asserted.
+- Appended the verified CI #371 outcome and its evidence limitation to `BROWSER_QA_RESULT.md` in commit `a5e8f92b3800093549683a78298fce4e0747dde972bf5659b0b1d81abb48ae78`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and next exact action
+
+- Phase remains automated QA/documentation reconciliation.
+- Next: verify the push-triggered workflow for QA-history commit `a5e8f92b3800093549683a78298fce4e0747dde972bf5659b0b1d81abb48ae78` and this state update after completion. Record numeric test totals only if raw logs are decoded.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Preserve product code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
