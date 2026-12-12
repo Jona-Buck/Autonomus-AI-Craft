@@ -231,3 +231,17 @@ When a real device/browser environment is available, perform speaker/listening Q
 - CI #355 confirms the automated suite remains green at 39/39.
 - This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix.
 - No application change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-12 07:04 Europe/Berlin
+
+- CI #357 (ID 48933489409): completed successfully for exact QA documentation commit `42ebd6ecc7807955600fdd56c5e98b7065fb9ce28c33b915814973018905b039`.
+- Job `test` completed successfully; all eight reported workflow steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48933489409
+
+## Current QA interpretation
+
+- CI #357 confirms the automated suite remains green at 39/39.
+- This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix.
+- No application change is justified without a reproducible defect and regression test.
