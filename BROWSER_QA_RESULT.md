@@ -144,3 +144,19 @@ When a real device/browser environment is available, perform speaker/listening Q
 - #344 (ID 48874332628): success for exact project-state commit `12c4a6b3cbc8a2c38b17e016d00779901626a6b42dd15d6a4c9103a5e7c80ee7`; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
 - Run links: [#342](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48864057048) · [#343](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48874318800) · [#344](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48874332628)
 - The available run/job metadata confirms successful completion of the unit-test and browser-smoke steps, but did not expose decoded raw test totals here; no numeric count is asserted.
+
+
+## Documentation CI reconciliation — 2026-12-12 01:02 Europe/Berlin
+
+- #345 (ID 48893854803): completed successfully; job `test` and all eight reported workflow steps succeeded. Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- #345 browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #346 (ID 48893870044): completed successfully; job `test` and all eight reported workflow steps succeeded. Decoded raw job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- #346 browser smoke passed the same render, canvas, recompute, invalid-coordinate, responsive viewport, and WAV payload checks.
+- Exact run links: [#345](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48893854803) · [#346](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48893870044)
+- Both runs were inspected through their completed job records and decoded logs. The run IDs and outcomes are verified; no exact head-commit mapping is asserted here because the available job response did not expose the SHA.
+
+## Current QA interpretation
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for both #345 and #346.
+- This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or a wider browser/device matrix.
+- No application change is justified without a reproducible defect and regression test.
