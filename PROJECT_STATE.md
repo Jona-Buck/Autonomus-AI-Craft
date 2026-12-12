@@ -174,3 +174,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `8a7c87bf4a7c28f3dd96048529655cd27183ba15575d5646990fddc702a81d2f` and this state update after it completes. Record numeric test totals only if raw logs are actually decoded.
 - Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 01:02 Europe/Berlin
+
+- Re-read `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` from `week-2026-12-07-lab` before acting.
+- Confirmed repository default branch is `main`; branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- Inspected the two queued runs from the prior checkpoint:
+  - #345 (ID 48893854803): completed successfully. Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`; browser smoke and both WAV payload checks passed.
+  - #346 (ID 48893870044): completed successfully. Decoded raw job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`; browser smoke and both WAV payload checks passed.
+- Appended both verified run records to `BROWSER_QA_RESULT.md`; resulting QA documentation commit: `514912b31794079c5cf354f7ea2884675776a6a72e2bb8ef04b596514c96f15c`.
+- This state update follows the QA file update sequentially on the active weekly branch.
+- Current phase remains automated QA/documentation reconciliation. Product code is unchanged; no reproducible application defect is established.
+
+## Next exact action
+
+1. Verify the push-triggered CI for QA-history commit `514912b31794079c5cf354f7ea2884675776a6a72e2bb8ef04b596514c96f15c` and for this state update after the runs complete.
+2. Keep the existing implementation unchanged unless a reproducible defect and regression test justify a fix.
+3. Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+4. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
