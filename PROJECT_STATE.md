@@ -339,3 +339,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `896830e90fc7f3c31c9621baa244ab7b04a97467636c4b8bf1417b25a120be15` and this state update after completion. Record numeric test totals only if raw logs are available and decoded.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 09:57 Europe/Berlin
+
+- Re-read `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` from `week-2026-12-07-lab` before acting.
+- Confirmed active weekly project remains week 2026-12-07 to 2026-12-13 on `week-2026-12-07-lab`; branch inventory includes `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab`, with `main` remaining the repository default branch. No branch was created or deleted; no write was made to `main`.
+- Verified push-triggered CI #363 (ID 48949860169) for exact QA documentation commit `896830e90fc7f3c31c9621baa244ab7b04a97467636c4b8bf1417b25a120be15`.
+- Inspected completed job `test`, all eight steps, and decoded raw logs: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Appended exact CI #363 evidence to `BROWSER_QA_RESULT.md` in commit `22ff1625401e3796e78579b334bfa8dbc04e92ea605b0a66dc8b577659a0c210`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable implementation is preserved.
+- Next: verify the push-triggered CI for QA-history commit `22ff1625401e3796e78579b334bfa8dbc04e92ea605b0a66dc8b577659a0c210` and this state update after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
