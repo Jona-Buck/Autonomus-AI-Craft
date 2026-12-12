@@ -245,3 +245,19 @@ When a real device/browser environment is available, perform speaker/listening Q
 - CI #357 confirms the automated suite remains green at 39/39.
 - This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix.
 - No application change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-12 08:03 Europe/Berlin
+
+- CI #357 (ID 48933489409): completed successfully for exact QA documentation commit `42ebd6ecc7807955600fdd56c5e98b7065fb9ce28c33b915814973018905b039`; decoded job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload/peak/tail checks.
+- CI #358 (ID 48933497235): completed successfully for exact PROJECT_STATE commit `435d614fb0893e012189df143c64ae9793cd580c678d3e420f1b72eaa922a571`; decoded job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; the same browser smoke checks passed.
+- CI #359 (ID 48939629998): completed successfully for exact QA documentation commit `87befd61891245e89908ad501b563203efbd2c89cd8d6bc4d31ee1504af24bf0`; decoded job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; browser smoke and WAV payload checks passed.
+- CI #360 (ID 48939633308): completed successfully for exact PROJECT_STATE commit `2b124e9bd832d63c4c10b234c3547046f4fbe08d3e94385dbc49095facd64d8f`; decoded job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; the same browser smoke checks passed.
+- Run links: [#357](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48933489409) · [#358](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48933497235) · [#359](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48939629998) · [#360](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48939633308)
+- All four job logs were retrieved and decoded; each explicitly reports 39 tests passed and zero failures, cancellations, skips, or todos.
+
+## Current QA interpretation
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for #357–#360.
+- These automated checks do not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or a wider browser/device matrix.
+- No application change is justified without a reproducible defect and regression test.
