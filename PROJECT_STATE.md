@@ -457,3 +457,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered workflow for the new QA-history commit and this state checkpoint after completion. Record test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 17:03 Europe/Berlin
+
+- Re-read the active branch `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` before acting.
+- Confirmed the active weekly project remains week 2026-12-07 to 2026-12-13 on `week-2026-12-07-lab`; the repository default branch remains `main`. No branches were created or deleted; no writes were made to `main`.
+- Verified push-triggered CI #377 (ID 48988836112) for exact QA-history commit `c20119c58333eff8af0eb03e889e2f48499a6c9b67909c816f0a9a3d0a152935` and CI #378 (ID 48988840599) for exact state commit `6ea79bf17d97a25fe47de0ff5a6cd75429e86bf2228616de7eb9b03051922061`.
+- Both completed job `test` records show all eight workflow steps succeeded. Decoded raw logs for both runs confirm **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke in both runs passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Appended exact run-to-commit mappings and decoded evidence to `BROWSER_QA_RESULT.md` in commit `8f3b29bbe303071e04e9180d2d2ec092a77e3ebd0e4069ec15df40e6c280db09`; this state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable implementation is preserved.
+- Next: verify the push-triggered CI for QA-history commit `8f3b29bbe303071e04e9180d2d2ec092a77e3ebd0e4069ec15df40e6c280db09` and this state update after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
