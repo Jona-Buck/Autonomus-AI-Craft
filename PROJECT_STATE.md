@@ -229,3 +229,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `97e4b618c60b90520f16bc0fe175c395bf3c1a616213d50db1a70df7ba66682e` and this state update after completion; record numeric test totals only from decoded logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 03:55 Europe/Berlin
+
+- Re-inspected the active branch state, QA history, recent commits, branch inventory, and Actions runs before acting.
+- Branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branches were created or deleted. No writes were made to `main`.
+- Verified CI #351 (ID 48916282261) for exact QA documentation commit `97e4b618c60b90520f16bc0fe175c395bf3c1a616213d50db1a70df7ba66682e`: completed successfully; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
+- Verified CI #352 (ID 48916291898) for exact PROJECT_STATE commit `c3b574e7eb21e4ca0b0dd1898af999cc5b24bbda75669450da9237ec4018f836`: completed successfully; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
+- Appended exact run-to-commit mappings and evidence limitations to `BROWSER_QA_RESULT.md`; resulting QA documentation commit: `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19`.
+- This project-state update follows the QA file update sequentially on `week-2026-12-07-lab`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and next exact action
+
+- Phase remains automated QA/documentation reconciliation. The stable implementation is preserved.
+- Next: verify the push-triggered CI for QA-history commit `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19` and this state update after completion. Record numeric test totals only if raw logs are actually decoded.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
