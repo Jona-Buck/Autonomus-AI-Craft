@@ -193,3 +193,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 2. Keep the existing implementation unchanged unless a reproducible defect and regression test justify a fix.
 3. Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 4. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 02:03 Europe/Berlin
+
+- Re-read the active branch project state and QA history before acting.
+- Repository metadata confirms the default branch remains `main`; weekly branch search confirms `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab` remain present. No branch was created or deleted; no writes were made to `main`.
+- Verified CI #347 (ID 48902788038) against exact QA documentation commit `514912b31794079c5cf354f7ea2884675776a6a72e2bb8ef04b596514c96f15c` via the commit's push-triggered workflow record.
+- Inspected completed job `test` and decoded its raw log: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Appended the exact CI #347 evidence to `BROWSER_QA_RESULT.md` in commit `3e22f4099c831d5bd152cf04b795c433e0f2a86763ea776ec90dc49b06fd84eb`.
+- This state update follows the QA file update sequentially on `week-2026-12-07-lab`.
+
+## Current phase and next exact action
+
+- Phase remains automated QA/documentation reconciliation; product implementation is preserved and no reproducible application defect is established.
+- Next: verify the push-triggered CI for QA-history commit `3e22f4099c831d5bd152cf04b795c433e0f2a86763ea776ec90dc49b06fd84eb` and this state update after they complete.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
