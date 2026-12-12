@@ -247,3 +247,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19` and this state update after completion. Record numeric test totals only if raw logs are actually decoded.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 05:00 Europe/Berlin
+
+- Re-inspected repository metadata, active weekly branch, branch inventory, recent commits, project state, QA history, and push-triggered workflow runs before acting.
+- Repository default branch remains `main`. Branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branch was created or deleted and no write was made to `main`.
+- Active branch remains `week-2026-12-07-lab`; before this checkpoint its head was `1c6eb1eb1be2eea8fd1d462b4f370707ffa78ff24b2c0127c0a7a8dfdba26d4d`.
+- Verified CI #353 (ID 48922147539) succeeded for exact QA documentation commit `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19`; job `test` and all eight reported steps succeeded.
+- Verified CI #354 (ID 48922150101) succeeded for exact project-state commit `1c6eb1eb1be2eea8fd1d462b4f370707ffa78ff24b2c0127c0a7a8dfdba26d4d`; job `test` and all eight reported steps succeeded.
+- The available run/job metadata confirms unit-test and Chromium browser-smoke workflow steps completed successfully, but raw test totals were not independently decoded; no numeric test count is asserted.
+- Appended exact run IDs, commit mappings, outcomes, and this evidence limitation to `BROWSER_QA_RESULT.md` in commit `984fb076977df8293897536c4df8f32385946ea0f85c483cf98b31f234a4266c`.
+- Current phase remains automated QA/documentation reconciliation. Product code is unchanged; no reproducible application defect is established.
+
+## Current task and exact resume instructions
+
+1. Verify the push-triggered CI for QA-history commit `984fb076977df8293897536c4df8f32385946ea0f85c483cf98b31f234a4266c` after it completes.
+2. Record exact workflow outcomes and numeric test totals only when supported by completed run metadata and decoded logs.
+3. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available; automated Chromium smoke tests do not substitute for these checks.
+4. Preserve product code unless a reproducible defect and regression test justify a fix. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
