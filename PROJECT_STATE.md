@@ -117,7 +117,6 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available.
 3. Preserve product code unless a reproducible defect and regression test justify changes; keep work on `week-2026-12-07-lab` and never modify `main` or remove historical branches.
 
-
 ## Execution checkpoint — 2026-12-11 20:05 Europe/Berlin
 - Re-read this state and the complete QA history from the active branch before acting.
 - Confirmed branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branches were created or deleted.
@@ -237,8 +236,7 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branches were created or deleted. No writes were made to `main`.
 - Verified CI #351 (ID 48916282261) for exact QA documentation commit `97e4b618c60b90520f16bc0fe175c395bf3c1a616213d50db1a70df7ba66682e`: completed successfully; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
 - Verified CI #352 (ID 48916291898) for exact PROJECT_STATE commit `c3b574e7eb21e4ca0b0dd1898af999cc5b24bbda75669450da9237ec4018f836`: completed successfully; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded.
-- Appended exact run-to-commit mappings and evidence limitations to `BROWSER_QA_RESULT.md`; resulting QA documentation commit: `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19`.
-- This project-state update follows the QA file update sequentially on `week-2026-12-07-lab`.
+- Appended exact run-to-commit mappings and evidence limitations to `BROWSER_QA_RESULT.md`; resulting QA documentation commit: `81b0c413fc3587bcec9613bf04707ae0fe09a97bb3377ff9625f5e92cfab4b19`.- This project-state update follows the QA file update sequentially on `week-2026-12-07-lab`.
 - Product implementation remains unchanged; no reproducible application defect is established.
 
 ## Current phase and next exact action
@@ -356,4 +354,20 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Phase remains automated QA/documentation reconciliation; stable implementation is preserved.
 - Next: verify the push-triggered CI for QA-history commit `22ff1625401e3796e78579b334bfa8dbc04e92ea605b0a66dc8b577659a0c210` and this state update after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+## Execution checkpoint — 2026-12-12 10:58 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting.
+- Confirmed weekly project remains on `week-2026-12-07-lab`; repository default branch remains `main`. No branch was created or deleted and no write was made to `main`.
+- Verified push-triggered CI #363 (ID 48949860169) for exact QA-history commit `896830e90fc7f3c31c9621baa244ab7b04a97467636c4b8bf1417b25a120be15`; completed job `test` and all eight steps succeeded. Decoded log evidence recorded in QA history: 39 passed, zero failures/skips/cancellations.
+- Verified push-triggered CI #365 (ID 48955076366) for exact QA-history commit `22ff1625401e3796e78579b334bfa8dbc04e92ea605b0a66dc8b577659a0c210`; job `test` completed successfully and all eight reported steps succeeded. Numeric test totals were not independently decoded.
+- Updated `BROWSER_QA_RESULT.md` first; its new commit is `865d4d73d16246e4aaec0e6f118b86c48f774d9d7cc7ffd7b8c323e131d95326`. This state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable implementation is preserved.
+- Next: verify the push-triggered CI for the QA-history commit above and this state update after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
