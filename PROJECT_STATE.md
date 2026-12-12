@@ -523,3 +523,20 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `f67a36e32013490c60bc676a7f9dc08f770b3fe0002fafc7d9892a7d490b5767` and this state checkpoint after completion; inspect raw logs before asserting numeric test totals.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 21:58 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting.
+- Confirmed repository default branch remains `main`; active weekly project remains week 2026-12-07 to 2026-12-13 on `week-2026-12-07-lab`. The branch search confirmed the active branch exists. No branch was created or deleted; no writes were made to `main`.
+- Verified CI #385 (ID 49019814241): completed job `test`, all eight reported steps succeeded. Decoded raw log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload/peak/tail checks.
+- Appended the verified run evidence to `BROWSER_QA_RESULT.md` in commit `337c9d791bd7a88e4d219a9700f8e636edb017f586f12f5e67f603b23d5e98e2`; this state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; product implementation is preserved.
+- Next: verify push-triggered CI for QA-history commit `337c9d791bd7a88e4d219a9700f8e636edb017f586f12f5e67f603b23d5e98e2` and this state update after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
