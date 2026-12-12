@@ -540,3 +540,20 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify push-triggered CI for QA-history commit `337c9d791bd7a88e4d219a9700f8e636edb017f586f12f5e67f603b23d5e98e2` and this state update after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 23:04 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting.
+- Confirmed the repository branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; default branch remains `main`. No branches were created or deleted and no writes were made to `main`.
+- Verified CI #387 (ID 49025475311) for exact QA-history commit `337c9d791bd7a88e4d219a9700f8e636edb017f586f12f5e67f603b23d5e98e2` and CI #388 (ID 49025478420) for exact state commit `1dbc7e64316da3b0e0f652baf07f79b6a6878a7b3f7c3d92adaea78d0cd4718b`.
+- Inspected both completed `test` jobs and decoded both raw logs. Each confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`. Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and impulse-response/rendered-tone WAV payload checks.
+- Appended exact mappings and evidence to `BROWSER_QA_RESULT.md` in commit `391a4c180af3033486d76992161422f1abaaa3df9ade077fb54c8658967b52db`; this state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable product implementation is preserved.
+- Next: verify the push-triggered CI for QA-history commit `391a4c180af3033486d76992161422f1abaaa3df9ade077fb54c8658967b52db` and this state checkpoint after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
