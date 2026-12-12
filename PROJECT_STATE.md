@@ -475,3 +475,18 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `8f3b29bbe303071e04e9180d2d2ec092a77e3ebd0e4069ec15df40e6c280db09` and this state update after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 18:00 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting; branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`.
+- Confirmed #379 (ID 48995217743) succeeded for exact QA documentation commit `8f3b29bbe303071e04e9180d2d2ec092a77e3ebd0e4069ec15df40e6c280db09`; decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**. Node.js `v22.23.5`, Chrome for Testing `159.0.8154.59`; browser smoke and both WAV payload checks passed.
+- Confirmed #380 (ID 48995229226) succeeded for exact state commit `2b5daba114cb90817929038da0901466f41d15119f5cbf5528f39b74f7f219f1`; decoded raw job log independently confirms the same **39/39** result and browser smoke coverage.
+- #379: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48995217743
+- #380: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48995229226
+- Updated QA history after independently verifying both run metadata, job steps, and raw logs. Current product code remains untouched.
+
+## Next task and exact resume instructions
+1. Verify push-triggered CI for the new QA-history reconciliation commit and subsequent project-state commit.
+2. Keep manual speaker/listening, keyboard-only, screen-reader, and broader browser/device QA explicitly pending until real suitable environments are available.
+3. Preserve product code unless a reproducible defect and regression test justify changes. Keep work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
