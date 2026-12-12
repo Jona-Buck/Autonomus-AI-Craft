@@ -283,3 +283,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 1. Verify the push-triggered CI for QA-history commit `42ebd6ecc7807955600fdd56c5e98b7065fb9ce28c33b915814973018905b039` and this state update after completion; record numeric totals only from decoded raw logs.
 2. Perform physical speaker/listening, keyboard-only, screen-reader, and broader browser/device QA only when suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 3. Preserve product code unless a reproducible defect and regression test justify a fix. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 07:04 Europe/Berlin
+
+- Re-read `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` from `week-2026-12-07-lab` before acting.
+- Confirmed the repository's active project remains week 2026-12-07 to 2026-12-13 on `week-2026-12-07-lab`; no product code was changed.
+- Verified CI #357 (ID 48933489409) for exact QA-history commit `42ebd6ecc7807955600fdd56c5e98b7065fb9ce28c33b915814973018905b039` using the commit's push-triggered workflow record.
+- Inspected completed job `test`, all eight steps, and decoded raw logs: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`; browser smoke and both WAV payload/peak/tail checks passed.
+- Appended exact CI #357 evidence to `BROWSER_QA_RESULT.md` in commit `87befd61891245e89908ad501b563203efbd2c89cd8d6bc4d31ee1504af24bf0`.
+- Branch search returned the two weekly branches; the existing state also records `main`. No branch was created or deleted and no write was made to `main`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable implementation is preserved.
+- Next: verify the push-triggered CI for QA-history commit `87befd61891245e89908ad501b563203efbd2c89cd8d6bc4d31ee1504af24bf0` and this state update after completion. Record numeric test totals only from decoded raw logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
