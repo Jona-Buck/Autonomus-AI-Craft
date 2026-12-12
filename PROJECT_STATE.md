@@ -301,3 +301,24 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `87befd61891245e89908ad501b563203efbd2c89cd8d6bc4d31ee1504af24bf0` and this state update after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 08:03 Europe/Berlin
+
+- Re-read the active branch `PROJECT_STATE.md` and `BROWSER_QA_RESULT.md` before acting.
+- Confirmed the repository branch inventory remains exactly `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branch was created or deleted. All writes in this cycle target only `week-2026-12-07-lab`; `main` was not modified.
+- Inspected completed CI runs #357–#360 and their job records. Retrieved and decoded all four raw job logs:
+  - #357 (ID 48933489409), exact QA commit `42ebd6ecc7807955600fdd56c5e98b7065fb9ce28c33b915814973018905b039`: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+  - #358 (ID 48933497235), exact prior state commit `435d614fb0893e012189df143c64ae9793cd580c678d3e420f1b72eaa922a571`: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+  - #359 (ID 48939629998), exact QA commit `87befd61891245e89908ad501b563203efbd2c89cd8d6bc4d31ee1504af24bf0`: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+  - #360 (ID 48939633308), exact prior state commit `2b124e9bd832d63c4c10b234c3547046f4fbe08d3e94385dbc49095facd64d8f`: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+- Each run used Chrome for Testing `159.0.8154.59`; browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and impulse-response/rendered-tone WAV payload checks.
+- Appended exact run-to-commit mappings and decoded test evidence to `BROWSER_QA_RESULT.md` in commit `646871b0902cad69665f8dcdbe6ae4e107fba538d6fbd51cdae632afb646f57c`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; product code is preserved.
+- Next: verify the push-triggered CI for the new QA-history commit and this state checkpoint after completion; record outcomes and numeric test totals only from completed runs and decoded logs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Do not claim these from CI smoke tests.
+- Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
