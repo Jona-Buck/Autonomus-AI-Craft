@@ -188,3 +188,17 @@ When a real device/browser environment is available, perform speaker/listening Q
 - CI #349 confirms the automated suite remains green at 39/39.
 - This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix.
 - No application change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-12 03:55 Europe/Berlin
+
+- CI #351 (ID 48916282261): completed successfully for exact QA documentation commit `97e4b618c60b90520f16bc0fe175c395bf3c1a616213d50db1a70df7ba66682e`. Job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded in this run.
+- CI #352 (ID 48916291898): completed successfully for exact project-state commit `c3b574e7eb21e4ca0b0dd1898af999cc5b24bbda75669450da9237ec4018f836`. Job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests. Numeric test totals were not independently decoded in this run.
+- Exact run links: [#351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48916282261) · [#352](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/48916291898)
+- Both run records confirm successful unit-test and browser-smoke workflow steps. No numeric count is asserted without decoded raw logs.
+
+## Current QA interpretation
+
+- Automated CI and Chromium smoke workflow steps remain successful for both documentation commits.
+- This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix.
+- No application change is justified without a reproducible defect and regression test.
