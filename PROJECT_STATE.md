@@ -557,3 +557,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Next: verify the push-triggered CI for QA-history commit `391a4c180af3033486d76992161422f1abaaa3df9ade077fb54c8658967b52db` and this state checkpoint after completion. Record numeric test totals only from decoded raw logs.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for these checks.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-12 23:55 Europe/Berlin
+
+- Re-read the active branch project state and QA history before acting.
+- Confirmed the active weekly branch remains `week-2026-12-07-lab`; no branch creation/deletion or main-branch write was performed in this execution.
+- Reconciled CI #389 (ID 49032137754): completed successfully. Job `test` and all eight reported steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Recorded the evidence in `BROWSER_QA_RESULT.md` in commit `2ec4fa501a30fe36e1b6c32019ff5a35e5dc5dc5aad9deae041b799afbb8ee21` and verified the update response.
+- Current phase remains automated QA/documentation reconciliation. Product code is unchanged; no reproducible application defect is established.
+
+## Next exact action
+
+1. Verify the push-triggered workflow for QA-history commit `2ec4fa501a30fe36e1b6c32019ff5a35e5dc5dc5aad9deae041b799afbb8ee21` and this state update after the runs complete.
+2. Keep the existing implementation unchanged unless a reproducible defect and regression test justify a fix.
+3. Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+4. Keep all work on `week-2026-12-07-lab`; never modify `main` or remove historical branches.
