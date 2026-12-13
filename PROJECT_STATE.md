@@ -953,3 +953,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Current project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - At the next calendar week's first execution, inspect repository state and branch inventory again, conclude this week's work honestly, review prior projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
 - Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 22:02 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting. Active project remains `week-2026-12-07-lab`; phase remains automated QA/documentation reconciliation.
+- Confirmed repository default branch remains `main`; preserved branches remain `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- Verified CI #433 (run ID 49156850804) for exact prior QA-history commit `62df21efa7a3ccd2a46f0413f357981f6f54729c403c4af1726055b3cf485053` and CI #434 (run ID 49156855363) for exact state commit `45a110060933d1702b46b563d1b9c686ff7d59cde13a865b3f7baf9a7736b1da`.
+- Decoded raw logs for both completed jobs: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** per run. All eight workflow steps succeeded; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`. Chromium smoke and both WAV payload checks passed.
+- Reconciled exact run-to-commit mappings in `BROWSER_QA_RESULT.md` in commit `dd31ea7d790307fe6d74cc7922089664ac3c9f0ef67b492698c54e1515fd0425`; this project-state checkpoint follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage is green at 39/39 for #433 and #434.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- Current project week ends 2026-12-13. Preserve `week-2026-12-07-lab` and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review prior projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
+- Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
