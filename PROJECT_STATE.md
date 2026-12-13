@@ -665,3 +665,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for them.
 - The current project week ends 2026-12-13. Preserve this branch and all unfinished work. At the start of the next calendar week, close out this week's project honestly, review prior projects, then establish a distinct new weekly project branch without modifying `main` or deleting historical branches.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab` until the new weekly cycle begins; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-13 05:59 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting.
+- Confirmed the active project branch is `week-2026-12-07-lab`; branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- Verified CI #401 (ID 49064819679) and #402 (ID 49064822697). Both jobs completed successfully and all eight reported workflow steps succeeded.
+- Decoded both raw job logs independently: each confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`.
+- Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Recorded the two verified runs in `BROWSER_QA_RESULT.md` in commit `45ac6b8aa17fe5a15a7ba1aaa0bf08619d72470227bc107d985c4ec43c5731ff`.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage remains green at 39/39.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- Next: at the next weekly cycle, close out this week's project honestly, review existing projects for repetition, and establish a new dedicated branch without modifying `main` or deleting historical branches. Keep the current implementation preserved.
+- Do not claim project completion solely because the calendar week ends. Preserve all unfinished work and document its limitations.
