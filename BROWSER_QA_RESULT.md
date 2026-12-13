@@ -770,3 +770,19 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Numeric test totals are unverified for #427 and #428 in this reconciliation.
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified and require suitable real environments.
 - No product-code change is justified without a reproducible defect and regression test.
+
+
+## Automated QA reconciliation — 2026-12-13 20:04 Europe/Berlin
+
+- CI #429 (run ID 49143668692) succeeded for exact QA-history commit `ed2d0a30f02d974f8efe963348d578bb32bcba2e9b1adfa1992ca3ff3b23625e`.
+- CI #430 (run ID 49143679113) succeeded for exact project-state commit `353bca0604269def78f9fe6034445770af156a898353d5aae70981eb0b9c64d5`.
+- Both completed job `test` and all eight workflow steps succeeded. Decoded raw logs independently confirm **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** in each run; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #429: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49143668692
+- #430: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49143679113
+
+## Current QA interpretation
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for both #429 and #430.
+- Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
