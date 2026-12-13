@@ -550,3 +550,22 @@ When a real device/browser environment is available, perform speaker/listening Q
 - CI #399 confirms the latest QA-history documentation commit passes the automated unit and Chromium smoke suite at 39/39.
 - Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
 - No product-code change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-13 05:59 Europe/Berlin
+
+- CI #401 (ID 49064819679): completed successfully. Job `test` and all eight reported workflow steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- CI #402 (ID 49064822697): completed successfully. Job `test` and all eight reported workflow steps succeeded.
+- Decoded raw job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed the same render, canvas, recompute, validation, viewport, and WAV payload checks.
+- The available workflow-job responses did not expose exact head commit SHAs; no commit-to-run mapping is asserted.
+- #401: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49064819679
+- #402: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49064822697
+
+## Current QA interpretation
+
+- Both runs independently confirm automated unit and Chromium smoke coverage remains green at 39/39.
+- Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
