@@ -884,3 +884,19 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Current weekly project ends 2026-12-13. Preserve `week-2026-12-07-lab` and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review prior projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite existing project branches.
 - Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 18:04 Europe/Berlin
+
+- Re-read project state and QA history from `week-2026-12-07-lab`; confirmed preserved branch inventory is `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- Inspected previously queued CI #425 (ID 49131132326) and #426 (ID 49131135447). Both completed successfully; job `test` and all eight reported steps succeeded, including unit tests, Chromium setup, and browser smoke tests.
+- Available job metadata did not expose decoded numeric test totals; no 39/39 claim is made for #425 or #426.
+- Appended both workflow outcomes and the evidence limitation to `BROWSER_QA_RESULT.md` in commit `cf9ce200b46e4c94dc4614fbea4f54342d942335f47a16c23f0584cdddb4720a`; this state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; automated workflow steps are green, while exact numeric totals for #425/#426 are not independently decoded.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- This weekly project ends 2026-12-13. Preserve its branch and unfinished work. On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
+- Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
