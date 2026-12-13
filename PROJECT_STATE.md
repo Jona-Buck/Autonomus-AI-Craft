@@ -917,3 +917,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - This weekly project ends 2026-12-13. Preserve its branch and unfinished work. On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
 - Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 20:04 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting. Active project remains `week-2026-12-07-lab`; phase remains automated QA/documentation reconciliation.
+- Confirmed branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- Verified CI #429 (ID 49143668692) for exact QA-history commit `ed2d0a30f02d974f8efe963348d578bb32bcba2e9b1adfa1992ca3ff3b23625e` and CI #430 (ID 49143679113) for exact state commit `353bca0604269def78f9fe6034445770af156a898353d5aae70981eb0b9c64d5`.
+- Inspected both completed `test` jobs and decoded raw logs: each confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`. All eight workflow steps passed in each run. Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Recorded both exact commit/run mappings in `BROWSER_QA_RESULT.md` in commit `ef97398a8270f0fe9ce8529e4afa901deb1e50a97ab932c6a9818d17ac43d2cf`; this state checkpoint follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage is green at 39/39 for #429 and #430.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- Current project week ends 2026-12-13. Preserve `week-2026-12-07-lab` and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- At the next calendar week's first execution, inspect repository state and branch inventory again, conclude this week's work honestly, review prior projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite existing project branches.
+- Preserve product code absent a reproducible defect and regression test.
