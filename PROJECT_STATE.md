@@ -848,3 +848,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - The current project week ends 2026-12-13. Preserve `week-2026-12-07-lab` and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite existing project branches.
 - Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 15:58 Europe/Berlin
+
+- Re-read the active project state and QA history before acting; active weekly branch remains `week-2026-12-07-lab`.
+- Confirmed preserved branch inventory remains `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`; no branch was created or deleted and no writes were made to `main`.
+- Verified push-triggered CI #421 (run ID 49118966102) for exact QA-history commit `b078c5021068c6d77f9f9b14e4446c907310aadb50c3f79c9c0054d465ff526f`.
+- Completed job `test` and all eight reported steps succeeded. Decoded raw log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Recorded exact evidence in `BROWSER_QA_RESULT.md` in commit `f5d7a1869428e8cb54490e8d4bc3fc91e31cca5e33ab1aa0e12ee23b508ab836`; this state update follows the QA-history update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for #421.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- Current project week ends 2026-12-13. Preserve `week-2026-12-07-lab` and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review prior projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite existing project branches.
+- Preserve product code absent a reproducible defect and regression test.
