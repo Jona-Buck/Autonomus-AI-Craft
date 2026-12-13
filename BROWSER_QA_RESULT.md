@@ -592,3 +592,20 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
 - Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
 - Run: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49074246223
+
+
+## Automated QA reconciliation — 2026-12-13 09:00 Europe/Berlin
+
+- CI #407 (ID 49079478000) completed successfully for QA-history commit `9cfb80531415b52ac2e2f463701011b575c5c0c454d5d894cf915ff7a3dd0302`; job `test` and all eight reported workflow steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- CI #408 (ID 49079485454) completed successfully for state checkpoint commit `382ede89143b8867a00ca29903846aebd175fe51100e322e2875359dc5fc1ba1`; job `test` and all eight reported workflow steps succeeded.
+- Decoded raw job log independently confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #407: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49079478000
+- #408: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49079485454
+
+## Current QA interpretation
+
+- Both latest documentation commits pass automated unit and Chromium smoke coverage at 39/39.
+- Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
