@@ -683,3 +683,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
 - Next: at the next weekly cycle, close out this week's project honestly, review existing projects for repetition, and establish a new dedicated branch without modifying `main` or deleting historical branches. Keep the current implementation preserved.
 - Do not claim project completion solely because the calendar week ends. Preserve all unfinished work and document its limitations.
+
+
+## Execution checkpoint — 2026-12-13 06:57 Europe/Berlin
+
+- Re-read the active project state and QA history before acting.
+- Repository metadata confirms default branch remains `main`; weekly branch search confirms `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab` remain present. No branch was created or deleted; no writes were made to `main`.
+- Verified CI #401 (ID 49064819679), #402 (ID 49064822697), and #403 (ID 49069378525). All three jobs completed successfully and all eight reported steps succeeded.
+- Decoded raw job logs independently confirm each run: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Chrome for Testing `159.0.8154.59`. Browser smoke passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload/peak/tail checks.
+- CI #403 did not expose an exact head commit SHA in the workflow-job response; no commit-to-run mapping is asserted.
+- Appended exact CI #403 evidence to `BROWSER_QA_RESULT.md` in commit `5d5f81372232d24f310e967f4ddf1824c26a23f17a198397e953a13e8d0576aa`; this project-state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage remains green at 39/39.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- At the start of the next calendar week, review prior projects for repetition, then create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
+- Preserve product code absent a reproducible defect and regression test.
