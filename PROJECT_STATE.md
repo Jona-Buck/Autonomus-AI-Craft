@@ -900,3 +900,20 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - This weekly project ends 2026-12-13. Preserve its branch and unfinished work. On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
 - Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 18:56 Europe/Berlin
+
+- Inspected repository metadata, active project state, QA history, branch inventory, and latest Actions runs.
+- Repository default branch remains `main`; preserved branches remain `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab`. No branches were created or deleted; no writes were made to `main`.
+- CI #427 (ID 49138160467) succeeded for exact QA-history commit `cf9ce200b46e4c94dc4614fbea4f54342d942335f47a16c23f0584cdddb4720a`; CI #428 (ID 49138164917) succeeded for exact preceding state commit `4c965f160718` (see GitHub run metadata). Both were completed successfully on the active weekly branch.
+- The workflow-job/log endpoint returned 404 during this check. Numeric test totals and individual step details could not be independently decoded; no 39/39 claim is made for #427/#428.
+- Appended these run outcomes and the evidence limitation to `BROWSER_QA_RESULT.md` in commit `ed2d0a30f02d974f8efe963348d578bb32bcba2e9b1adfa1992ca3ff3b23625e`; this state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; #427 and #428 are green by run metadata, with numeric test totals unverified.
+- Manual speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- This weekly project ends 2026-12-13. Preserve its branch and unfinished work. On 2026-12-14, inspect repository state and branch inventory again, conclude this week's work honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline.
+- Never modify `main`, delete historical branches, or overwrite existing project branches. Preserve product code absent a reproducible defect and regression test.
