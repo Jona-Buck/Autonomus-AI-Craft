@@ -754,3 +754,19 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Exact numeric test totals are not independently verified from the available job responses.
 - Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
 - No product-code change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-13 18:56 Europe/Berlin
+
+- CI #427 (run ID 49138160467) completed successfully for exact QA-history commit `cf9ce200b46e4c94dc4614fbea4f54342d942335f47a16c23f0584cdddb4720a`.
+- CI #428 (run ID 49138164917) completed successfully for exact project-state commit `4c965f160718` (full commit is recorded by the workflow run).
+- Both runs report completed workflow conclusion `success` on `week-2026-12-07-lab`. The job/log endpoint returned 404 during this inspection, so numeric test totals and individual step details were not independently decoded; no 39/39 claim is made.
+- #427: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49138160467
+- #428: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49138164917
+
+## Current QA interpretation
+
+- Both documentation push workflows completed successfully according to GitHub run metadata.
+- Numeric test totals are unverified for #427 and #428 in this reconciliation.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
