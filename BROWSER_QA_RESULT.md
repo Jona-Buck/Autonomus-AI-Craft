@@ -488,3 +488,19 @@ When a real device/browser environment is available, perform speaker/listening Q
 - CI #391 confirms automated unit and Chromium smoke coverage remains green at 39/39.
 - Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
 - No product-code change is justified without a reproducible defect and regression test.
+
+
+## Documentation CI reconciliation — 2026-12-13 02:03 Europe/Berlin
+
+- CI #393 (ID 49043191182) succeeded for exact QA-history commit `ee753bd9827d5f177b2df54ee67e0e3cebe534cdce8e751c8e163828cf7024c6`.
+- CI #394 (ID 49043204260) succeeded for exact project-state commit `130219cc7d53b39c07c57e0739a8ffa4705a2339f5f20def385effc684653dc4`.
+- Both completed `test` jobs and all eight workflow steps succeeded. Decoded raw logs independently confirm **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`.
+- Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #393: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49043191182
+- #394: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49043204260
+
+## Current QA interpretation
+
+- The two latest documentation commits both pass the complete automated unit and Chromium smoke suite at 39/39.
+- Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
