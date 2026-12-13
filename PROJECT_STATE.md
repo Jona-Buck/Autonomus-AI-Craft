@@ -611,3 +611,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for them.
 - The current project week ends 2026-12-13. Preserve this branch and all unfinished work. At the start of the next calendar week, close out this week's project honestly, review prior projects, then establish a distinct new weekly project branch without modifying `main` or deleting historical branches.
 - Preserve product code absent a reproducible defect and regression test. Keep all work on `week-2026-12-07-lab` until the new weekly cycle begins; never modify `main` or remove historical branches.
+
+
+## Execution checkpoint — 2026-12-13 02:57 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting.
+- Repository metadata confirms default branch remains `main`; active weekly branch remains `week-2026-12-07-lab`. The branch search also confirms the prior `week-2026-12-01-tidal-garden` branch remains. No branch was created or deleted; no writes were made to `main`.
+- Verified push-triggered CI #395 (ID 49049031940) for exact prior QA-history commit `761f1713f6f344a4c09df5eaba309c70e96159144c554995875b3bc1e49407d5` and CI #394 (ID 49043204260) for exact prior state commit `130219cc7d53b39c07c57e0739a8ffa4705a2339f5f20def385effc684653dc4`.
+- Both completed `test` jobs and all eight workflow steps succeeded. Decoded raw logs independently confirm **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`. Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, and impulse-response/rendered-tone WAV payload checks.
+- Appended exact CI evidence to `BROWSER_QA_RESULT.md` in commit `53310feee7138e823be07656c2d02e9eab5cc3af4fceae81d856407ab5f65833`; this project-state update follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Phase remains automated QA/documentation reconciliation; stable product implementation is preserved.
+- Next: verify push-triggered CI for the new QA-history commit and this state checkpoint after completion; inspect raw logs before asserting numeric test totals.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available. Automated Chromium smoke tests do not substitute for them.
+- The current project week ends 2026-12-13. Preserve this branch and all unfinished work. At the next calendar week, close out this week's project honestly, review prior projects, and establish a distinct new weekly project branch without modifying `main` or deleting historical branches.
+- Preserve product code absent a reproducible defect and regression test. Keep work on `week-2026-12-07-lab` until the next weekly cycle; never modify `main` or remove historical branches.
