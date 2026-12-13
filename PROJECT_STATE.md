@@ -739,3 +739,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - At the start of the next calendar week (2026-12-14), close out this week's project honestly, review prior projects for repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
 - Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 09:56 Europe/Berlin
+
+- Re-read the active branch state and QA history before acting. Active project remains on `week-2026-12-07-lab`; no product code was changed.
+- Inspected queued workflows #409 (ID 49085009571) and #410 (ID 49085012502). Both are now completed successfully; job `test` and all eight reported steps succeeded in each run.
+- Decoded both raw job logs independently: **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** per run; Chrome for Testing `159.0.8154.59`.
+- Both browser smoke suites passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- Recorded both exact run IDs and evidence in `BROWSER_QA_RESULT.md` in commit `3d7eff6f4de94dacce9095fdb1afd2681cdbeb8f74b6f28641fe9ef48ad69e10`; this state checkpoint follows the QA-history update sequentially.
+- Current phase remains automated QA/documentation closeout. No reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for both latest runs.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain unverified until suitable real environments are available.
+- This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- At the start of the next calendar week (2026-12-14), inspect the current repository and state again, close out this week's project honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
+- Preserve product code absent a reproducible defect and regression test.
