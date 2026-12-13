@@ -757,3 +757,22 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - At the start of the next calendar week (2026-12-14), inspect the current repository and state again, close out this week's project honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
 - Preserve product code absent a reproducible defect and regression test.
+
+
+## Execution checkpoint — 2026-12-13 11:03 Europe/Berlin
+
+- Inspected repository branches, recent commits, active project state, QA history, and recent Actions runs before acting.
+- Confirmed preserved branch inventory: `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. The active weekly branch remains `week-2026-12-07-lab`; no branch was created or deleted and no writes were made to `main`.
+- Verified CI #411 (ID 49089832975) for QA-history commit `3d7eff6f4de94dacce9095fdb1afd2681cdbeb8f74b6f28641fe9ef48ad69e10`: completed successfully; job `test` and all eight reported steps succeeded.
+- Verified CI #412 (ID 49089840861) for prior state commit `c81d81fb7e8aba5bf1de82f7ae423b26f604263e1b5c45726613ae73c1ebe6da`: completed successfully; job `test` and all eight reported steps succeeded.
+- Numeric test totals were not independently decoded from raw logs in this run; the checkpoint records workflow success only and does not infer a 39/39 count.
+- Appended exact workflow IDs, commit mappings, and evidence limitations to `BROWSER_QA_RESULT.md` in commit `7c3484196f1d616f0f01dfc8601b59fb7e8a2d9a1e491e1ccb3f73507980d238`; read the file back and confirmed the update.
+- Current phase remains automated QA/documentation closeout. Product implementation is unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Continue preserving the existing implementation unless a reproducible defect and regression test justify a change.
+- Automated CI workflows #411 and #412 completed successfully; exact numeric test totals remain unverified in this reconciliation.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- On 2026-12-14, inspect the repository and state again, close out this week's project honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
