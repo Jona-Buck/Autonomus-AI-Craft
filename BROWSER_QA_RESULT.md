@@ -721,3 +721,20 @@ When a real device/browser environment is available, perform speaker/listening Q
 - Automated unit and Chromium smoke coverage remains green at 39/39 for #421.
 - This does not establish physical speaker/listening quality, keyboard-only usability, screen-reader behavior, or compatibility across a wider browser/device matrix. Those checks remain pending suitable real environments.
 - No product-code change is justified without a reproducible defect and regression test.
+
+
+## Automated QA reconciliation — 2026-12-13 16:58 Europe/Berlin
+
+- CI #422 (run ID 49118969222) succeeded for exact project-state commit `d5ec8f2e509a...`; decoded raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js v22.23.5; Chrome for Testing 159.0.8154.59.
+- CI #423 (run ID 49124787135) succeeded for exact QA-history commit `f5d7a1869428...`; decoded raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js v22.23.5; Chrome for Testing 159.0.8154.59.
+- CI #424 (run ID 49124798791) succeeded for exact project-state commit `61a99178df4f...`; decoded raw job log confirms 39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; Node.js v22.23.5; Chrome for Testing 159.0.8154.59.
+- All three browser smoke runs passed initial render, canvas contexts, recompute, invalid-coordinate feedback, 390px viewport, impulse-response WAV, and rendered-tone WAV payload/peak/tail checks.
+- #422: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49118969222
+- #423: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49124787135
+- #424: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49124798791
+
+## Current QA interpretation
+
+- Automated unit and Chromium smoke coverage remains green at 39/39 for all three latest verified runs.
+- Physical speaker/listening quality, keyboard-only usability, screen-reader behavior, and broader browser/device compatibility remain unverified and require suitable real environments.
+- No product-code change is justified without a reproducible defect and regression test.
