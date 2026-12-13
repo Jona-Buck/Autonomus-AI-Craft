@@ -776,3 +776,21 @@ Automated QA history is reconciled through #331. QA commit `4f13d36fa41d56ca8589
 - Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
 - This project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
 - On 2026-12-14, inspect the repository and state again, close out this week's project honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
+
+
+## Execution checkpoint — 2026-12-13 11:56 Europe/Berlin
+
+- Re-read the active branch project state and QA history before acting; active project remains on `week-2026-12-07-lab`.
+- Confirmed repository branch inventory: `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branch was created or deleted; no writes were made to `main`.
+- Verified CI #413 (ID 49096129139): completed successfully; job `test` and all eight reported workflow steps succeeded.
+- Decoded raw job log confirms **39 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**; Node.js `v22.23.5`; Chrome for Testing `159.0.8154.59`. Browser smoke passed render, canvas, recompute, invalid-coordinate feedback, 390px viewport, and both WAV payload/peak/tail checks.
+- Recorded CI #413 evidence in `BROWSER_QA_RESULT.md` in commit `42db8274eb9a40d5aa45ba4acf30a0d307d8ed5062056948fb9ca72ea7bd0c19`; this state checkpoint follows that QA update sequentially.
+- Product implementation remains unchanged; no reproducible application defect is established.
+
+## Current phase and exact next action
+
+- Automated unit and Chromium smoke coverage is green at 39/39 for #413.
+- Physical speaker/listening, keyboard-only, screen-reader, and broader browser/device checks remain pending until suitable real environments are available.
+- Current project week ends 2026-12-13. Preserve this branch and all unfinished work; do not mark the product complete solely because the calendar week ends.
+- At the start of 2026-12-14, inspect repository state again, close out this week's project honestly, review previous projects to avoid repetition, and create one dedicated new weekly branch from an appropriate baseline. Do not modify `main`, delete historical branches, or overwrite this project's branch.
+- Preserve product code absent a reproducible defect and regression test.
