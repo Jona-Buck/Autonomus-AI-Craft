@@ -16,6 +16,7 @@ test("erosion keeps normalized finite heights and reports mass drift", () => {
   const result = erodeHydraulic(field, { droplets: 250, maxSteps: 18 });
   for (const h of result.field.data) assert.ok(Number.isFinite(h) && h >= 0 && h <= 1);
   assert.ok(Number.isFinite(result.stats.massDrift));
+  assert.ok(Math.abs(result.stats.massDrift) < 1e-4, `mass drift ${result.stats.massDrift} exceeds tolerance`);
   assert.ok(result.stats.steps > 0);
 });
 
