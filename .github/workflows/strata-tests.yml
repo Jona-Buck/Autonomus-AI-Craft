@@ -1,0 +1,27 @@
+name: STRATA numerical tests
+
+on:
+  push:
+    branches:
+      - week-2026-12-14-strata
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    name: Node.js regression suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run numerical regression tests
+        run: npm test
