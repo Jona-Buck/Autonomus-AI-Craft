@@ -1,0 +1,70 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/strata.html");
+  await expect(page.locator("#status")).toContainText("Generated seed 481516");
+  await expect(page.locator("#terrain")).toBeVisible();
+});
+
+test("renders a non-empty terrain canvas and initial diagnostics", async ({ page }) => {
+  const pixels = await page.locator("#terrain").evaluate(canvas => {
+    const ctx = canvas.getContext("2d");
+    return [...ctx.getImageData(0, 0, canvas.width, canvas.height).data.slice(0, 64)];
+  });
+  expect(pixels.some(value => value !== 0)).toBeTruthy();
+  await expect(page.locator("#range")).not.toHaveText("—");
+  await expect(page.locator("#mean")).not.toHaveText("—");
+});
+
+test("switches diagnostic layers and keeps pressed state synchronized", async ({ page }) => {
+  await page.getByRole("button", { name: "SLOPE" }).click();
+  await expect(page.locator("#layer-title")).toHaveText("Slope magnitude");
+  await expect(page.getByRole("button", { name: "SLOPE" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "FLOW" }).click();
+  await expect(page.locator("#layer-title")).toHaveText("D8 flow accumulation");
+});
+
+test("rejects an invalid seed without replacing the current terrain", async ({ page }) => {
+  const before = await page.locator("#terrain").evaluate(c => c.toDataURL());
+  await page.locator("#seed").fill("4294967296");
+  await page.locator("#seed").dispatchEvent("change");
+  await expect(page.locator("#seed")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#status")).toContainText("previous terrain is preserved");
+  await expect(page.locator("#terrain")).toHaveAttribute("width", "256");
+  const after = await page.locator("#terrain").evaluate(c => c.toDataURL());
+  expect(after).toBe(before);
+});
+
+test("regenerates valid seeds and updates the reported seed", async ({ page }) => {
+  await page.locator("#seed").fill("12345");
+  await page.locator("#seed").dispatchEvent("change");
+  await expect(page.locator("#status")).toContainText("Generated seed 12345");
+  await expect(page.locator("#seed")).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("runs erosion and reset restores the original terrain", async ({ page }) => {
+  const before = await page.locator("#terrain").evaluate(c => c.toDataURL());
+  await page.getByRole("button", { name: /Run erosion/ }).click();
+  await expect(page.locator("#status")).toContainText("Completed 6,000 droplets", { timeout: 20_000 });
+  await expect(page.locator("#drift")).not.toHaveText("—");
+  await page.getByRole("button", { name: "Reset to original terrain" }).click();
+  await expect(page.locator("#status")).toHaveText("Restored original terrain.");
+  expect(await page.locator("#terrain").evaluate(c => c.toDataURL())).toBe(before);
+});
+
+test("exports the visible layer as a PNG download", async ({ page }) => {
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("strata-481516-elevation.png");
+});
+
+test("remains within the viewport on a narrow mobile screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("#terrain")).toBeVisible();
+  const dimensions = await page.locator("body").evaluate(el => ({
+    scroll: el.scrollWidth,
+    client: el.clientWidth
+  }));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+});
