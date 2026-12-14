@@ -161,3 +161,10 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - The same failed run confirmed 52/52 numerical tests passed and the new high-DPI test passed; the earlier focus test passed. The run failed only on the outdated width expectation.
 - The focus test was also strengthened to walk every focusable control in order, and a separate viewport-resize test was added. Those changes are included in the latest branch state.
 - Next: verify the latest Chromium run for the fixed suite and inspect its raw logs. Do not mark the browser suite green until the full run passes.
+
+
+## Verification update — 2026-12-14 21:57 Europe/Berlin
+- Latest numerical workflow run `49391344113`: **52 passed, 0 failed, 0 skipped**. Raw job log was inspected; TAP summary confirms 52/52.
+- Latest Chromium workflow run `49391344162`: at the last status check, setup and dependency installation completed, Chromium installation completed, and the numerical step completed successfully; browser smoke tests were still in progress. No browser pass claim is made yet.
+- An earlier Chromium run `49391184011` had 12/13 browser tests pass; the only failure was the obsolete fixed canvas-width assertion. That assertion was removed because the high-DPI implementation correctly changes backing-store dimensions. The rendered PNG equality check remains the preservation assertion.
+- The latest suite includes device-pixel-ratio 2 rendering, viewport-resize backing-store checks, complete tab-order checks, and keyboard-visible focus checks. Await the latest hosted browser result before considering these checks verified.
