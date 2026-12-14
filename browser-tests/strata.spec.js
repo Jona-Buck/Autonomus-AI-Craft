@@ -134,7 +134,7 @@ test("renders at the device pixel ratio and keeps the logical terrain resolution
   const context = await browser.newContext({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   try {
-    await page.goto("/strata.html");
+    await page.goto("http://127.0.0.1:4173/strata.html");
     await expect(page.locator("#status")).toContainText("Generated seed 481516");
     const dimensions = await page.locator("#terrain").evaluate(canvas => ({
       backingWidth: canvas.width,
@@ -156,10 +156,13 @@ test("renders at the device pixel ratio and keeps the logical terrain resolution
   }
 });
 
-test("shows a visible focus indicator on keyboard-focused controls and terrain map", async ({ page }) => {
-  for (const selector of ["#seed", "#erode", ".layer[data-layer='elevation']", "#terrain", "#export"]) {
+test("shows a visible focus indicator during real keyboard tab navigation", async ({ page }) => {
+  const targets = ["#seed", "#erode", ".layer[data-layer='elevation']", "#terrain", "#export"];
+  await page.keyboard.press("Tab"); // brand link
+  for (const selector of targets) {
+    await page.keyboard.press("Tab");
     const element = page.locator(selector);
-    await element.focus();
+    await expect(element).toBeFocused();
     const outline = await element.evaluate(node => {
       const style = getComputedStyle(node);
       return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor };
@@ -168,4 +171,16 @@ test("shows a visible focus indicator on keyboard-focused controls and terrain m
     expect(outline.width).toBeGreaterThanOrEqual(2);
     expect(outline.color).not.toBe("rgba(0, 0, 0, 0)");
   }
+});
+
+test("updates the Canvas backing store after a responsive viewport resize", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator("#terrain").evaluate(canvas =>
+    canvas.width === Math.round(canvas.getBoundingClientRect().width * window.devicePixelRatio)
+  )).toBeTruthy();
+  const dimensions = await page.locator("#terrain").evaluate(canvas => ({
+    backing: canvas.width,
+    css: canvas.getBoundingClientRect().width
+  }));
+  expect(dimensions.backing).toBe(Math.round(dimensions.css * window.devicePixelRatio));
 });
