@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 15:02 Europe/Berlin_
+_Last updated: 2026-12-14 15:56 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -14,6 +14,10 @@ M5 — standalone 2D terrain browser app implemented. Numerical regression and h
 
 ## Last completed task
 - Read this state before inspecting current GitHub branch and Actions history.
+- Reviewed the actual STRATA markup, styles, app logic, browser tests, and CI workflow.
+- Added keyboard inspection to the terrain canvas: it is focusable, has a visible focus indicator, describes its controls to assistive technology, and supports arrow keys, Shift+arrows (10-sample steps), and Home (return to centre).
+- Made the sample readout a polite live region and dynamically updates the canvas accessible name with the inspected coordinates and values.
+- Added a Playwright regression test for keyboard navigation and focusability. Four implementation/test files were committed separately on this branch: `9794f6b`, `a0e121d`, `907df9e`, and `142ea9f` (full SHAs available in Git history).
 - Confirmed active branch head: `4763fa5600ec6e557e5b295386bbaf46cc9fd7520d87ea4bdedaabdb51d856b3`.
 - Inspected latest branch Actions run for `.github/workflows/strata-browser.yml`: run `49292975866`, conclusion `success`.
 - Inspected the Chromium job and its logs. All setup steps completed, including source archive download, Node.js setup, dependency install, Chromium install, numerical tests, and browser tests.
@@ -22,14 +26,13 @@ M5 — standalone 2D terrain browser app implemented. Numerical regression and h
 - Confirmed the branch list contains `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`; no branch was changed or deleted in this run.
 
 ## Current task
-Continue quality assurance beyond the existing smoke suite: inspect keyboard/accessibility behavior and improve tests only where they validate meaningful user-facing behavior.
+Verify the newly added keyboard interaction in hosted Chromium CI, then continue accessibility review of labels, focus order, contrast, and reduced-motion behavior.
 
 ## Next task
-1. Inspect `strata.html`, `strata.css`, and `src/strata-app.js` for semantic structure, keyboard reachability, accessible names, focus visibility, and reduced-motion behavior.
-2. Add focused browser tests for concrete accessibility requirements before changing implementation.
-3. Fix any reproducible accessibility defects and rerun both CI suites.
-4. Evaluate canvas fallback and resize behavior; document limitations if no reliable implementation is justified.
-5. Review performance and final usage documentation after the QA work.
+1. Inspect the new Actions run triggered by the keyboard-accessibility commits and verify all eight browser tests plus the 52 numerical tests.
+2. Review remaining controls for accessible naming and focus order; add assertions only for actual user-facing requirements.
+3. Evaluate canvas fallback and resize behavior; document limitations if no reliable implementation is justified.
+4. Review color contrast and reduced-motion behavior, then run a final accessibility/performance pass.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests.
@@ -42,7 +45,8 @@ Continue quality assurance beyond the existing smoke suite: inspect keyboard/acc
 - [x] Add dedicated Chromium GitHub Actions workflow.
 - [x] Verify Chromium workflow: run `49292975866` succeeded; 7/7 browser tests passed.
 - [x] Verify combined numerical regression in Chromium run: 52/52 passed.
-- [ ] Keyboard/accessibility review and focused automated coverage.
+- [x] Add keyboard-accessible terrain sample inspection and focused Playwright coverage.
+- [ ] Complete remaining keyboard/accessibility review and focused automated coverage.
 - [ ] Canvas fallback and responsive resize review.
 - [ ] Presets and shareable URL state, only after core verification.
 - [ ] Final performance, documentation, and limitations review.
@@ -61,7 +65,7 @@ Continue quality assurance beyond the existing smoke suite: inspect keyboard/acc
 ## Known bugs and limitations
 - Root `index.html` remains the inherited ROOM / LAB application; STRATA launches via `strata.html`.
 - Existing mobile smoke test checks horizontal overflow at 390px, not physical-device behavior or full mobile usability.
-- Keyboard inspection of individual terrain samples is not implemented; map inspection currently uses pointer movement.
+- Terrain samples can now be inspected with keyboard arrows; Shift+arrows moves by ten samples and Home returns to the centre. Full keyboard and screen-reader audit remains open.
 - Full accessibility conformance has not been assessed; the current tests are smoke checks, not an audit.
 - D8 routing intentionally leaves flats and local pits as sinks; no depression filling or flat resolution.
 - Erosion is simplified and not physically calibrated; Float32 conversion/clamping can introduce small mass drift.
@@ -88,13 +92,12 @@ Continue quality assurance beyond the existing smoke suite: inspect keyboard/acc
 - Never modify `main` or delete historical branches.
 
 ## Current blockers
-- No critical CI blocker remains.
-- Accessibility and keyboard inspection remain open quality tasks, not verified defects.
+- No critical CI blocker is known.
+- The new keyboard interaction is implemented but has not yet been verified by the hosted browser workflow.
 
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Inspect the UI markup and controls before adding accessibility assertions.
-4. Add tests for actual keyboard operation and accessible names; do not claim a full WCAG audit from smoke tests.
-5. After fixes, verify both numerical and Chromium Actions runs.
-6. Preserve `main`, inherited ROOM / LAB, and all historical branches.
+3. Inspect the newest Actions run after commit `142ea9f` and verify the keyboard test before further changes.
+4. Continue focused accessibility review; do not claim WCAG conformance from smoke tests.
+5. Preserve `main`, inherited ROOM / LAB, and all historical branches.
