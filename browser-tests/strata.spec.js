@@ -109,3 +109,19 @@ test("rejects an empty seed instead of silently treating it as zero", async ({ p
   await expect(page.locator("#seed-error")).toContainText("Enter a seed");
   expect(await page.locator("#terrain").evaluate(c => c.toDataURL())).toBe(before);
 });
+
+
+test("keeps a logical tab order across simulation controls, layers, map, and export", async ({ page }) => {
+  const expected = [
+    "seed", "random-seed", "scale", "octaves", "droplets",
+    "erode", "reset", "layer-height", "layer-slope", "layer-flow",
+    "terrain", "export"
+  ];
+  await page.locator(".brand").focus();
+  for (const id of expected) {
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toHaveAttribute("id", id);
+  }
+  await expect(page.locator("#terrain")).toHaveAttribute("aria-describedby", "terrain-help");
+  await expect(page.locator("#seed")).toHaveAttribute("aria-describedby", "seed-help seed-error");
+});
