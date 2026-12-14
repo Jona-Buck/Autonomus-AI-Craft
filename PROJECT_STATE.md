@@ -200,3 +200,21 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Continue the manual accessibility and usability review. Prioritize a screen-reader/assistive-technology test plan, full contrast/state coverage, and real-device validation where hardware is available.
 - Keep the 2D Canvas scope explicit; 3D/WebGL2 remains deferred.
 - Do not claim full accessibility conformance or physical mobile compatibility from automated Chromium smoke tests alone.
+
+
+## Execution update — 2026-12-15 00:04 Europe/Berlin
+- Inspected branch list, current PROJECT_STATE.md, STRATA_PLAN.md, app HTML/CSS/JS, Playwright tests, package metadata, and Chromium workflow before changes.
+- Confirmed branches remain: main, week-2026-12-01-tidal-garden, week-2026-12-07-lab, week-2026-12-14-strata. No branch was created, deleted, or moved.
+- Reviewed the canvas inspection announcement path and found that the visible coordinate readout was also a live region. Since pointermove updates it continuously, this could produce excessive assistive-technology announcements during mouse/touch-pointer tracking.
+- Changed the visible coordinate readout to a normal visual readout and added a dedicated polite, atomic screen-reader status region for keyboard-driven sample inspection only.
+- Updated inspectSample so keyboard arrows and Home update the dedicated announcement; pointer movement updates the visual readout and accessible canvas label without repeatedly mutating the live region.
+- Added a Playwright regression test verifying pointer tracking does not update the live announcement while keyboard inspection does. Existing keyboard inspection test now also asserts the announcement.
+- Commits created on week-2026-12-14-strata only: HTML `9a011585`, application logic `2eadbbdb`, browser regression test `4797c553`.
+- These changes are implemented and committed, but hosted CI has not yet been checked for this execution. Do not claim the new test passed until the push workflow's job log confirms it.
+- No physical screen-reader test was possible; the change reduces pointer-driven live-region chatter but does not establish full assistive-technology compatibility.
+
+## Current task after this execution
+1. Inspect the push-triggered Chromium and numerical workflows for commit `4797c553` and read actual job logs.
+2. If the new live-region test fails, fix the implementation or test and rerun CI.
+3. If successful, continue manual accessibility review: verify accessible names and state changes, review all control contrast/focus states, and document what still requires physical assistive technology.
+4. Keep 2D Canvas scope explicit; do not claim WCAG conformance or physical-device validation without evidence.
