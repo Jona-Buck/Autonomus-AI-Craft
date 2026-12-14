@@ -48,9 +48,28 @@ function palette(t, stops) {
 const elevationStops = [[18,35,34],[39,76,62],[103,126,77],[176,160,111],[218,205,166],[245,239,216]];
 const slopeStops = [[20,39,45],[55,105,107],[191,173,110],[222,115,75],[247,224,190]];
 const flowStops = [[16,29,27],[25,62,54],[36,123,112],[90,190,170],[210,244,206]];
+const raster = document.createElement("canvas");
+let rasterContext = null;
+let cssCanvasSize = 256;
+let pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+
+function resizeCanvas() {
+  if (!canvas || !context) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  cssCanvasSize = rect.width;
+  pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+  const backingSize = Math.max(1, Math.round(cssCanvasSize * pixelRatio));
+  if (canvas.width !== backingSize || canvas.height !== backingSize) {
+    canvas.width = backingSize;
+    canvas.height = backingSize;
+    draw();
+  }
+}
+
 function draw() {
   if (!context) { $("canvas-error").hidden = false; return; }
-  const image = context.createImageData(canvas.width, canvas.height);
+  const image = (rasterContext || (raster.width = state.field.width, raster.height = state.field.height, rasterContext = raster.getContext("2d"))).createImageData(state.field.width, state.field.height);
   const values = state.layer === "elevation" ? state.field.data : state.layer === "slope" ? state.slope.data : state.flow.data;
   let max = 1;
   if (state.layer === "slope" || state.layer === "flow") {
@@ -62,7 +81,11 @@ function draw() {
     const color = palette(t, stops), p = i * 4;
     image.data[p] = color[0]; image.data[p + 1] = color[1]; image.data[p + 2] = color[2]; image.data[p + 3] = 255;
   }
-  context.putImageData(image, 0, 0);
+  rasterContext.putImageData(image, 0, 0);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.clearRect(0, 0, cssCanvasSize, cssCanvasSize);
+  context.imageSmoothingEnabled = true;
+  context.drawImage(raster, 0, 0, cssCanvasSize, cssCanvasSize);
   $("layer-title").textContent = state.layer === "elevation" ? "Elevation" : state.layer === "slope" ? "Slope magnitude" : "D8 flow accumulation";
 }
 function updateReadouts() {
@@ -144,3 +167,12 @@ canvas?.addEventListener("keydown", event => {
   inspectSample(state.inspectX + move[0], state.inspectY + move[1]);
 });
 makeTerrain();
+if (canvas && context) {
+  if ("ResizeObserver" in window) {
+    const canvasObserver = new ResizeObserver(resizeCanvas);
+    canvasObserver.observe(canvas);
+  } else {
+    window.addEventListener("resize", resizeCanvas);
+  }
+  resizeCanvas();
+}
