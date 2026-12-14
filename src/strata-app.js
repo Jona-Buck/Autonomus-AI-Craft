@@ -5,7 +5,7 @@ import { deriveSlope, deriveFlowAccumulation } from "./hydrology.js";
 const $ = (id) => document.getElementById(id);
 const canvas = $("terrain");
 const context = canvas?.getContext("2d", { alpha: false });
-const state = { original: null, field: null, slope: null, flow: null, layer: "elevation", erosionStats: null };
+const state = { original: null, field: null, slope: null, flow: null, layer: "elevation", erosionStats: null, inspectX: 128, inspectY: 128 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, digits = 3) => Number.isFinite(v) ? v.toFixed(digits) : "—";
 
@@ -110,9 +110,31 @@ $("erode").addEventListener("click", runErosion);
 $("reset").addEventListener("click", () => { state.field = state.original; state.erosionStats = null; deriveLayers(); draw(); updateReadouts(); setStatus("Restored original terrain."); });
 $("export").addEventListener("click", exportPng);
 document.querySelectorAll(".layer").forEach(button => button.addEventListener("click", () => selectLayer(button.dataset.layer)));
+function inspectSample(x, y) {
+  state.inspectX = clamp(x, 0, state.field.width - 1);
+  state.inspectY = clamp(y, 0, state.field.height - 1);
+  const i = state.inspectY * state.field.width + state.inspectX;
+  const summary = `X ${state.inspectX} / Y ${state.inspectY} · Z ${fmt(state.field.data[i])} · SLOPE ${fmt(state.slope.data[i])} · FLOW ${Math.round(state.flow.data[i])}`;
+  $("coordinates").textContent = summary;
+  canvas.setAttribute("aria-label", `Terrain sample X ${state.inspectX}, Y ${state.inspectY}. Elevation ${fmt(state.field.data[i])}, slope ${fmt(state.slope.data[i])}, flow accumulation ${Math.round(state.flow.data[i])}. Use arrow keys to inspect neighbouring samples.`);
+}
 canvas?.addEventListener("pointermove", event => {
-  const rect = canvas.getBoundingClientRect(), x = clamp(Math.floor((event.clientX - rect.left) / rect.width * state.field.width), 0, state.field.width - 1);
-  const y = clamp(Math.floor((event.clientY - rect.top) / rect.height * state.field.height), 0, state.field.height - 1), i = y * state.field.width + x;
-  $("coordinates").textContent = `X ${x} / Y ${y} · Z ${fmt(state.field.data[i])} · SLOPE ${fmt(state.slope.data[i])} · FLOW ${Math.round(state.flow.data[i])}`;
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - rect.left) / rect.width * state.field.width);
+  const y = Math.floor((event.clientY - rect.top) / rect.height * state.field.height);
+  inspectSample(x, y);
+});
+canvas?.addEventListener("keydown", event => {
+  const step = event.shiftKey ? 10 : 1;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (event.key === "Home") {
+    event.preventDefault();
+    inspectSample(Math.floor(state.field.width / 2), Math.floor(state.field.height / 2));
+    return;
+  }
+  const move = moves[event.key];
+  if (!move) return;
+  event.preventDefault();
+  inspectSample(state.inspectX + move[0], state.inspectY + move[1]);
 });
 makeTerrain();
