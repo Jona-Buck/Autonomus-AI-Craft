@@ -142,3 +142,13 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Added Playwright coverage for a deviceScaleFactor=2 browser context, backing-store dimensions, non-empty rendering, and visible keyboard focus on representative controls and the terrain map.
 - This is an implementation and test addition only; hosted CI has not yet been run/verified in this cycle.
 - Next: inspect the diff via GitHub contents, run hosted Chromium and numerical workflows, inspect actual job logs, fix any failures, then update this state with exact results.
+
+
+## Execution update — 2026-12-14 21:57 Europe/Berlin (QA refinement)
+- Reviewed the newly added browser tests and caught a test-isolation issue: a manually created Playwright BrowserContext does not inherit the configured baseURL. Replaced the relative navigation with the configured local server URL.
+- Improved the focus test to use real Tab navigation rather than programmatic focus, then assert visible focus styling on representative controls and the canvas.
+- Added a responsive viewport resize assertion for the canvas backing store.
+- High-DPI rendering remains implemented in the app: logical terrain data is rasterized at 256 × 256 and scaled to a device-pixel backing store using ResizeObserver; PNG export uses the resulting high-resolution canvas.
+- Test code changes committed as `f5fd97d509b2e5e9cc8fb6b3e151305dc5452c11ab330dc2d4a4fc451aebd69b`.
+- Hosted CI is pending; do not mark the new high-DPI/focus/resize checks as passed until the job log confirms them.
+- Next: verify current Chromium workflow and numerical regression. Inspect raw job logs and fix any failures before updating test counts.
