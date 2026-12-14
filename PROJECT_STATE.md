@@ -103,3 +103,13 @@ Use a full Node.js >=20 checkout to run `npm test`; then run STRATA-specific Chr
 - The large `BROWSER_QA_RESULT.md` is legacy QA history for the prior ROOM / LAB project (its reported checks include audio/WAV behavior); it is not evidence that STRATA browser checks passed.
 - No application source changes made and no tests claimed. GitHub connector provides repository read/write operations but no local Node.js/Chromium execution environment in this run.
 - Next: execute `npm test` and STRATA-specific browser smoke tests in a real Node.js >=20 + Chromium checkout; then address reproducible defects only.
+
+
+## Latest execution checkpoint — 2026-12-14 11:04 Europe/Berlin
+- Re-read PROJECT_STATE.md, STRATA_PLAN.md, package.json, STRATA HTML/CSS/app, simulation modules, and all three core test files from the active branch.
+- Confirmed the independent STRATA page imports the heightfield, erosion, slope, and D8 modules. The app is separate from the inherited ROOM / LAB page.
+- Found a concrete UI resilience defect: an invalid manually entered seed threw from a change handler, producing an uncaught event error. Generation now marks the field invalid, preserves the last valid terrain, and reports the validation message. Generation errors are contained and reported.
+- Hardened PNG export against missing terrain and browser canvas security errors, with status feedback.
+- Commit: 7f086b33ca59726733089328da8443252090e022d90bb37e8446e9db295f8b78. The updated app was fetched again from GitHub after the write.
+- No Node.js or browser execution was available through the connected GitHub file interface; no tests or browser behavior are claimed as run. Existing test suite has 13 test cases across heightfield, erosion, and hydrology files, but remains unexecuted in this run.
+- Next: run npm test with Node.js >=20 and browser smoke tests in Chromium; add coverage for invalid seed preservation and export failure behavior. Preserve main and historical branches.
