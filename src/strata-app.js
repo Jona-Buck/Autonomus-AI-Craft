@@ -11,12 +11,24 @@ const fmt = (v, digits = 3) => Number.isFinite(v) ? v.toFixed(digits) : "—";
 
 function setStatus(message) { $("status").textContent = message; }
 function makeTerrain() {
-  const seed = Number($("seed").value);
-  if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new RangeError("Seed must be an integer from 0 to 4,294,967,295.");
-  const field = generateHeightfield({ width: 256, height: 256, seed, scale: Number($("scale").value), octaves: Number($("octaves").value) });
-  state.original = field; state.field = field; state.erosionStats = null;
-  deriveLayers(); draw(); updateReadouts();
-  setStatus(`Generated seed ${field.seed}. Terrain is reproducible from these settings.`);
+  const seedInput = $("seed");
+  const seed = Number(seedInput.value);
+  if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
+    seedInput.setAttribute("aria-invalid", "true");
+    setStatus("Seed must be an integer from 0 to 4,294,967,295. The previous terrain is preserved.");
+    return false;
+  }
+  try {
+    const field = generateHeightfield({ width: 256, height: 256, seed, scale: Number($("scale").value), octaves: Number($("octaves").value) });
+    state.original = field; state.field = field; state.erosionStats = null;
+    seedInput.removeAttribute("aria-invalid");
+    deriveLayers(); draw(); updateReadouts();
+    setStatus(`Generated seed ${field.seed}. Terrain is reproducible from these settings.`);
+    return true;
+  } catch (error) {
+    setStatus(error.message || "Terrain generation failed. The previous terrain is preserved.");
+    return false;
+  }
 }
 function deriveLayers() {
   state.slope = deriveSlope(state.field);
@@ -76,9 +88,16 @@ function runErosion() {
   });
 }
 function exportPng() {
-  if (!canvas) return;
-  const link = document.createElement("a"); link.download = `strata-${state.field.seed}-${state.layer}.png`;
-  link.href = canvas.toDataURL("image/png"); link.click();
+  if (!canvas || !state.field) { setStatus("There is no terrain available to export."); return; }
+  try {
+    const link = document.createElement("a");
+    link.download = `strata-${state.field.seed}-${state.layer}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setStatus("PNG export prepared.");
+  } catch (error) {
+    setStatus(error.name === "SecurityError" ? "PNG export was blocked by the browser's canvas security rules." : "PNG export failed.");
+  }
 }
 $("random-seed").addEventListener("click", () => { $("seed").value = Math.floor(Math.random() * 4294967296); makeTerrain(); });
 $("seed").addEventListener("change", makeTerrain);
@@ -96,4 +115,4 @@ canvas?.addEventListener("pointermove", event => {
   const y = clamp(Math.floor((event.clientY - rect.top) / rect.height * state.field.height), 0, state.field.height - 1), i = y * state.field.width + x;
   $("coordinates").textContent = `X ${x} / Y ${y} · Z ${fmt(state.field.data[i])} · SLOPE ${fmt(state.slope.data[i])} · FLOW ${Math.round(state.flow.data[i])}`;
 });
-try { makeTerrain(); } catch (error) { setStatus(error.message); }
+makeTerrain();
