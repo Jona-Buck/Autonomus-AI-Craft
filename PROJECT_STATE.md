@@ -10,7 +10,7 @@ _Last updated: 2026-12-14 06:57 Europe/Berlin_
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
-M4 — slope and drainage diagnostics; transition to M5 rendering is blocked on replacing the inherited acoustic application entry point.
+M5 — first independent 2D terrain browser entry point integrated; regression and browser QA remain open.
 
 ## Last completed task
 - Inspected repository metadata, active branch state, recent commits, project plan, hydrology module/tests, package script, application entry point, visualization module, HTML, and CSS.
@@ -22,7 +22,7 @@ M4 — slope and drainage diagnostics; transition to M5 rendering is blocked on 
 - Re-read the active branch state and STRATA plan. No source code was changed in this audit.
 
 ## Current task
-Create a separate STRATA browser entry point without destroying inherited ROOM / LAB files. First inspect the full public APIs of `heightfield.js` and `erosion.js`, then build an accessible 2D canvas-based terrain explorer using the existing deterministic generation, erosion, slope, and D8 modules. Keep rendering separate from simulation math.
+Review the new STRATA browser app for runtime and rendering issues; execute the full test suite in Node.js >=20 and add browser smoke coverage where an execution environment is available.
 
 ## Next task
 Inspect the generator and erosion exports and their options. Then implement `strata.html`, `src/strata-app.js`, and a dedicated stylesheet (or a scoped section in a new `strata.css`). Include elevation/slope/flow layer selection, seed control, bounded erosion settings, reset/recompute, clear error handling, responsive canvas sizing, keyboard-accessible controls, and PNG export. Do not change the inherited ROOM / LAB entry point unless a separate, verified migration is deliberately planned.
@@ -33,9 +33,9 @@ Inspect the generator and erosion exports and their options. Then implement `str
 - [x] Slope magnitude and D8 flow accumulation modules with tests authored.
 - [ ] Execute the full repository test suite with Node.js >=20.
 - [x] Decide and document flat/depression treatment: strict-downhill D8 retains flats/pits as visible sinks.
-- [ ] Audit existing app integration; critical mismatch found and recorded.
-- [ ] Build an independent STRATA browser entry point and visualization.
-- [ ] Add presets, reproducibility/share state, and image export.
+- [x] Add an independent STRATA browser entry point without replacing ROOM / LAB.
+- [ ] Add browser smoke coverage for initial render, layer changes, seed changes, erosion, resize, PNG export, and unsupported canvas.
+- [ ] Add presets and shareable URL state.
 - [ ] Run numerical and browser regression tests.
 - [ ] Correct root README and document setup, model assumptions, performance limits, and accessibility.
 
@@ -48,13 +48,12 @@ Inspect the generator and erosion exports and their options. Then implement `str
 - Five hydrology tests authored; prior isolated hydrology test run reported 5/5 passing.
 
 ## Known bugs and limitations
-- The active branch's root browser application is still ROOM / LAB acoustic software; STRATA kernels are not connected to the UI.
-- No GitHub Actions workflow runs are present for the active branch at the time of this audit.
-- Full `npm test` suite has not been run against a complete checkout in this execution.
+- The inherited root browser application remains ROOM / LAB; STRATA is launched separately via `strata.html`.
+- Full npm test suite and browser QA have not been executed in this run.
 - D8 routing intentionally leaves flats and local pits as sinks; no priority-flood depression filling or flat resolution.
-- Slope uses one-sided differences at borders and central differences in the interior.
 - Erosion is simplified and not physically calibrated; Float32 conversion/clamping can introduce small mass drift.
-- Browser/GPU behavior for STRATA remains untested because no STRATA browser entry point exists yet.
+- Canvas rendering is 2D and currently uses a 256×256 grid; no 3D terrain renderer yet.
+- Google Fonts are an optional external visual enhancement; core functionality has no runtime service dependency.
 
 ## Test results
 - Prior local Node.js v22.16.0 run: 8 tests passed after normalization fix (recorded in prior checkpoint; not rerun here).
@@ -84,10 +83,4 @@ Inspect the generator and erosion exports and their options. Then implement `str
 6. Add browser smoke coverage for initial render, layer changes, seed changes, erosion, resize, PNG export, and unsupported canvas behavior.
 7. Keep all work on `week-2026-12-14-strata`; preserve `main` and all historical branches.
 
-## Latest execution checkpoint — 2026-12-14 06:57 Europe/Berlin
-- Inspected repository metadata, active branch state, recent commits, plan, hydrology implementation/tests, package scripts, app entry point, HTML, and CSS.
-- Confirmed an important scope mismatch: current root UI remains ROOM / LAB acoustic code. STRATA math modules exist but are not integrated into the browser application.
-- Queried Actions for the active branch; zero workflow runs were returned. No CI pass is claimed.
-- Updated this state document to prevent future runs from assuming visualization already exists.
-- No source files were changed; no tests were run in this audit.
-- Next focused task: inspect heightfield/erosion APIs and implement a separate STRATA browser entry point while preserving ROOM / LAB assets.
+## Latest execution checkpoint — 2026-12-14 08:04 Europe/Berlin\n- Read project state, plan, and current simulation module APIs before implementation.\n- Added `strata.html`, `strata.css`, and `src/strata-app.js` as a separate browser product; inherited ROOM / LAB files were preserved.\n- Connected deterministic generation, droplet erosion, slope, D8 accumulation, layer switching, live cell inspection, reset, and PNG export.\n- Corrected a potential argument-spread overflow in layer maximum calculation and aligned canvas backing dimensions to the 256×256 simulation grid.\n- GitHub commits: `3eb77f79`, `e8987636`, `712c101b`, `fbedbadd`, plus the canvas dimension correction.\n- Files were written through the GitHub connector. No local browser or npm test execution was available in this run; do not claim runtime tests passed.\n- Next: run `npm test` and browser smoke tests; inspect actual app visually and address any integration defects.\n
