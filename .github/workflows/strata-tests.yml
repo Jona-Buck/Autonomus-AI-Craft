@@ -19,6 +19,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # Use the event ref explicitly. The connector-created commit SHA was
+          # not fetchable as an advertised ref by the runner's Git transport.
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
