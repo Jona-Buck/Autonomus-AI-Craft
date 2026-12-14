@@ -37,3 +37,37 @@ Diffraction, room modes, frequency-dependent materials, measured impulse respons
 ## Privacy
 
 All calculations, convolution, and WAV generation happen locally in the browser or local JavaScript runtime. No microphone permission is requested, no user audio is recorded, and no data is uploaded.
+
+# STRATA — Interactive Geomorphology Studio
+
+STRATA is a separate, local-first terrain experiment. It does not replace the ROOM / LAB acoustic instrument above.
+
+## Open STRATA
+
+Serve the repository root with a static HTTP server (ES modules require HTTP rather than opening the file directly), then open `/strata.html`. For example:
+
+```bash
+npx serve .
+```
+
+Open the URL printed by the server and append `strata.html`. No backend, account, API key, or paid service is required. The page uses browser-native Canvas 2D and JavaScript modules.
+
+## STRATA controls
+
+- **Landscape seed:** integer from 0 to 4,294,967,295; equal seed and settings reproduce the same generated field.
+- **Terrain scale / detail layers:** adjust the base heightfield and regenerate when the control is committed.
+- **Water droplets:** choose a bounded droplet count and run the simplified hydraulic erosion pass.
+- **Height / slope / flow:** inspect normalized elevation, finite-difference slope magnitude, or D8 contributing-cell accumulation.
+- **Reset:** restore the original generated terrain for the current seed and settings.
+- **Export PNG:** save the currently displayed map layer.
+- **Map inspection:** move the pointer over the map to read sample coordinates, elevation, slope, and flow.
+
+## STRATA model assumptions and limitations
+
+The heightfield is a normalized 2D sample grid. Erosion is a deterministic droplet approximation with a closed/depositing boundary; it is an educational visual model, not a calibrated geomorphic forecast. The D8 drainage model routes each cell only to a strictly lower neighbour. Flat areas and local depressions therefore remain sinks; no priority-flood filling or flat-resolution algorithm is included. Slope is expressed as height-units per cell-unit. Flow accumulation counts contributing cells, including each cell itself. The current renderer is a 2D Canvas map at 256 × 256 samples; 3D terrain, water-surface dynamics, calibrated physical units, and shareable URL presets are not implemented.
+
+The Google Fonts import in STRATA is an optional visual enhancement. Core simulation and rendering do not depend on a remote service; system font fallbacks remain available.
+
+## STRATA verification status
+
+The repository includes Node's built-in test suite (`npm test`, Node.js 20+). Historical checkpoint notes record isolated simulation test runs, but a full current checkout test run and automated browser smoke suite have not yet been verified. Do not treat the absence of GitHub Actions runs as a passing CI result.
