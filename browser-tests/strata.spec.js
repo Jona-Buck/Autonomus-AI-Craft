@@ -30,7 +30,7 @@ test("rejects an invalid seed without replacing the current terrain", async ({ p
   await page.locator("#seed").dispatchEvent("change");
   await expect(page.locator("#seed")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#status")).toContainText("previous terrain is preserved");
-  await expect(page.locator("#terrain")).toHaveAttribute("width", "256");
+  // Backing-store dimensions are responsive; preservation is verified by identical PNG data.
   const after = await page.locator("#terrain").evaluate(c => c.toDataURL());
   expect(after).toBe(before);
 });
