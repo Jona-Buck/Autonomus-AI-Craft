@@ -84,3 +84,28 @@ test("terrain samples can be inspected with the keyboard", async ({ page }) => {
   await page.keyboard.press("Home");
   await expect(page.locator("#coordinates")).toContainText("X 128 / Y 128");
 });
+
+
+test("associates seed validation feedback with the seed field and clears it on correction", async ({ page }) => {
+  const seed = page.locator("#seed");
+  await expect(seed).toHaveAttribute("aria-describedby", "seed-help seed-error");
+  await seed.fill("4294967296");
+  await seed.dispatchEvent("change");
+  await expect(seed).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#seed-error")).toContainText("Seed must be an integer");
+  await expect(page.locator("#seed-error")).toBeVisible();
+  await seed.fill("481517");
+  await seed.dispatchEvent("change");
+  await expect(seed).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#seed-error")).toBeHidden();
+});
+
+test("rejects an empty seed instead of silently treating it as zero", async ({ page }) => {
+  const seed = page.locator("#seed");
+  const before = await page.locator("#terrain").evaluate(c => c.toDataURL());
+  await seed.fill("");
+  await seed.dispatchEvent("change");
+  await expect(seed).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#seed-error")).toContainText("Enter a seed");
+  expect(await page.locator("#terrain").evaluate(c => c.toDataURL())).toBe(before);
+});
