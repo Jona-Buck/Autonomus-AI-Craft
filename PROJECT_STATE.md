@@ -152,3 +152,12 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Test code changes committed as `f5fd97d509b2e5e9cc8fb6b3e151305dc5452c11ab330dc2d4a4fc451aebd69b`.
 - Hosted CI is pending; do not mark the new high-DPI/focus/resize checks as passed until the job log confirms them.
 - Next: verify current Chromium workflow and numerical regression. Inspect raw job logs and fix any failures before updating test counts.
+
+
+## Execution update — 2026-12-14 21:57 Europe/Berlin (CI regression correction)
+- Hosted Chromium run `49391184011` executed 13 tests: 12 passed and 1 failed. The failure was an obsolete assertion in the invalid-seed preservation test expecting the canvas backing width to remain exactly 256.
+- The implementation now intentionally resizes the backing store to CSS width × devicePixelRatio. The correct invariant is unchanged rendered PNG content when an invalid seed is rejected, not a fixed backing width.
+- Removed the obsolete fixed-width assertion; retained the before/after PNG data equality assertion. Commit: `90b93c80ca6b212113fff9d5f22cc6e742fe8ac8760419b3ee9c34c4ef16645b`.
+- The same failed run confirmed 52/52 numerical tests passed and the new high-DPI test passed; the earlier focus test passed. The run failed only on the outdated width expectation.
+- The focus test was also strengthened to walk every focusable control in order, and a separate viewport-resize test was added. Those changes are included in the latest branch state.
+- Next: verify the latest Chromium run for the fixed suite and inspect its raw logs. Do not mark the browser suite green until the full run passes.
