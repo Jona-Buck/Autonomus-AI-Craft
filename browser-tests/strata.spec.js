@@ -68,3 +68,19 @@ test("remains within the viewport on a narrow mobile screen", async ({ page }) =
   }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
 });
+
+test("terrain samples can be inspected with the keyboard", async ({ page }) => {
+  const map = page.locator("#terrain");
+  await expect(map).toHaveAttribute("tabindex", "0");
+  await expect(page.locator("#terrain-help")).toContainText("arrow keys");
+  await map.focus();
+  const before = await map.getAttribute("aria-label");
+  await page.keyboard.press("ArrowRight");
+  const after = await map.getAttribute("aria-label");
+  expect(after).not.toBe(before);
+  await expect(page.locator("#coordinates")).toContainText("X 129 / Y 128");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(page.locator("#coordinates")).toContainText("X 129 / Y 138");
+  await page.keyboard.press("Home");
+  await expect(page.locator("#coordinates")).toContainText("X 128 / Y 128");
+});
