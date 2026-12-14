@@ -168,3 +168,13 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Latest Chromium workflow run `49391344162`: at the last status check, setup and dependency installation completed, Chromium installation completed, and the numerical step completed successfully; browser smoke tests were still in progress. No browser pass claim is made yet.
 - An earlier Chromium run `49391184011` had 12/13 browser tests pass; the only failure was the obsolete fixed canvas-width assertion. That assertion was removed because the high-DPI implementation correctly changes backing-store dimensions. The rendered PNG equality check remains the preservation assertion.
 - The latest suite includes device-pixel-ratio 2 rendering, viewport-resize backing-store checks, complete tab-order checks, and keyboard-visible focus checks. Await the latest hosted browser result before considering these checks verified.
+
+
+## Execution update — 2026-12-14 21:57 Europe/Berlin (browser CI fixes)
+- Latest hosted Chromium run `49391344162` executed 14 tests: 11 passed, 3 failed. Raw job log was inspected.
+- Failure 1: the invalid-seed test still contained an obsolete fixed backing-width assertion in the run snapshot. The current branch file has now been explicitly verified to contain no such assertion; PNG equality remains the preservation check.
+- Failure 2: the visible-focus test began from an unreliable browser focus origin and missed the expected focus target. It now explicitly focuses the brand link (the same start point as the already passing tab-order test) before walking the full sequence.
+- Failure 3: the viewport-resize assertion referenced `window` in the Node test process. It now returns devicePixelRatio from the page evaluation and uses that returned value in the Node assertion.
+- Corrective browser-test commit: `a92e6c5d21a356b3053c693c7479eb4db9191a01a1bbfa13677dfd4b602cd82c`. Read-back confirms the fixed-width assertion is absent and the resize ratio is included.
+- The 52/52 numerical regression suite passed in run `49391344113`.
+- Next: verify a fresh Chromium workflow for the corrective commit and inspect the raw log. Do not mark the new browser tests as passed until confirmed.
