@@ -35,7 +35,9 @@ function draw() {
   const image = context.createImageData(canvas.width, canvas.height);
   const values = state.layer === "elevation" ? state.field.data : state.layer === "slope" ? state.slope.data : state.flow.data;
   let max = 1;
-  if (state.layer === "slope" || state.layer === "flow") max = Math.max(1, ...values);
+  if (state.layer === "slope" || state.layer === "flow") {
+    for (let i = 0; i < values.length; i++) if (values[i] > max) max = values[i];
+  }
   const stops = state.layer === "elevation" ? elevationStops : state.layer === "slope" ? slopeStops : flowStops;
   for (let i = 0; i < values.length; i++) {
     let t = state.layer === "elevation" ? values[i] : state.layer === "slope" ? Math.sqrt(values[i] / max) : Math.log1p(values[i]) / Math.log1p(max);
