@@ -6,7 +6,7 @@ _Last updated: 2026-12-14 08:58 Europe/Berlin_
 **Working title:** STRATA — Interactive Geomorphology Studio
 - Week: 2026-12-14 to 2026-12-20
 - Branch: `week-2026-12-14-strata`
-- Phase: 6 — simulation kernels exist; application integration has not started.
+- Phase: 8 — independent STRATA browser entry point is implemented; automated verification and browser QA are the active focus.
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
@@ -22,10 +22,10 @@ M5 — independent 2D terrain browser entry point implemented; documentation now
 - Re-read the active branch state and STRATA plan. No source code was changed in this audit.
 
 ## Current task
-Run the full test suite in a complete Node.js >=20 checkout and perform browser smoke coverage. Review invalid seed handling, canvas failure, resizing, keyboard accessibility, and export.
+Reconcile documentation and evidence, then run the full test suite and STRATA-specific browser smoke coverage in a complete Node.js >=20 checkout. Review invalid seed handling, canvas failure, resizing, keyboard accessibility, and export.
 
 ## Next task
-Inspect the generator and erosion exports and their options. Then implement `strata.html`, `src/strata-app.js`, and a dedicated stylesheet (or a scoped section in a new `strata.css`). Include elevation/slope/flow layer selection, seed control, bounded erosion settings, reset/recompute, clear error handling, responsive canvas sizing, keyboard-accessible controls, and PNG export. Do not change the inherited ROOM / LAB entry point unless a separate, verified migration is deliberately planned.
+Use a full Node.js >=20 checkout to run `npm test`; then run STRATA-specific Chromium smoke tests for initial render, layer changes, seed changes, erosion, reset, resize, PNG export, and unsupported canvas behavior. Fix only reproducible defects with regression tests. Do not change the inherited ROOM / LAB entry point.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generation and tests.
@@ -37,7 +37,7 @@ Inspect the generator and erosion exports and their options. Then implement `str
 - [ ] Add browser smoke coverage for initial render, layer changes, seed changes, erosion, resize, PNG export, and unsupported canvas.
 - [ ] Add presets and shareable URL state.
 - [ ] Run numerical and browser regression tests.
-- [ ] Correct root README to document both ROOM / LAB and the separate STRATA entry point, setup, controls, model assumptions, and current verification limits. Performance and accessibility documentation remain open.
+- [x] Correct root README to document both ROOM / LAB and the separate STRATA entry point, setup, controls, model assumptions, and current verification limits. Performance and accessibility documentation remain open.
 
 ## Completed features
 - Deterministic seeded PRNG and normalized row-major heightfield generation.
@@ -93,3 +93,13 @@ Inspect the generator and erosion exports and their options. Then implement `str
 - README commit: ab2651ac97a83140f6179eee290f2ca3852aec74243a0920237cb9e5f9832eec.
 - No application source behavior changed. No local Node/browser runtime was available in this run; no new test pass is claimed. Full `npm test`, browser smoke, keyboard accessibility, and URL-state work remain open.
 - Resume with a full Node.js >=20 checkout and browser QA before optional features.
+
+
+## Latest execution checkpoint — 2026-12-14 10:05 Europe/Berlin
+- Re-inspected the active branch state, project plan, recent commit history, root contents, and Actions runs.
+- Confirmed active branch head remains on `week-2026-12-14-strata`; `main` and both historical weekly branches remain present and untouched.
+- Reconciled stale phase/task text: the independent STRATA page and app are already present and imported by `strata.html`; current work is verification, not initial integration.
+- Confirmed the repository Actions API returned zero workflow runs for the active STRATA branch. This is not a passing CI result.
+- The large `BROWSER_QA_RESULT.md` is legacy QA history for the prior ROOM / LAB project (its reported checks include audio/WAV behavior); it is not evidence that STRATA browser checks passed.
+- No application source changes made and no tests claimed. GitHub connector provides repository read/write operations but no local Node.js/Chromium execution environment in this run.
+- Next: execute `npm test` and STRATA-specific browser smoke tests in a real Node.js >=20 + Chromium checkout; then address reproducible defects only.
