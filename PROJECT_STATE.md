@@ -69,3 +69,15 @@ Inspect the inherited repository structure and test conventions; then design a s
 4. Implement the smallest pure terrain-generation module plus deterministic unit tests.
 5. Run `npm test`; record actual results here.
 6. Keep all work on `week-2026-12-14-strata`; never modify `main` or delete historical branches.
+
+
+## Latest execution checkpoint — 2026-12-14 01:04 Europe/Berlin
+- Confirmed active branch and preserved branch inventory; `main` and both historical weekly branches remain present.
+- Reviewed `STRATA_PLAN.md`, inherited source/test layout, and package scripts. Repository uses native ES modules and Node's built-in test runner (`node --test test/*.test.js`).
+- Implemented `src/heightfield.js`: deterministic seeded PRNG, hash-based gradient-free value-noise fBm, normalized row-major Float32 heightfield, validated settings, and clamped bilinear sampling.
+- Added `test/heightfield.test.js`: reproducibility, PRNG range, normalized finite output, invalid settings, interpolation and boundary clamping.
+- Commits: `9e0377a7` (heightfield core), `8aea69b2` (tests).
+- Tests have **not** been executed in this environment; the commits should trigger repository CI if configured. Do not report them as passing until a run is inspected.
+- Current phase: 4 — initial core implementation / numerical unit tests.
+- Current task: verify the new tests in CI and inspect any failures; then specify and implement bounded erosion with explicit sediment accounting.
+- Next task: inspect the CI run for commit `8aea69b2`; if no run is triggered, run `npm test` in an available Node 20+ environment. Preserve all prior branches and do not touch `main`.
