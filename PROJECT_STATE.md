@@ -1,37 +1,38 @@
 # Project State
 
-_Last updated: 2026-12-14 19:04 Europe/Berlin_
+_Last updated: 2026-12-14 19:58 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
 - Week: 2026-12-14 to 2026-12-20
 - Branch: `week-2026-12-14-strata`
-- Phase: 8 — verification and browser QA.
+- Phase: 10 — quality refinement and final QA.
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
-M5 — standalone 2D terrain browser app implemented. Latest hosted numerical and Chromium suites pass, including seed validation and empty-seed regression coverage.
+M5 — standalone 2D terrain browser app implemented. Scope documentation now accurately describes the shipped 2D Canvas implementation; 3D/WebGL2 is deferred.
 
 ## Last completed task
-- Read this state and `STRATA_PLAN.md` before inspecting hosted Actions results.
-- Verified all three browser workflow runs triggered by the seed-validation changes: `49342031457`, `49342038780`, and `49342047595`. All completed successfully; all setup, dependency, Chromium install, numerical, and browser steps succeeded.
-- Retrieved the actual job log for latest Chromium run `49342047595` (job `151839732651`). It reports **10 Playwright tests passed** in 5.5 seconds, including seed validation feedback association/recovery and rejection of an empty seed without silently treating it as zero.
-- Retrieved the actual job log for latest numerical run `49342047981` (job `151839733764`). TAP output reports **52 tests, 52 passed, 0 failed, 0 skipped** (368.9 ms).
-- The numerical suite includes inherited ROOM/LAB acoustics tests as well as STRATA numerical modules; therefore 52 is the repository's complete current Node test count, not 52 STRATA-only tests.
-- Confirmed browser job ran `npm run test:browser`, loaded `strata.html`, and all ten named cases passed. No failure or skipped test was reported.
-- Noted non-failing CI warnings: Node.js 20 action-runtime deprecation for `actions/setup-node@v4` (runner forces Node.js 24), and Node's `punycode` deprecation warning.
-- Earlier hosted Chromium run `49315269589` had 8/8 tests and numerical run `49315270037` had 52/52; the newer 10-test run supersedes the earlier browser result.
-- No application code was changed during this verification-only cycle.
+- Inspected repository branches, latest commits, current project state, project plan, README, and latest Actions runs before making changes.
+- Confirmed branches present: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved in this cycle.
+- Confirmed current STRATA branch head before documentation edits: `c7edf1c20f6045162b532d4c96066881bc996a84d744e0c3f55ff09e24c42257`.
+- Verified latest hosted Chromium run `49355744914` and retrieved its actual job log (job `151888946078`): **10 Playwright tests passed**, 0 failed, 0 skipped. The log names terrain rendering, layer switching, invalid and empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback tests.
+- Verified latest hosted numerical run `49355744917` and retrieved its actual job log (job `151888945796`): **52 tests passed**, 0 failed, 0 skipped. This is the complete repository suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Found stale/inconsistent documentation: README incorrectly said hosted browser QA was unverified, while STRATA_PLAN described a WebGL2/3D renderer not present in the implementation.
+- Updated README with current test evidence, 2D Canvas scope, controls, and explicit unverified limitations (commit `1ba9c79c`).
+- Rewrote STRATA_PLAN scope and quality criteria to distinguish delivered 2D Canvas features from deferred 3D/WebGL2 and shareable URL state (commit `7eae59ac`).
+- No application code was changed in this cycle.
 
 ## Current task
-Accessibility review remains incomplete. Latest seed-validation implementation is now verified by hosted browser and numerical workflows.
+Continue quality refinement. The largest verified gaps are complete keyboard tab-order/accessibility review, screen-reader/assistive-technology validation, Canvas high-DPI resizing, and actual mobile-device testing.
 
 ## Next task
-1. Inspect all interactive controls in `strata.html` for accessible names, descriptions, labels, and logical tab order.
-2. Add focused Playwright assertions for tab navigation and visible focus, without pretending these alone prove screen-reader conformance.
-3. Review the canvas fallback and responsive sizing; implement resize behavior only if it can be tested reliably.
-4. Review `STRATA_PLAN.md` against actual implementation: it describes WebGL2/3D inspection while current app is a 2D Canvas implementation. Either implement that scope in a later milestone or explicitly revise the plan to mark 3D/WebGL2 as deferred; do not imply it already exists.
-5. Perform a focused performance and accessibility pass and document remaining limitations.
+1. Inspect `strata.html`, `strata.css`, `src/strata-app.js`, and `browser-tests/strata.spec.js` for all interactive controls, accessible names/descriptions, focus order, and visible focus.
+2. Add focused Playwright checks for logical tab order and visible focus only where semantics are meaningful.
+3. Review Canvas sizing and device-pixel-ratio behavior; implement responsive/high-DPI resizing only with tests for resize and export correctness.
+4. Expand contrast review across all text/control/state combinations; do not claim a complete WCAG audit from spot checks.
+5. Keep 3D/WebGL2 and shareable URL presets deferred unless the 2D core is fully verified and a deliberate new milestone is justified.
+6. Re-run hosted CI after any application changes and inspect actual logs before updating results.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests.
@@ -39,17 +40,18 @@ Accessibility review remains incomplete. Latest seed-validation implementation i
 - [x] Slope and D8 flow accumulation modules and tests.
 - [x] Independent STRATA browser entry point; inherited ROOM / LAB preserved.
 - [x] Automated Node.js regression workflow.
-- [x] Verify Node.js regression suite: 52/52 passed in Actions run `49280809759`.
+- [x] Verify Node.js regression suite: 52/52 in run `49355744917`.
 - [x] Add Playwright/Chromium test tooling and dedicated Chromium workflow.
-- [x] Verify keyboard inspection in hosted Chromium: 8/8 in run `49315269589`.
-- [x] Add seed validation feedback association and empty-seed rejection.
-- [x] Verify latest Chromium suite: 10/10 in run `49342047595`.
-- [x] Verify latest complete repository numerical suite: 52/52 in run `49342047981`.
-- [ ] Complete remaining keyboard/accessibility review and focused automated coverage.
-- [ ] Canvas fallback and responsive resize review.
-- [ ] Reconcile planned WebGL2/3D scope with current 2D Canvas implementation.
-- [ ] Presets and shareable URL state, only after core verification.
-- [ ] Final performance, documentation, and limitations review.
+- [x] Verify keyboard inspection and seed validation: 10/10 in run `49355744914`.
+- [x] Verify latest complete repository numerical suite: 52/52 in run `49355744917`.
+- [x] Correct README verification status and clearly disclose 2D Canvas limitations.
+- [x] Reconcile project plan with delivered 2D Canvas architecture; defer 3D/WebGL2.
+- [ ] Complete keyboard tab-order and visible-focus review.
+- [ ] Complete assistive-technology review; manual screen-reader testing remains necessary.
+- [ ] Canvas high-DPI resize and export correctness review.
+- [ ] Full contrast review across all UI states.
+- [ ] Physical-device testing and performance review.
+- [ ] Final documentation and limitations review.
 
 ## Completed features
 - Deterministic seeded PRNG and normalized row-major heightfield generation.
@@ -57,39 +59,36 @@ Accessibility review remains incomplete. Latest seed-validation implementation i
 - Deterministic droplet erosion with bounded inputs and mass-drift diagnostics.
 - Finite-difference slope magnitude layer.
 - Deterministic D8 steepest-downhill receiver and accumulation counts.
-- Separate 2D canvas browser app with elevation/slope/flow layers, point inspection, erosion, reset, and PNG export.
+- Separate 2D Canvas browser app with elevation/slope/flow layers, point inspection, erosion, reset, and PNG export.
 - Invalid seed handling preserves the last valid terrain and reports validation feedback.
 - Seed field help and validation error are associated for assistive technology; invalid styling is visible and error clears after valid regeneration.
 - Empty seed values are rejected instead of coercing to zero.
 - Canvas fallback text exists for browsers without Canvas 2D support.
+- Keyboard sample inspection: arrows, Shift + arrows for ten-sample movement, Home to centre.
 - Playwright smoke coverage for primary browser interactions, keyboard inspection, and seed validation.
 
 ## Known bugs and limitations
 - Root `index.html` remains the inherited ROOM / LAB application; STRATA launches via `strata.html`.
+- Current renderer is 2D Canvas at 256 × 256 samples; no 3D renderer or WebGL2.
 - Existing mobile smoke test checks horizontal overflow at 390px, not physical-device behavior or full mobile usability.
-- Terrain samples can be inspected with keyboard arrows; Shift+arrows moves by ten samples and Home returns to the centre. Full keyboard and screen-reader audit remains open.
-- Full accessibility conformance has not been assessed; current tests are smoke checks, not an audit.
+- Full accessibility conformance has not been assessed; smoke checks do not prove screen-reader compatibility.
 - D8 routing intentionally leaves flats and local pits as sinks; no depression filling or flat resolution.
 - Erosion is simplified and not physically calibrated; Float32 conversion/clamping can introduce small mass drift.
-- Rendering is 2D at 256×256; no 3D renderer or WebGL2 implementation.
-- Explicit canvas resize logic and shareable URL state are not implemented.
+- Explicit high-DPI canvas resize logic and shareable URL state are not implemented.
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
-- Latest Chromium Actions run `49342047595`: **success**; actual job log confirms **10 Playwright tests passed**, 0 failed, 0 skipped, in 5.5 seconds. Job `151839732651`.
-- Latest numerical Actions run `49342047981`: **success**; actual TAP log confirms **52 tests, 52 passed, 0 failed, 0 skipped** in 368.9 ms. Job `151839733764`.
-- Earlier Chromium runs `49342031457` and `49342038780`: both successful; all job steps completed.
-- Earlier numerical runs `49342031612` and `49342038769`: both successful; all job steps completed.
-- Earlier keyboard Chromium run `49315269589`: 8/8 passed; numerical run `49315270037`: 52/52 passed.
-- Static spot-check of four primary CSS text/background pairs found contrast ratios from 6.02:1 to 13.45:1. This is a limited calculation, not a complete WCAG audit.
-- CI warnings: Node.js 20 deprecation for `actions/setup-node@v4` (non-failing; runner forces Node.js 24) and Node `punycode` deprecation warning.
+- Latest Chromium Actions run `49355744914`: **success**; actual job log confirms **10 Playwright tests passed**, 0 failed, 0 skipped. Job `151888946078`.
+- Latest numerical Actions run `49355744917`: **success**; actual TAP log confirms **52 tests passed**, 0 failed, 0 skipped. Job `151888945796`.
+- Four earlier primary CSS text/background pairs were spot-checked with ratios from 6.02:1 to 13.45:1. This is not a full contrast audit.
+- CI warnings: Node.js 20 action-runtime deprecation for `actions/setup-node@v4` (non-failing; runner forces Node.js 24) and Node `punycode` deprecation warning.
 - No physical-device testing or full assistive-technology audit has been performed.
 
 ## Important technical decisions
 - Pure simulation modules remain independent of rendering.
 - Generation and erosion are deterministic from seed and settings.
 - D8 uses eight neighbours, distance-weighted drop, strict downhill routing, deterministic index tie-breaking, and counts each cell's own contribution.
-- Current browser implementation is a lightweight 2D Canvas product; WebGL2/3D remains future scope and must not be described as implemented.
+- Current browser implementation is a lightweight 2D Canvas product; WebGL2/3D is deferred and must not be described as implemented.
 - CI obtains a source archive through GitHub REST API because the hosted runner's Git client cannot negotiate the repository's SHA-256 object format.
 - Playwright is a development-only dependency; no paid APIs or runtime services.
 - Preserve inherited ROOM / LAB files.
@@ -103,7 +102,7 @@ Accessibility review remains incomplete. Latest seed-validation implementation i
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Latest verified runs: Chromium `49342047595` (10/10) and numerical `49342047981` (52/52); logs were inspected in this cycle.
-4. Inspect the accessibility and responsive gaps listed above; fix the highest-priority real issue and add a focused regression test.
-5. Reconcile the WebGL2/3D promise in `STRATA_PLAN.md` with the actual 2D implementation.
+3. Latest verified test runs are Chromium `49355744914` (10/10) and numerical `49355744917` (52/52); actual job logs were inspected during this cycle.
+4. Inspect the HTML/CSS/app/test files for focus order and canvas resize behavior; fix the highest-priority real issue and add a focused regression test.
+5. Keep README and plan aligned with actual implementation; 3D/WebGL2 remains deferred.
 6. Preserve `main`, inherited ROOM / LAB, and all historical branches.
