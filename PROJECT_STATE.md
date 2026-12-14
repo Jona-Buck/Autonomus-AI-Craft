@@ -119,3 +119,17 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 
 ## Current task after this execution
 Verify the new logical tab-order Playwright test in hosted Chromium CI. If it fails, inspect the job log and correct the assertion or the actual focus-order defect. If it passes, continue with keyboard focus visibility and a focused accessibility review. Manual screen-reader and physical-device tests remain outstanding.
+
+
+## Execution update — 2026-12-14 21:00 Europe/Berlin (follow-up)
+- Added a Playwright regression test that tabs from the STRATA brand link through the seed field, random-seed button, sliders, process buttons, layer controls, terrain map, and PNG export in expected DOM order.
+- Added assertions that the terrain map and seed input expose their help/error descriptions.
+- The test was corrected before final execution to target the layer buttons by their actual `data-layer` values (they do not have synthetic IDs).
+- Browser workflow run `49379629026` for commit `750fcf416699b22d8690b3bc81fb2f9627ce7c755fa83f947e66000538b0ffac`: **completed successfully**. Its steps confirm Chromium installation, numerical regression, and browser smoke-test commands all completed successfully.
+- Numerical workflow run `49379629126` for the same commit: **completed successfully**.
+- Exact browser test count for the new run was not retrieved from a raw log in this cycle; do not infer the count from the prior 10-test run. The job-level workflow result is confirmed successful.
+- No application code or production behavior changed. This cycle adds test coverage only.
+- Browser logs endpoint was not available through the connected read operation; no attempt was made to infer individual test counts from the workflow status.
+
+## Next action
+Continue with review of keyboard focus visibility and Canvas rendering behavior. Preserve the existing 2D Canvas scope. Manual screen-reader testing and physical-device validation still require real assistive technology/devices and remain unverified.
