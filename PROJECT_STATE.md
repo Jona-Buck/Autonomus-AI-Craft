@@ -10,27 +10,26 @@ _Last updated: 2026-12-14 12:56 Europe/Berlin_
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
-M5 — independent 2D terrain browser entry point implemented. CI compatibility work is in progress because the repository uses SHA-256 Git object IDs, which the hosted runner's default SHA-1 Git client cannot fetch directly.
+M5 — independent 2D terrain browser entry point implemented. The full repository Node.js regression suite now passes in GitHub Actions. Browser QA remains open.
 
 ## Last completed task
 - Read project state and package metadata from the active branch.
-- Confirmed `npm test` uses Node's built-in test runner and Node.js >=20 is required.
-- CI run `49271833248` failed before tests because checkout attempted to fetch the event SHA as an advertised ref.
-- CI run `49280657333` also failed before tests. Explicitly selecting `${{ github.ref }}` fixed the ref selection, but runner Git then reported `fatal: mismatched algorithms: client sha1; server sha256`. This confirms the repository's SHA-256 object format is incompatible with ordinary checkout on this runner. Node setup and `npm test` were skipped.
-- Replaced Git checkout with a read-only GitHub API tarball download for the branch snapshot. The workflow now uses `curl` with the built-in read-only token and extracts the archive; no Git object negotiation is needed. It retains Node.js 22 and `npm test`.
-- Compatibility workflow commit: `95699ae73ea67737c00b0ef35000782adf62359f46f86a94b2f8eff5d8cfb863`.
-- The corrected archive workflow has just been saved; its push-triggered run has not yet been queried.
+- Diagnosed two CI setup failures: first, checkout tried to fetch the event SHA as an advertised ref; second, explicit branch checkout exposed that the repository uses SHA-256 Git object IDs while the hosted runner's Git client expects SHA-1.
+- Replaced Git checkout with a read-only GitHub REST API tarball download of the branch snapshot. The workflow retains Node.js 22 and `npm test`.
+- Workflow compatibility commit: `95699ae73ea67737c00b0ef35000782adf62359f46f86a94b2f8eff5d8cfb863`.
+- Verified Actions run `49280809759` succeeded. Job `151622840991` completed all steps: archive download, Node.js setup, and `npm test`.
+- Full TAP output: **52 tests, 52 passed, 0 failed, 0 skipped**, duration approximately 399 ms, Node.js v22.23.5. This includes both STRATA numerical tests and existing ROOM / LAB tests.
+- Run URL: https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49280809759
 - Branch inventory confirms `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
 
 ## Current task
-Inspect the workflow run triggered by commit `95699ae73ea67737c00b0ef35000782adf62359f46f86a94b2f8eff5d8cfb863`. Confirm archive download, Node setup, and `npm test` execute. If it fails, inspect logs and fix the root cause.
+Move from numerical CI to browser QA. Inspect the STRATA HTML, app, and CSS and design real Chromium smoke tests for the existing interaction paths. Do not treat Node tests as browser evidence.
 
 ## Next task
-1. Fetch push-event workflow runs for the archive-workflow commit.
-2. Inspect job steps and logs.
-3. If successful, record the exact test count and run URL.
-4. If failed, diagnose and make a minimal correction.
-5. Then add real Chromium smoke coverage for initial render, layer changes, seed changes, erosion, reset, resize, PNG export, and unsupported canvas behavior.
+1. Add a reproducible browser test setup with a free Playwright/Chromium workflow, if feasible without unnecessary runtime dependencies.
+2. Cover initial render, layer changes, valid/invalid seed changes, erosion, reset, resize, PNG export, and unsupported canvas behavior.
+3. Run browser tests and fix only reproducible defects.
+4. Review keyboard navigation, accessible labels, responsive layout, and performance.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests authored.
@@ -38,10 +37,8 @@ Inspect the workflow run triggered by commit `95699ae73ea67737c00b0ef35000782adf
 - [x] Slope and D8 flow accumulation modules and tests authored.
 - [x] Independent STRATA browser entry point; inherited ROOM / LAB preserved.
 - [x] Automated Node.js numerical regression workflow added.
-- [x] Diagnose checkout SHA-ref failure.
-- [x] Diagnose SHA-1 client versus SHA-256 repository incompatibility.
-- [x] Replace Git checkout with GitHub API branch archive download.
-- [ ] Confirm archive-based CI run and numerical test results.
+- [x] Diagnose checkout failures and use API archive compatible with SHA-256 repository.
+- [x] Verify full Node.js regression suite: 52/52 passed in GitHub Actions.
 - [ ] Browser smoke tests and keyboard/accessibility review.
 - [ ] Presets and shareable URL state, only after core verification.
 - [ ] Final performance, documentation, and limitations review.
@@ -66,12 +63,10 @@ Inspect the workflow run triggered by commit `95699ae73ea67737c00b0ef35000782adf
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
-- Existing authored suite: 13 test cases across heightfield, erosion, and hydrology files.
-- Previous checkpoint reports 8/8 general tests and 5/5 isolated hydrology tests passing; not rerun here.
-- CI run `49271833248`: checkout ref failure; tests skipped.
-- CI run `49280657333`: checkout failed with SHA-1 client / SHA-256 server mismatch; tests skipped.
-- Archive-based workflow is committed; new run and actual test result pending.
-- No browser test has been executed.
+- GitHub Actions run `49280809759`: **success**.
+- Node.js v22.23.5, `npm test`: **52 tests, 52 passed, 0 failed, 0 skipped**.
+- The passing suite includes acoustic ROOM / LAB regressions as well as heightfield, erosion, slope, and D8 hydrology tests.
+- This is numerical/unit-test evidence only; no Chromium/browser test has been executed.
 
 ## Important technical decisions
 - Pure simulation modules remain independent of rendering.
@@ -84,13 +79,13 @@ Inspect the workflow run triggered by commit `95699ae73ea67737c00b0ef35000782adf
 - Never modify `main` or delete historical branches.
 
 ## Current blockers
-- Archive-based CI run and numerical test result are not yet verified.
-- No Chromium/browser execution environment is available through the GitHub connector in this run.
+- Chromium/browser test environment and test coverage are not yet configured.
+- Browser accessibility and responsive behavior remain unverified.
 
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
-2. Inspect GitHub Actions for commit `95699ae73ea67737c00b0ef35000782adf62359f46f86a94b2f8eff5d8cfb863`.
-3. Confirm archive download, Node setup, and test execution from job steps/logs; do not infer a pass.
-4. Record the actual test count and outcome.
-5. Proceed to Chromium browser QA only after numerical CI is verified.
+2. Inspect `strata.html`, `strata.css`, and `src/strata-app.js`.
+3. Add a reproducible Playwright/Chromium test job using a source archive (do not use git checkout because this repository uses SHA-256 object IDs).
+4. Exercise the app's actual controls and assert canvas/render/status behavior.
+5. Record browser test results separately from the 52 passing Node tests.
 6. Keep all work on `week-2026-12-14-strata`; preserve `main` and all historical branches.
