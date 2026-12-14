@@ -133,3 +133,12 @@ Verify the new logical tab-order Playwright test in hosted Chromium CI. If it fa
 
 ## Next action
 Continue with review of keyboard focus visibility and Canvas rendering behavior. Preserve the existing 2D Canvas scope. Manual screen-reader testing and physical-device validation still require real assistive technology/devices and remain unverified.
+
+
+## Execution update — 2026-12-14 21:57 Europe/Berlin
+- Re-inspected the active branch state, implementation, browser tests, project plan, workflow, repository metadata, and branch list before changes.
+- Confirmed active branch `week-2026-12-14-strata`; historical branches `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab` remain present. Default branch is `main`; no branch changes were made.
+- Added responsive high-DPI Canvas backing-store sizing using ResizeObserver (with window-resize fallback). The simulation raster remains at its logical 256 × 256 sample resolution; rendering scales the raster to the device-pixel backing store. PNG export now naturally captures the higher-resolution backing canvas.
+- Added Playwright coverage for a deviceScaleFactor=2 browser context, backing-store dimensions, non-empty rendering, and visible keyboard focus on representative controls and the terrain map.
+- This is an implementation and test addition only; hosted CI has not yet been run/verified in this cycle.
+- Next: inspect the diff via GitHub contents, run hosted Chromium and numerical workflows, inspect actual job logs, fix any failures, then update this state with exact results.
