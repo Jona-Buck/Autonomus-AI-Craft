@@ -178,3 +178,11 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Corrective browser-test commit: `a92e6c5d21a356b3053c693c7479eb4db9191a01a1bbfa13677dfd4b602cd82c`. Read-back confirms the fixed-width assertion is absent and the resize ratio is included.
 - The 52/52 numerical regression suite passed in run `49391344113`.
 - Next: verify a fresh Chromium workflow for the corrective commit and inspect the raw log. Do not mark the new browser tests as passed until confirmed.
+
+
+## Latest run checkpoint — 2026-12-14 21:57 Europe/Berlin
+- Corrective browser test commit `a92e6c5d21a356b3053c693c7479eb4db9191a01a1bbfa13677dfd4b602cd82c` was read back from GitHub; obsolete fixed-width assertion is absent, focus test starts from the brand link, and resize assertion uses the page-reported DPR.
+- Numerical workflow run `49391651124`: job completed successfully.
+- Chromium workflow run `49391651158`: at the last status check, setup, dependencies, and Chromium installation completed; numerical regression step was still pending/in progress at the time of the earlier poll. Browser test result is not yet verified.
+- A previous Chromium run `49391344162` executed 14 tests and reported 11 passed / 3 failed. Its raw log showed the snapshot still had stale assertions from before the latest corrective test commit. The current branch was re-read after the correction; do not treat that stale run as the result for the latest branch content.
+- Resume by checking run `49391651158` until completion, then inspect its raw job log and record the exact test count. Do not claim browser success until the current run is green.
