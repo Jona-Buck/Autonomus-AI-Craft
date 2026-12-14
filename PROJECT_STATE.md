@@ -89,3 +89,12 @@ Integrate elevation, slope, and flow-accumulation layers into the browser view a
 - Reviewed the D8 graph: all receivers are strictly lower, so cycles are impossible; equal-height flats and local minima remain explicit sinks. Keep this simple and explainable behavior for the first visualization rather than silently filling depressions.
 - Queried GitHub push workflow runs for the hydrology implementation and test commits; both returned zero runs. No CI pass is claimed.
 - No code changed in this checkpoint. The next high-priority task remains obtaining an actual Node.js test run; then proceed to browser integration.
+
+
+## Latest execution checkpoint — 2026-12-14 05:56 Europe/Berlin
+- Re-inspected the active branch, authoritative state, project plan, package script, hydrology implementation, and hydrology tests.
+- Executed the exact current hydrology source and test logic in an isolated Node.js v22.16.0 workspace. The first run exposed a faulty test expectation: each outlet cell accumulates four cells in its own row, not three. The D8 implementation's output was internally consistent; the assertion was corrected.
+- Updated `test/hydrology.test.js` on the active branch. Commit: `9900ccba946e7040388b2c44fd096c45ddd22f428b0013e3dc24ce1c0f0480e9`.
+- Re-ran the hydrology test file: 5/5 passed, 0 failed. This was an isolated hydrology-suite run, not the full repository `npm test` suite.
+- No GitHub Actions run or combined status is yet available for the new commit. Remote CI remains unverified.
+- Next: execute the full `npm test` suite against a complete checkout, then continue with browser visualization integration. Keep all work on `week-2026-12-14-strata`; do not touch `main` or historical branches.
