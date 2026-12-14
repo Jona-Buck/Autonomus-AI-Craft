@@ -30,7 +30,6 @@ test("rejects an invalid seed without replacing the current terrain", async ({ p
   await page.locator("#seed").dispatchEvent("change");
   await expect(page.locator("#seed")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#status")).toContainText("previous terrain is preserved");
-  // Backing-store dimensions are responsive; preservation is verified by identical PNG data.
   const after = await page.locator("#terrain").evaluate(c => c.toDataURL());
   expect(after).toBe(before);
 });
@@ -79,12 +78,12 @@ test("terrain samples can be inspected with the keyboard", async ({ page }) => {
   const after = await map.getAttribute("aria-label");
   expect(after).not.toBe(before);
   await expect(page.locator("#coordinates")).toContainText("X 129 / Y 128");
+  await expect(page.locator("#terrain-announcement")).toContainText("X 129 / Y 128");
   await page.keyboard.press("Shift+ArrowDown");
   await expect(page.locator("#coordinates")).toContainText("X 129 / Y 138");
   await page.keyboard.press("Home");
   await expect(page.locator("#coordinates")).toContainText("X 128 / Y 128");
 });
-
 
 test("associates seed validation feedback with the seed field and clears it on correction", async ({ page }) => {
   const seed = page.locator("#seed");
@@ -110,7 +109,6 @@ test("rejects an empty seed instead of silently treating it as zero", async ({ p
   expect(await page.locator("#terrain").evaluate(c => c.toDataURL())).toBe(before);
 });
 
-
 test("keeps a logical tab order across simulation controls, layers, map, and export", async ({ page }) => {
   const expected = [
     { id: "seed" }, { id: "random-seed" }, { id: "scale" },
@@ -128,7 +126,6 @@ test("keeps a logical tab order across simulation controls, layers, map, and exp
   await expect(page.locator("#terrain")).toHaveAttribute("aria-describedby", "terrain-help");
   await expect(page.locator("#seed")).toHaveAttribute("aria-describedby", "seed-help seed-error");
 });
-
 
 test("renders at the device pixel ratio and keeps the logical terrain resolution", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 2 });
@@ -188,4 +185,17 @@ test("updates the Canvas backing store after a responsive viewport resize", asyn
     ratio: window.devicePixelRatio
   }));
   expect(dimensions.backing).toBe(Math.round(dimensions.css * dimensions.ratio));
+});
+
+test("does not announce pointer tracking but announces keyboard inspection", async ({ page }) => {
+  const map = page.locator("#terrain");
+  const announcement = page.locator("#terrain-announcement");
+  await expect(announcement).toHaveText("");
+  const box = await map.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.25);
+  await expect(page.locator("#coordinates")).toContainText("X 192 / Y 64");
+  await expect(announcement).toHaveText("");
+  await map.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(announcement).toContainText("X 129 / Y 128");
 });
