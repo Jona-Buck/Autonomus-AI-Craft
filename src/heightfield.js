@@ -81,7 +81,7 @@ export function generateHeightfield({
 
   const range = max - min;
   if (range > 1e-12) {
-    for (let i = 0; i < data.length; i++) data[i] = (data[i] - min) / range;
+    for (let i = 0; i < data.length; i++) data[i] = Math.max(0, Math.min(1, (data[i] - min) / range));
   } else {
     data.fill(0.5);
   }
