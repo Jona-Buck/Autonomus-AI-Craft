@@ -113,14 +113,17 @@ test("rejects an empty seed instead of silently treating it as zero", async ({ p
 
 test("keeps a logical tab order across simulation controls, layers, map, and export", async ({ page }) => {
   const expected = [
-    "seed", "random-seed", "scale", "octaves", "droplets",
-    "erode", "reset", "layer-height", "layer-slope", "layer-flow",
-    "terrain", "export"
+    { id: "seed" }, { id: "random-seed" }, { id: "scale" },
+    { id: "octaves" }, { id: "droplets" }, { id: "erode" },
+    { id: "reset" }, { layer: "elevation" }, { layer: "slope" },
+    { layer: "flow" }, { id: "terrain" }, { id: "export" }
   ];
   await page.locator(".brand").focus();
-  for (const id of expected) {
+  for (const target of expected) {
     await page.keyboard.press("Tab");
-    await expect(page.locator(":focus")).toHaveAttribute("id", id);
+    const active = page.locator(":focus");
+    if (target.id) await expect(active).toHaveAttribute("id", target.id);
+    else await expect(active).toHaveAttribute("data-layer", target.layer);
   }
   await expect(page.locator("#terrain")).toHaveAttribute("aria-describedby", "terrain-help");
   await expect(page.locator("#seed")).toHaveAttribute("aria-describedby", "seed-help seed-error");
