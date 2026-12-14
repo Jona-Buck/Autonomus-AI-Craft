@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 03:59 Europe/Berlin_
+_Last updated: 2026-12-14 04:57 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -16,6 +16,7 @@ M4 — slope and drainage diagnostics.
 - Inspected branch list, this state file, `STRATA_PLAN.md`, `src/heightfield.js`, `src/erosion.js`, package scripts, and existing tests.
 - Confirmed the branch is present and `main` plus all historical weekly branches remain.
 - Checked CI for normalization fix commit `97878ff862692dd5aa0d1f2bc17825cef91dcb7a549852edb052be48a7ae8e64`; no workflow runs were returned. This is not a pass.
+- Re-read the hydrology implementation and its five tests. Confirmed strict-downhill D8 routing is acyclic and deterministic; equal-height plateaus and closed pits intentionally remain sinks. Queried push workflow runs for both hydrology commits; GitHub returned no runs for either commit.
 - Added pure `src/hydrology.js` with finite-difference slope magnitude and deterministic D8 flow accumulation.
 - Added `test/hydrology.test.js` covering flat terrain, planar gradient, monotonic downhill rows, deterministic sinks, and invalid inputs.
 - Source commit: `cff8bf21744ef5ddd9c6bbc4370c17527c7a44a7bb5d929fd2e541eeb5d2a08a`.
@@ -32,7 +33,7 @@ Integrate elevation, slope, and flow-accumulation layers into the browser view a
 - [x] Hydraulic droplet erosion kernel and regression tests.
 - [x] Slope magnitude and D8 flow accumulation modules with tests authored.
 - [ ] Execute the expanded test suite locally or confirm remote CI.
-- [ ] Decide and document flat/depression treatment; current D8 routes only to strictly lower neighbours, so flats and pits are sinks.
+- [x] Decide and document flat/depression treatment: retain strict-downhill D8 for the first diagnostic layer; explicitly visualize flats/pits as sinks rather than inventing artificial drainage. Revisit priority-flood filling as a separate, tested model option if the UX requires continuous basin drainage.
 - [ ] Build browser visualization and controls.
 - [ ] Add presets, reproducibility/share state, and image export.
 - [ ] Run numerical and browser regression tests.
@@ -81,3 +82,10 @@ Integrate elevation, slope, and flow-accumulation layers into the browser view a
 - Added `src/hydrology.js` and `test/hydrology.test.js` in two meaningful commits.
 - No local test execution available through this GitHub-only execution path. No new test pass is claimed.
 - Next: execute full suite / inspect CI, then review plateau and depression behavior before rendering integration.
+
+
+## Latest execution checkpoint — 2026-12-14 04:57 Europe/Berlin
+- Re-read this state, project plan, hydrology module, hydrology tests, and package scripts on the active branch.
+- Reviewed the D8 graph: all receivers are strictly lower, so cycles are impossible; equal-height flats and local minima remain explicit sinks. Keep this simple and explainable behavior for the first visualization rather than silently filling depressions.
+- Queried GitHub push workflow runs for the hydrology implementation and test commits; both returned zero runs. No CI pass is claimed.
+- No code changed in this checkpoint. The next high-priority task remains obtaining an actual Node.js test run; then proceed to browser integration.
