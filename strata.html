@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <meta name="description" content="STRATA — a local-first interactive geomorphology studio.">
+  <title>STRATA — Terrain Studio</title>
+  <link rel="stylesheet" href="./strata.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./strata.html" aria-label="STRATA home"><span class="brand-mark">S</span><span>STRATA <small>FIELD STUDIO / 01</small></span></a>
+      <div class="top-meta"><span class="live-dot"></span> LOCAL SIMULATION <span class="separator">/</span> NO CLOUD</div>
+    </header>
+    <section class="intro">
+      <div><p class="eyebrow">GEOMORPHOLOGY · EXPERIMENTAL MODEL</p><h1>Read the shape<br><em>of the land.</em></h1></div>
+      <p class="intro-copy">Generate a reproducible landscape, inspect its drainage, and watch a simplified erosion model reshape the surface.</p>
+    </section>
+    <section class="workspace">
+      <aside class="controls" aria-label="Simulation controls">
+        <div class="panel-heading"><span>01 / PARAMETERS</span><span class="muted">MODEL INPUT</span></div>
+        <label class="field-label" for="seed">Landscape seed</label>
+        <div class="seed-row"><input id="seed" type="number" value="481516" min="0" max="4294967295"><button id="random-seed" class="icon-button" type="button" aria-label="Random seed">↻</button></div>
+        <label class="field-label" for="scale">Terrain scale <output id="scale-value">5</output></label>
+        <input id="scale" type="range" min="2" max="18" step=".5" value="5">
+        <label class="field-label" for="octaves">Detail layers <output id="octaves-value">5</output></label>
+        <input id="octaves" type="range" min="1" max="8" step="1" value="5">
+        <div class="rule"></div>
+        <div class="panel-heading"><span>02 / PROCESS</span><span class="muted">HYDRAULICS</span></div>
+        <label class="field-label" for="droplets">Water droplets <output id="droplets-value">6000</output></label>
+        <input id="droplets" type="range" min="500" max="20000" step="500" value="6000">
+        <button id="erode" class="primary-button" type="button">Run erosion <span>↗</span></button>
+        <button id="reset" class="secondary-button" type="button">Reset to original terrain</button>
+        <p class="note">Simplified droplet model. Not a calibrated physical forecast. Larger particle counts require more processing.</p>
+      </aside>
+      <section class="visual-panel">
+        <div class="visual-toolbar"><div><span class="eyebrow">LIVE TERRAIN MAP</span><strong id="layer-title">Elevation</strong></div><div class="layer-tabs" role="group" aria-label="Map layer"><button class="layer active" data-layer="elevation" aria-pressed="true">HEIGHT</button><button class="layer" data-layer="slope" aria-pressed="false">SLOPE</button><button class="layer" data-layer="flow" aria-pressed="false">FLOW</button></div></div>
+        <div class="canvas-wrap"><canvas id="terrain" width="512" height="512" role="img" aria-label="Generated terrain map. Select a layer to inspect elevation, slope, or drainage."></canvas><div id="canvas-error" class="canvas-error" hidden>Canvas rendering is unavailable in this browser.</div><div class="map-caption"><span>N ↑</span><span id="coordinates">MOVE OVER MAP TO INSPECT</span><span>512 × 512 SAMPLES</span></div></div>
+        <div class="readouts"><div><span>MIN / MAX</span><strong id="range">—</strong></div><div><span>MEAN HEIGHT</span><strong id="mean">—</strong></div><div><span>MAX FLOW</span><strong id="max-flow">—</strong></div><div><span>EROSION DRIFT</span><strong id="drift">—</strong></div></div>
+        <div id="status" class="status" role="status" aria-live="polite">Generating deterministic terrain…</div>
+      </section>
+    </section>
+    <footer><span>STRATA FIELD STUDIO</span><span>DETERMINISTIC · CLIENT-SIDE · EXPERIMENTAL</span><button id="export" type="button">EXPORT PNG ↓</button></footer>
+  </main>
+  <script type="module" src="./src/strata-app.js"></script>
+</body>
+</html>
