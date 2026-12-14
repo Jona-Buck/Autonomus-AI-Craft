@@ -186,3 +186,17 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Chromium workflow run `49391651158`: at the last status check, setup, dependencies, and Chromium installation completed; numerical regression step was still pending/in progress at the time of the earlier poll. Browser test result is not yet verified.
 - A previous Chromium run `49391344162` executed 14 tests and reported 11 passed / 3 failed. Its raw log showed the snapshot still had stale assertions from before the latest corrective test commit. The current branch was re-read after the correction; do not treat that stale run as the result for the latest branch content.
 - Resume by checking run `49391651158` until completion, then inspect its raw job log and record the exact test count. Do not claim browser success until the current run is green.
+
+
+## Verification update — 2026-12-14 22:58 Europe/Berlin
+- Resumed from the recorded checkpoint and inspected the active branch, branch list, recent commits, and the two pending workflow runs.
+- Confirmed Chromium workflow run `49391651158` completed successfully for corrective commit `a92e6c5d21a356b3053c693c7479eb4db9191a01a1bbfa13677dfd4b602cd82c`. Retrieved job log for job `152017189625`: **14 Playwright tests passed, 0 failed, 0 skipped**. The log explicitly confirms terrain rendering, layer switching, invalid/valid/empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, validation feedback, logical tab order, DPR=2 backing-store behavior, visible focus through the tab sequence, and responsive viewport resize.
+- Confirmed numerical workflow run `49391651124` completed successfully for the same commit. Retrieved job log for job `152017186738`: TAP summary **52 tests, 52 passed, 0 failed, 0 skipped** (237.1 ms).
+- Both workflows target `week-2026-12-14-strata`; no production code changes were made in this verification cycle.
+- The previously pending high-DPI, focus, and resize checks are now CI-verified. This does not constitute a complete WCAG audit, manual screen-reader test, or physical-device test.
+- Repository branch inspection still showed `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved; `main` was not modified.
+
+## Current task after this verification
+- Continue the manual accessibility and usability review. Prioritize a screen-reader/assistive-technology test plan, full contrast/state coverage, and real-device validation where hardware is available.
+- Keep the 2D Canvas scope explicit; 3D/WebGL2 remains deferred.
+- Do not claim full accessibility conformance or physical mobile compatibility from automated Chromium smoke tests alone.
