@@ -156,10 +156,14 @@ test("renders at the device pixel ratio and keeps the logical terrain resolution
   }
 });
 
-test("shows a visible focus indicator during real keyboard tab navigation", async ({ page }) => {
-  const targets = ["#seed", "#erode", ".layer[data-layer='elevation']", "#terrain", "#export"];
+test("shows a visible focus indicator through the complete keyboard tab sequence", async ({ page }) => {
+  const sequence = [
+    "#seed", "#random-seed", "#scale", "#octaves", "#droplets",
+    "#erode", "#reset", ".layer[data-layer='elevation']",
+    ".layer[data-layer='slope']", ".layer[data-layer='flow']", "#terrain", "#export"
+  ];
   await page.keyboard.press("Tab"); // brand link
-  for (const selector of targets) {
+  for (const selector of sequence) {
     await page.keyboard.press("Tab");
     const element = page.locator(selector);
     await expect(element).toBeFocused();
