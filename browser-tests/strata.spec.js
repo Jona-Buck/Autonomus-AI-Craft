@@ -128,3 +128,44 @@ test("keeps a logical tab order across simulation controls, layers, map, and exp
   await expect(page.locator("#terrain")).toHaveAttribute("aria-describedby", "terrain-help");
   await expect(page.locator("#seed")).toHaveAttribute("aria-describedby", "seed-help seed-error");
 });
+
+
+test("renders at the device pixel ratio and keeps the logical terrain resolution", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  try {
+    await page.goto("/strata.html");
+    await expect(page.locator("#status")).toContainText("Generated seed 481516");
+    const dimensions = await page.locator("#terrain").evaluate(canvas => ({
+      backingWidth: canvas.width,
+      backingHeight: canvas.height,
+      cssWidth: canvas.getBoundingClientRect().width,
+      ratio: window.devicePixelRatio
+    }));
+    expect(dimensions.ratio).toBe(2);
+    expect(dimensions.backingWidth).toBe(Math.round(dimensions.cssWidth * 2));
+    expect(dimensions.backingHeight).toBe(Math.round(dimensions.cssWidth * 2));
+    expect(dimensions.backingWidth).toBeGreaterThan(256);
+    const pixels = await page.locator("#terrain").evaluate(canvas => {
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      return data.some((value, index) => index % 4 !== 3 && value !== 0);
+    });
+    expect(pixels).toBeTruthy();
+  } finally {
+    await context.close();
+  }
+});
+
+test("shows a visible focus indicator on keyboard-focused controls and terrain map", async ({ page }) => {
+  for (const selector of ["#seed", "#erode", ".layer[data-layer='elevation']", "#terrain", "#export"]) {
+    const element = page.locator(selector);
+    await element.focus();
+    const outline = await element.evaluate(node => {
+      const style = getComputedStyle(node);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor };
+    });
+    expect(outline.style).toBe("solid");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+    expect(outline.color).not.toBe("rgba(0, 0, 0, 0)");
+  }
+});
