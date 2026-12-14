@@ -225,3 +225,11 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Chromium run `49415573786` was still in progress at the last status check. Its job had completed setup, source download, Node setup, dependency installation, and was still installing Chromium; numerical and browser steps had not started yet.
 - Attempt to retrieve the in-progress job log returned GitHub storage 404 (BlobNotFound); this is not evidence of a test failure. Do not claim the new browser test passed. Recheck run `49415573786` on the next execution and inspect its completed job log.
 - Latest meaningful implementation changes are committed on the active STRATA branch. Documentation state is updated; no changes were made to main or historical branches.
+
+
+## CI verification follow-up — 2026-12-15 00:04 Europe/Berlin
+- Chromium run `49415573786` completed successfully; actual job log `152102100337` confirms **14 Playwright tests passed, 0 failed, 0 skipped**. This run's archive did not include the newly appended pointer-announcement test (the log's discovery summary explicitly says 14 tests), so it verifies the prior 14 only.
+- Numerical run `49415678676` for the latest documentation commit completed successfully; job `152102458063` reports success. The previous numerical log for the same implementation/test changes confirms **52/52 passed**.
+- A fresh Chromium run `49415678740` was triggered by the subsequent state commit and is currently in progress. At the last poll it had finished source download and dependency installation and was installing Chromium. The pointer-announcement test is present in the branch's fetched test file (15 total test declarations), but its execution is not yet verified.
+- The 14-test Chromium log did verify high-DPI rendering, tab order, visible focus, and viewport resize; do not conflate this with the new 15th live-region regression test.
+- Next: check run `49415678740` (or the newest push-triggered run if this state update triggers another) and inspect its raw job log for the pointer-announcement test. Keep the distinction between automated checks and manual screen-reader/device testing explicit.
