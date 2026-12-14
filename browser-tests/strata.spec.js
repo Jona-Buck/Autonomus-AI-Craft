@@ -162,7 +162,7 @@ test("shows a visible focus indicator through the complete keyboard tab sequence
     "#erode", "#reset", ".layer[data-layer='elevation']",
     ".layer[data-layer='slope']", ".layer[data-layer='flow']", "#terrain", "#export"
   ];
-  await page.keyboard.press("Tab"); // brand link
+  await page.locator(".brand").focus();
   for (const selector of sequence) {
     await page.keyboard.press("Tab");
     const element = page.locator(selector);
@@ -184,7 +184,8 @@ test("updates the Canvas backing store after a responsive viewport resize", asyn
   )).toBeTruthy();
   const dimensions = await page.locator("#terrain").evaluate(canvas => ({
     backing: canvas.width,
-    css: canvas.getBoundingClientRect().width
+    css: canvas.getBoundingClientRect().width,
+    ratio: window.devicePixelRatio
   }));
-  expect(dimensions.backing).toBe(Math.round(dimensions.css * window.devicePixelRatio));
+  expect(dimensions.backing).toBe(Math.round(dimensions.css * dimensions.ratio));
 });
