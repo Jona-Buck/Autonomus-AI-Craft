@@ -139,13 +139,14 @@ $("erode").addEventListener("click", runErosion);
 $("reset").addEventListener("click", () => { state.field = state.original; state.erosionStats = null; deriveLayers(); draw(); updateReadouts(); setStatus("Restored original terrain."); });
 $("export").addEventListener("click", exportPng);
 document.querySelectorAll(".layer").forEach(button => button.addEventListener("click", () => selectLayer(button.dataset.layer)));
-function inspectSample(x, y) {
+function inspectSample(x, y, { announce = false } = {}) {
   state.inspectX = clamp(x, 0, state.field.width - 1);
   state.inspectY = clamp(y, 0, state.field.height - 1);
   const i = state.inspectY * state.field.width + state.inspectX;
   const summary = `X ${state.inspectX} / Y ${state.inspectY} · Z ${fmt(state.field.data[i])} · SLOPE ${fmt(state.slope.data[i])} · FLOW ${Math.round(state.flow.data[i])}`;
   $("coordinates").textContent = summary;
   canvas.setAttribute("aria-label", `Terrain sample X ${state.inspectX}, Y ${state.inspectY}. Elevation ${fmt(state.field.data[i])}, slope ${fmt(state.slope.data[i])}, flow accumulation ${Math.round(state.flow.data[i])}. Use arrow keys to inspect neighbouring samples.`);
+  if (announce) $("terrain-announcement").textContent = `Terrain sample. ${summary.replaceAll("·", ",")}.`;
 }
 canvas?.addEventListener("pointermove", event => {
   const rect = canvas.getBoundingClientRect();
@@ -158,13 +159,13 @@ canvas?.addEventListener("keydown", event => {
   const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
   if (event.key === "Home") {
     event.preventDefault();
-    inspectSample(Math.floor(state.field.width / 2), Math.floor(state.field.height / 2));
+    inspectSample(Math.floor(state.field.width / 2), Math.floor(state.field.height / 2), { announce: true });
     return;
   }
   const move = moves[event.key];
   if (!move) return;
   event.preventDefault();
-  inspectSample(state.inspectX + move[0], state.inspectY + move[1]);
+  inspectSample(state.inspectX + move[0], state.inspectY + move[1], { announce: true });
 });
 makeTerrain();
 if (canvas && context) {
