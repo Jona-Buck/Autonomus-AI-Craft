@@ -71,3 +71,9 @@ Prioritize scientific legibility over a generic game-terrain demo: expose reprod
 
 ## Quality criteria
 A user can generate a reproducible 2D landscape, run/reset erosion, inspect at least three diagnostic layers, use pointer or keyboard sample inspection, understand the simplified model, and export the visible layer as PNG. Automated numerical and browser smoke suites pass. Unverified device and accessibility properties remain clearly disclosed.
+
+
+## QA update — 2026-12-14 21:57 Europe/Berlin
+- Implemented responsive high-DPI Canvas backing-store sizing with ResizeObserver and a window-resize fallback. The simulation remains a 256 × 256 logical raster; the renderer scales it to the device-pixel backing store.
+- Added Playwright coverage for deviceScaleFactor=2 rendering, backing-store sizing after viewport resize, and visible focus during actual keyboard tab navigation.
+- Browser tests are committed; hosted CI is pending and must be inspected before marking these checks verified.
