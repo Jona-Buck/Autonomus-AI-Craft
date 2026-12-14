@@ -6,7 +6,7 @@ A local-first browser instrument for exploring early specular reflections in a r
 
 Requires Node.js 20+ for the test suite. The application is static HTML, CSS, and browser-native JavaScript modules.
 
-Run the test suite with `npm test`. Serve the repository root with any static HTTP server (for example, `npx serve .`) and open the local URL in a modern browser. No backend, account, API key, or network service is used by the application.
+Run the test suite with `npm test`. Serve the repository root with any static HTTP server (for example, `npx serve .`) and open the local URL in a modern browser. No backend, account, API key, or network service is required by the application.
 
 ## Controls
 
@@ -38,6 +38,8 @@ Diffraction, room modes, frequency-dependent materials, measured impulse respons
 
 All calculations, convolution, and WAV generation happen locally in the browser or local JavaScript runtime. No microphone permission is requested, no user audio is recorded, and no data is uploaded.
 
+---
+
 # STRATA — Interactive Geomorphology Studio
 
 STRATA is a separate, local-first terrain experiment. It does not replace the ROOM / LAB acoustic instrument above.
@@ -60,14 +62,23 @@ Open the URL printed by the server and append `strata.html`. No backend, account
 - **Height / slope / flow:** inspect normalized elevation, finite-difference slope magnitude, or D8 contributing-cell accumulation.
 - **Reset:** restore the original generated terrain for the current seed and settings.
 - **Export PNG:** save the currently displayed map layer.
-- **Map inspection:** move the pointer over the map to read sample coordinates, elevation, slope, and flow.
+- **Map inspection:** move the pointer over the map to read sample coordinates, elevation, slope, and flow. Keyboard arrows inspect neighbouring samples; Shift + arrows moves ten samples and Home returns to the centre.
 
 ## STRATA model assumptions and limitations
 
-The heightfield is a normalized 2D sample grid. Erosion is a deterministic droplet approximation with a closed/depositing boundary; it is an educational visual model, not a calibrated geomorphic forecast. The D8 drainage model routes each cell only to a strictly lower neighbour. Flat areas and local depressions therefore remain sinks; no priority-flood filling or flat-resolution algorithm is included. Slope is expressed as height-units per cell-unit. Flow accumulation counts contributing cells, including each cell itself. The current renderer is a 2D Canvas map at 256 × 256 samples; 3D terrain, water-surface dynamics, calibrated physical units, and shareable URL presets are not implemented.
+The heightfield is a normalized 2D sample grid. Erosion is a deterministic droplet approximation with a closed/depositing boundary; it is an educational visual model, not a calibrated geomorphic forecast. The D8 drainage model routes each cell only to a strictly lower neighbour. Flat areas and local depressions therefore remain sinks; no priority-flood filling or flat-resolution algorithm is included. Slope is expressed as height-units per cell-unit. Flow accumulation counts contributing cells, including each cell itself.
+
+The current renderer is a 2D Canvas map at 256 × 256 samples. It does not implement a 3D terrain renderer, WebGL2, dynamic water-surface simulation, calibrated physical units, or shareable URL presets. These are deferred scope, not current features.
+
+The Canvas 2D fallback provides an explanatory message when a 2D rendering context is unavailable. The current mobile browser check verifies absence of horizontal viewport overflow at a 390 px viewport; it is not a physical-device compatibility or usability certification. Explicit high-DPI canvas resizing and physical-device testing remain open.
 
 The Google Fonts import in STRATA is an optional visual enhancement. Core simulation and rendering do not depend on a remote service; system font fallbacks remain available.
 
 ## STRATA verification status
 
-The repository includes Node's built-in test suite (`npm test`, Node.js 20+). Historical checkpoint notes record isolated simulation test runs, but a full current checkout test run and automated browser smoke suite have not yet been verified. Do not treat the absence of GitHub Actions runs as a passing CI result.
+The latest hosted GitHub Actions runs on branch `week-2026-12-14-strata` and commit `c7edf1c20f6045162b532d4c96066881bc996a84d744e0c3f55ff09e24c42257` completed successfully on 2026-12-14:
+
+- Chromium browser QA run `49355744914`: **10 Playwright tests passed**, 0 failed, 0 skipped. The job log names each passing case, including terrain rendering, layer switching, invalid and empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback.
+- Node.js regression run `49355744917`: **52 tests passed**, 0 failed, 0 skipped. This is the complete repository test count and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+
+These are automated hosted CI results, not a full accessibility audit, assistive-technology test, physical-device test, or performance certification. CI currently emits non-failing Node.js action-runtime and Node `punycode` deprecation warnings.
