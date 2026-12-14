@@ -12,16 +12,22 @@ const fmt = (v, digits = 3) => Number.isFinite(v) ? v.toFixed(digits) : "—";
 function setStatus(message) { $("status").textContent = message; }
 function makeTerrain() {
   const seedInput = $("seed");
-  const seed = Number(seedInput.value);
-  if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
+  const rawSeed = seedInput.value.trim();
+  const seed = Number(rawSeed);
+  if (rawSeed === "" || !Number.isInteger(seed) || seed < 0 || seed > 4294967295) {
     seedInput.setAttribute("aria-invalid", "true");
-    setStatus("Seed must be an integer from 0 to 4,294,967,295. The previous terrain is preserved.");
+    const message = rawSeed === "" ? "Enter a seed before generating terrain." : "Seed must be an integer from 0 to 4,294,967,295.";
+    $("seed-error").textContent = `${message} The previous terrain is preserved.`;
+    $("seed-error").hidden = false;
+    setStatus(`${message} The previous terrain is preserved.`);
     return false;
   }
   try {
     const field = generateHeightfield({ width: 256, height: 256, seed, scale: Number($("scale").value), octaves: Number($("octaves").value) });
     state.original = field; state.field = field; state.erosionStats = null;
     seedInput.removeAttribute("aria-invalid");
+    $("seed-error").textContent = "";
+    $("seed-error").hidden = true;
     deriveLayers(); draw(); updateReadouts();
     setStatus(`Generated seed ${field.seed}. Terrain is reproducible from these settings.`);
     return true;
