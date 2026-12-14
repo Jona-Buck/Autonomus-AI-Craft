@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 15:56 Europe/Berlin_
+_Last updated: 2026-12-14 16:56 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -14,6 +14,11 @@ M5 — standalone 2D terrain browser app implemented. Numerical regression and h
 
 ## Last completed task
 - Read this state before inspecting current GitHub branch and Actions history.
+- Verified the hosted Actions triggered by keyboard test commit `142ea9f72e75f411d98b1801b9b4f7b6440514e918f1bc9742b94974e180f989`.
+- Chromium run `49315269589` completed successfully; all setup, install, numerical, and browser steps succeeded. Its log explicitly reports **8 Playwright tests passed** in 3.3 seconds, including arrow navigation, Shift+arrow ten-sample movement, and Home-to-centre behavior.
+- Numerical run `49315270037` completed successfully; TAP output reports **52 tests, 52 passed, 0 failed, 0 skipped** (about 346 ms).
+- Performed a static contrast calculation on the principal text/background pairs in `strata.css`: muted text `#91a092` on panel `#17211c` = 6.02:1; body text `#aab5a8` on panel = 7.78:1; primary text `#e7e9dc` on panel = 13.45:1; accent `#c8df8b` on panel = 11.32:1. These sampled pairs exceed WCAG AA thresholds for normal text; this is not a full-page automated contrast audit.
+- Confirmed the branch inventory still includes `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
 - Reviewed the actual STRATA markup, styles, app logic, browser tests, and CI workflow.
 - Added keyboard inspection to the terrain canvas: it is focusable, has a visible focus indicator, describes its controls to assistive technology, and supports arrow keys, Shift+arrows (10-sample steps), and Home (return to centre).
 - Made the sample readout a polite live region and dynamically updates the canvas accessible name with the inspected coordinates and values.
@@ -26,13 +31,13 @@ M5 — standalone 2D terrain browser app implemented. Numerical regression and h
 - Confirmed the branch list contains `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`; no branch was changed or deleted in this run.
 
 ## Current task
-Verify the newly added keyboard interaction in hosted Chromium CI, then continue accessibility review of labels, focus order, contrast, and reduced-motion behavior.
+Continue focused accessibility review of control/error associations, focus order, canvas semantics, and responsive behavior. The keyboard interaction is now verified in hosted Chromium.
 
 ## Next task
-1. Inspect the new Actions run triggered by the keyboard-accessibility commits and verify all eight browser tests plus the 52 numerical tests.
-2. Review remaining controls for accessible naming and focus order; add assertions only for actual user-facing requirements.
-3. Evaluate canvas fallback and resize behavior; document limitations if no reliable implementation is justified.
-4. Review color contrast and reduced-motion behavior, then run a final accessibility/performance pass.
+1. Review seed validation feedback association and ensure every control has an accessible name and useful description.
+2. Check keyboard tab order and visible focus across all controls; keep canvas keyboard inspection documented.
+3. Review canvas fallback and responsive resizing; implement only if behavior is justified and testable.
+4. Run a focused accessibility/performance pass and document remaining limitations.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests.
@@ -46,6 +51,7 @@ Verify the newly added keyboard interaction in hosted Chromium CI, then continue
 - [x] Verify Chromium workflow: run `49292975866` succeeded; 7/7 browser tests passed.
 - [x] Verify combined numerical regression in Chromium run: 52/52 passed.
 - [x] Add keyboard-accessible terrain sample inspection and focused Playwright coverage.
+- [x] Verify keyboard inspection in hosted Chromium: 8/8 browser tests passed; keyboard movement, accelerated movement, and Home reset all asserted.
 - [ ] Complete remaining keyboard/accessibility review and focused automated coverage.
 - [ ] Canvas fallback and responsive resize review.
 - [ ] Presets and shareable URL state, only after core verification.
@@ -75,9 +81,12 @@ Verify the newly added keyboard interaction in hosted Chromium CI, then continue
 
 ## Test results
 - Numerical Actions run `49280809759`: **success**; 52 tests, 52 passed, 0 failed, 0 skipped.
-- Chromium Actions run `49292975866`: **success**; 7 Playwright tests passed, including all 52 numerical regression tests.
-- Chromium job: `151664922383`; all seven job steps completed successfully.
-- Browser log reports 7 passed in 4.1 seconds.
+- Chromium Actions run `49315269589`: **success**; 8 Playwright tests passed in 3.3 seconds, including the keyboard inspection regression.
+- Chromium job: `151743453125`; all seven main job steps completed successfully.
+- Numerical Actions run `49315270037`: **success**; 52/52 tests passed, 0 failed, 0 skipped.
+- Numerical job: `151743448051`; all steps completed successfully.
+- Earlier Chromium run `49292975866` remains successful with 7/7 browser tests.
+- Static spot-check of four primary CSS text/background pairs found contrast ratios from 6.02:1 to 13.45:1. This is a limited calculation, not a complete WCAG audit.
 - GitHub Actions emitted a Node.js 20 deprecation warning for an action runtime; this did not fail the run and should be reviewed when updating workflow actions.
 - No physical-device testing or full accessibility audit has been performed.
 
@@ -93,11 +102,12 @@ Verify the newly added keyboard interaction in hosted Chromium CI, then continue
 
 ## Current blockers
 - No critical CI blocker is known.
-- The new keyboard interaction is implemented but has not yet been verified by the hosted browser workflow.
+- Hosted CI emits a Node.js 20 deprecation warning for actions/setup-node@v4; it does not currently fail the run and should be revisited when the action supports the newer runtime.
+- Full accessibility conformance, assistive-technology testing, physical-device testing, and complete color-contrast coverage remain unverified.
 
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Inspect the newest Actions run after commit `142ea9f` and verify the keyboard test before further changes.
-4. Continue focused accessibility review; do not claim WCAG conformance from smoke tests.
+3. Keyboard CI is verified: Chromium run `49315269589` (8/8) and numerical run `49315270037` (52/52).
+4. Continue focused accessibility review; do not claim WCAG conformance from smoke tests or limited contrast calculations.
 5. Preserve `main`, inherited ROOM / LAB, and all historical branches.
