@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 12:05 Europe/Berlin_
+_Last updated: 2026-12-14 12:56 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -10,35 +10,39 @@ _Last updated: 2026-12-14 12:05 Europe/Berlin_
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
-M5 — independent 2D terrain browser entry point implemented. Automated numerical CI has now been added; its first run is in progress. Browser QA remains open.
+M5 — independent 2D terrain browser entry point implemented. Numerical CI is configured; the first run exposed a checkout-ref problem, now corrected. The rerun result is pending.
 
 ## Last completed task
-- Re-read this state, the project plan, package metadata, STRATA page/app, simulation modules, and all numerical tests.
-- Confirmed `package.json` uses Node's built-in test runner via `npm test` and declares Node.js >=20.
-- Confirmed the independent STRATA page imports heightfield generation, erosion, slope, and D8 flow modules. The inherited ROOM / LAB application remains separate.
-- Added `.github/workflows/strata-tests.yml` to run `npm test` on pushes to `week-2026-12-14-strata`, pull requests targeting `main`, and manual dispatch. The workflow uses Node.js 22, read-only repository permissions, and official checkout/setup-node actions.
-- Workflow file commit: `72911d5c9875eaac2b5b58702d240a51dd1fa7d727e76f0f8712bb2a7094e29a`.
-- Queried Actions for that push commit; run `49271833248` was created and reported `in_progress`. No test conclusion is available yet.
-- GitHub branch search confirmed `week-2026-12-14-strata`. Historical branch preservation and main protection remain required.
+- Read this state and package metadata from the active branch.
+- Confirmed `npm test` runs Node's built-in test runner and Node.js >=20 is required.
+- Queried GitHub Actions run `49271833248`: conclusion was **failure**, but the test command never ran.
+- Inspected job `151591789211` logs. `actions/checkout@v4` failed while fetching the event SHA as a ref: `fatal: couldn't find remote ref 72911d5c...`. Node setup and `npm test` were skipped. This is a workflow checkout failure, not a numerical test failure.
+- Corrected `.github/workflows/strata-tests.yml` to pass the event ref explicitly via `${{ github.ref }}` to checkout, so push, pull-request, and manual-dispatch events use their advertised ref.
+- Workflow fix commit: `c258b7fcada1cd53a9469f62a999e22627c1199504c37b77b55045502fbda199`.
+- The fix was written to `week-2026-12-14-strata`; a new push-triggered workflow run is expected. Its result has not yet been queried.
+- Branch inventory previously confirmed `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
 
 ## Current task
-Wait for and inspect the first CI run, including job steps/logs if it fails. Do not report tests as passed until conclusion is success.
+Inspect the CI run associated with commit `c258b7fcada1cd53a9469f62a999e22627c1199504c37b77b55045502fbda199`. Confirm that checkout, Node setup, and `npm test` execute. If tests fail, inspect logs and fix the underlying defect only.
 
 ## Next task
-1. Fetch run `49271833248` status and jobs.
-2. If failed, inspect logs, fix only a reproducible defect, and let the workflow rerun on a new branch commit.
-3. If passed, record the exact test count and CI run URL.
-4. Continue with browser smoke coverage for initial render, layer changes, seed changes, erosion, reset, resize, PNG export, and unavailable canvas behavior.
+1. Fetch push-event workflow runs for the CI-fix commit.
+2. Inspect job steps and logs.
+3. If successful, record the exact test count and run URL.
+4. If failed, diagnose from logs and make a minimal correction.
+5. Then add real Chromium smoke coverage for initial render, layer changes, seed changes, erosion, reset, resize, PNG export, and unsupported canvas behavior.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests authored.
 - [x] Hydraulic droplet erosion kernel and tests authored.
 - [x] Slope and D8 flow accumulation modules and tests authored.
 - [x] Independent STRATA browser entry point; inherited ROOM / LAB preserved.
-- [x] Add automated Node.js numerical regression workflow.
-- [ ] Confirm first CI run result.
+- [x] Automated Node.js numerical regression workflow added.
+- [x] Diagnose first workflow failure as checkout ref fetch, not test failure.
+- [x] Configure checkout to use the event ref explicitly.
+- [ ] Confirm corrected CI run and numerical test results.
 - [ ] Browser smoke tests and keyboard/accessibility review.
-- [ ] Add presets and shareable URL state only after core verification.
+- [ ] Presets and shareable URL state, only after core verification.
 - [ ] Final performance, documentation, and limitations review.
 
 ## Completed features
@@ -52,36 +56,38 @@ Wait for and inspect the first CI run, including job steps/logs if it fails. Do 
 - PNG export reports missing terrain and browser security failures.
 
 ## Known bugs and limitations
-- The root `index.html` remains the inherited ROOM / LAB application; STRATA is launched via `strata.html`.
-- Browser behavior has not been verified in Chromium in this run.
+- Root `index.html` remains the inherited ROOM / LAB application; STRATA launches via `strata.html`.
+- Browser behavior has not been verified in Chromium.
 - D8 routing intentionally leaves flats and local pits as sinks; no depression filling or flat resolution.
 - Erosion is simplified and not physically calibrated; Float32 conversion/clamping can introduce small mass drift.
 - Rendering is 2D at 256×256; no 3D renderer.
-- The current app has no explicit resize handling or shareable URL state.
+- Explicit resize handling and shareable URL state are not implemented.
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
 - Existing authored suite: 13 test cases across heightfield, erosion, and hydrology files.
-- Previous checkpoint reports 8/8 general tests and 5/5 isolated hydrology tests passing, but these were not rerun in this execution.
-- New GitHub Actions run `49271833248`: `in_progress` at last query; no pass/fail conclusion yet.
+- Previous checkpoint reports 8/8 general tests and 5/5 isolated hydrology tests passing; not rerun here.
+- GitHub Actions run `49271833248`: **failure before tests**. Checkout could not fetch the SHA ref; Node setup and `npm test` were skipped.
+- Corrected workflow commit `c258b7fc...` is saved. Rerun not yet verified.
 - No browser test has been executed.
 
 ## Important technical decisions
 - Pure simulation modules remain independent of rendering.
 - Generation and erosion are deterministic from seed and settings.
 - D8 uses eight neighbours, distance-weighted drop, strict downhill routing, deterministic index tie-breaking, and counts each cell's own contribution.
-- Current browser implementation is a lightweight 2D Canvas product; WebGL2/3D remains future scope, not implemented.
+- Current browser implementation is a lightweight 2D Canvas product; WebGL2/3D remains future scope.
 - No paid APIs, accounts, backend, or external runtime dependency.
 - Preserve inherited ROOM / LAB files.
 - Never modify `main` or delete historical branches.
 
 ## Current blockers
-- First CI result pending.
-- No Chromium/browser execution environment available through the GitHub connector in this run.
+- Corrected CI rerun has not yet been confirmed.
+- No Chromium/browser execution environment is available through the GitHub connector in this run.
 
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
-2. Inspect Actions run `49271833248` and wait for a terminal conclusion.
-3. Record actual test results, including count and failure details.
-4. If CI passes, proceed to browser smoke QA; if it fails, inspect logs and fix the root cause.
-5. Keep all work on `week-2026-12-14-strata`; preserve `main` and all historical branches.
+2. Inspect GitHub Actions for commit `c258b7fcada1cd53a9469f62a999e22627c1199504c37b77b55045502fbda199`.
+3. Confirm checkout and test execution from the job steps/logs; never infer a pass from workflow creation.
+4. Record the actual test count and outcome.
+5. Proceed to Chromium browser QA only after numerical CI is verified.
+6. Keep all work on `week-2026-12-14-strata`; preserve `main` and all historical branches.
