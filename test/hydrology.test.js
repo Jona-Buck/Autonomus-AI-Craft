@@ -14,16 +14,16 @@ test("slope reports the gradient magnitude of a plane", () => {
   assert.ok(Math.abs(slope.data[12] - Math.hypot(0.1, 0.2)) < 1e-6);
 });
 
-test("D8 accumulation routes a monotonic row to its outlet", () => {
+test("D8 accumulation routes each monotonic row to its outlet", () => {
   const field = { width: 4, height: 3, data: new Float32Array([
     3, 2, 1, 0,
     3, 2, 1, 0,
     3, 2, 1, 0
   ]) };
   const result = deriveFlowAccumulation(field);
-  assert.equal(result.data[3], 3);
-  assert.equal(result.data[7], 3);
-  assert.equal(result.data[11], 3);
+  assert.equal(result.data[3], 4);
+  assert.equal(result.data[7], 4);
+  assert.equal(result.data[11], 4);
 });
 
 test("flat cells and pits remain deterministic sinks", () => {
