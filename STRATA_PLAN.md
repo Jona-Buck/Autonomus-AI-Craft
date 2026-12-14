@@ -1,57 +1,73 @@
 # Weekly Project Plan — 2026-W51
 
 ## Vision
-Build a local-first interactive geomorphology studio in the browser. A user starts from a deterministic landscape seed, watches simplified water-driven erosion shape valleys, and inspects elevation, slope, drainage, and sediment movement as separate scientific layers.
+Build a local-first interactive geomorphology studio in the browser. A user starts from a deterministic landscape seed, watches simplified water-driven erosion shape valleys, and inspects elevation, slope, and drainage as scientific map layers.
 
 ## Product promise
-This is an explorable experiment, not a static terrain wallpaper: parameters are reproducible, simulation stages can be stepped and compared, and the same seed plus settings always yields the same result.
+This is an explorable 2D experiment, not a static terrain wallpaper: parameters are reproducible, erosion is deterministic, and the same seed plus settings yields the same result.
 
-## Scope and outcomes
-- Deterministic seeded base terrain using layered gradient/fractal noise.
-- A documented, bounded hydraulic droplet erosion model with explicit sediment pickup/deposition.
-- Height, slope, flow-accumulation, and water/river overlays.
-- Interactive 2D/3D inspection with camera controls and parameter controls.
-- Presets, seed sharing, reset, and PNG export where technically reliable.
-- Local-only execution; no account, remote API, or paid service.
+## Scope correction
+The delivered implementation is a **2D Canvas application**, not a 3D/WebGL2 studio. Earlier drafts described interactive 2D/3D inspection and a WebGL2 renderer; those statements were aspirational and do not describe the shipped application. 3D rendering, WebGL2, dynamic water-surface simulation, and camera controls are explicitly deferred. Do not mark the project complete against those deferred features.
 
 ## Differentiation
-Prioritize scientific legibility over a generic game-terrain demo: expose simulation stages, explain what each parameter changes, report deterministic settings, and show before/after plus diagnostic layers. Clearly label the model as simplified rather than physically exact.
+Prioritize scientific legibility over a generic game-terrain demo: expose reproducible simulation settings, explain diagnostic layers, and show how terrain changes. Clearly label the erosion model as simplified rather than physically calibrated.
 
 ## Research and technical basis
-- [ctkrug/erosion](https://github.com/ctkrug/erosion): useful reference for browser-native WebGL2 rendering, live droplet erosion, and testable modular design. Reuse concepts only; do not copy code without reviewing its license.
-- [fabio-t/terrain-generator](https://github.com/fabio-t/terrain-generator): useful reference for deterministic seeded generation, particle erosion, priority-flood depression handling, and D8 flow accumulation.
-- [ger0/hydro-gen](https://github.com/ger0/hydro-gen): reference for grid-based shallow-water and particle-based erosion trade-offs.
-- Keep the implementation original and inspect licenses before borrowing any source.
+- [ctkrug/erosion](https://github.com/ctkrug/erosion): reference for browser-native GPU terrain workflows and modular simulation; no source code copied.
+- [fabio-t/terrain-generator](https://github.com/fabio-t/terrain-generator): reference for deterministic generation, particle erosion, depression handling, and D8 flow accumulation; no source code copied.
+- [ger0/hydro-gen](https://github.com/ger0/hydro-gen): reference for grid-based shallow-water and particle-erosion trade-offs.
+- These projects informed discovery only; inspect licenses before any future code reuse.
 
-## Architecture proposal
-- Static browser app, ES modules, no backend.
-- Pure simulation modules independent of rendering: seeded PRNG, noise/heightfield, erosion, hydrology, diagnostics.
-- WebGL2 renderer isolated from model state; graceful fallback/message if WebGL2 is unavailable.
-- UI state serialized into URL parameters or a shareable compact settings string only after validation.
-- Node built-in test runner for deterministic math and conservation/bounds invariants; browser smoke test for rendering and controls.
+## Delivered architecture
+- Static browser app using ES modules; no backend.
+- Pure simulation modules independent of rendering: seeded PRNG/heightfield, erosion, hydrology, and diagnostics.
+- Browser-native Canvas 2D renderer at 256 × 256 samples.
+- Node built-in test runner for numerical invariants and Playwright/Chromium smoke tests.
+- No paid APIs or runtime services.
+
+## Delivered features
+- Deterministic seeded heightfield generation.
+- Bilinear height sampling.
+- Deterministic bounded droplet erosion with diagnostics.
+- Finite-difference slope layer.
+- D8 steepest-downhill flow accumulation.
+- Elevation, slope, and flow map layers.
+- Point inspection by pointer and keyboard; Shift + arrows moves ten samples, Home returns to centre.
+- Seed validation with accessible error association and rejection of empty values.
+- Erosion, reset, PNG export, and a Canvas 2D fallback message.
+- Mobile smoke check for horizontal overflow at a 390 px viewport.
 
 ## Milestones
-1. Discovery and model specification: choose grid representation, units, boundaries, erosion invariants, and performance budgets.
-2. Core deterministic heightfield and tests.
-3. Hydraulic erosion kernel and mass/bounds diagnostics.
-4. Hydrology and derived map layers.
-5. Rendering and interactive controls.
-6. Presets, exports, responsive/accessibility pass.
-7. Full regression, documentation, and limitations review.
+1. Discovery and model specification — completed.
+2. Core deterministic heightfield and tests — completed.
+3. Hydraulic erosion kernel and tests — completed.
+4. Hydrology and derived map layers — completed.
+5. 2D Canvas rendering and interactive controls — completed.
+6. Seed validation, keyboard inspection, and browser smoke coverage — implemented; broader accessibility and responsive review remains open.
+7. Full regression, documentation, and limitations review — in progress.
 
-## Test strategy
-- Same seed/settings produces byte-identical heightfields.
-- Invalid dimensions/settings are rejected or safely clamped at API boundaries.
-- All heights and water/sediment values remain finite and within declared bounds.
-- Erosion conserves accounted terrain-plus-sediment mass within a documented floating-point tolerance.
-- Small known heightfields validate downhill flow and drainage behavior.
-- Browser smoke covers initial render, parameter changes, reset, resize, and WebGL2-unavailable messaging.
+## Test strategy and latest evidence
+- Same seed/settings determinism and numerical bounds are covered by Node tests.
+- Hosted Node regression run [49355744917](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49355744917): **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not a STRATA-only count.
+- Hosted Chromium run [49355744914](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49355744914): **10 passed, 0 failed, 0 skipped**. Job log confirms terrain render, layers, invalid/empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback.
+- These smoke tests do not establish full WCAG conformance, screen-reader compatibility, physical-device behavior, or performance across hardware.
 
-## Risks
-- Droplet erosion can be expensive; use bounded grid sizes, particle counts, and deterministic iteration limits.
-- Simplified erosion is not a calibrated physical model; communicate assumptions and limitations.
-- WebGL2 and mobile GPU behavior vary; maintain a small tested baseline and a graceful failure path.
-- Avoid coupling simulation math to rendering so correctness remains testable without a GPU.
+## Remaining quality tasks
+1. Inspect accessible names, descriptions, and logical tab order for all controls.
+2. Add focused Playwright assertions for tab navigation and visible focus; do not treat these as a substitute for assistive-technology testing.
+3. Review Canvas fallback and resize behavior; add robust high-DPI resize only with regression coverage.
+4. Expand contrast review across all text, controls, states, and themes.
+5. Perform a focused performance review with documented viewport/device assumptions.
+6. Keep 3D/WebGL2 and shareable URL presets deferred unless the core 2D product is fully verified and scope/time justify a new milestone.
+
+## Risks and limitations
+- Droplet erosion is computationally expensive; inputs and iterations are bounded.
+- The erosion model is simplified and not calibrated to real geomorphological processes.
+- D8 routes only to strictly lower neighbours; flats and depressions remain sinks.
+- Float32 conversion can introduce small mass drift.
+- Rendering is 2D Canvas at 256 × 256; no 3D/WebGL2 implementation.
+- No explicit high-DPI resize logic, shareable URL state, physical-device testing, or full assistive-technology audit.
+- Google Fonts is optional; system fallbacks are available.
 
 ## Quality criteria
-A user can generate a reproducible landscape, run and pause erosion, compare at least three diagnostic layers, understand key controls, export an image, and reproduce the result from a seed. Automated tests cover the numerical core; unverified device behavior is explicitly disclosed.
+A user can generate a reproducible 2D landscape, run/reset erosion, inspect at least three diagnostic layers, use pointer or keyboard sample inspection, understand the simplified model, and export the visible layer as PNG. Automated numerical and browser smoke suites pass. Unverified device and accessibility properties remain clearly disclosed.
