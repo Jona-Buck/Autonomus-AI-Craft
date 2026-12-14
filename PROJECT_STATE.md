@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 06:57 Europe/Berlin_
+_Last updated: 2026-12-14 08:58 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -10,7 +10,7 @@ _Last updated: 2026-12-14 06:57 Europe/Berlin_
 - Project plan: `STRATA_PLAN.md`
 
 ## Current milestone
-M5 — first independent 2D terrain browser entry point integrated; regression and browser QA remain open.
+M5 — independent 2D terrain browser entry point implemented; documentation now distinguishes STRATA from the inherited ROOM / LAB application. Full regression and browser QA remain open.
 
 ## Last completed task
 - Inspected repository metadata, active branch state, recent commits, project plan, hydrology module/tests, package script, application entry point, visualization module, HTML, and CSS.
@@ -22,7 +22,7 @@ M5 — first independent 2D terrain browser entry point integrated; regression a
 - Re-read the active branch state and STRATA plan. No source code was changed in this audit.
 
 ## Current task
-Review the new STRATA browser app for runtime and rendering issues; execute the full test suite in Node.js >=20 and add browser smoke coverage where an execution environment is available.
+Run the full test suite in a complete Node.js >=20 checkout and perform browser smoke coverage. Review invalid seed handling, canvas failure, resizing, keyboard accessibility, and export.
 
 ## Next task
 Inspect the generator and erosion exports and their options. Then implement `strata.html`, `src/strata-app.js`, and a dedicated stylesheet (or a scoped section in a new `strata.css`). Include elevation/slope/flow layer selection, seed control, bounded erosion settings, reset/recompute, clear error handling, responsive canvas sizing, keyboard-accessible controls, and PNG export. Do not change the inherited ROOM / LAB entry point unless a separate, verified migration is deliberately planned.
@@ -37,7 +37,7 @@ Inspect the generator and erosion exports and their options. Then implement `str
 - [ ] Add browser smoke coverage for initial render, layer changes, seed changes, erosion, resize, PNG export, and unsupported canvas.
 - [ ] Add presets and shareable URL state.
 - [ ] Run numerical and browser regression tests.
-- [ ] Correct root README and document setup, model assumptions, performance limits, and accessibility.
+- [ ] Correct root README to document both ROOM / LAB and the separate STRATA entry point, setup, controls, model assumptions, and current verification limits. Performance and accessibility documentation remain open.
 
 ## Completed features
 - Deterministic seeded PRNG and normalized row-major heightfield generation.
@@ -84,3 +84,12 @@ Inspect the generator and erosion exports and their options. Then implement `str
 7. Keep all work on `week-2026-12-14-strata`; preserve `main` and all historical branches.
 
 ## Latest execution checkpoint — 2026-12-14 08:04 Europe/Berlin\n- Read project state, plan, and current simulation module APIs before implementation.\n- Added `strata.html`, `strata.css`, and `src/strata-app.js` as a separate browser product; inherited ROOM / LAB files were preserved.\n- Connected deterministic generation, droplet erosion, slope, D8 accumulation, layer switching, live cell inspection, reset, and PNG export.\n- Corrected a potential argument-spread overflow in layer maximum calculation and aligned canvas backing dimensions to the 256×256 simulation grid.\n- GitHub commits: `3eb77f79`, `e8987636`, `712c101b`, `fbedbadd`, plus the canvas dimension correction.\n- Files were written through the GitHub connector. No local browser or npm test execution was available in this run; do not claim runtime tests passed.\n- Next: run `npm test` and browser smoke tests; inspect actual app visually and address any integration defects.\n
+
+## Latest execution checkpoint — 2026-12-14 08:58 Europe/Berlin
+- Re-read the active branch state, project plan, browser HTML/JS/CSS, simulation modules, relevant tests, package metadata, and README.
+- Confirmed active branch `week-2026-12-14-strata`; `main` and both historical weekly branches remain present.
+- Verified statically that `strata.html` loads its dedicated stylesheet and app module, and the app imports the actual generator, erosion, slope, and flow exports. ROOM / LAB files remain separate.
+- Corrected the root README, which previously documented only ROOM / LAB, with STRATA launch instructions, controls, model assumptions, limitations, and explicit verification status.
+- README commit: ab2651ac97a83140f6179eee290f2ca3852aec74243a0920237cb9e5f9832eec.
+- No application source behavior changed. No local Node/browser runtime was available in this run; no new test pass is claimed. Full `npm test`, browser smoke, keyboard accessibility, and URL-state work remain open.
+- Resume with a full Node.js >=20 checkout and browser QA before optional features.
