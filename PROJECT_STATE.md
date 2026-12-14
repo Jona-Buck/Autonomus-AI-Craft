@@ -218,3 +218,10 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 2. If the new live-region test fails, fix the implementation or test and rerun CI.
 3. If successful, continue manual accessibility review: verify accessible names and state changes, review all control contrast/focus states, and document what still requires physical assistive technology.
 4. Keep 2D Canvas scope explicit; do not claim WCAG conformance or physical-device validation without evidence.
+
+
+## CI checkpoint — 2026-12-15 00:04 Europe/Berlin
+- Push workflow for implementation/test commit `4797c553168a5b74739f43f4472e653d21b547e13ad88d925f1f8c4db05543ce`: numerical run `49415573743` completed successfully. Retrieved actual job log `152102101211`: TAP summary confirms **52 passed, 0 failed, 0 skipped** (287.985778 ms). These are the complete repository numerical tests, including inherited ROOM/LAB tests.
+- Chromium run `49415573786` was still in progress at the last status check. Its job had completed setup, source download, Node setup, dependency installation, and was still installing Chromium; numerical and browser steps had not started yet.
+- Attempt to retrieve the in-progress job log returned GitHub storage 404 (BlobNotFound); this is not evidence of a test failure. Do not claim the new browser test passed. Recheck run `49415573786` on the next execution and inspect its completed job log.
+- Latest meaningful implementation changes are committed on the active STRATA branch. Documentation state is updated; no changes were made to main or historical branches.
