@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-14 16:56 Europe/Berlin_
+_Last updated: 2026-12-14 17:00 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -13,6 +13,9 @@ _Last updated: 2026-12-14 16:56 Europe/Berlin_
 M5 — standalone 2D terrain browser app implemented. Numerical regression and hosted Chromium smoke tests both pass on the current branch.
 
 ## Last completed task
+- Added explicit seed input help and a dedicated `role=alert` validation message referenced through `aria-describedby`; invalid styling is visible, the error clears after valid regeneration, and empty values are rejected instead of coercing to zero.
+- Added Canvas fallback text for browsers without Canvas 2D support.
+- Added two Playwright tests: seed error association/recovery and empty-seed rejection with previous terrain preservation. Code commits: `b9e48bd`, `6a33877`, `1d742b5`, `d205fc9`.
 - Read this state before inspecting current GitHub branch and Actions history.
 - Verified the hosted Actions triggered by keyboard test commit `142ea9f72e75f411d98b1801b9b4f7b6440514e918f1bc9742b94974e180f989`.
 - Chromium run `49315269589` completed successfully; all setup, install, numerical, and browser steps succeeded. Its log explicitly reports **8 Playwright tests passed** in 3.3 seconds, including arrow navigation, Shift+arrow ten-sample movement, and Home-to-centre behavior.
@@ -31,7 +34,7 @@ M5 — standalone 2D terrain browser app implemented. Numerical regression and h
 - Confirmed the branch list contains `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`; no branch was changed or deleted in this run.
 
 ## Current task
-Continue focused accessibility review of control/error associations, focus order, canvas semantics, and responsive behavior. The keyboard interaction is now verified in hosted Chromium.
+Hosted verification of seed validation and empty-seed regression tests. The latest browser and numerical workflows were triggered by the code commits and are currently queued/in progress; no result is claimed yet.
 
 ## Next task
 1. Review seed validation feedback association and ensure every control has an accessible name and useful description.
@@ -80,6 +83,7 @@ Continue focused accessibility review of control/error associations, focus order
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
+- Latest changes (HTML, app logic, CSS, Playwright tests) triggered new hosted Actions runs `49342031457`, `49342038780`, and `49342047595` for browser smoke tests, plus numerical runs `49342031612`, `49342038769`, and `49342047981`. At the last inspection they were queued or in progress; results are pending.
 - Numerical Actions run `49280809759`: **success**; 52 tests, 52 passed, 0 failed, 0 skipped.
 - Chromium Actions run `49315269589`: **success**; 8 Playwright tests passed in 3.3 seconds, including the keyboard inspection regression.
 - Chromium job: `151743453125`; all seven main job steps completed successfully.
@@ -106,6 +110,13 @@ Continue focused accessibility review of control/error associations, focus order
 - Full accessibility conformance, assistive-technology testing, physical-device testing, and complete color-contrast coverage remain unverified.
 
 ## Exact resume instructions
+1. Read this file and `STRATA_PLAN.md`.
+2. Continue only on `week-2026-12-14-strata`.
+3. Check Actions runs `49342047595` (latest browser) and `49342047981` (latest numerical) before reporting results; also inspect earlier same-commit runs if latest are still queued.
+4. If tests fail, inspect logs and fix the root cause before further accessibility work.
+5. Preserve `main`, inherited ROOM / LAB, and all historical branches.
+
+## Previous resume notes
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
 3. Keyboard CI is verified: Chromium run `49315269589` (8/8) and numerical run `49315270037` (52/52).
