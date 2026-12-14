@@ -22,7 +22,9 @@
       <aside class="controls" aria-label="Simulation controls">
         <div class="panel-heading"><span>01 / PARAMETERS</span><span class="muted">MODEL INPUT</span></div>
         <label class="field-label" for="seed">Landscape seed</label>
-        <div class="seed-row"><input id="seed" type="number" value="481516" min="0" max="4294967295"><button id="random-seed" class="icon-button" type="button" aria-label="Random seed">↻</button></div>
+        <div class="seed-row"><input id="seed" type="number" value="481516" min="0" max="4294967295" aria-describedby="seed-help seed-error"><button id="random-seed" class="icon-button" type="button" aria-label="Random seed">↻</button></div>
+        <p id="seed-help" class="note">Enter a whole number from 0 to 4,294,967,295.</p>
+        <p id="seed-error" class="seed-error" role="alert" hidden></p>
         <label class="field-label" for="scale">Terrain scale <output id="scale-value">5</output></label>
         <input id="scale" type="range" min="2" max="18" step=".5" value="5">
         <label class="field-label" for="octaves">Detail layers <output id="octaves-value">5</output></label>
@@ -37,7 +39,7 @@
       </aside>
       <section class="visual-panel">
         <div class="visual-toolbar"><div><span class="eyebrow">LIVE TERRAIN MAP</span><strong id="layer-title">Elevation</strong></div><div class="layer-tabs" role="group" aria-label="Map layer"><button class="layer active" data-layer="elevation" aria-pressed="true">HEIGHT</button><button class="layer" data-layer="slope" aria-pressed="false">SLOPE</button><button class="layer" data-layer="flow" aria-pressed="false">FLOW</button></div></div>
-        <div class="canvas-wrap"><canvas id="terrain" width="256" height="256" role="img" tabindex="0" aria-label="Interactive terrain map. Use the arrow keys to inspect samples." aria-describedby="terrain-help"></canvas><div id="canvas-error" class="canvas-error" hidden>Canvas rendering is unavailable in this browser.</div><div class="map-caption"><span>N ↑</span><span id="coordinates" role="status" aria-live="polite" aria-atomic="true">USE ARROWS OR POINTER TO INSPECT</span><span>256 × 256 SAMPLES</span></div><p id="terrain-help" class="sr-only">The terrain map is keyboard accessible. Focus it and use the arrow keys to move one sample at a time. Hold Shift with an arrow key to move ten samples. Home returns to the centre.</p></div>
+        <div class="canvas-wrap"><canvas id="terrain" width="256" height="256" role="img" tabindex="0" aria-label="Interactive terrain map. Use the arrow keys to inspect samples." aria-describedby="terrain-help">Terrain visualization requires a browser with Canvas 2D support. The simulation values remain available through the diagnostic readouts.</canvas><div id="canvas-error" class="canvas-error" hidden>Canvas rendering is unavailable in this browser.</div><div class="map-caption"><span>N ↑</span><span id="coordinates" role="status" aria-live="polite" aria-atomic="true">USE ARROWS OR POINTER TO INSPECT</span><span>256 × 256 SAMPLES</span></div><p id="terrain-help" class="sr-only">The terrain map is keyboard accessible. Focus it and use the arrow keys to move one sample at a time. Hold Shift with an arrow key to move ten samples. Home returns to the centre.</p></div>
         <div class="readouts"><div><span>MIN / MAX</span><strong id="range">—</strong></div><div><span>MEAN HEIGHT</span><strong id="mean">—</strong></div><div><span>MAX FLOW</span><strong id="max-flow">—</strong></div><div><span>EROSION DRIFT</span><strong id="drift">—</strong></div></div>
         <div id="status" class="status" role="status" aria-live="polite">Generating deterministic terrain…</div>
       </section>
