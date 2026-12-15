@@ -238,3 +238,63 @@ test("keeps essential control boundaries above 3:1 non-text contrast", async ({ 
   expect(contrast(seedColors.border, seedColors.background)).toBeGreaterThanOrEqual(3);
   expect(contrast(activeLayerColors.border, activeLayerColors.background)).toBeGreaterThanOrEqual(3);
 });
+
+
+test("checks focus-ring contrast against each control surface", async ({ page }) => {
+  const targets = [
+    "#seed", "#random-seed", "#scale", "#octaves", "#droplets",
+    "#erode", "#reset", ".layer[data-layer='elevation']",
+    ".layer[data-layer='slope']", ".layer[data-layer='flow']",
+    "#terrain", "#export"
+  ];
+  const result = [];
+  for (const selector of targets) {
+    const element = page.locator(selector);
+    await element.focus();
+    const metrics = await element.evaluate(node => {
+      const colorPixel = color => {
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = 1;
+        const ctx = sample.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      };
+      const composite = (front, back) => {
+        const a = front[3] / 255;
+        const ba = back[3] / 255;
+        const outA = a + ba * (1 - a);
+        return front.slice(0, 3).map((v, i) =>
+          outA ? (v * a + back[i] * ba * (1 - a)) / outA : 0
+        );
+      };
+      const luminance = rgb => {
+        const c = rgb.map(v => v / 255).map(v =>
+          v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        );
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const style = getComputedStyle(node);
+      const surface = node.closest(".controls, .visual-panel, .canvas-wrap, footer");
+      const surfaceStyle = surface ? getComputedStyle(surface) : getComputedStyle(document.body);
+      const bodyColor = colorPixel(getComputedStyle(document.body).backgroundColor);
+      const surfaceColor = colorPixel(surfaceStyle.backgroundColor);
+      const renderedSurface = composite(surfaceColor, bodyColor);
+      const ring = colorPixel(style.outlineColor);
+      const ringColor = composite(ring, renderedSurface);
+      const a = luminance(ringColor);
+      const b = luminance(renderedSurface.slice(0, 3));
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: parseFloat(style.outlineWidth),
+        ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      };
+    });
+    result.push({ selector, ...metrics });
+  }
+  for (const item of result) {
+    expect(item.outlineStyle, item.selector).toBe("solid");
+    expect(item.outlineWidth, item.selector).toBeGreaterThanOrEqual(2);
+    expect(item.ratio, item.selector).toBeGreaterThanOrEqual(3);
+  }
+});
