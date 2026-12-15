@@ -265,7 +265,8 @@ test("checks focus-ring contrast during keyboard navigation", async ({ page }) =
       };
       const composite = (front, back) => {
         const a = front[3] / 255;
-        const ba = back[3] / 255;
+        // The previously composited surface is opaque RGB (three channels).
+        const ba = (back[3] ?? 255) / 255;
         const outA = a + ba * (1 - a);
         return front.slice(0, 3).map((v, i) =>
           outA ? (v * a + back[i] * ba * (1 - a)) / outA : 0
