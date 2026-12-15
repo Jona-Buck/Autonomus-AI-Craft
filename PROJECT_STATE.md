@@ -298,3 +298,22 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Caught and corrected an escaping mistake in the RGB parser regex: the test now uses the digit character class `[\\d.]` as a regular-expression token rather than matching a literal backslash/dot character set. This prevents a null channel parse when reading computed `rgb(...)` values.
 - Corrected test commit: `e77f15f6673fc6aa91f779320f93305e542346586ecdb2e4c97238aa9240b3fa`.
 - CI remains unverified. The GitHub commit-workflow lookup returned no runs for the contrast/test commit and no workflow-dispatch action is exposed by the connected GitHub integration. Do not claim this test or the updated browser suite passed.
+
+
+## Execution update — 2026-12-15 04:58 Europe/Berlin
+- Re-read the active branch state and project plan, inspected the contrast regression test, current CSS tokens, branch list, and hosted Actions runs before making changes.
+- Confirmed preserved branches: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved; no changes were made to `main`.
+- Inspected hosted Chromium run 49451481384 for commit e77f15f. The suite ran 16 tests: 15 passed and the new non-text contrast assertion failed with `TypeError: Cannot read properties of null (reading 'slice')` while parsing a computed CSS color. The failure is in the test's color-string parser, not evidence that the measured contrast is below threshold.
+- Hosted numerical run 49451481414 completed successfully; its actual TAP log confirms 52 passed, 0 failed, 0 skipped.
+- Replaced fragile CSS-string regex parsing in the contrast test with browser-native Canvas color parsing. The test now converts computed border/background CSS colors to RGBA pixel values, composites alpha, and calculates relative luminance from numeric channels. This supports browser color serialization without depending on an rgb() textual format.
+- Test correction committed on `week-2026-12-14-strata`: `65fc0780da6977f2b63f0fa53ff84aa79336d99ed02ca22c665c7743656745d8`.
+- CI for this corrective commit has not yet been checked. Do not mark the 16-test browser suite green until the new Chromium job log is inspected. The last confirmed run for the preceding test commit was 15 passed / 1 failed; numerical suite was 52/52.
+- W3C WCAG 2.2 guidance reviewed: non-text UI component boundaries/states that are needed to identify controls generally require at least 3:1 contrast; text contrast has separate thresholds (4.5:1 normal text, 3:1 large text). A two-control regression check is not a full contrast audit.
+- No production CSS/application code changed in this execution. Manual screen-reader, full WCAG, physical-device, and performance reviews remain outstanding.
+
+## Current task after this execution
+1. Inspect push-triggered Actions runs for commit `65fc0780da6977f2b63f0fa53ff84aa79336d99ed02ca22c665c7743656745d8`.
+2. Retrieve actual Chromium job log; verify the new contrast test passes and record exact suite count. If it fails, inspect the trace and computed RGBA values before changing CSS or test logic.
+3. Confirm numerical workflow status for the same commit.
+4. If CI passes, expand contrast coverage to meaningful text/control/focus/active/error states rather than treating two spot checks as complete.
+5. Keep real assistive-technology and physical-device validation explicitly outstanding. Preserve all branches and keep 3D/WebGL2 deferred.
