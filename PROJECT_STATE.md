@@ -654,3 +654,10 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Check Actions for commit `1993706767709b352b9784887d5f75f89a8f4562758f7a8771e791887d0764c1` and inspect the actual Chromium and numerical job logs.
 3. If CI passes, proceed to manual assistive-technology/device validation only when real hardware/software is available; otherwise continue automated contrast coverage and document the limitation.
 4. Keep `IDEAS.md` on `studio-governance` unchanged; it currently contains only its template headings.
+
+
+## CI checkpoint — 2026-12-15 23:59 Europe/Berlin
+- After the duplicate live-region fix and regression test commits, the connected Actions lookup surfaced two push-triggered runs for app commit `ddb0539b`: Chromium run `49669201424` (job `152988476751`) and numerical run `49669202448` (job `152988480551`).
+- At the last inspection both jobs were still in progress. Chromium had completed source download, Node setup, and dependency installation; Chromium installation was in progress. Numerical regression execution was in progress. No final result or test count is claimed.
+- The browser-test commit `19937067` was pushed after the app commit; the workflow lookup did not associate a run directly with that commit. The app commit's browser run is nevertheless running against the branch snapshot available to that workflow. Verify the branch head and run snapshot before attributing the test change to a completed run.
+- Resume by inspecting both run job states and raw logs. Only mark the updated test as passed if the job is associated with a snapshot containing commit `19937067` (or a later commit including it) and the Chromium smoke-test step succeeds.
