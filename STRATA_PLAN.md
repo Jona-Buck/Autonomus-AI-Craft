@@ -94,3 +94,7 @@ The focus-ring contrast test correction in commit `1718f076d1e69cb6b864a110c0f48
 - Chromium run [49546910444](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49546910444) for commit `1f04a712`: raw job log confirms **19 passed, 0 failed, 0 skipped**, including expanded text-contrast sampling across all matching diagnostic readouts and map-caption spans.
 - Numerical run [49546910440](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49546910440): raw TAP log confirms **52 passed, 0 failed, 0 skipped**; this includes inherited ROOM / LAB tests.
 - The automated contrast checks are targeted samples, not a complete WCAG audit. Gradient/translucent backgrounds, all interaction states, manual assistive technology, physical devices, and performance remain open.
+
+
+## Manual validation procedure
+A reproducible, not-yet-executed manual accessibility procedure is maintained in [ACCESSIBILITY_MANUAL_TEST.md](./ACCESSIBILITY_MANUAL_TEST.md). It covers keyboard-only use, screen-reader passes, rendered contrast states, physical-device behavior, and performance observations. Results must be recorded with actual device/browser/assistive-technology versions. Do not treat this protocol as evidence that those tests have been performed or as a WCAG conformance claim.
