@@ -113,3 +113,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - GitHub Pages build/deployment for commit `d38cfcc8` also completed successfully (run `49596034950`).
 - The landmark regression is now verified; the previous pending status is superseded.
 - Remaining limitations are unchanged: no real screen-reader/assistive-technology run, physical-device validation, or measured performance profile has been performed. Automated contrast checks remain targeted rather than a complete WCAG audit.
+
+
+## CI verification update — 2026-12-15 19:57 Europe/Berlin
+- Chromium run [49608795002](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608795002), commit `76cd9b24`: raw job log confirms **21 Playwright tests passed, 0 failed, 0 skipped**. The named terrain landmark test and the current focus/order, high-DPI, responsive resize, keyboard announcement, and targeted contrast checks are included.
+- Numerical run [49608795172](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608795172): raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite, including inherited ROOM / LAB tests.
+- GitHub Pages deployment run [49608789247](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608789247) completed successfully for the same branch head.
+- Both STRATA workflows now use `actions/setup-node@v5`; the current hosted jobs passed. A non-failing Node `punycode` deprecation warning remains.
+- These automated checks do not replace manual screen-reader, physical-device, full rendered contrast, or performance validation. No WCAG conformance claim is made.
