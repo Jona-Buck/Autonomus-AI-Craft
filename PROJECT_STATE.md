@@ -604,3 +604,18 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. If runs exist, inspect their job steps and raw logs; only then record exact browser and numerical test counts.
 3. If no runs exist, inspect workflow trigger/permissions and the branch head before considering any manual dispatch; do not modify `main`.
 4. Preserve all historical branches and the persistent `studio-governance/IDEAS.md` contents.
+
+
+## CI diagnosis and test correction — 2026-12-15 21:00 Europe/Berlin
+- Inspected branch inventory, project state/plan, current branch head, latest workflow runs, browser test source, CSS, and workflow configuration. Active branch remains `week-2026-12-14-strata`; `main`, `studio-governance`, and both historical weekly branches remain present.
+- Found the latest Chromium workflow runs failed at the `Run Chromium smoke tests` step: runs [49633741448](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741448), [49633722494](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633722494), and [49633663147](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633663147). Setup, dependency install, Chromium install, and the numerical regression step succeeded in those jobs. The numerical workflow for commit `1a9a58c7` succeeded (run [49633741354](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741354)); Pages deployment also succeeded (run [49633738232](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633738232)).
+- Source diagnosis: the newly added hero-gradient test checked `getComputedStyle(body).backgroundImage` for the literal text `var(--glow)`. Browsers resolve CSS custom properties in computed styles, so the resulting gradient contains a resolved RGB color rather than the original `var(...)` expression. This made the test's token-presence assertion invalid even though the CSS declaration uses the token.
+- Corrected the assertion to compare the resolved gradient's RGB stop against the parsed computed custom-property color. The contrast ratio assertion remains >= 4.5:1. Test correction commit: `94040e95`.
+- The raw Actions log archive was not readable through the connected fetch endpoint; the failing step is confirmed from the Jobs API, while the precise assertion diagnosis is based on the test source and browser CSSOM behavior. Do not claim the corrected test passes until a new hosted Chromium run for `94040e95` completes successfully and its job is inspected.
+- No production CSS or application code changed in this correction. No branches were created, deleted, moved, or force-updated. Persistent `studio-governance/IDEAS.md` still contains only its starter headings/comments.
+
+## Exact next action
+1. Inspect Actions runs for commit `94040e95` and retrieve the Chromium job result.
+2. If the browser test still fails, inspect the failing assertion and make a narrow correction; do not infer success from the numerical workflow.
+3. Keep the latest confirmed baseline at 21/21 Chromium and 52/52 numerical from run `49608795002` / `49608795172`; these are prior to the new gradient regression test.
+4. Manual screen-reader, physical-device, full contrast-state, and measured performance validation remain outstanding.
