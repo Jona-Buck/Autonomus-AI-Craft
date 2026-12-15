@@ -422,3 +422,16 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - CI for this new test has not yet been verified. The existing verified baseline remains the preceding commit `1718f076`: 17/17 Chromium and 52/52 numerical. The new browser test must not be counted as passed until its hosted job log is inspected.
 - Manual screen-reader, complete contrast-state, physical-device, and performance validation remain outstanding. 2D Canvas scope remains explicit; 3D/WebGL2 and shareable URL presets remain deferred.
 - Next: inspect the push-triggered Chromium and numerical runs for this test commit; retrieve actual job logs and record exact counts. If PNG dimensions differ, inspect canvas resize timing and export behavior before changing implementation.
+
+
+## Execution update — 2026-12-15 12:00 Europe/Berlin
+- Re-inspected the repository branch list, active STRATA state, project files, and recent Actions runs.
+- Confirmed the active project remains STRATA on `week-2026-12-14-strata`; `main` and the two historical project branches remain present. No branch was created, deleted, or moved.
+- Created root-level `IDEAS.md` on the active project branch so the user has a persistent place to add ideas, wishes, and topics. Commit: `e7866c9e54042b788472eb841597f99148be10d382afc6fe4b4ed41a2ffcdf48`.
+- Updated the AUTONOMOUS AI CRAFT automation prompt with a mandatory IDEAS.md intake rule: read it before each new weekly project, preserve user entries, and prioritize explicitly favored ideas when appropriate.
+- Latest hosted Chromium browser workflow run `49514590298` is completed successfully; all workflow steps, including Chromium smoke tests, report success. The raw per-test log was not available through the connected GitHub read endpoint in this cycle, so no exact browser test count is claimed.
+- Latest numerical workflow run `49514590108` is completed successfully. Exact TAP count was not re-read in this cycle; retain the previously documented 52/52 only as the last explicitly inspected test count.
+- No STRATA application code changed in this cycle. Remaining QA priorities are full keyboard/focus review, assistive-technology testing, contrast coverage, and real-device validation.
+
+## Current task after this execution
+Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if available through a supported GitHub action; otherwise do not infer test counts from workflow status. Review the current UI for any concrete accessibility or mobile defect before changing code. Preserve `main` and all historical branches.
