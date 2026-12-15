@@ -452,3 +452,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Previous verified baseline before this change: commit `18e1c633` had **18/18 Playwright tests passed** and **52/52 numerical tests passed** in hosted Actions logs. The 52-test suite includes inherited ROOM / LAB tests.
 - Next: poll run `49534449145`; retrieve the completed Chromium job log and exact test count. If the new test fails, inspect the reported selector and actual computed colors, correct the test's surface model or a genuine style issue, and rerun. Do not weaken the 4.5:1 text threshold.
 - Still unverified: complete contrast coverage for gradient/translucent surfaces and all UI states, manual screen-reader/assistive-technology testing, physical-device testing, and performance review. Automated checks are not a full WCAG conformance audit.
+
+
+## Execution update — 2026-12-15 14:05 Europe/Berlin
+- Re-read the authoritative STRATA state, persistent idea inbox on `studio-governance`, branch list, recent commits, and workflow status before continuing.
+- Confirmed `IDEAS.md` exists on `studio-governance`; all four user idea sections are currently empty. No user-supplied project idea is available to prioritize yet.
+- Confirmed the last contrast-test commit `71a91ab10c4a68c37a11fa4165a6cd6eca33f5b8e76d21da41f84a71c35dc7b7` passed hosted Chromium QA: **19/19 Playwright tests passed**, including the new solid-surface text contrast check. Numerical workflow for the same commit passed **52/52 tests**, 0 failures, 0 skips. Raw job logs were inspected. These are repository-wide numeric tests, including inherited ROOM / LAB tests.
+- Expanded the contrast test to evaluate every matched readout value and every map-caption span instead of checking only the first matching element. Added all four diagnostic values to the sampled set. This improves coverage without claiming a full WCAG audit.
+- Test-only commit: `1f04a712c5f108f82e0b4235a0ba0daaa6f250121fdc1375a2251944b08b02a4`. No application runtime code or CSS changed.
+- Workflow lookup immediately after the commit did not yet expose a run for this exact SHA. Therefore the expanded assertion has **not** been CI-verified. Keep the 19/19 + 52/52 figures attributed only to commit `71a91ab`, not the newer commit.
+- Remaining limitations: this automated contrast sample covers opaque solid surfaces only; gradients/translucent surfaces and all interaction states are not fully audited. Manual screen-reader/assistive-technology testing, physical-device testing, and performance review remain outstanding. STRATA remains a 2D Canvas implementation; 3D/WebGL2 is deferred.
+- `main` and all existing weekly/governance branches remain preserved; no branch was created or deleted in this execution.
+
+## Current task after this execution
+1. Check for hosted Chromium and numerical workflows for commit `1f04a712c5f108f82e0b4235a0ba0daaa6f250121fdc1375a2251944b08b02a4` and inspect raw job logs.
+2. If the broadened contrast test fails, inspect the exact element and computed foreground/background values; correct a real contrast defect or invalid test surface model without weakening the 4.5:1 threshold.
+3. Keep the manual screen-reader, complete contrast, physical-device, and performance reviews open until genuinely performed.
+4. Continue only on `week-2026-12-14-strata`; preserve `main`, historical projects, and `studio-governance`.
