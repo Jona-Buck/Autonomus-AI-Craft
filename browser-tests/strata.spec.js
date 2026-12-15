@@ -203,27 +203,37 @@ test("does not announce pointer tracking but announces keyboard inspection", asy
 });
 
 test("keeps essential control boundaries above 3:1 non-text contrast", async ({ page }) => {
-  const contrast = (foreground, background) => {
-    const luminance = color => {
-      const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
-        const channel = value / 255;
-        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  const readColors = element => {
+    const style = getComputedStyle(element);
+    const toRgba = color => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data];
     };
-    const a = luminance(foreground);
+    return { border: toRgba(style.borderTopColor), background: toRgba(style.backgroundColor) };
+  };
+  const luminance = ([r, g, b]) => {
+    const channels = [r, g, b].map(value => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (foreground, background) => {
+    const alpha = foreground[3] / 255;
+    const rendered = foreground.slice(0, 3).map((value, index) =>
+      value * alpha + background[index] * (1 - alpha)
+    );
+    const a = luminance(rendered);
     const b = luminance(background);
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   };
 
-  const seedColors = await page.locator("#seed").evaluate(element => {
-    const style = getComputedStyle(element);
-    return { border: style.borderTopColor, background: style.backgroundColor };
-  });
-  const activeLayerColors = await page.locator(".layer.active").evaluate(element => {
-    const style = getComputedStyle(element);
-    return { border: style.borderTopColor, background: style.backgroundColor };
-  });
+  const seedColors = await page.locator("#seed").evaluate(readColors);
+  const activeLayerColors = await page.locator(".layer.active").evaluate(readColors);
 
   expect(contrast(seedColors.border, seedColors.background)).toBeGreaterThanOrEqual(3);
   expect(contrast(activeLayerColors.border, activeLayerColors.background)).toBeGreaterThanOrEqual(3);
