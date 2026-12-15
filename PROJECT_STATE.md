@@ -515,3 +515,11 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Re-check the latest plan/state after CI and record only verified results.
 4. Continue with a bounded review of contrast in hover, disabled, validation, and gradient-backed states; do not call the review complete without measuring actual rendered backgrounds.
 5. Keep manual assistive-technology, physical-device, and performance validation open until performed with real tools/devices.
+
+
+## CI verification follow-up — 2026-12-15 16:07 Europe/Berlin
+- Hosted Chromium run [49571342928](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49571342928) completed successfully for test commit `ab1b3f9c`. Retrieved raw job log confirms **20 Playwright tests passed, 0 failed, 0 skipped**. The new `exposes accessible names for every interactive control` test passed, including named seed input, all three sliders, process buttons, layer controls, terrain map, and PNG export.
+- The same browser job's embedded numerical regression step confirms **52 passed, 0 failed, 0 skipped**. This count includes inherited ROOM / LAB tests.
+- No production code or CSS changed. The new coverage is an automated accessibility-name smoke check; it does not replace a real assistive-technology test.
+- `STRATA_PLAN.md` was updated to replace the pending test note with the verified 20/20 result. Its latest standalone numerical workflow evidence remains run `49557535661` (52/52); the browser job also independently reran the 52-test suite successfully.
+- Remaining manual work is unchanged: screen-reader validation, full contrast review across gradients/translucency and all states, physical-device testing, and performance profiling.
