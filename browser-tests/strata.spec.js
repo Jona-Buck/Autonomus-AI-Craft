@@ -441,7 +441,7 @@ test("keeps muted hero text readable at the brightest hero-gradient stop", async
       (Math.min(luminance(foreground), luminance(gradientStop)) + 0.05);
     return {
       ratio,
-      usesGradientToken: body.backgroundImage.includes("var(--glow)"),
+      usesGradientToken: body.backgroundImage.includes(`rgb(${gradientStop.slice(0, 3).join(", ")})`),
       foreground: getComputedStyle(element).color,
       gradientStop: css.getPropertyValue("--glow").trim()
     };
