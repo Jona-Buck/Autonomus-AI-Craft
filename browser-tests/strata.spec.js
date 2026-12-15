@@ -196,6 +196,8 @@ test("does not announce pointer tracking but announces keyboard inspection", asy
   await expect(page.locator("#coordinates")).toContainText("X 192 / Y 64");
   await expect(announcement).toHaveText("");
   await map.focus();
+  await page.keyboard.press("Home");
+  await expect(announcement).toContainText("X 128 / Y 128");
   await page.keyboard.press("ArrowRight");
   await expect(announcement).toContainText("X 129 / Y 128");
 });
