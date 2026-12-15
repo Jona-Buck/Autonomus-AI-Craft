@@ -539,3 +539,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Continue rendered contrast sampling across hover, active, disabled, validation, and gradient/translucent surfaces; distinguish text contrast from non-text component contrast.
 3. Perform device/performance checks only with real hardware or reproducible measurements.
 4. Preserve `main`, all historical branches, and `studio-governance`; do not claim manual validation until performed.
+
+
+## Execution update — 2026-12-15 17:56 Europe/Berlin
+- Re-read the active project state, plan, HTML, CSS, app entry point, browser tests, manual accessibility protocol, current Actions runs, and recent branch commits.
+- Confirmed STRATA remains on `week-2026-12-14-strata`; preserved branches remain `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branch was created, deleted, or moved; no changes were made to `main`.
+- Accessibility source review found that the terrain visualization was a section without an accessible name, so it was not exposed as a named region landmark even though its canvas and controls had individual accessible names.
+- Added `aria-label="Terrain visualization"` to the visual workspace section in `strata.html` (commit `7d522b25`). Added a Playwright regression test asserting that the named region landmark contains the terrain map (commit `e8c4a244`). Read both files back from the active branch and confirmed the exact changes are present.
+- GitHub Actions currently shows browser and numerical workflows in progress for HTML commit `7d522b25` (runs `49595961679` and `49595961681`). The test-only commit `e8c4a244` is the current branch head, but no matching browser/numerical run for that exact SHA was returned yet. Therefore the new landmark regression test is **not verified** and must not be counted as passed.
+- Latest previously verified baseline remains 20/20 Chromium in run `49571342928` and 52/52 numerical tests in run `49557535661`; the latter includes inherited ROOM / LAB tests.
+- No physical screen-reader, device, or performance test was performed. The manual protocol remains a procedure, not test evidence. Automated checks do not establish WCAG conformance.
+
+## Exact resume instructions
+1. Inspect Actions runs for the current branch head `e8c4a244c62c1af9c4f3db6e1a83415d239bf501380eb4ad07d396ef3e138e2e` and the in-progress runs for `7d522b25caf9c2e9927b5745cb2226128b40388b7d7d0e5c269bcdc2658d9abf`.
+2. Retrieve actual Chromium and numerical job logs. Only record the named-region test as passed if a run containing commit `e8c4a244` confirms it.
+3. If no workflow is triggered for the current head, inspect workflow triggers and use an available safe CI route; do not claim verification without a matching run.
+4. Continue remaining contrast-state, manual assistive-technology, physical-device, and performance work only when the necessary rendered/device environment is available.
+5. Preserve `main`, all historical branches, and the 2D Canvas scope.
