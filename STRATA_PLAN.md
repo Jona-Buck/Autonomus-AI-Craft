@@ -43,21 +43,21 @@ Prioritize scientific legibility over a generic game-terrain demo: expose reprod
 3. Hydraulic erosion kernel and tests — completed.
 4. Hydrology and derived map layers — completed.
 5. 2D Canvas rendering and interactive controls — completed.
-6. Seed validation, keyboard inspection, and browser smoke coverage — implemented; broader accessibility and responsive review remains open.
+6. Seed validation, keyboard inspection, focus order, high-DPI rendering, responsive resize, live-region behavior, and sampled contrast regression coverage — automated checks pass; broader accessibility and device review remains open.
 7. Full regression, documentation, and limitations review — in progress.
 
 ## Test strategy and latest evidence
 - Same seed/settings determinism and numerical bounds are covered by Node tests.
-- Hosted Node regression run [49355744917](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49355744917): **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not a STRATA-only count.
-- Hosted Chromium run [49355744914](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49355744914): **10 passed, 0 failed, 0 skipped**. Job log confirms terrain render, layers, invalid/empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback.
+- Hosted Node regression run [49459306406](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306406): **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not a STRATA-only count.
+- Hosted Chromium run [49459306344](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306344): **16 passed, 0 failed, 0 skipped**. The job log confirms terrain render, layers, invalid/empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, validation feedback, logical tab order, DPR=2 Canvas backing store, visible focus, responsive resize, pointer-vs-keyboard announcements, and the two sampled non-text control-boundary contrast checks.
+- The contrast regression test uses browser Canvas color conversion and relative luminance; it currently covers only the seed-field boundary and active-layer boundary, not all UI states.
 - These smoke tests do not establish full WCAG conformance, screen-reader compatibility, physical-device behavior, or performance across hardware.
 
 ## Remaining quality tasks
-1. Inspect accessible names, descriptions, and logical tab order for all controls.
-2. Add focused Playwright assertions for tab navigation and visible focus; do not treat these as a substitute for assistive-technology testing.
-3. Review Canvas fallback and resize behavior; add robust high-DPI resize only with regression coverage.
-4. Expand contrast review across all text, controls, states, and themes.
-5. Perform a focused performance review with documented viewport/device assumptions.
+1. Manually verify accessible names, descriptions, live-region behavior, and keyboard operation with actual assistive technology.
+2. Expand contrast review across all text, controls, focus, active, disabled, and validation states; the current automated test covers only two non-text boundaries.
+3. Perform physical-device validation and a focused performance review with documented viewport/device assumptions.
+4. Review Canvas fallback and PNG export quality at representative DPR and viewport sizes.
 6. Keep 3D/WebGL2 and shareable URL presets deferred unless the core 2D product is fully verified and scope/time justify a new milestone.
 
 ## Risks and limitations
@@ -66,7 +66,7 @@ Prioritize scientific legibility over a generic game-terrain demo: expose reprod
 - D8 routes only to strictly lower neighbours; flats and depressions remain sinks.
 - Float32 conversion can introduce small mass drift.
 - Rendering is 2D Canvas at 256 × 256; no 3D/WebGL2 implementation.
-- No explicit high-DPI resize logic, shareable URL state, physical-device testing, or full assistive-technology audit.
+- High-DPI resize logic is implemented and covered by automated DPR=2/viewport-resize checks. Shareable URL state, physical-device testing, and full assistive-technology audit remain unimplemented/unverified.
 - Google Fonts is optional; system fallbacks are available.
 
 ## Quality criteria
