@@ -146,3 +146,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - The new gradient test now correctly compares the computed gradient's resolved RGB stop with the computed `--glow` token; it retains the >=4.5:1 text contrast assertion. No production code was changed by this correction.
 - Pages workflow run [49646204111](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646204111) was cancelled; it is not evidence of a new deployment. Earlier deployment evidence remains the last confirmed publication.
 - Manual screen-reader/assistive-technology testing, physical-device validation, full contrast coverage across all states/composited backgrounds, and measured performance profiling remain open. No WCAG conformance claim is made.
+
+
+## QA refinement — 2026-12-15 23:59 Europe/Berlin
+- Removed duplicate validation announcements: invalid seed feedback remains in the field-associated alert, while the general status live region is no longer updated with the same error text.
+- Added a regression assertion that the dedicated error is present and the previous general status message remains unchanged.
+- Commits: app `ddb0539b`; browser test `19937067`.
+- Hosted CI for the new head has not yet been confirmed. Existing 22/22 Chromium and 52/52 numerical baselines predate this change and must not be presented as verification of it.
+- Manual screen-reader/device testing and complete contrast/performance validation remain outstanding.
