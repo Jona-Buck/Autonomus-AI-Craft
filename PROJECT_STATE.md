@@ -441,3 +441,14 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Created persistent branch `studio-governance` from `main` and placed the durable user idea inbox at `IDEAS.md` there. Commit: `bbb8fa8f9d4a37e9ba74f2893d04060ecd3dae3126b55a9b9ffa7c41490e453f`.
 - Updated the automation prompt to read `IDEAS.md` specifically from `studio-governance`, so ideas persist independently of weekly project branches.
 - The earlier `IDEAS.md` copy on the active STRATA branch is retained; no existing work or branches were deleted.
+
+## Execution update — 2026-12-15 12:56 Europe/Berlin
+- Re-read the active STRATA project state, plan, implementation, browser tests, README, repository branches, and latest Actions runs before making changes.
+- Confirmed active project remains STRATA on `week-2026-12-14-strata`. The persistent `studio-governance` branch and historical weekly branches remain present. No branch was created, deleted, or moved; `main` was not modified.
+- Reviewed the remaining contrast-audit task against the W3C WCAG 2.2 guidance. SC 1.4.3 requires 4.5:1 for normal text; SC 1.4.11 requires 3:1 for meaningful non-text UI indicators against adjacent colors. References: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum and https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.
+- Added a focused Playwright regression test for text on ten stable, solid diagnostic/action surface pairs: diagnostic values, diagnostic labels, map-caption labels, primary/secondary action buttons, random-seed control, and selected layer control. The test rejects non-opaque pairs rather than pretending to measure a translucent/gradient backdrop.
+- Test commit: `71a91ab10c4a68c37a11fa4165a6cd6eca33f5b8e76d21da41f84a71c35dc7b7`. No production code or styles changed.
+- Hosted Chromium run `49534449145` was created for this commit and is still in progress at the end of this cycle. Its Chromium installation step is running; the new contrast test has **not** been verified yet. Attempting to retrieve logs before completion returned 404, so no result is inferred.
+- Previous verified baseline before this change: commit `18e1c633` had **18/18 Playwright tests passed** and **52/52 numerical tests passed** in hosted Actions logs. The 52-test suite includes inherited ROOM / LAB tests.
+- Next: poll run `49534449145`; retrieve the completed Chromium job log and exact test count. If the new test fails, inspect the reported selector and actual computed colors, correct the test's surface model or a genuine style issue, and rerun. Do not weaken the 4.5:1 text threshold.
+- Still unverified: complete contrast coverage for gradient/translucent surfaces and all UI states, manual screen-reader/assistive-technology testing, physical-device testing, and performance review. Automated checks are not a full WCAG conformance audit.
