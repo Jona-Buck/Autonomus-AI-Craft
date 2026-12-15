@@ -121,3 +121,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - GitHub Pages deployment run [49608789247](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608789247) completed successfully for the same branch head.
 - Both STRATA workflows now use `actions/setup-node@v5`; the current hosted jobs passed. A non-failing Node `punycode` deprecation warning remains.
 - These automated checks do not replace manual screen-reader, physical-device, full rendered contrast, or performance validation. No WCAG conformance claim is made.
+
+
+## Contrast refinement — 2026-12-15 20:57 Europe/Berlin
+- Reviewed the hero metadata against the brightest body-gradient stop. The previous muted-text/gradient pair measured approximately 4.60:1, too close to the 4.5:1 threshold for comfortable implementation margin.
+- The gradient now uses `--glow: #223027` instead of `#26372b`. Against the muted text token `#91a092`, the worst-case opaque stop measures approximately **5.03:1** using the WCAG sRGB luminance calculation.
+- Added a browser regression test for the top metadata text against the explicit gradient-stop token. CSS commit `efe6a9f4`; test commit `6eac8a17`.
+- The connected workflow-run lookup has not surfaced runs for the new commit yet. This new regression is pending hosted CI verification; do not increase the verified browser count until the job log confirms it.
+- Existing verified baselines remain Chromium 21/21 and repository-wide numerical 52/52 from commit `76cd9b24`. They do not prove this newly added test passed.
