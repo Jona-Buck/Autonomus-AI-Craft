@@ -50,7 +50,7 @@ Prioritize scientific legibility over a generic game-terrain demo: expose reprod
 - Same seed/settings determinism and numerical bounds are covered by Node tests.
 - Hosted Node regression run [49459306406](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306406): **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not a STRATA-only count.
 - Hosted Chromium run [49459306344](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306344): **16 passed, 0 failed, 0 skipped**. The job log confirms terrain render, layers, invalid/empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, validation feedback, logical tab order, DPR=2 Canvas backing store, visible focus, responsive resize, pointer-vs-keyboard announcements, and the two sampled non-text control-boundary contrast checks.
-- The contrast regression test uses browser Canvas color conversion and relative luminance; it currently covers only the seed-field boundary and active-layer boundary, not all UI states.
+- The automated contrast regression suite now checks selected essential non-text control boundaries and all matched diagnostic readout values and map-caption spans on sampled opaque solid surfaces. It does not cover all UI states or spatially varying/translucent backgrounds.
 - These smoke tests do not establish full WCAG conformance, screen-reader compatibility, physical-device behavior, or performance across hardware.
 
 ## Remaining quality tasks
@@ -85,3 +85,9 @@ The focus-ring contrast test correction in commit `1718f076d1e69cb6b864a110c0f48
 - Numerical run [49493968634](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968634): **52 passed, 0 failed, 0 skipped**; this includes inherited ROOM / LAB tests.
 - The test retains the 3:1 contrast threshold and 2 CSS-pixel focus outline requirement. The correction fixes alpha compositing in the test helper; it does not change production styles.
 - This remains a targeted automated regression check, not a complete contrast audit or WCAG conformance claim. Manual assistive-technology, physical-device, and performance validation remain open.
+
+
+## Verification update — 2026-12-15 15:00 Europe/Berlin
+- Chromium run [49546910444](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49546910444) for commit `1f04a712`: raw job log confirms **19 passed, 0 failed, 0 skipped**, including expanded text-contrast sampling across all matching diagnostic readouts and map-caption spans.
+- Numerical run [49546910440](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49546910440): raw TAP log confirms **52 passed, 0 failed, 0 skipped**; this includes inherited ROOM / LAB tests.
+- The automated contrast checks are targeted samples, not a complete WCAG audit. Gradient/translucent backgrounds, all interaction states, manual assistive technology, physical devices, and performance remain open.
