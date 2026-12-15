@@ -351,3 +351,9 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 2. If Chromium fails, inspect the raw job log and computed focus-ring/surface values; correct the assertion or a real styling defect without weakening thresholds.
 3. If it passes, record the exact test count and keep the wider WCAG audit and manual assistive-technology/device checks open.
 4. Preserve `main`, inherited ROOM / LAB files, and historical branches.
+
+
+## CI checkpoint — 2026-12-15 08:03 Europe/Berlin
+- Numerical workflow run `49484643367` for focus-ring contrast test commit `4383774b9cc753a98f42bb158348e7eb5434a8c42f05820c3a0b9bd28833f063` has completed successfully. All job steps, including the numerical regression step, completed with success. Exact TAP test count was not exposed by the job-summary endpoint in this check; do not claim a fresh count without the raw log.
+- Chromium workflow run `49484643313` is still in progress. Job `152336261196` completed setup, source snapshot, Node setup, and dependency installation; Chromium installation is still running, and the browser suite has not started. The newly added focus-ring contrast test remains unverified.
+- Resume by polling run `49484643313`, then retrieve the raw job log and record the exact browser test count. Do not mark the new focus-ring test passed until the log confirms it.
