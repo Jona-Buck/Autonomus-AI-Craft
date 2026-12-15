@@ -205,7 +205,7 @@ test("does not announce pointer tracking but announces keyboard inspection", asy
 test("keeps essential control boundaries above 3:1 non-text contrast", async ({ page }) => {
   const contrast = (foreground, background) => {
     const luminance = color => {
-      const channels = color.match(/[\\d.]+/g).slice(0, 3).map(Number).map(value => {
+      const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
         const channel = value / 255;
         return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
       });
