@@ -334,3 +334,20 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 2. Do not label two boundary checks as a complete contrast audit.
 3. Manual screen-reader testing and physical-device validation remain outstanding and must not be inferred from Playwright.
 4. Keep 2D Canvas scope explicit; 3D/WebGL2 remains deferred. Preserve main, inherited ROOM / LAB files, and historical branches.
+
+
+## Execution update — 2026-12-15 08:03 Europe/Berlin
+- Re-read PROJECT_STATE.md, STRATA_PLAN.md, HTML, CSS, app entry point, browser tests, README, and branch list before changes.
+- Confirmed active branch `week-2026-12-14-strata`; preserved branches remain `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branch was created, deleted, or moved; `main` was not modified.
+- Reconfirmed the last verified CI baseline for commit `65fc0780da6977f2b63f0fa53ff84aa79336d99ed02ca22c665c7743656745d8`: Chromium run `49459306344` succeeded and its job steps completed; numerical run `49459306406` succeeded. The state/plan document records 16 Chromium tests and 52 repository numerical tests, with 0 failures/skips.
+- Reviewed W3C WCAG 2.2 SC 1.4.11 guidance: required component/state cues need at least 3:1 against adjacent colors; focus indicators are also subject to this criterion. Official reference: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.
+- Added a Playwright regression test that moves actual keyboard focus through all 12 interactive controls and checks solid visible focus outline, minimum 2 CSS-pixel width, and at least 3:1 calculated contrast against each control's containing surface. The test composites translucent surfaces over the page background before computing relative luminance.
+- Test-only commit: `4383774b9cc753a98f42bb158348e7eb5434a8c42f05820c3a0b9bd28833f063`. No production code changed.
+- The new test is not yet CI-verified. Workflow lookup for the exact commit returned: [{"id":49484643367,"name":"STRATA numerical tests","status":"in_progress","conclusion":null,"run_number":68,"jobs_url":"https://api.github.com/repos/Jona-Buck/Autonomus-AI-Craft/actions/runs/49484643367/jobs","logs_url":"https://api.github.com/repos/Jona-Buck/Autonomus-AI-Craft/actions/runs/49484643367/logs","workflow_id":453437999},{"id":49484643313,"name":"STRATA browser smoke tests","status":"in_progress","conclusion":null,"run_number":57,"jobs_url":"https://api.github.com/repos/Jona-Buck/Autonomus-AI-Craft/actions/runs/49484643313/jobs","logs_url":"https://api.github.com/repos/Jona-Buck/Autonomus-AI-Craft/actions/runs/49484643313/logs","workflow_id":453594085}]. Do not claim the expanded focus-ring test passed until a fresh Chromium job log confirms it.
+- Remaining limitations: no manual screen-reader session, no complete text/control/graphical contrast audit, no physical-device testing, and no performance certification. 2D Canvas scope remains explicit; 3D/WebGL2 is deferred.
+
+## Current task after this execution
+1. Check for push-triggered Chromium and numerical workflows for commit `4383774b9cc753a98f42bb158348e7eb5434a8c42f05820c3a0b9bd28833f063`.
+2. If Chromium fails, inspect the raw job log and computed focus-ring/surface values; correct the assertion or a real styling defect without weakening thresholds.
+3. If it passes, record the exact test count and keep the wider WCAG audit and manual assistive-technology/device checks open.
+4. Preserve `main`, inherited ROOM / LAB files, and historical branches.
