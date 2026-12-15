@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
@@ -300,5 +301,47 @@ test("checks focus-ring contrast during keyboard navigation", async ({ page }) =
     expect(item.outlineStyle, item.selector).toBe("solid");
     expect(item.outlineWidth, item.selector).toBeGreaterThanOrEqual(2);
     expect(item.ratio, item.selector).toBeGreaterThanOrEqual(3);
+  }
+});
+
+
+test("exports the full high-DPI backing store after responsive resize", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 900, height: 900 },
+    deviceScaleFactor: 2
+  });
+  const page = await context.newPage();
+  const readPngSize = async download => {
+    const filePath = await download.path();
+    expect(filePath).toBeTruthy();
+    const bytes = await readFile(filePath);
+    expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+  };
+
+  try {
+    await page.goto("http://127.0.0.1:4173/strata.html");
+    await expect(page.locator("#status")).toContainText("Generated seed 481516");
+    const exportAtCurrentSize = async () => {
+      const expected = await page.locator("#terrain").evaluate(canvas => ({
+        width: canvas.width,
+        height: canvas.height
+      }));
+      const downloadPromise = page.waitForEvent("download");
+      await page.getByRole("button", { name: "EXPORT PNG" }).click();
+      const actual = await readPngSize(await downloadPromise);
+      expect(actual).toEqual(expected);
+      expect(actual.width).toBeGreaterThan(256);
+      expect(actual.height).toBeGreaterThan(256);
+    };
+
+    await exportAtCurrentSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.locator("#terrain").evaluate(canvas =>
+      canvas.width === Math.round(canvas.getBoundingClientRect().width * window.devicePixelRatio)
+    )).toBeTruthy();
+    await exportAtCurrentSize();
+  } finally {
+    await context.close();
   }
 });
