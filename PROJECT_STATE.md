@@ -252,3 +252,20 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 3. If the corrected test fails, inspect the assertion and trace before changing implementation.
 4. Keep full manual assistive-technology testing and physical-device validation explicitly outstanding.
 5. Preserve `main`, inherited ROOM / LAB files, and all historical branches.
+
+
+## CI verification update — 2026-12-15 02:58 Europe/Berlin
+- Resumed from the recorded checkpoint and inspected PROJECT_STATE.md, STRATA_PLAN.md, browser test, application keyboard-inspection handler, HTML live-region markup, and branch search results.
+- Confirmed the active weekly branch is `week-2026-12-14-strata`; the branch search returned the preserved historical weekly branches `week-2026-12-01-tidal-garden` and `week-2026-12-07-lab`. No branch was created, deleted, or moved. No changes were made to `main`.
+- Checked push-triggered workflows for corrective test commit `d556ef0bb00d030fce1ec9d1976c85aabc4944d762ed8f2d63a7c8243a419477`.
+- Chromium workflow run [49434306491](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49434306491) completed successfully. Retrieved job log for job `152167179394`: **15 Playwright tests passed, 0 failed, 0 skipped**. The final test, “does not announce pointer tracking but announces keyboard inspection”, is explicitly shown as passed.
+- Numerical workflow run [49434306301](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49434306301) completed successfully. Retrieved job log for job `152167179246`: TAP summary **52 passed, 0 failed, 0 skipped**. This is the complete repository numerical suite, including inherited ROOM / LAB tests, not 52 STRATA-only tests.
+- The previously failing live-region regression is therefore now CI-verified: pointer movement updates the visual coordinate readout without populating the polite live region; Home resets the keyboard inspection cursor to the centre, and ArrowRight announces the next sample.
+- No application code was changed in this verification cycle. No manual screen-reader session, full WCAG audit, or physical-device test was performed; automated browser assertions do not prove compatibility with real assistive technology.
+
+## Current task after this verification
+1. Continue manual accessibility review with actual assistive technology when available; verify live-region behavior, accessible names, keyboard operation, and error announcements.
+2. Complete contrast review across text, controls, focus, active, disabled, and validation states; record measured values and do not infer full WCAG conformance from spot checks.
+3. Test on physical mobile devices and document device/browser assumptions; automated 390px viewport coverage is not physical-device validation.
+4. Review performance and Canvas resize/export behavior under representative DPR and viewport conditions.
+5. Keep the 2D Canvas scope explicit; 3D/WebGL2 remains deferred. Preserve `main`, inherited ROOM / LAB files, and historical branches.
