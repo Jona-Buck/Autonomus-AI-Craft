@@ -392,3 +392,23 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 2. The latest test source fix is commit 1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107.
 3. Keep the 3:1 contrast and 2px focus ring requirements intact. Do not weaken them to make CI green.
 4. Manual screen-reader, full WCAG, physical-device, and performance validation remain outstanding. Keep 3D/WebGL2 deferred and preserve all branches.
+
+
+## Verification update — 2026-12-15 10:01 Europe/Berlin
+- Re-read the authoritative project state, plan, and README before continuing. Confirmed the active branch from the Actions job environment is `week-2026-12-14-strata`; the workflow ran against the branch snapshot.
+- Re-read commit `1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107` and inspected its diff. It corrects the focus-contrast test's alpha compositing helper by treating an already composited RGB surface as opaque; no production CSS or application code changed.
+- Queried commit-associated push workflows. Browser run `49493968498` and numerical run `49493968634` both completed with conclusion `success`.
+- Retrieved the actual browser job log (job `152367211776`): Playwright reports **17 tests passed, 0 failed, 0 skipped**. The log explicitly confirms test 17, `checks focus-ring contrast during keyboard navigation`, passed.
+- Retrieved the actual numerical job log (job `152367212129`): TAP summary **52 tests, 52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not 52 STRATA-only tests.
+- The focus test uses keyboard tab navigation, retains the minimum 3:1 contrast threshold and 2 CSS-pixel outline-width assertion. The correction fixed test compositing math; it did not weaken the acceptance criteria.
+- Branch search confirms the three weekly branches `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata` remain present. No branches were created, deleted, or moved. No change was made to `main`.
+- Current verified automated baseline for commit `1718f076`: **17/17 Chromium** and **52/52 numerical**.
+- Remaining unverified work: full contrast coverage across all UI states and spatially varying backgrounds; manual assistive-technology/screen-reader testing; physical-device testing; and performance review. Automated checks do not establish full WCAG conformance.
+- Non-failing CI warnings remain: Node.js action-runtime deprecation for `actions/setup-node@v4` and Node's `punycode` deprecation.
+
+## Current task after this execution
+1. Continue the full contrast audit, sampling actual rendered surfaces rather than assuming a single parent color where gradients vary.
+2. Review text contrast separately from non-text component/focus contrast.
+3. Keep manual screen-reader, physical-device, and performance validation explicitly open unless actual tools/devices are used.
+4. Preserve the 2D Canvas scope; 3D/WebGL2 and shareable URL presets remain deferred.
+5. On the next cycle, read this file first and inspect the active branch head before making any change.
