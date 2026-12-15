@@ -345,3 +345,50 @@ test("exports the full high-DPI backing store after responsive resize", async ({
     await context.close();
   }
 });
+
+test("keeps text contrast above 4.5:1 on the solid diagnostic and action surfaces", async ({ page }) => {
+  const pairs = [
+    { selector: "#range", surface: "parent" },
+    { selector: "#mean", surface: "parent" },
+    { selector: "#max-flow", surface: "parent" },
+    { selector: "#drift", surface: "parent" },
+    { selector: ".readouts span", surface: "parent" },
+    { selector: ".map-caption span", surface: "parent" },
+    { selector: "#erode", surface: "self" },
+    { selector: "#reset", surface: "self" },
+    { selector: "#random-seed", surface: "self" },
+    { selector: ".layer.active", surface: "self" }
+  ];
+  const results = [];
+  for (const pair of pairs) {
+    const ratio = await page.locator(pair.selector).first().evaluate((element, surfaceMode) => {
+      const backgroundElement = surfaceMode === "self" ? element : element.parentElement;
+      const parse = color => {
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = 1;
+        const context = sample.getContext("2d", { willReadFrequently: true });
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      const foreground = parse(getComputedStyle(element).color);
+      const background = parse(getComputedStyle(backgroundElement).backgroundColor);
+      if (foreground[3] !== 255 || background[3] !== 255) {
+        return { ratio: 0, foregroundAlpha: foreground[3], backgroundAlpha: background[3] };
+      }
+      const luminance = rgba => {
+        const channels = rgba.slice(0, 3).map(value => value / 255).map(value =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        );
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const a = luminance(foreground);
+      const b = luminance(background);
+      return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), foreground: getComputedStyle(element).color, background: getComputedStyle(backgroundElement).backgroundColor };
+    }, pair.surface);
+    results.push({ selector: pair.selector, ...ratio });
+  }
+  for (const result of results) {
+    expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5);
+  }
+});
