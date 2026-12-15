@@ -233,3 +233,22 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - A fresh Chromium run `49415678740` was triggered by the subsequent state commit and is currently in progress. At the last poll it had finished source download and dependency installation and was installing Chromium. The pointer-announcement test is present in the branch's fetched test file (15 total test declarations), but its execution is not yet verified.
 - The 14-test Chromium log did verify high-DPI rendering, tab order, visible focus, and viewport resize; do not conflate this with the new 15th live-region regression test.
 - Next: check run `49415678740` (or the newest push-triggered run if this state update triggers another) and inspect its raw job log for the pointer-announcement test. Keep the distinction between automated checks and manual screen-reader/device testing explicit.
+
+
+## Execution update — 2026-12-15 01:59 Europe/Berlin
+- Re-inspected the branch list, recent commits, PROJECT_STATE.md, browser test, application keyboard inspection handler, and GitHub Actions logs before making changes.
+- Confirmed active branch `week-2026-12-14-strata`; historical branches and `main` remain intact.
+- Inspected failed Chromium runs `49415678740` and `49415810472`. Both ran 15 tests: 14 passed, 1 failed. The sole failure was in the new pointer-vs-keyboard live-region test.
+- Root cause was a test setup assumption, not stale live-region content: pointer movement intentionally moves the inspection cursor to X 192 / Y 64; focusing the canvas does not reset that cursor. The test then pressed ArrowRight but incorrectly expected the cursor to be at the default center X 128 / Y 128.
+- Corrected the test to press Home after focusing the map, assert the center announcement (X 128 / Y 128), then press ArrowRight and assert X 129 / Y 128. This explicitly verifies pointer motion itself leaves the announcement empty and keyboard navigation subsequently announces the new sample.
+- Test correction committed as `d556ef0bb00d030fce1ec9d1976c85aabc4944d762ed8f2d63a7c8243a419477`.
+- No production application code changed. Hosted CI for this correction has not yet been verified; do not mark the new 15th test as passed until the Chromium job log confirms it.
+- External accessibility guidance reviewed: MDN recommends `aria-live="polite"` for non-urgent updates and warns that assertive announcements can interrupt users; WAI-ARIA status regions should not receive focus when their content changes.
+- No manual screen-reader session or physical-device test was performed.
+
+## Current task after this execution
+1. Inspect push-triggered Chromium and numerical workflow runs for commit `d556ef0`.
+2. Retrieve actual job logs and record exact browser/numerical totals.
+3. If the corrected test fails, inspect the assertion and trace before changing implementation.
+4. Keep full manual assistive-technology testing and physical-device validation explicitly outstanding.
+5. Preserve `main`, inherited ROOM / LAB files, and all historical branches.
