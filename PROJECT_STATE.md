@@ -571,3 +571,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 
 ## Next execution objective
 - Continue with a bounded source-based review of focus/announcement semantics and inspect contrast behavior on actual rendered gradients/translucent states where browser measurement can be automated. Avoid repeating already-passing checks. Manual assistive-technology and physical-device tasks remain explicitly blocked on real tools/devices.
+
+
+## Execution update — 2026-12-15 19:57 Europe/Berlin
+- Re-inspected the repository branch inventory, authoritative project state, project plan, workflow files, and current Actions runs. Active project remains STRATA on `week-2026-12-14-strata`; `main`, `studio-governance`, and historical weekly branches remain present. No branches were created, deleted, or moved.
+- Confirmed current branch head `76cd9b248b5e5ffa7f0468d6f861c6a281205439794f004c2181f57c048eccef`.
+- Verified hosted Chromium run [49608795002](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608795002), job `152772072990`: raw job log confirms **21 Playwright tests passed, 0 failed, 0 skipped**. This includes accessible names, named terrain region landmark, logical tab order, visible focus, high-DPI rendering/export, responsive resize, keyboard announcements, and targeted contrast checks.
+- Verified hosted numerical run [49608795172](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608795172), job `152772073394`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Verified GitHub Pages deployment run [49608789247](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49608789247) completed successfully for the same branch head.
+- Confirmed both STRATA workflows now use `actions/setup-node@v5` and both jobs completed successfully on the hosted runner. The browser job's 21/21 and numerical job's 52/52 results prove the current configuration works. The separate inherited LAB workflow uses `actions/setup-node@v7`.
+- A Node `punycode` deprecation warning remains in the browser log; it is non-failing and appears to originate in the dependency/toolchain path, not in STRATA application code. No unsupported dependency change was made.
+- No production code was changed. The automated test evidence is current; real screen-reader testing, full contrast coverage across all rendered gradients/translucency and states, physical-device validation, and measured performance profiling remain unperformed. No WCAG conformance claim is made.
+- Persistent `IDEAS.md` on `studio-governance` was read and contains only its starter headings/comments; no user idea was modified or selected.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`.
+2. Perform a bounded source/render review for contrast on gradient/translucent surfaces and hover, active, disabled, and validation states; add automated coverage only where the actual rendered color can be sampled reliably.
+3. Keep screen-reader, physical-device, and performance claims open until tested with actual assistive technology/devices or measured profiling.
+4. Preserve `main`, `studio-governance`, and all historical weekly branches.
