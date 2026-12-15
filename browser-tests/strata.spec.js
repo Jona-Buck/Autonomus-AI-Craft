@@ -240,7 +240,7 @@ test("keeps essential control boundaries above 3:1 non-text contrast", async ({ 
 });
 
 
-test("checks focus-ring contrast against each control surface", async ({ page }) => {
+test("checks focus-ring contrast during keyboard navigation", async ({ page }) => {
   const targets = [
     "#seed", "#random-seed", "#scale", "#octaves", "#droplets",
     "#erode", "#reset", ".layer[data-layer='elevation']",
@@ -248,9 +248,12 @@ test("checks focus-ring contrast against each control surface", async ({ page })
     "#terrain", "#export"
   ];
   const result = [];
+  // Enter keyboard modality, then visit each target through the real Tab sequence.
+  await page.locator(".brand").focus();
   for (const selector of targets) {
+    await page.keyboard.press("Tab");
     const element = page.locator(selector);
-    await element.focus();
+    await expect(element).toBeFocused();
     const metrics = await element.evaluate(node => {
       const colorPixel = color => {
         const sample = document.createElement("canvas");
