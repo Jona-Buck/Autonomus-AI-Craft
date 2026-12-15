@@ -201,3 +201,30 @@ test("does not announce pointer tracking but announces keyboard inspection", asy
   await page.keyboard.press("ArrowRight");
   await expect(announcement).toContainText("X 129 / Y 128");
 });
+
+test("keeps essential control boundaries above 3:1 non-text contrast", async ({ page }) => {
+  const contrast = (foreground, background) => {
+    const luminance = color => {
+      const channels = color.match(/[\\d.]+/g).slice(0, 3).map(Number).map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const a = luminance(foreground);
+    const b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+
+  const seedColors = await page.locator("#seed").evaluate(element => {
+    const style = getComputedStyle(element);
+    return { border: style.borderTopColor, background: style.backgroundColor };
+  });
+  const activeLayerColors = await page.locator(".layer.active").evaluate(element => {
+    const style = getComputedStyle(element);
+    return { border: style.borderTopColor, background: style.backgroundColor };
+  });
+
+  expect(contrast(seedColors.border, seedColors.background)).toBeGreaterThanOrEqual(3);
+  expect(contrast(activeLayerColors.border, activeLayerColors.background)).toBeGreaterThanOrEqual(3);
+});
