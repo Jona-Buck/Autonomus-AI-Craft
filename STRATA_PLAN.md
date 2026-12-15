@@ -137,3 +137,12 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Hosted Chromium runs [49633741448](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741448), [49633722494](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633722494), and [49633663147](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633663147) failed at the browser smoke-test step. The numerical job for commit `1a9a58c7` passed (run [49633741354](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741354)). The connected fetch operation could not read the raw Actions log archive, so individual failed-test output is unavailable; the invalid assertion is identified from source inspection.
 - Corrected test awaits hosted CI verification. Do not count it as passed until a matching run for `94040e95` confirms it.
 - Manual assistive-technology, physical-device, complete contrast-state, and measured performance work remain outstanding.
+
+
+## Verification update — 2026-12-15 22:58 Europe/Berlin
+- Corrected hero-gradient regression commit [94040e95](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/94040e95db286a555303d7ffb3124c92b138608e2b3f5bd07a566e3bd70f1d5b) is now verified in hosted CI.
+- Chromium run [49646205378](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646205378): raw job log confirms **22 passed, 0 failed, 0 skipped**. This includes the new test `keeps muted hero text readable at the brightest hero-gradient stop`.
+- Numerical run [49646205451](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646205451): raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This repository-wide suite includes inherited ROOM / LAB tests.
+- The new gradient test now correctly compares the computed gradient's resolved RGB stop with the computed `--glow` token; it retains the >=4.5:1 text contrast assertion. No production code was changed by this correction.
+- Pages workflow run [49646204111](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646204111) was cancelled; it is not evidence of a new deployment. Earlier deployment evidence remains the last confirmed publication.
+- Manual screen-reader/assistive-technology testing, physical-device validation, full contrast coverage across all states/composited backgrounds, and measured performance profiling remain open. No WCAG conformance claim is made.
