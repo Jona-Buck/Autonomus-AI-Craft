@@ -494,3 +494,24 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Perform physical-device and performance checks only with actual devices or reproducible browser/device measurements; document assumptions and results.
 4. Keep 3D/WebGL2 and shareable URL presets deferred; do not broaden scope before the 2D core's remaining quality gaps are assessed.
 5. Preserve `main`, all historical weekly branches, and `studio-governance`.
+
+
+## Execution update — 2026-12-15 16:05 Europe/Berlin
+- Re-inspected the active branch, authoritative state, project plan, application markup/styles/runtime, browser tests, persistent `IDEAS.md`, and current hosted Actions runs.
+- Confirmed active branch `week-2026-12-14-strata`; `main`, the two historical weekly branches, and `studio-governance` remain present. No branches were created, deleted, or moved in this cycle.
+- Confirmed the saved AUTONOMOUS AI CRAFT automation prompt includes Section 17 and reads the persistent idea inbox from `studio-governance`. `IDEAS.md` still contains only its starter sections; no user idea was modified or selected.
+- Inspected STRATA controls and found that labels and accessible names are authored for the seed field, sliders, buttons, map-layer group, canvas map, and export control. Added a Playwright regression test that checks the accessible names/roles of every interactive control. Test-only commit: `ab1b3f9c3b9a5b9fdf44f458d6b7c017f15d038e6c47b23004d33588a27b13f6`.
+- Hosted Chromium run [49571342928](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49571342928) for that test commit was still in progress at the end of this cycle; do not count the new accessible-name test as passed yet.
+- Independently inspected the immediately preceding completed run on commit `b4ec9141`: Chromium run [49557535224](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49557535224) raw log confirms **19 Playwright tests passed, 0 failed, 0 skipped**; numerical run [49557535661](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49557535661) raw TAP log confirms **52 passed, 0 failed, 0 skipped**. The numerical count includes inherited ROOM / LAB tests.
+- Performed token-level contrast calculations from the current CSS values: primary text/page background 14.69:1; muted text/panel 6.02:1; lime accent/panel 11.32:1; orange focus/page background 6.72:1; seed-error/panel 9.38:1. These are spot checks of selected solid tokens, not a rendered full-page audit.
+- Reconciled stale test counts in `STRATA_PLAN.md` and added the new accessible-name test as pending evidence. Documentation commit: `884d2e78853595168363a6c806997f4a30cf0c144d5a3a2d535bdf459145faf7`.
+- No application runtime code or CSS changed. The 2D Canvas scope remains unchanged; 3D/WebGL2 is deferred.
+- Remaining limitations: actual screen-reader testing, complete contrast review across gradients/translucency and all states, physical-device testing, and performance profiling. Automated browser checks and token calculations do not establish WCAG conformance.
+- Non-failing CI warnings observed in the previous completed workflow: Node.js 20 action-runtime deprecation for `actions/setup-node@v4` (runner currently forces Node.js 24) and Node's `punycode` deprecation warning.
+
+## Current task after this execution
+1. Inspect hosted Chromium run [49571342928](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49571342928) for commit `ab1b3f9c`; retrieve the raw job log and exact test count.
+2. If the accessible-name test fails, inspect the failing role/name assertion and the computed accessibility tree; fix the markup or test rather than weakening the assertion.
+3. Re-check the latest plan/state after CI and record only verified results.
+4. Continue with a bounded review of contrast in hover, disabled, validation, and gradient-backed states; do not call the review complete without measuring actual rendered backgrounds.
+5. Keep manual assistive-technology, physical-device, and performance validation open until performed with real tools/devices.
