@@ -469,3 +469,10 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. If the broadened contrast test fails, inspect the exact element and computed foreground/background values; correct a real contrast defect or invalid test surface model without weakening the 4.5:1 threshold.
 3. Keep the manual screen-reader, complete contrast, physical-device, and performance reviews open until genuinely performed.
 4. Continue only on `week-2026-12-14-strata`; preserve `main`, historical projects, and `studio-governance`.
+
+
+## CI follow-up — 2026-12-15 14:06 Europe/Berlin
+- Workflow lookup subsequently found the push-triggered runs for test commit `1f04a712c5f108f82e0b4235a0ba0daaa6f250121fdc1375a2251944b08b02a4`.
+- Numerical workflow run `49546910440` completed successfully; its raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
+- Chromium workflow run `49546910444` was still in progress at the last status check. The expanded contrast test is therefore not yet verified; do not infer success from the numerical workflow.
+- Next: inspect run `49546910444` and its raw job log when complete. The test now evaluates every matching readout value and all map-caption spans, in addition to the prior fixed elements.
