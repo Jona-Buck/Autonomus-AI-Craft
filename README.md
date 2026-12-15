@@ -70,15 +70,17 @@ The heightfield is a normalized 2D sample grid. Erosion is a deterministic dropl
 
 The current renderer is a 2D Canvas map at 256 × 256 samples. It does not implement a 3D terrain renderer, WebGL2, dynamic water-surface simulation, calibrated physical units, or shareable URL presets. These are deferred scope, not current features.
 
-The Canvas 2D fallback provides an explanatory message when a 2D rendering context is unavailable. The current mobile browser check verifies absence of horizontal viewport overflow at a 390 px viewport; it is not a physical-device compatibility or usability certification. Explicit high-DPI canvas resizing and physical-device testing remain open.
+The Canvas 2D fallback provides an explanatory message when a 2D rendering context is unavailable. The current mobile browser check verifies absence of horizontal viewport overflow at a 390 px viewport; it is not a physical-device compatibility or usability certification. High-DPI Canvas resizing is implemented with ResizeObserver and a window-resize fallback, and automated checks cover DPR=2 backing-store dimensions and responsive viewport resizing. Physical-device testing remains open.
 
 The Google Fonts import in STRATA is an optional visual enhancement. Core simulation and rendering do not depend on a remote service; system font fallbacks remain available.
 
 ## STRATA verification status
 
-The latest hosted GitHub Actions runs on branch `week-2026-12-14-strata` and commit `c7edf1c20f6045162b532d4c96066881bc996a84d744e0c3f55ff09e24c42257` completed successfully on 2026-12-14:
+The latest hosted GitHub Actions runs on branch `week-2026-12-14-strata` and contrast-test commit `65fc0780da6977f2b63f0fa53ff84aa79336d99ed02ca22c665c7743656745d8` completed successfully on 2026-12-15:
 
-- Chromium browser QA run `49355744914`: **10 Playwright tests passed**, 0 failed, 0 skipped. The job log names each passing case, including terrain rendering, layer switching, invalid and empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback.
-- Node.js regression run `49355744917`: **52 tests passed**, 0 failed, 0 skipped. This is the complete repository test count and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Chromium browser QA run [49459306344](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306344): **16 Playwright tests passed**, 0 failed, 0 skipped. The job log confirms terrain rendering, layer switching, seed validation, erosion/reset, PNG export, narrow viewport, keyboard inspection, logical tab order, DPR=2 backing-store sizing, visible focus, responsive resize, pointer-vs-keyboard live-region behavior, and two sampled non-text control-boundary contrast checks.
+- Node.js regression run [49459306406](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49459306406): **52 tests passed**, 0 failed, 0 skipped. This is the complete repository test count and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+
+The contrast regression test covers only the seed-field boundary and active-layer boundary. It is not a complete contrast audit.
 
 These are automated hosted CI results, not a full accessibility audit, assistive-technology test, physical-device test, or performance certification. CI currently emits non-failing Node.js action-runtime and Node `punycode` deprecation warnings.
