@@ -24,6 +24,12 @@ test("exposes accessible names for every interactive control", async ({ page }) 
   await expect(page.getByRole("button", { name: "EXPORT PNG" })).toBeVisible();
 });
 
+test("exposes the terrain workspace as a named region landmark", async ({ page }) => {
+  const region = page.getByRole("region", { name: "Terrain visualization" });
+  await expect(region).toBeVisible();
+  await expect(region.getByRole("img", { name: /Interactive terrain map/ })).toBeVisible();
+});
+
 test("renders a non-empty terrain canvas and initial diagnostics", async ({ page }) => {
   const pixels = await page.locator("#terrain").evaluate(canvas => {
     const ctx = canvas.getContext("2d");
