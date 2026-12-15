@@ -7,6 +7,23 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#terrain")).toBeVisible();
 });
 
+test("exposes accessible names for every interactive control", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "STRATA home" })).toBeVisible();
+  await expect(page.getByRole("spinbutton", { name: "Landscape seed" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Random seed" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Terrain scale/ })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Detail layers/ })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Water droplets/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Run erosion/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset to original terrain" })).toBeVisible();
+  const layerGroup = page.getByRole("group", { name: "Map layer" });
+  await expect(layerGroup.getByRole("button", { name: "HEIGHT" })).toBeVisible();
+  await expect(layerGroup.getByRole("button", { name: "SLOPE" })).toBeVisible();
+  await expect(layerGroup.getByRole("button", { name: "FLOW" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Interactive terrain map/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "EXPORT PNG" })).toBeVisible();
+});
+
 test("renders a non-empty terrain canvas and initial diagnostics", async ({ page }) => {
   const pixels = await page.locator("#terrain").evaluate(canvas => {
     const ctx = canvas.getContext("2d");
