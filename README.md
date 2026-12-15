@@ -84,3 +84,11 @@ The latest hosted GitHub Actions runs on branch `week-2026-12-14-strata` and con
 The contrast regression test covers only the seed-field boundary and active-layer boundary. It is not a complete contrast audit.
 
 These are automated hosted CI results, not a full accessibility audit, assistive-technology test, physical-device test, or performance certification. CI currently emits non-failing Node.js action-runtime and Node `punycode` deprecation warnings.
+
+
+### Latest verification update — 2026-12-15
+The latest hosted checks for focus-ring contrast correction commit `1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107` completed successfully:
+- [Chromium browser QA](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968498): 17 passed, 0 failed, 0 skipped. This includes keyboard-navigation focus-ring contrast testing.
+- [Node.js regression suite](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968634): 52 passed, 0 failed, 0 skipped, including inherited ROOM / LAB tests.
+
+These automated checks do not replace a full contrast audit, manual screen-reader/assistive-technology validation, physical-device testing, or performance testing.
