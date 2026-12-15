@@ -317,3 +317,20 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 3. Confirm numerical workflow status for the same commit.
 4. If CI passes, expand contrast coverage to meaningful text/control/focus/active/error states rather than treating two spot checks as complete.
 5. Keep real assistive-technology and physical-device validation explicitly outstanding. Preserve all branches and keep 3D/WebGL2 deferred.
+
+
+## CI verification update — 2026-12-15 06:04 Europe/Berlin
+- Resumed by reading the current project state, then inspected the exact failing hosted browser job log for run 49451481384 and the commit diff for e77f15f.
+- Confirmed the earlier failed run (49451481384) was tied to the intermediate regex-based contrast test and reported 15 passed / 1 failed. The failure was a null result from the CSS color-string parser; it was not a measured contrast-threshold failure.
+- Verified that follow-up commit 65fc0780da6977f2b63f0fa53ff84aa79336d99ed02ca22c665c7743656745d8 replaced the fragile regex parser with browser Canvas-based RGBA conversion, alpha compositing, and relative-luminance calculation.
+- Queried push-triggered Actions for that exact commit. Chromium run 49459306344 completed successfully; actual job log for job 152252117948 confirms 16 Playwright tests passed, 0 failed, 0 skipped. The new non-text contrast regression test is explicitly shown passing.
+- Numerical run 49459306406 completed successfully; actual job log for job 152252118141 confirms 52 passed, 0 failed, 0 skipped. This is the complete repository numerical suite, including inherited ROOM / LAB tests, not 52 STRATA-only tests.
+- The current branch's fetched browser test source contains the Canvas RGBA parser, matching commit 65fc078. Do not confuse the earlier failed run for intermediate commit e77f15f with the later successful run for 65fc078.
+- No application runtime code was changed in this verification cycle. No manual screen-reader session, full WCAG audit, or physical-device testing was performed.
+- Current CI evidence for the 65fc078 test commit: Chromium 16/16, numerical 52/52.
+
+## Current task after this verification
+1. Continue contrast coverage beyond the two currently tested non-text boundaries. Audit actual rendered text, controls, active/disabled/error states, and focus indicators; measure against the appropriate WCAG 2.2 criteria and document the sampling method.
+2. Do not label two boundary checks as a complete contrast audit.
+3. Manual screen-reader testing and physical-device validation remain outstanding and must not be inferred from Playwright.
+4. Keep 2D Canvas scope explicit; 3D/WebGL2 remains deferred. Preserve main, inherited ROOM / LAB files, and historical branches.
