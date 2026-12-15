@@ -19,7 +19,6 @@ function makeTerrain() {
     const message = rawSeed === "" ? "Enter a seed before generating terrain." : "Seed must be an integer from 0 to 4,294,967,295.";
     $("seed-error").textContent = `${message} The previous terrain is preserved.`;
     $("seed-error").hidden = false;
-    setStatus(`${message} The previous terrain is preserved.`);
     return false;
   }
   try {
