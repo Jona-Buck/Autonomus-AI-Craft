@@ -77,3 +77,11 @@ A user can generate a reproducible 2D landscape, run/reset erosion, inspect at l
 - Implemented responsive high-DPI Canvas backing-store sizing with ResizeObserver and a window-resize fallback. The simulation remains a 256 × 256 logical raster; the renderer scales it to the device-pixel backing store.
 - Added Playwright coverage for deviceScaleFactor=2 rendering, backing-store sizing after viewport resize, and visible focus during actual keyboard tab navigation.
 - Browser tests are committed; hosted CI is pending and must be inspected before marking these checks verified.
+
+
+## Verification addendum — 2026-12-15 10:01 Europe/Berlin
+The focus-ring contrast test correction in commit `1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107` is now verified in hosted CI:
+- Chromium run [49493968498](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968498): **17 passed, 0 failed, 0 skipped**. Raw job log confirms the test `checks focus-ring contrast during keyboard navigation` passed.
+- Numerical run [49493968634](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968634): **52 passed, 0 failed, 0 skipped**; this includes inherited ROOM / LAB tests.
+- The test retains the 3:1 contrast threshold and 2 CSS-pixel focus outline requirement. The correction fixes alpha compositing in the test helper; it does not change production styles.
+- This remains a targeted automated regression check, not a complete contrast audit or WCAG conformance claim. Manual assistive-technology, physical-device, and performance validation remain open.
