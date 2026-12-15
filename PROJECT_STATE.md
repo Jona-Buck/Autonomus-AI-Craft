@@ -619,3 +619,22 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. If the browser test still fails, inspect the failing assertion and make a narrow correction; do not infer success from the numerical workflow.
 3. Keep the latest confirmed baseline at 21/21 Chromium and 52/52 numerical from run `49608795002` / `49608795172`; these are prior to the new gradient regression test.
 4. Manual screen-reader, physical-device, full contrast-state, and measured performance validation remain outstanding.
+
+
+## Verification update — 2026-12-15 22:58 Europe/Berlin
+- Resumed from the recorded checkpoint and inspected the active branch state, project plan, persistent studio-governance idea inbox, branch list, and the three workflow runs associated with the correction.
+- Confirmed the branch inventory remains: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated. `studio-governance/IDEAS.md` still contains only its starter headings/comments.
+- Chromium run [49646205378](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646205378) completed successfully for the corrected hero-gradient regression. Retrieved raw job log (job `152906255419`): **22 Playwright tests passed, 0 failed, 0 skipped**. The new test `keeps muted hero text readable at the brightest hero-gradient stop` passed, as did high-DPI rendering/export, responsive resize, keyboard focus/order, and the existing targeted contrast checks.
+- Numerical run [49646205451](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646205451) completed successfully. Retrieved raw job log (job `152906254819`): TAP summary **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- The corrected assertion commit is [94040e95](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/94040e95db286a555303d7ffb3124c92b138608e2b3f5bd07a566e3bd70f1d5b). Its diff changes only the test's CSSOM expectation from the literal `var(--glow)` to the resolved RGB stop; the contrast calculation remains unchanged.
+- Pages workflow run [49646204111](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49646204111) was cancelled. No deployment success is claimed for this run; the earlier deployment remains the last confirmed deployment evidence.
+- Non-failing Node `punycode` deprecation warning remains in job cleanup.
+- Manual screen-reader/assistive-technology testing, physical-device validation, full contrast coverage across every state and composited background, and measured performance profiling remain outstanding. Automated targeted checks do not establish full WCAG conformance.
+- No application runtime code was changed in this verification cycle.
+
+## Exact next action
+1. Continue with the remaining manual accessibility protocol only when actual assistive technology and a physical device are available; record exact versions and observed results rather than inferring them from Playwright.
+2. Expand rendered contrast sampling across focus, hover, active, disabled, validation, and translucent/gradient surfaces with tests that model compositing correctly.
+3. Run a reproducible performance profile with documented browser, viewport, and hardware assumptions.
+4. Check whether a Pages deployment is needed; if so, use a fresh deployment run and inspect its completed jobs before claiming publication.
+5. Preserve `main`, all historical branches, and `studio-governance/IDEAS.md`.
