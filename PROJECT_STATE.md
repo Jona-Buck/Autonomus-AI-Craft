@@ -589,3 +589,18 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Perform a bounded source/render review for contrast on gradient/translucent surfaces and hover, active, disabled, and validation states; add automated coverage only where the actual rendered color can be sampled reliably.
 3. Keep screen-reader, physical-device, and performance claims open until tested with actual assistive technology/devices or measured profiling.
 4. Preserve `main`, `studio-governance`, and all historical weekly branches.
+
+
+## QA update — 2026-12-15 20:57 Europe/Berlin
+- Performed a focused contrast review of the hero-area muted metadata against the brightest stop of the body radial gradient. The existing pair was only about 4.60:1, leaving little margin above the 4.5:1 normal-text threshold.
+- Introduced a dedicated `--glow` CSS token and darkened the gradient stop from `#26372b` to `#223027`. The muted text `#91a092` now measures approximately **5.03:1** against that opaque peak stop using the WCAG sRGB relative-luminance formula.
+- Added a Playwright regression test that reads the rendered hero text color and the CSS gradient-stop token, verifies that the body gradient uses the token, and checks a minimum 4.5:1 ratio.
+- CSS commit: `efe6a9f4`; browser-test commit: `6eac8a17`.
+- Attempted to retrieve workflow runs for the new test commit through the connected GitHub workflow-run endpoint; it returned an empty run list, and the commit status endpoint returned no status entries. Therefore the new test is **not yet CI-verified**. The previously verified 21/21 Chromium and 52/52 numerical baselines remain the last confirmed results, not results for this new commit.
+- No manual screen-reader, physical-device, or measured performance testing was performed. No WCAG conformance claim is made.
+
+## Exact next action
+1. Check whether GitHub Actions has started the `strata-browser.yml` and `strata-node.yml` push workflows for commit `6eac8a17ec27efdbc472cdf3718796819eedd0c9efe47ddd24f33d4912990dc2`.
+2. If runs exist, inspect their job steps and raw logs; only then record exact browser and numerical test counts.
+3. If no runs exist, inspect workflow trigger/permissions and the branch head before considering any manual dispatch; do not modify `main`.
+4. Preserve all historical branches and the persistent `studio-governance/IDEAS.md` contents.
