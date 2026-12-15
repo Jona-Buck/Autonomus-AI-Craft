@@ -376,3 +376,19 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 3. If the test now exposes a genuine low-contrast focus ring, fix the actual adjacent-color issue in CSS and rerun CI; do not weaken the assertion.
 4. Keep broader text/state contrast, manual assistive-technology, physical-device, and performance checks explicitly open.
 5. Preserve main, ROOM / LAB files, and all historical branches.
+
+
+## QA correction — 2026-12-15 09:03 Europe/Berlin (follow-up)
+- The first keyboard-modality correction was CI-tested in Chromium run 49493800437. It still reported 16 passed / 1 failed, with #seed at 1.256:1. Further inspection identified a second test-calculation bug: the compositing helper returned an RGB triplet for the rendered surface, then incorrectly read back[3] as its alpha. That produced invalid arithmetic and a meaningless contrast ratio.
+- Corrected the helper to treat a previously composited three-channel RGB surface as opaque using (back[3] ?? 255). The test still uses real Tab navigation and preserves the 3:1 threshold and 2px focus-ring assertion. No production CSS was changed.
+- Correction commit: 1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107.
+- Numerical run 49493968634 completed successfully; its raw TAP log confirms 52 passed, 0 failed, 0 skipped.
+- Chromium run 49493968498 is still in progress at the last status check (Chromium smoke-test step not yet complete). Its exact focus-ring result is not yet available; do not claim a pass.
+- The preceding run 49493800437 confirms all other 16 browser tests passed; the sole failure was the test helper's invalid alpha handling, not yet a confirmed product styling defect.
+- W3C reference: SC 1.4.11 requires relevant component/state cues to contrast at least 3:1 against adjacent colors; this test's sampled parent-surface model is still an approximation where CSS background gradients vary. https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast
+
+## Exact resume instructions
+1. Poll Chromium run 49493968498 and inspect its raw job log. If it passes, record the exact test count; if it fails, inspect the reported selector and numeric inputs before changing implementation or assertions.
+2. The latest test source fix is commit 1718f076d1e69cb6b864a110c0f48dc520273aeb1a17d40e09b7c5e0d572a107.
+3. Keep the 3:1 contrast and 2px focus ring requirements intact. Do not weaken them to make CI green.
+4. Manual screen-reader, full WCAG, physical-device, and performance validation remain outstanding. Keep 3D/WebGL2 deferred and preserve all branches.
