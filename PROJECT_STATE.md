@@ -357,3 +357,22 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 - Numerical workflow run `49484643367` for focus-ring contrast test commit `4383774b9cc753a98f42bb158348e7eb5434a8c42f05820c3a0b9bd28833f063` has completed successfully. All job steps, including the numerical regression step, completed with success. Exact TAP test count was not exposed by the job-summary endpoint in this check; do not claim a fresh count without the raw log.
 - Chromium workflow run `49484643313` is still in progress. Job `152336261196` completed setup, source snapshot, Node setup, and dependency installation; Chromium installation is still running, and the browser suite has not started. The newly added focus-ring contrast test remains unverified.
 - Resume by polling run `49484643313`, then retrieve the raw job log and record the exact browser test count. Do not mark the new focus-ring test passed until the log confirms it.
+
+
+## Execution update — 2026-12-15 09:03 Europe/Berlin
+- Re-read PROJECT_STATE.md and STRATA_PLAN.md, checked all preserved branches, inspected the browser-test source and CSS, and retrieved the actual logs for Chromium run 49484643313 and numerical run 49484643367.
+- Branches present: main, week-2026-12-01-tidal-garden, week-2026-12-07-lab, week-2026-12-14-strata. No branch was created/deleted/moved; main was not modified.
+- Chromium run 49484643313 completed with **16 passed, 1 failed**. The new focus-ring contrast test failed on #seed with a calculated ratio of 1.256:1. Inspection shows the test used locator.focus() (programmatic focus) while production styling is intentionally scoped to :focus-visible. This left the computed outline transparent; the failure did not establish that the real keyboard focus ring has insufficient contrast.
+- Numerical run 49484643367 raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
+- Corrected the focus-ring test to enter keyboard modality from the brand link and use actual Tab navigation through the same 12 controls; each target must be focused before its outline metrics are read. The 3:1 threshold and 2px width assertions were retained. This is a test-harness correction, not a production CSS change.
+- Correction commit: 5b59d88bec75cce6c77366ba96f77447b4954abbaa495ce45e12b9b98e99a2dd.
+- Queried commit-associated workflow runs for the correction (push event and default lookup); the connector returned no runs. Therefore the corrected 17-test browser suite is **not yet CI-verified**. Do not claim it passed.
+- W3C WCAG 2.2 SC 1.4.11 guidance confirms required UI component/state indicators need at least 3:1 against adjacent colors; see https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast. The current computed-surface sampling still does not model every point of the body's radial background gradient, so it remains a regression check, not a complete conformance audit.
+- Manual screen-reader, full text/control/state contrast audit, physical-device, and performance validation remain outstanding. 2D Canvas scope remains explicit; 3D/WebGL2 is deferred.
+
+## Current task after this execution
+1. Determine why no workflow run is exposed for commit 5b59d88; inspect workflow triggers and available Actions controls before deciding how to obtain a run for this exact commit.
+2. Verify the corrected 17-test Chromium suite from its raw job log; keep the 3:1 and 2px assertions intact.
+3. If the test now exposes a genuine low-contrast focus ring, fix the actual adjacent-color issue in CSS and rerun CI; do not weaken the assertion.
+4. Keep broader text/state contrast, manual assistive-technology, physical-device, and performance checks explicitly open.
+5. Preserve main, ROOM / LAB files, and all historical branches.
