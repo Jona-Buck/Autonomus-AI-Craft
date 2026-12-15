@@ -129,3 +129,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Added a browser regression test for the top metadata text against the explicit gradient-stop token. CSS commit `efe6a9f4`; test commit `6eac8a17`.
 - The connected workflow-run lookup has not surfaced runs for the new commit yet. This new regression is pending hosted CI verification; do not increase the verified browser count until the job log confirms it.
 - Existing verified baselines remain Chromium 21/21 and repository-wide numerical 52/52 from commit `76cd9b24`. They do not prove this newly added test passed.
+
+
+## QA correction — 2026-12-15 21:00 Europe/Berlin
+- The first hero-gradient regression assertion was incorrect: it searched the computed CSS background-image for literal `var(--glow)`, but CSSOM resolves custom properties in computed values to RGB colors.
+- Updated the browser test to compare the computed gradient's resolved RGB stop with the computed `--glow` token color. The >=4.5:1 contrast calculation is unchanged. Test commit: `94040e95`.
+- Hosted Chromium runs [49633741448](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741448), [49633722494](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633722494), and [49633663147](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633663147) failed at the browser smoke-test step. The numerical job for commit `1a9a58c7` passed (run [49633741354](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49633741354)). The connected fetch operation could not read the raw Actions log archive, so individual failed-test output is unavailable; the invalid assertion is identified from source inspection.
+- Corrected test awaits hosted CI verification. Do not count it as passed until a matching run for `94040e95` confirms it.
+- Manual assistive-technology, physical-device, complete contrast-state, and measured performance work remain outstanding.
