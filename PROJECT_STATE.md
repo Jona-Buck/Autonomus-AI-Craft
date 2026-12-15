@@ -476,3 +476,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Numerical workflow run `49546910440` completed successfully; its raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
 - Chromium workflow run `49546910444` was still in progress at the last status check. The expanded contrast test is therefore not yet verified; do not infer success from the numerical workflow.
 - Next: inspect run `49546910444` and its raw job log when complete. The test now evaluates every matching readout value and all map-caption spans, in addition to the prior fixed elements.
+
+
+## Verification update — 2026-12-15 15:00 Europe/Berlin
+- Resumed by reading the authoritative state, project plan, persistent idea inbox, current branch metadata, recent commits, and the previously pending workflow runs.
+- Confirmed persistent `IDEAS.md` on `studio-governance` still contains only its empty starter sections. No user idea is available to prioritize; no idea entries were changed.
+- Confirmed branch `week-2026-12-14-strata` head advanced to documentation commit `6caebadfd9d182a1468e4968da7c93cb5344ef55ffa23e3cf4569647ba8d5705`; the contrast-test commit `1f04a712c5f108f82e0b4235a0ba0daaa6f250121fdc1375a2251944b08b02a4` is an ancestor. No branch was created, deleted, or moved; `main` was not modified.
+- Verified Chromium workflow run `49546910444` for commit `1f04a712`: raw job log confirms **19 Playwright tests passed, 0 failed, 0 skipped**. This includes the expanded test checking every matching diagnostic readout value and every map-caption span against the sampled solid surface pairs.
+- Verified numerical workflow run `49546910440` for the same commit: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- No production code or CSS changed during this verification. The new contrast coverage is a targeted automated check for selected opaque solid surfaces; it does not cover every text/control/state combination or spatially varying gradients and does not establish full WCAG conformance.
+- Manual screen-reader/assistive-technology validation, physical-device testing, broader contrast review, and performance review remain outstanding. STRATA remains a 2D Canvas product; 3D/WebGL2 is deferred.
+- Non-failing CI warnings remain: Node.js 20 action-runtime deprecation for `actions/setup-node@v4` and Node's `punycode` deprecation warning.
+
+## Current task after this execution
+1. Review remaining text and control contrast combinations, including hover, disabled, validation, and gradient-backed regions. Measure actual rendered colors rather than treating a parent solid color as the full background where gradients or alpha blending apply.
+2. Keep manual screen-reader/assistive-technology validation explicitly open until tested with real assistive technology.
+3. Perform physical-device and performance checks only with actual devices or reproducible browser/device measurements; document assumptions and results.
+4. Keep 3D/WebGL2 and shareable URL presets deferred; do not broaden scope before the 2D core's remaining quality gaps are assessed.
+5. Preserve `main`, all historical weekly branches, and `studio-governance`.
