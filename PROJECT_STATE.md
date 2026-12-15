@@ -291,3 +291,10 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 4. If the contrast test fails, inspect computed browser colors and correct the test or CSS based on rendered output.
 5. Keep manual screen-reader, complete contrast-state, physical-device, and performance checks explicitly outstanding.
 6. Preserve `main`, ROOM / LAB files, and historical branches.
+
+
+## Follow-up — contrast test source review
+- Read back the newly committed Playwright test before considering the work preserved.
+- Caught and corrected an escaping mistake in the RGB parser regex: the test now uses the digit character class `[\\d.]` as a regular-expression token rather than matching a literal backslash/dot character set. This prevents a null channel parse when reading computed `rgb(...)` values.
+- Corrected test commit: `e77f15f6673fc6aa91f779320f93305e542346586ecdb2e4c97238aa9240b3fa`.
+- CI remains unverified. The GitHub commit-workflow lookup returned no runs for the contrast/test commit and no workflow-dispatch action is exposed by the connected GitHub integration. Do not claim this test or the updated browser suite passed.
