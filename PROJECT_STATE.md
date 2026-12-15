@@ -556,3 +556,18 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If no workflow is triggered for the current head, inspect workflow triggers and use an available safe CI route; do not claim verification without a matching run.
 4. Continue remaining contrast-state, manual assistive-technology, physical-device, and performance work only when the necessary rendered/device environment is available.
 5. Preserve `main`, all historical branches, and the 2D Canvas scope.
+
+
+## CI verification update — 2026-12-15 18:56 Europe/Berlin
+- Inspected the current branch head and GitHub Actions for commit `d38cfcc88d41ebc43d946502df63de38242c2f228fdd93a58e664cea4b3c9175`.
+- Hosted Chromium run [49596036726](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49596036726): retrieved raw job log (job `152726176209`) confirms **21 Playwright tests passed, 0 failed, 0 skipped**. This includes the new named `Terrain visualization` region landmark regression test, as well as keyboard focus/order, high-DPI rendering and export, responsive resize, targeted contrast, and accessible-name checks.
+- Hosted numerical run [49596036596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49596036596): retrieved raw TAP log (job `152726174588`) confirms **52 passed, 0 failed, 0 skipped**. This repository-wide suite includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- GitHub Pages build/deployment workflow for the same head commit completed successfully (run `49596034950`).
+- The new landmark test is now verified; the previous pending status is superseded.
+- Persistent `IDEAS.md` on `studio-governance` remains empty except for its starter headings/comments.
+- Branch inventory remains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, or moved; `main` was not modified.
+- No manual screen-reader, physical-device, or measured performance test was performed. The manual protocol remains a procedure, not evidence. Targeted automated contrast tests are not a complete WCAG audit.
+- Non-failing CI warnings remain: `actions/setup-node@v4` targets a deprecated Node.js 20 runtime (runner currently forces Node.js 24), and Node reports the deprecated `punycode` module.
+
+## Next execution objective
+- Continue with a bounded source-based review of focus/announcement semantics and inspect contrast behavior on actual rendered gradients/translucent states where browser measurement can be automated. Avoid repeating already-passing checks. Manual assistive-technology and physical-device tasks remain explicitly blocked on real tools/devices.
