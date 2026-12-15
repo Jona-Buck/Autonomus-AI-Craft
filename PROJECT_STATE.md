@@ -638,3 +638,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Run a reproducible performance profile with documented browser, viewport, and hardware assumptions.
 4. Check whether a Pages deployment is needed; if so, use a fresh deployment run and inspect its completed jobs before claiming publication.
 5. Preserve `main`, all historical branches, and `studio-governance/IDEAS.md`.
+
+
+## QA update — 2026-12-15 23:59 Europe/Berlin
+- Re-inspected the current project state, plan, source, browser suite, manual protocol, branch list, and latest verified CI jobs before changes.
+- Confirmed branches present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved.
+- Accessibility review found duplicate live-region reporting for invalid seed input: the same validation message was written to both the dedicated `role=alert` description and the general `role=status` region. Removed the redundant status-region update; the field-associated alert remains the single error announcement and the prior success status remains stable.
+- Updated the browser regression assertion to verify the dedicated error alert carries the preservation message while the general status does not get overwritten. App commit: `ddb0539b`; browser test commit: `19937067`.
+- This is a focused accessibility behavior correction. Hosted CI for commit `1993706767709b352b9784887d5f75f89a8f4562758f7a8771e791887d0764c1` has not yet been surfaced by the connected workflow lookup; do not count the modified browser suite as verified until a matching completed run and job result are inspected.
+- Existing verified baseline before this change remains Chromium 22/22 and repository-wide numerical 52/52 from run `49646205378` and `49646205451`. These results do not cover the new change.
+- No real screen-reader, physical-device, full-state contrast, or measured performance session was performed.
+
+## Exact resume instructions
+1. Stay on `week-2026-12-14-strata`; do not modify `main`.
+2. Check Actions for commit `1993706767709b352b9784887d5f75f89a8f4562758f7a8771e791887d0764c1` and inspect the actual Chromium and numerical job logs.
+3. If CI passes, proceed to manual assistive-technology/device validation only when real hardware/software is available; otherwise continue automated contrast coverage and document the limitation.
+4. Keep `IDEAS.md` on `studio-governance` unchanged; it currently contains only its template headings.
