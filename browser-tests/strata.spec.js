@@ -416,3 +416,36 @@ test("keeps text contrast above 4.5:1 on the solid diagnostic and action surface
     expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("keeps muted hero text readable at the brightest hero-gradient stop", async ({ page }) => {
+  const result = await page.locator(".top-meta").evaluate(element => {
+    const css = getComputedStyle(document.documentElement);
+    const body = getComputedStyle(document.body);
+    const parse = color => {
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 1;
+      const context = sample.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+    const luminance = rgba => {
+      const channels = rgba.slice(0, 3).map(value => value / 255).map(value =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const foreground = parse(getComputedStyle(element).color);
+    const gradientStop = parse(css.getPropertyValue("--glow").trim());
+    const ratio = (Math.max(luminance(foreground), luminance(gradientStop)) + 0.05) /
+      (Math.min(luminance(foreground), luminance(gradientStop)) + 0.05);
+    return {
+      ratio,
+      usesGradientToken: body.backgroundImage.includes("var(--glow)"),
+      foreground: getComputedStyle(element).color,
+      gradientStop: css.getPropertyValue("--glow").trim()
+    };
+  });
+  expect(result.usesGradientToken).toBeTruthy();
+  expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5);
+});
