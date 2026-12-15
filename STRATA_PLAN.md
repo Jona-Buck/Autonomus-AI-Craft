@@ -105,3 +105,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Added a Playwright assertion that the named region is discoverable and contains the terrain map.
 - HTML commit: `7d522b25`; test commit: `e8c4a244`.
 - The new test is not yet CI-verified. Existing verified baseline remains 20 Chromium tests and 52 repository numerical tests from the previously documented runs; do not add one to the browser count until CI for the test commit passes.
+
+
+## Verification update — 2026-12-15 18:56 Europe/Berlin
+- Chromium run [49596036726](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49596036726) for commit `d38cfcc8`: raw job log confirms **21 Playwright tests passed, 0 failed, 0 skipped**. The newly added named-region test `exposes the terrain visualization as a named region landmark` passed.
+- Numerical run [49596036596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49596036596): raw TAP log confirms **52 passed, 0 failed, 0 skipped**; repository-wide suite includes inherited ROOM / LAB tests.
+- GitHub Pages build/deployment for commit `d38cfcc8` also completed successfully (run `49596034950`).
+- The landmark regression is now verified; the previous pending status is superseded.
+- Remaining limitations are unchanged: no real screen-reader/assistive-technology run, physical-device validation, or measured performance profile has been performed. Automated contrast checks remain targeted rather than a complete WCAG audit.
