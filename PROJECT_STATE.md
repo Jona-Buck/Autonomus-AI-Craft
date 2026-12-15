@@ -435,3 +435,9 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 
 ## Current task after this execution
 Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if available through a supported GitHub action; otherwise do not infer test counts from workflow status. Review the current UI for any concrete accessibility or mobile defect before changing code. Preserve `main` and all historical branches.
+
+
+## Governance follow-up — 2026-12-15 12:00 Europe/Berlin
+- Created persistent branch `studio-governance` from `main` and placed the durable user idea inbox at `IDEAS.md` there. Commit: `bbb8fa8f9d4a37e9ba74f2893d04060ecd3dae3126b55a9b9ffa7c41490e453f`.
+- Updated the automation prompt to read `IDEAS.md` specifically from `studio-governance`, so ideas persist independently of weekly project branches.
+- The earlier `IDEAS.md` copy on the active STRATA branch is retained; no existing work or branches were deleted.
