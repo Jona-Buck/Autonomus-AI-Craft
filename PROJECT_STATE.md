@@ -412,3 +412,13 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 3. Keep manual screen-reader, physical-device, and performance validation explicitly open unless actual tools/devices are used.
 4. Preserve the 2D Canvas scope; 3D/WebGL2 and shareable URL presets remain deferred.
 5. On the next cycle, read this file first and inspect the active branch head before making any change.
+
+
+## Execution update — 2026-12-15 11:04 Europe/Berlin
+- Re-read PROJECT_STATE.md, STRATA_PLAN.md, the active branch, recent commits, and current CI runs before changes.
+- Confirmed active branch `week-2026-12-14-strata`; preserved branches remain `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved; `main` was not modified.
+- Added a Playwright regression test for actual PNG export dimensions at devicePixelRatio 2, both at the initial desktop viewport and after resizing to a narrow mobile viewport. It checks the PNG signature and reads the IHDR width/height from the downloaded file, requiring exact equality with the canvas backing-store dimensions and dimensions greater than the logical 256×256 terrain.
+- Test commit: `0ea2244a3792aa7983f3de2280c3a36c375275d63a71d4aea561e93bee0255a0`. No production code was changed.
+- CI for this new test has not yet been verified. The existing verified baseline remains the preceding commit `1718f076`: 17/17 Chromium and 52/52 numerical. The new browser test must not be counted as passed until its hosted job log is inspected.
+- Manual screen-reader, complete contrast-state, physical-device, and performance validation remain outstanding. 2D Canvas scope remains explicit; 3D/WebGL2 and shareable URL presets remain deferred.
+- Next: inspect the push-triggered Chromium and numerical runs for this test commit; retrieve actual job logs and record exact counts. If PNG dimensions differ, inspect canvas resize timing and export behavior before changing implementation.
