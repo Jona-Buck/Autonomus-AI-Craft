@@ -98,3 +98,10 @@ The focus-ring contrast test correction in commit `1718f076d1e69cb6b864a110c0f48
 
 ## Manual validation procedure
 A reproducible, not-yet-executed manual accessibility procedure is maintained in [ACCESSIBILITY_MANUAL_TEST.md](./ACCESSIBILITY_MANUAL_TEST.md). It covers keyboard-only use, screen-reader passes, rendered contrast states, physical-device behavior, and performance observations. Results must be recorded with actual device/browser/assistive-technology versions. Do not treat this protocol as evidence that those tests have been performed or as a WCAG conformance claim.
+
+
+## QA update — 2026-12-15 17:56 Europe/Berlin
+- Named the terrain visualization section as the `Terrain visualization` region landmark.
+- Added a Playwright assertion that the named region is discoverable and contains the terrain map.
+- HTML commit: `7d522b25`; test commit: `e8c4a244`.
+- The new test is not yet CI-verified. Existing verified baseline remains 20 Chromium tests and 52 repository numerical tests from the previously documented runs; do not add one to the browser count until CI for the test commit passes.
