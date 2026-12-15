@@ -269,3 +269,25 @@ Continue with review of keyboard focus visibility and Canvas rendering behavior.
 3. Test on physical mobile devices and document device/browser assumptions; automated 390px viewport coverage is not physical-device validation.
 4. Review performance and Canvas resize/export behavior under representative DPR and viewport conditions.
 5. Keep the 2D Canvas scope explicit; 3D/WebGL2 remains deferred. Preserve `main`, inherited ROOM / LAB files, and historical branches.
+
+
+## Execution update — 2026-12-15 03:59 Europe/Berlin
+- Re-read the authoritative project state, STRATA plan, current HTML/CSS/application code, browser tests, branch list, recent repository commits, and the last verified Actions runs before making changes.
+- Confirmed active branch `week-2026-12-14-strata`; preserved branches remain `main`, `week-2026-12-01-tidal-garden`, and `week-2026-12-07-lab`. No branch was created, deleted, or moved.
+- Confirmed prior baseline for the live-region regression: Chromium run `49434306491` passed 15/15; numerical run `49434306301` passed 52/52. These runs predate the current contrast changes.
+- Performed a broader source-token contrast calculation. Text examples remain above 4.5:1 (e.g. muted text on panel 6.02:1, body text 14.69:1, error text 9.38:1). Found two important control-boundary weaknesses: original seed input border against its field background was below 3:1, and active layer border against active layer fill was 2.05:1.
+- Improved the shared UI border token from `#344239` to `#657568` and active-layer border from `#617b56` to `#8aa77b`. Calculated expected ratios are 3.79:1 for the seed input boundary and 3.62:1 for the active-layer boundary. Other sampled text pairs remain above 4.5:1. These are source-color calculations, not a complete rendered-page WCAG audit.
+- Added a Playwright regression test that reads computed border/background colors for the seed input and active layer, computes relative luminance, and requires at least 3:1 non-text contrast.
+- CSS commit: `cf6beecdc273cf6dcd0f9b09765e00cf9774c13a7f72bcf1fcf7b5e0cfcf9b0d`.
+- Browser test commit: `3da4017d1cd67865a9669c3dd52c95d7f68bcf97bd52cc77f67873922b83a0fc`.
+- Checked push-triggered workflow runs for the new test commit; the connected workflow-run lookup returned no runs. Therefore the new contrast regression test is **not yet CI-verified**. Do not report the updated suite as green until a run for this commit and its actual job log are inspected.
+- External standards review: WAI-ARIA status regions have implicit polite/atomic behavior and should not receive focus due to status changes; see W3C WAI-ARIA 1.2 and MDN status-role guidance. This supports retaining the current unfocused polite live region, but does not replace testing with actual assistive technology.
+- No manual screen-reader session, full WCAG audit, or physical-device testing was performed.
+
+## Current task after this execution
+1. Inspect GitHub Actions for the latest branch commit; the commit-specific workflow lookup returned no runs, so verify whether workflows have been queued before drawing conclusions.
+2. Run/verify the full Chromium suite including the new non-text contrast test and inspect the raw job log.
+3. Re-run the numerical regression suite if a workflow was triggered by the CSS/test commits.
+4. If the contrast test fails, inspect computed browser colors and correct the test or CSS based on rendered output.
+5. Keep manual screen-reader, complete contrast-state, physical-device, and performance checks explicitly outstanding.
+6. Preserve `main`, ROOM / LAB files, and historical branches.
