@@ -53,7 +53,8 @@ test("rejects an invalid seed without replacing the current terrain", async ({ p
   await page.locator("#seed").fill("4294967296");
   await page.locator("#seed").dispatchEvent("change");
   await expect(page.locator("#seed")).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("#status")).toContainText("previous terrain is preserved");
+  await expect(page.locator("#status")).toContainText("Generated seed 481516");
+  await expect(page.locator("#seed-error")).toContainText("previous terrain is preserved");
   const after = await page.locator("#terrain").evaluate(c => c.toDataURL());
   expect(after).toBe(before);
 });
