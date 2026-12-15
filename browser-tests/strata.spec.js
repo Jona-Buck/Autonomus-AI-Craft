@@ -352,6 +352,7 @@ test("keeps text contrast above 4.5:1 on the solid diagnostic and action surface
     { selector: "#mean", surface: "parent" },
     { selector: "#max-flow", surface: "parent" },
     { selector: "#drift", surface: "parent" },
+    { selector: ".readouts strong", surface: "parent" },
     { selector: ".readouts span", surface: "parent" },
     { selector: ".map-caption span", surface: "parent" },
     { selector: "#erode", surface: "self" },
@@ -361,7 +362,7 @@ test("keeps text contrast above 4.5:1 on the solid diagnostic and action surface
   ];
   const results = [];
   for (const pair of pairs) {
-    const ratio = await page.locator(pair.selector).first().evaluate((element, surfaceMode) => {
+    const ratios = await page.locator(pair.selector).evaluateAll((elements, surfaceMode) => Promise.all(elements.map(element => {
       const backgroundElement = surfaceMode === "self" ? element : element.parentElement;
       const parse = color => {
         const sample = document.createElement("canvas");
@@ -385,8 +386,8 @@ test("keeps text contrast above 4.5:1 on the solid diagnostic and action surface
       const a = luminance(foreground);
       const b = luminance(background);
       return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), foreground: getComputedStyle(element).color, background: getComputedStyle(backgroundElement).backgroundColor };
-    }, pair.surface);
-    results.push({ selector: pair.selector, ...ratio });
+    })), pair.surface);
+    results.push(...ratios.map((ratio, index) => ({ selector: pair.selector, index, ...ratio })));
   }
   for (const result of results) {
     expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5);
