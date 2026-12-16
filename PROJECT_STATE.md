@@ -960,3 +960,15 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Confirm numerical test count from TAP output; do not infer it from job status.
 4. If green, continue documented accessibility and export review without claiming manual validation.
 5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
+
+
+## CI checkpoint — 2026-12-16 14:01 Europe/Berlin
+- Push-triggered numerical run [49802677537](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677537) for test commit `3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1` completed successfully. Raw TAP output confirms **52 passed, 0 failed, 0 skipped**.
+- Push-triggered Chromium run [49802677513](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677513) for the same commit is still `in_progress` at the last poll. No browser test count is claimed yet.
+- The previous Chromium failure was an exact expected-message mismatch, not a demonstrated production failure. The test expectation now matches the application's actual export-status wording; hosted verification remains pending.
+
+## Exact next action
+1. Poll Chromium run `49802677513` until completion.
+2. Inspect the raw Playwright log and confirm both visible-canvas and offscreen-canvas fallback tests pass by name.
+3. Record the exact browser test count and result. If it fails, diagnose the actual failure without weakening the intended fallback/export guarantees.
+4. Continue remaining accessibility and export review only after CI is reconciled.
