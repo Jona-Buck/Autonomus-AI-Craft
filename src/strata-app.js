@@ -118,6 +118,7 @@ function runErosion() {
 }
 function exportPng() {
   if (!canvas || !state.field) { setStatus("There is no terrain available to export."); return; }
+  if (!context) { setStatus("Canvas rendering is unavailable; PNG export cannot be created."); return; }
   try {
     const link = document.createElement("a");
     link.download = `strata-${state.field.seed}-${state.layer}.png`;
