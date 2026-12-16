@@ -694,3 +694,31 @@ test("blocks PNG export during offscreen raster context loss and redraws after r
   const download = await downloadAfterRestore;
   expect(download.suggestedFilename()).toBe("strata-481516-elevation.png");
 });
+
+
+test("keeps the recovery status accurate when visible and raster contexts restore in either order", async ({ page }) => {
+  const map = page.locator("#terrain");
+  const loseBoth = () => map.evaluate(canvas => {
+    canvas.dispatchEvent(new Event("contextlost", { cancelable: true }));
+    document.querySelector("canvas:not(#terrain)").dispatchEvent(new Event("contextlost", { cancelable: true }));
+  });
+  const restoreVisible = () => map.evaluate(canvas => canvas.dispatchEvent(new Event("contextrestored")));
+  const restoreRaster = () => map.evaluate(() => document.querySelector("canvas:not(#terrain)").dispatchEvent(new Event("contextrestored")));
+
+  await loseBoth();
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await restoreVisible();
+  await expect(page.locator("#status")).toContainText("image processing is temporarily unavailable");
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await restoreRaster();
+  await expect(page.locator("#canvas-error")).toBeHidden();
+  await expect(page.locator("#status")).toHaveText("Canvas image processing restored.");
+
+  await loseBoth();
+  await restoreRaster();
+  await expect(page.locator("#status")).toContainText("rendering is temporarily unavailable");
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await restoreVisible();
+  await expect(page.locator("#canvas-error")).toBeHidden();
+  await expect(page.locator("#status")).toHaveText("Canvas rendering restored.");
+});
