@@ -843,3 +843,23 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 1. Inspect push-triggered Chromium and numerical Actions runs for the two commits above.
 2. Download the latest Chromium job log and verify all tests pass; if not, diagnose the first real failing assertion.
 3. Keep screen-reader, physical-device, full contrast, and measured performance checks explicitly unverified until actually performed.
+
+
+## CI verification update — 2026-12-16 09:57 Europe/Berlin
+- Resumed from the recorded 08:56 checkpoint. Read the authoritative project state and plan, re-read `IDEAS.md` from `studio-governance`, inspected the active application and browser-test sources, and confirmed the branch inventory remains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, moved, or force-updated. The governance idea inbox remains an empty template and was not modified.
+- Verified both workflow pairs triggered by the accessible terrain sample-description correction:
+  - Chromium run [49748399563](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748399563), job `153253520971`: raw log confirms **26 Playwright tests passed, 0 failed, 0 skipped**.
+  - Numerical run [49748399534](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748399534), job `153253520369`: raw TAP summary confirms **52 passed, 0 failed, 0 skipped**.
+  - Chromium run [49748404773](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748404773), job `153253538393`: raw log confirms **26 Playwright tests passed, 0 failed, 0 skipped**.
+  - Numerical run [49748404860](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748404860), job `153253538374`: raw TAP summary confirms **52 passed, 0 failed, 0 skipped**.
+- The new browser test `keeps the accessible terrain sample description synchronized after terrain changes` passed in both Chromium runs. The test exercises successful regeneration, erosion, and reset and checks the canvas accessible name against the visible sample readout.
+- The 52 numerical tests are the repository-wide suite and include inherited ROOM / LAB tests; they are not 52 STRATA-only tests.
+- CI emitted a non-failing Node.js `punycode` deprecation warning. No production/test changes were made during this verification-only cycle.
+- Manual screen-reader/assistive-technology testing, physical-device validation, full contrast coverage across all UI states and rendered gradient positions, and measured performance profiling remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue the documented review of remaining accessible names, descriptions, and live-region behavior, especially error/failure paths and canvas fallback.
+2. Review full contrast coverage across focus, active, disabled, validation, and translucent/gradient surfaces; current automated checks remain targeted.
+3. Keep manual NVDA/VoiceOver and physical-device tests explicitly unverified until actual suitable tools/devices are used.
+4. Review PNG export at representative DPR and viewport sizes, then gather reproducible performance measurements where the environment permits.
+5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
