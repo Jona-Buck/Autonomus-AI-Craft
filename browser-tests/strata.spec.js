@@ -697,13 +697,23 @@ test("blocks PNG export during offscreen raster context loss and redraws after r
 
 
 test("keeps the recovery status accurate when visible and raster contexts restore in either order", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalAddEventListener = HTMLCanvasElement.prototype.addEventListener;
+    HTMLCanvasElement.prototype.addEventListener = function(type, ...args) {
+      if (!this.id && type === "contextlost") window.__strataRasterCanvas = this;
+      return originalAddEventListener.call(this, type, ...args);
+    };
+  });
+  await page.reload();
   const map = page.locator("#terrain");
-  const loseBoth = () => map.evaluate(canvas => {
-    canvas.dispatchEvent(new Event("contextlost", { cancelable: true }));
-    document.querySelector("canvas:not(#terrain)").dispatchEvent(new Event("contextlost", { cancelable: true }));
+  const loseBoth = () => page.evaluate(() => {
+    const raster = window.__strataRasterCanvas;
+    if (!raster) throw new Error("Offscreen raster canvas was not captured.");
+    document.querySelector("#terrain").dispatchEvent(new Event("contextlost", { cancelable: true }));
+    raster.dispatchEvent(new Event("contextlost", { cancelable: true }));
   });
   const restoreVisible = () => map.evaluate(canvas => canvas.dispatchEvent(new Event("contextrestored")));
-  const restoreRaster = () => map.evaluate(() => document.querySelector("canvas:not(#terrain)").dispatchEvent(new Event("contextrestored")));
+  const restoreRaster = () => page.evaluate(() => window.__strataRasterCanvas.dispatchEvent(new Event("contextrestored")));
 
   await loseBoth();
   await expect(page.locator("#canvas-error")).toBeVisible();
