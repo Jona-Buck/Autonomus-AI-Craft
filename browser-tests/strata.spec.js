@@ -491,7 +491,7 @@ test("checks muted explanatory text against its rendered solid and gradient surf
 test("checks muted copy against the composited translucent panels", async ({ page }) => {
   const result = await page.evaluate(() => {
     const parse = value => {
-      const match = value.match(/[\\d.]+/g);
+      const match = value.match(/[\d.]+/g);
       return match ? match.slice(0, 3).map(Number) : null;
     };
     const composite = (front, back, alpha) =>
@@ -509,7 +509,7 @@ test("checks muted copy against the composited translucent panels", async ({ pag
     const root = getComputedStyle(document.documentElement);
     const body = getComputedStyle(document.body);
     const panel = parse(getComputedStyle(document.querySelector(".controls")).backgroundColor);
-    const panelAlpha = Number(getComputedStyle(document.querySelector(".controls")).backgroundColor.match(/,\\s*([\\d.]+)\\s*\\)/)?.[1]);
+    const panelAlpha = Number(getComputedStyle(document.querySelector(".controls")).backgroundColor.match(/,\s*([\d.]+)\s*\\)/)?.[1]);
     const backgroundEndpoints = [root.getPropertyValue("--bg").trim(), root.getPropertyValue("--glow").trim()].map(value => {
       const hex = value.replace("#", "");
       return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
