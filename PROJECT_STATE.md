@@ -904,3 +904,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Only claim full rendered-gradient contrast coverage if a real pixel-sampling method evaluates representative rendered positions and states.
 4. Keep NVDA/VoiceOver, physical-device, and performance validation explicitly unverified until performed with suitable real tools/devices.
 5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
+
+
+## QA update — 2026-12-16 13:01 Europe/Berlin
+- Reviewed the Canvas fallback beyond the already-tested case where the visible terrain canvas cannot obtain a 2D context.
+- Found a second failure path: the visible canvas context may exist while the detached/offscreen raster canvas fails to obtain its 2D context. Previously this could throw during rendering and still allow the visible canvas to be exported as a blank PNG.
+- Hardened draw(): the offscreen context is checked before image creation; the existing visible fallback is shown and numerical diagnostics remain usable when it is unavailable. PNG export now checks both rendering contexts and refuses to create a misleading blank export.
+- Added a Playwright regression that permits the visible canvas context but denies 2D contexts to detached canvases, then verifies fallback visibility, retained diagnostics, no download, and the explicit export limitation.
+- Source and browser test changes are committed below; hosted CI is pending and must be inspected before counting the new test as passed.
+- Manual screen-reader, physical-device, full pixel-level contrast, and measured performance checks remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Verify the new offscreen-canvas fallback regression in hosted Chromium CI and inspect the raw job log.
+2. Verify the repository-wide numerical workflow for the same source revision.
+3. If both pass, continue the documented failure-path review; if either fails, diagnose the actual failure without weakening the assertion.
+4. Preserve main, studio-governance, historical weekly branches, and the user's idea inbox.
+
+- Application commit: `03fa4e28f76fa2a86692f8454d993ed2d818abacca228e10691eee4227580962`.
+- Browser-test commit: `a70e7aee849c6a0445e51fe2c5d463d119790d77d3a1f095af59ae7097db9e86`.
