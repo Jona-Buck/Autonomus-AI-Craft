@@ -531,3 +531,18 @@ test("checks muted copy against the composited translucent panels", async ({ pag
     for (const contrast of sample.ratios) expect(contrast).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+
+test("keeps the terrain focus indicator inside its clipped map frame", async ({ page }) => {
+  const map = page.locator("#terrain");
+  const frameOverflow = await map.evaluate(element => getComputedStyle(element.parentElement).overflow);
+  expect(frameOverflow).toBe("hidden");
+  await map.focus();
+  const focusStyle = await map.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { outlineStyle: style.outlineStyle, outlineWidth: parseFloat(style.outlineWidth), outlineOffset: parseFloat(style.outlineOffset) };
+  });
+  expect(focusStyle.outlineStyle).toBe("solid");
+  expect(focusStyle.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(focusStyle.outlineOffset).toBeLessThan(0);
+});
