@@ -208,3 +208,9 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Added a browser regression checking the clipped parent, keyboard focus, solid outline, minimum 2px width, and negative outline offset.
 - CSS commit: e9ecd50e0bd4eb5c75f486f25cb33823a33acb0bf0837aea6cdebe182b7ea87b; test commit: 43283577d2d235820cdefcfe53ce352ede45a801a2bd58ac85d6944a8c9f239c; project-state commit: f3f9924e34ce9dba699e6e5efa515c1bb3223d2bb6a9b2cf67892cfa371c67f4.
 - CI is pending; the new test is not yet verified. No manual assistive-technology or physical-device testing was performed.
+
+
+## CI checkpoint — 2026-12-16 05:58 Europe/Berlin
+- The inset canvas focus-ring correction and its regression test are committed. Numerical workflow [49722568094](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568094) passed 52/52 repository-wide tests.
+- Chromium workflow [49722568087](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568087) was still installing Chromium at the last poll; the new browser assertion is pending verification.
+- No manual screen-reader or physical-device test was performed.
