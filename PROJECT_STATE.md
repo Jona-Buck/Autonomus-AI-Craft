@@ -1124,3 +1124,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Review remaining concrete Canvas/export edge cases only when reproducible; avoid adding speculative tests.
 3. Keep the 2D Canvas scope accurate; 3D/WebGL2 remains deferred.
 4. Manual assistive-technology and physical-device validation require real devices/software and must remain unverified until performed.
+
+
+## CI verification update — 2026-12-16 23:03 Europe/Berlin
+- Resumed from the recorded dual-context recovery checkpoint. Re-read PROJECT_STATE.md, STRATA_PLAN.md, the active Canvas implementation, the complete Playwright suite, and IDEAS.md from studio-governance.
+- Repository metadata confirms default branch main and push permission. The latest recorded branch inventory remains main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata; no branch operation was performed in this cycle. IDEAS.md remains the empty template and was not modified.
+- Inspected hosted Chromium run [49892320758](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49892320758), job 153756315077. Raw job log confirms **32 Playwright tests passed, 0 failed, 0 skipped**. Test 32 explicitly verifies accurate recovery status when visible and raster contexts restore in either order; tests 30 and 31 separately verify visible and raster loss/recovery and PNG export safeguards.
+- Inspected repository-wide numerical run [49892320656](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49892320656), job 153756315148. Raw TAP log confirms **52 passed, 0 failed, 0 skipped**; this suite includes inherited ROOM / LAB tests and is not 52 STRATA-only tests.
+- No application code was changed. Existing synthetic context-loss tests validate event/state coordination and export gating, not genuine GPU/driver loss or physical-device recovery.
+- Current technical review confirms the implementation registers visible and off-DOM raster context loss/restoration handlers, re-acquires the raster 2D context after restoration, redraws, and blocks export while either loss flag is set. High-DPI backing-store sizing and DPR-change handling are covered by browser tests. MDN documents Canvas 2D contextlost/contextrestored and isContextLost(), but notes limited browser availability; this reinforces that real cross-browser/device verification remains necessary.
+- Remaining unverified: manual NVDA/VoiceOver, physical-device and real context-loss testing, full spatial rendered contrast audit, measured performance profiling. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue only on week-2026-12-14-strata; preserve main, studio-governance, and historical weekly branches.
+2. Do not add more synthetic context-loss tests unless a concrete uncovered behavior is identified.
+3. Prioritize a real manual accessibility/device pass when suitable hardware and assistive technology are available; record exact versions and observed results.
+4. Keep 2D Canvas scope accurate; 3D/WebGL2 remains deferred.
