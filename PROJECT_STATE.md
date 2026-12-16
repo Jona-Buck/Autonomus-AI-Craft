@@ -824,3 +824,8 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Verify Chromium and Node.js Actions triggered by the app/test commits above; inspect actual job logs where available.
 3. If the browser test fails, inspect the failing assertion and preserve the original terrain and accessibility semantics.
 4. After verification, continue the documented manual accessibility and performance review. Do not claim WCAG conformance.
+
+
+## CI checkpoint — 2026-12-16 08:03 Europe/Berlin
+- Numerical workflow run [49740333629](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49740333629) completed successfully for the accessible sample-description regression commit. The connector confirms the complete Node.js regression job and test step succeeded; exact TAP count was not available from the job metadata and is not inferred.
+- Chromium workflow run [49740333276](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49740333276) remains in progress. Setup and dependencies completed; Chromium installation was still running at the last poll. The new Playwright regression is pending and must not be marked passed yet.
