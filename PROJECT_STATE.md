@@ -768,3 +768,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Manual NVDA/VoiceOver and physical-device tests require actual suitable hardware/software; if unavailable, keep them explicitly unverified.
 4. Review Canvas fallback/export and capture reproducible performance measurements where the execution environment permits.
 5. Preserve `main`, governance, all historical branches, and the user's idea inbox.
+
+
+## QA update — 2026-12-16 05:58 Europe/Berlin
+- Reviewed the real DOM/CSS relationship for the terrain map's keyboard focus indicator.
+- Found a concrete visibility defect: .canvas-wrap uses overflow:hidden, while #terrain:focus-visible previously drew its 3px outline with a positive 4px offset. That places the outline outside the canvas edge, where the parent can clip it.
+- Changed the canvas focus outline offset to -3px, keeping the 3px indicator inside the canvas boundary while retaining the orange focus color.
+- Added a Playwright regression test that confirms the map frame remains clipped, the canvas receives keyboard focus, and its visible outline is solid, at least 2px wide, and inset (negative offset).
+- CSS commit: e9ecd50e0bd4eb5c75f486f25cb33823a33acb0bf0837aea6cdebe182b7ea87b; browser-test commit: 43283577d2d235820cdefcfe53ce352ede45a801a2bd58ac85d6944a8c9f239c.
+- Hosted CI for these changes is pending. Do not count the new regression as passed until a matching Chromium run and raw job log confirm it.
+- No real screen-reader, physical-device, or measured performance testing was performed. This focused fix does not establish WCAG conformance.
+
+## Exact next action
+1. Inspect push-triggered Actions runs for the new CSS/test commits.
+2. Verify Chromium and numerical jobs; inspect the actual browser job log and exact test count.
+3. If the new focus test fails, diagnose the rendered focus behavior rather than weakening the assertion without evidence.
+4. Continue remaining contrast-state and Canvas fallback/export review. Manual assistive-technology/device/performance checks remain explicitly unverified.
+5. Preserve main, studio-governance, all historical branches, and the user's idea inbox.
