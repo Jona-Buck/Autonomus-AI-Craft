@@ -1039,3 +1039,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - The context-loss test uses a synthetic DOM event to verify application state transitions; it does not simulate a genuine GPU/driver context loss. Physical-device validation remains outstanding.
 - Next: inspect the newly triggered Chromium and numerical workflow runs, review the actual test output, and fix any failures before recording a verified count.
 - Preserve `main`, all historical branches, and the 2D Canvas scope.
+
+## Automation execution — 2026-12-16 19:02 Europe/Berlin
+- Re-inspected repository metadata, active branch state, recent commits, Actions runs, STRATA_PLAN.md, src/strata-app.js, browser tests, and IDEAS.md from studio-governance.
+- Confirmed active branch week-2026-12-14-strata, default branch main, and exactly five branches: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. No branch was created, deleted, or moved during inspection. IDEAS.md remains the empty template and was not modified.
+- Verified current Canvas context-loss implementation: visible and offscreen raster canvases each register contextlost/contextrestored handlers; PNG export is guarded while either context is lost; restoration redraws the current terrain.
+- Verified hosted Actions for snapshot 8df6a83d5f21b7a72a98d1d21fe009b3a08127d582c79bcd8a82321bbe1fa4e9: Chromium run 49854594720 completed successfully and its job steps confirm the browser smoke-test command passed; numerical run 49854594696 completed successfully and its numerical test step passed; Pages deployment 49854592943 also completed successfully. The connector exposed job-step conclusions but not the raw text log, so no exact test count is inferred for these runs.
+- The browser test source contained 30 test declarations before this cycle. Prior raw logs had independently confirmed 28/28 on an earlier commit; that earlier count is not presented as the exact count for run 49854594720.
+- Identified a coverage gap: the application had an offscreen raster context-loss handler, but the browser suite only exercised visible-canvas context loss. Added a focused synthetic-event regression that verifies offscreen loss feedback, blocked export, restoration/redraw, and successful PNG export afterward.
+- New test commit: 95f19f3e5f44e70a262ef1c67f2f4d0847fe2b67a77d0cf321f54563094a8664. No production code was changed.
+- The new offscreen-raster test is committed but not yet CI-verified. Synthetic events validate application state transitions; they do not prove behavior under a real GPU/driver context loss.
+- Manual NVDA/VoiceOver testing, physical-device validation, full spatial contrast analysis, and measured performance profiling remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Inspect the new Chromium and numerical Actions runs for commit 95f19f3e.
+2. Verify the offscreen raster context-loss test by its actual result; if it fails, inspect the raw job log and correct the test/implementation without weakening export safeguards.
+3. Record exact TAP and Playwright counts only when raw logs are available; otherwise record job-level success accurately.
+4. Continue remaining accessibility/device/performance QA only with actual tools and environments.
+5. Preserve main, studio-governance, historical weekly branches, and IDEAS.md.
