@@ -704,3 +704,15 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - STRATA plan addendum was committed as `cd5c0335541ce4053f39014212636f14aed6908e8121af3577fed66c497d255f`.
 - Next: inspect run 49689072407 until Chromium installation and browser smoke tests finish; inspect the actual job log. If it fails, fix the actual failure rather than assuming a test or implementation defect.
 - Manual screen-reader testing, physical-device validation, full contrast-state/compositing review, and measured performance profiling remain outstanding.
+
+
+## Verification update — 2026-12-16 03:02 Europe/Berlin
+- Re-inspected repository metadata, active branch head, persistent governance inbox, project state, plan, browser tests, application code, CSS, and README before continuing.
+- Active project remains STRATA on `week-2026-12-14-strata`; repository default branch is `main`. The governance `IDEAS.md` was read from `studio-governance`; all sections contain only placeholders/comments, with no user-submitted idea entries. No new weekly project was selected because this is still the week of 2026-12-14.
+- Confirmed active branch head before this documentation update: `382afc4788a6f5fd231f1dff18cdb52fdf0482f556030a9f1304d46818fbac52`.
+- Retrieved raw hosted Chromium job log for run [49689072407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407), job `153057820410`: **23 Playwright tests passed, 0 failed, 0 skipped**. This verifies the new explanatory-copy and intro-gradient contrast regression test in commit `0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498`.
+- Retrieved raw hosted Node job log for run [49689072432](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432), job `153057820239`: **52 tests passed, 0 failed, 0 skipped**. This is the repository-wide suite, including inherited ROOM / LAB tests; not 52 STRATA-only tests.
+- Confirmed both latest jobs completed successfully. These runs cover branch commit `0c3114ae`; the current branch head is a subsequent documentation-only commit `382afc47`.
+- No application or test code changed in this cycle. No branch was created, deleted, or moved; `main`, the two historical project branches, and `studio-governance` were preserved.
+- Remaining limitations: no real screen-reader/assistive-technology test, physical-device validation, full contrast audit over translucent composited backgrounds and every interaction state, or measured performance profile. The contrast checks are targeted automated samples, not WCAG conformance evidence. The translucent controls panel over the body gradient still deserves explicit rendered-pixel compositing review.
+- Resume next by inspecting contrast for translucent panel text against the actual composited gradient at representative vertical positions; add a browser regression only if it can faithfully sample rendered output. Then continue manual AT/device checks only where real hardware/software is available. Keep 3D/WebGL2 deferred.
