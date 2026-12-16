@@ -145,7 +145,7 @@ function inspectSample(x, y, { announce = false } = {}) {
   const i = state.inspectY * state.field.width + state.inspectX;
   const summary = `X ${state.inspectX} / Y ${state.inspectY} · Z ${fmt(state.field.data[i])} · SLOPE ${fmt(state.slope.data[i])} · FLOW ${Math.round(state.flow.data[i])}`;
   $("coordinates").textContent = summary;
-  canvas.setAttribute("aria-label", `Terrain sample X ${state.inspectX}, Y ${state.inspectY}. Elevation ${fmt(state.field.data[i])}, slope ${fmt(state.slope.data[i])}, flow accumulation ${Math.round(state.flow.data[i])}. Use arrow keys to inspect neighbouring samples.`);
+  canvas.setAttribute("aria-label", `Interactive terrain map. ${summary}. Use arrow keys to inspect neighbouring samples.`);
   if (announce) $("terrain-announcement").textContent = `Terrain sample. ${summary.replaceAll("·", ",")}.`;
 }
 canvas?.addEventListener("pointermove", event => {
