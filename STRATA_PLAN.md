@@ -179,3 +179,11 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Both jobs completed successfully. The current branch head `382afc47` is a documentation-only descendant of the tested code commit `0c3114ae`.
 - Automated contrast coverage remains targeted. The translucent panel's actual compositing over the spatially varying body gradient and all interaction states still need broader review. No full WCAG conformance claim is made.
 - Manual screen-reader, physical-device, and performance checks remain outstanding.
+
+
+## QA update — 2026-12-16 03:59 Europe/Berlin
+- Added a targeted browser regression for muted explanatory/status text on the translucent controls and visualization panels.
+- The test models the panel's alpha compositing over both CSS page-background endpoint tokens and checks normal-text contrast >= 4.5:1.
+- Current token arithmetic: approximately 5.90:1 at the glow endpoint and 6.09:1 at the base endpoint. This is endpoint modeling, not full spatial pixel sampling of the radial gradient.
+- Test commit: `19ec032d53c2c619fbba5fbdb13952439e37b53a5520cea719dec80a9ec2db58`; hosted CI pending.
+- No production CSS or runtime behavior changed. Manual assistive-technology, physical-device, and performance validation remain outstanding.
