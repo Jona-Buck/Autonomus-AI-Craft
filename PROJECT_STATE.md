@@ -716,3 +716,22 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - No application or test code changed in this cycle. No branch was created, deleted, or moved; `main`, the two historical project branches, and `studio-governance` were preserved.
 - Remaining limitations: no real screen-reader/assistive-technology test, physical-device validation, full contrast audit over translucent composited backgrounds and every interaction state, or measured performance profile. The contrast checks are targeted automated samples, not WCAG conformance evidence. The translucent controls panel over the body gradient still deserves explicit rendered-pixel compositing review.
 - Resume next by inspecting contrast for translucent panel text against the actual composited gradient at representative vertical positions; add a browser regression only if it can faithfully sample rendered output. Then continue manual AT/device checks only where real hardware/software is available. Keep 3D/WebGL2 deferred.
+
+
+## QA update — 2026-12-16 03:59 Europe/Berlin
+- Re-inspected the current project state, plan, app markup/styles, browser tests, manual test protocol, branch inventory, and persistent idea inbox before changes.
+- Confirmed active project remains STRATA on `week-2026-12-14-strata`; branches present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, moved, or force-updated.
+- Read `IDEAS.md` specifically from `studio-governance`; it still contains only its template headings/comments. No user idea was modified.
+- Reviewed translucent panel styles: both `.controls` and `.visual-panel` use `rgba(23,33,28,.88)` over the page's radial gradient. The muted copy in `.controls .note` and `.visual-panel .status` uses `--muted` (#91a092).
+- Added a Playwright regression test that computes alpha compositing of the panel color over both page-gradient endpoint tokens, then evaluates the WCAG sRGB contrast ratio for muted controls help and status copy. It requires >= 4.5:1 for both endpoint samples.
+- Test commit: `19ec032d53c2c619fbba5fbdb13952439e37b53a5520cea719dec80a9ec2db58`.
+- Independent local arithmetic for the current tokens gives approximately 5.90:1 over the glow endpoint and 6.09:1 over the base endpoint. This is a modeled endpoint check, not screenshot/pixel sampling of every point in the radial gradient.
+- Hosted CI for this new test has not yet been verified. Do not mark the new browser test as passed until a matching Chromium run completes and the actual job log is inspected.
+- No production code, CSS, or design tokens changed. No manual screen-reader, physical-device, or measured performance testing was performed.
+
+## Exact next action
+1. Inspect Actions runs for commit `19ec032d53c2c619fbba5fbdb13952439e37b53a5520cea719dec80a9ec2db58`.
+2. Verify Chromium and numerical regression jobs; inspect the actual browser job log and exact test count.
+3. If the test fails, correct the model/assertion only after reading the failing log; do not infer a production defect from an invalid test assumption.
+4. Continue remaining contrast-state review. Manual screen-reader, physical-device, and performance claims require actual testing.
+5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
