@@ -486,3 +486,48 @@ test("checks muted explanatory text against its rendered solid and gradient surf
   for (const note of result.notes) expect(note.ratio, JSON.stringify(note)).toBeGreaterThanOrEqual(4.5);
   for (const stop of result.intro) expect(stop.ratio, JSON.stringify(stop)).toBeGreaterThanOrEqual(4.5);
 });
+
+
+test("checks muted copy against the composited translucent panels", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const parse = value => {
+      const match = value.match(/[\\d.]+/g);
+      return match ? match.slice(0, 3).map(Number) : null;
+    };
+    const composite = (front, back, alpha) =>
+      front.map((channel, index) => Math.round(channel * alpha + back[index] * (1 - alpha)));
+    const luminance = color => {
+      const channels = color.map(value => value / 255).map(value =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      );
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const ratio = (a, b) => {
+      const first = luminance(a), second = luminance(b);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+    const root = getComputedStyle(document.documentElement);
+    const body = getComputedStyle(document.body);
+    const panel = parse(getComputedStyle(document.querySelector(".controls")).backgroundColor);
+    const panelAlpha = Number(getComputedStyle(document.querySelector(".controls")).backgroundColor.match(/,\\s*([\\d.]+)\\s*\\)/)?.[1]);
+    const backgroundEndpoints = [root.getPropertyValue("--bg").trim(), root.getPropertyValue("--glow").trim()].map(value => {
+      const hex = value.replace("#", "");
+      return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
+    });
+    const samples = [".controls .note", ".visual-panel .status"].map(selector => {
+      const foreground = parse(getComputedStyle(document.querySelector(selector)).color);
+      return {
+        selector,
+        ratios: backgroundEndpoints.map(background => ratio(foreground, composite(panel, background, panelAlpha)))
+      };
+    });
+    return { panel, panelAlpha, bodyBackground: body.backgroundImage, samples };
+  });
+  expect(result.panel).not.toBeNull();
+  expect(result.panelAlpha).toBeGreaterThan(0);
+  expect(result.panelAlpha).toBeLessThan(1);
+  expect(result.bodyBackground).toContain("radial-gradient");
+  for (const sample of result.samples) {
+    for (const contrast of sample.ratios) expect(contrast).toBeGreaterThanOrEqual(4.5);
+  }
+});
