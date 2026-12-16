@@ -661,3 +661,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - At the last inspection both jobs were still in progress. Chromium had completed source download, Node setup, and dependency installation; Chromium installation was in progress. Numerical regression execution was in progress. No final result or test count is claimed.
 - The browser-test commit `19937067` was pushed after the app commit; the workflow lookup did not associate a run directly with that commit. The app commit's browser run is nevertheless running against the branch snapshot available to that workflow. Verify the branch head and run snapshot before attributing the test change to a completed run.
 - Resume by inspecting both run job states and raw logs. Only mark the updated test as passed if the job is associated with a snapshot containing commit `19937067` (or a later commit including it) and the Chromium smoke-test step succeeds.
+
+
+## CI verification update — 2026-12-16 01:05 Europe/Berlin
+- Re-inspected the current branch inventory, persistent idea inbox, project state, project plan, relevant application/test source, recent commits, and latest Actions runs.
+- Active branch remains `week-2026-12-14-strata`; repository branches confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Read `IDEAS.md` specifically from `studio-governance`; it still contains only its starter headings/comments. No user idea was modified.
+- Verified latest browser workflow run [49669286749](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669286749) for commit `f8e08054017e9a6b7e68c6a6683ada9f447cbd4be06b3d02d53849f9675d93c3`: workflow conclusion **success** and the complete `Chromium browser QA` job plus its `Run Chromium smoke tests` step both completed successfully. The connector exposed job-step status but not the raw Playwright summary, so no exact test count is asserted here.
+- Verified latest numerical workflow run [49669286702](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669286702) for the same commit: workflow conclusion **success** and the complete `Node.js regression suite` job plus `Run numerical regression tests` step completed successfully. No exact TAP count is asserted because the raw log summary was not available in this read.
+- Verified Pages deployment run [49669285192](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669285192) for the same commit: conclusion **success**.
+- The duplicate live-region fix and its regression test are therefore covered by successful hosted Chromium and numerical workflow jobs on a later commit that includes both changes. The test job's success is confirmed; exact Playwright case count is not independently exposed by the retrieved job metadata.
+- Manual screen-reader/assistive-technology testing, physical-device validation, full contrast coverage across every composited background/state, and measured performance profiling remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`.
+2. Review remaining focus/announcement semantics and contrast states against actual rendered surfaces; add focused automated tests only where reliable.
+3. Do not claim manual screen-reader, physical-device, or performance validation without actually running those checks.
+4. Keep `main`, `studio-governance`, historical weekly branches, and the user's `IDEAS.md` entries intact.
