@@ -1027,3 +1027,15 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Confirm numerical run [49839975505](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49839975505) and retrieve the exact TAP count from its job log.
 4. Review whether context-loss handling has a concrete reproducible gap before changing it; do not expand scope speculatively.
 5. Keep 3D/WebGL2 deferred. Manual assistive-technology and physical-device validation remain unverified.
+
+
+## Automation execution — 2026-12-16 18:05 Europe/Berlin
+- Re-read the active project state and plan, confirmed the active branch is `week-2026-12-14-strata`, and read `IDEAS.md` specifically from `studio-governance`. The inbox was preserved unchanged.
+- Inspected the current Canvas implementation and Playwright suite. Added explicit visible-Canvas and offscreen-raster context-loss/restoration state handling. PNG export is blocked while either rendering context is lost; restoration triggers redraw.
+- Added a Playwright regression for visible Canvas context loss: verifies the loss event is cancelled for restoration, fallback feedback appears, export is blocked during loss, and export works again after restoration.
+- App commit: `309a772664cbcfa02aafa9df71355696ceb5cc44680bf47a91ce61df3b549bbb`.
+- Browser test commit: `81aa2438dc88465e84dbdeea028812145a51453f456233f583c4f00b351ba168`.
+- Hosted CI was triggered by the branch updates but has not yet been inspected in this execution. Do not count the new test as passed until a matching Chromium run and raw job output confirm it.
+- The context-loss test uses a synthetic DOM event to verify application state transitions; it does not simulate a genuine GPU/driver context loss. Physical-device validation remains outstanding.
+- Next: inspect the newly triggered Chromium and numerical workflow runs, review the actual test output, and fix any failures before recording a verified count.
+- Preserve `main`, all historical branches, and the 2D Canvas scope.
