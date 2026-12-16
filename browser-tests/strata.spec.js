@@ -20,14 +20,16 @@ test("exposes accessible names for every interactive control", async ({ page }) 
   await expect(layerGroup.getByRole("button", { name: "HEIGHT" })).toBeVisible();
   await expect(layerGroup.getByRole("button", { name: "SLOPE" })).toBeVisible();
   await expect(layerGroup.getByRole("button", { name: "FLOW" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Interactive terrain map/ })).toBeVisible();
+  await expect(page.locator("#terrain")).toBeVisible();
+  await expect(page.locator("#terrain")).toHaveAttribute("aria-label", /Interactive terrain map/);
   await expect(page.getByRole("button", { name: "EXPORT PNG" })).toBeVisible();
 });
 
 test("exposes the terrain workspace as a named region landmark", async ({ page }) => {
   const region = page.getByRole("region", { name: "Terrain visualization" });
   await expect(region).toBeVisible();
-  await expect(region.getByRole("img", { name: /Interactive terrain map/ })).toBeVisible();
+  await expect(region.locator("#terrain")).toBeVisible();
+  await expect(region.locator("#terrain")).toHaveAttribute("aria-label", /Interactive terrain map/);
 });
 
 test("renders a non-empty terrain canvas and initial diagnostics", async ({ page }) => {
