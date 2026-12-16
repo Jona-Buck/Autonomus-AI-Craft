@@ -1057,3 +1057,9 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Record exact TAP and Playwright counts only when raw logs are available; otherwise record job-level success accurately.
 4. Continue remaining accessibility/device/performance QA only with actual tools and environments.
 5. Preserve main, studio-governance, historical weekly branches, and IDEAS.md.
+
+## CI checkpoint — 2026-12-16 19:03 Europe/Berlin
+- New numerical workflow run [49866909533](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866909533) for test commit 95f19f3e completed successfully; its job's numerical regression step is confirmed successful. The connector did not expose raw TAP output, so no exact test count is claimed for this run.
+- New Chromium workflow run [49866909530](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866909530) is still in progress. At the latest check, repository snapshot download, Node setup, and dependency installation succeeded; Chromium installation was still running. The new offscreen-raster context-loss test is not yet verified.
+- New Pages deployment run [49866908851](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866908851) is still in progress.
+- Resume by checking Chromium run 49866909530 and Pages run 49866908851. Do not mark the new offscreen-raster browser test as passed until the browser job completes successfully.
