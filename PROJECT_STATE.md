@@ -972,3 +972,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Inspect the raw Playwright log and confirm both visible-canvas and offscreen-canvas fallback tests pass by name.
 3. Record the exact browser test count and result. If it fails, diagnose the actual failure without weakening the intended fallback/export guarantees.
 4. Continue remaining accessibility and export review only after CI is reconciled.
+
+
+## Verification update — 2026-12-16 14:56 Europe/Berlin
+- Resumed from the recorded checkpoint and inspected the active branch state, project plan, user idea inbox on `studio-governance`, branch inventory, and the pending Chromium workflow.
+- The branch inventory contains exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. A second branch-search page was empty. No branch was created, deleted, or moved. `IDEAS.md` remains unchanged and contains no submitted project entries.
+- Chromium run [49802677513](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677513), for corrected test commit `3f38fecf`, completed successfully. Retrieved raw job log for job `153438626041`: **28 Playwright tests passed, 0 failed, 0 skipped**. Both `provides an honest fallback when the offscreen raster canvas is unavailable` and `provides an honest fallback when Canvas 2D rendering is unavailable` passed.
+- The Chromium job also ran the repository-wide numerical TAP suite: **52 passed, 0 failed, 0 skipped**. Standalone numerical run [49802677537](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677537), raw job log `153438625670`, independently confirms **52 passed, 0 failed, 0 skipped**.
+- A subsequent documentation-triggered Chromium run [49802715873](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802715873) also completed successfully; its raw log independently confirms 28/28 browser tests and 52/52 numerical tests. The corrected fallback test is therefore verified on the current branch snapshot.
+- No production code change was required after the prior test expectation correction. The application already emitted the precise export-unavailable message; the test now correctly expects it.
+- The only warning in the logs is Node's non-failing `punycode` deprecation warning. Dependency installation reported zero vulnerabilities.
+- Manual screen-reader/assistive-technology testing, physical-device validation, full spatial pixel-level contrast analysis, and measured performance profiling remain outstanding. Automated browser checks do not establish WCAG conformance.
+
+## Exact next action
+1. Continue the documented quality review on `week-2026-12-14-strata`, beginning with the manual accessibility protocol and a focused audit of canvas/export edge cases.
+2. Do not claim NVDA/VoiceOver, physical-device, full pixel-contrast, or performance validation until those tests are actually executed on the relevant environments.
+3. Keep the 2D Canvas scope accurate; 3D/WebGL2 remains deferred.
+4. Preserve `main`, `studio-governance`, the two historical weekly branches, and `IDEAS.md`.
