@@ -214,6 +214,28 @@ test("updates the Canvas backing store after a responsive viewport resize", asyn
   expect(dimensions.backing).toBe(Math.round(dimensions.css * dimensions.ratio));
 });
 
+test("rebuilds the high-DPI backing store when device pixel ratio changes", async ({ page }) => {
+  const canvas = page.locator("#terrain");
+  const initial = await canvas.evaluate(node => ({
+    width: node.width,
+    css: node.getBoundingClientRect().width
+  }));
+  await page.evaluate(() => {
+    Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 3 });
+    window.dispatchEvent(new Event("resize"));
+  });
+  await expect.poll(() => canvas.evaluate(node => node.width)).toBe(Math.round(initial.css * 3));
+  const exported = await canvas.evaluate(async node => {
+    const image = new Image();
+    image.src = node.toDataURL("image/png");
+    await image.decode();
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  });
+  expect(exported.width).toBe(Math.round(initial.css * 3));
+  expect(exported.height).toBe(Math.round(initial.css * 3));
+  expect(exported.width).toBeGreaterThan(initial.width);
+});
+
 test("does not announce pointer tracking but announces keyboard inspection", async ({ page }) => {
   const map = page.locator("#terrain");
   const announcement = page.locator("#terrain-announcement");
