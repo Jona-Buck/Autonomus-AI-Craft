@@ -570,3 +570,24 @@ test("keeps the accessible terrain sample description synchronized after terrain
   await expect(page.locator("#status")).toHaveText("Restored original terrain.");
   await expectDescriptionToMatchReadout();
 });
+
+
+test("provides an honest fallback when Canvas 2D rendering is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (this.id === "terrain" && type === "2d") return null;
+      return originalGetContext.call(this, type, ...args);
+    };
+  });
+  await page.reload();
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await expect(page.locator("#canvas-error")).toContainText("Canvas rendering is unavailable");
+  await expect(page.locator("#range")).not.toHaveText("—");
+  const downloadPromise = page.waitForEvent("download", { timeout: 500 }).catch(() => null);
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  expect(await downloadPromise).toBeNull();
+  await expect(page.locator("#status")).toHaveText(
+    "Canvas rendering is unavailable; PNG export cannot be created."
+  );
+});
