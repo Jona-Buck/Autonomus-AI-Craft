@@ -234,3 +234,14 @@ The accessible terrain sample-description synchronization change is now verified
 - Chromium run [49791881485](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881485) completed with 27 passed and 1 failed. The offscreen-canvas fallback regression passed. The visible-canvas fallback test failed only because its expected export-status string differed from the application's actual message (`Canvas image processing is unavailable; PNG export cannot be created.`).
 - Corrected the test expectation only; production behavior was not changed. Test commit: `3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1`.
 - New CI verification is pending. Do not count the corrected browser test as passed until its new hosted Chromium log is inspected.
+
+
+## CI verification update — 2026-12-16 16:05 Europe/Berlin
+- Corrected Canvas fallback assertion commit [3f38fecf](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1) is verified.
+- Chromium run [49802677513](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677513): raw log confirms **28 passed, 0 failed, 0 skipped**, including both offscreen raster and visible Canvas 2D fallback tests.
+- Repository-wide numerical run [49802677537](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49802677537): raw TAP log confirms **52 passed, 0 failed, 0 skipped**; includes inherited ROOM / LAB tests.
+- No production code change was needed for this correction; the failure was a mismatch between expected and actual status wording.
+- Remaining unverified work: real screen-reader/assistive-technology testing, physical-device validation, complete spatial rendered contrast review, and measured performance profiling. No WCAG conformance claim is made.
+
+## Next quality-review task
+Audit Canvas/export behavior around resize, device-pixel-ratio changes, and context loss. Keep existing fallback behavior and add tests only for concrete uncovered cases. Preserve the 2D Canvas scope; WebGL2/3D remains deferred.
