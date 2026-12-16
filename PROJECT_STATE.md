@@ -809,3 +809,18 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Keep screen-reader and physical-device validation explicitly unverified until tested with actual suitable tools/devices.
 4. Review Canvas fallback/export and gather reproducible performance measurements where possible.
 5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
+
+
+## QA update — 2026-12-16 08:03 Europe/Berlin
+- Inspected the actual active branch files and confirmed the previous hosted Chromium and Node.js jobs (`49722568087`, `49722568094`) completed successfully at job level. Individual test counts were not available from the connector's job metadata, so none are inferred.
+- Found a stale accessible-name issue: the canvas `aria-label` and visible sample readout were refreshed by pointer/keyboard inspection, but not after regenerating, eroding, or resetting terrain. Screen-reader users could therefore hear elevation/slope/flow values from an earlier terrain state.
+- Updated `src/strata-app.js` to refresh the current sample description after successful generation, erosion, and reset without triggering a live announcement.
+- Added a Playwright regression test that compares the map's accessible name with the visible sample readout after each of those terrain mutations.
+- Application commit: b3fbbf955ea3bf6cd7347a210ab3c4199a8f66a9304b8886b55155f88e747cf0. Browser-test commit: 0d046dec7117a75e519c1f0eadeaf5449d4dad0f4a6d9bb266644ecc4a5de02b. Hosted CI for these new commits is pending; do not mark the new regression as passed until a matching Chromium run succeeds.
+- Manual screen-reader, physical-device, complete contrast-state, and measured performance checks remain outstanding.
+
+## Exact resume instructions
+1. Stay on `week-2026-12-14-strata`.
+2. Verify Chromium and Node.js Actions triggered by the app/test commits above; inspect actual job logs where available.
+3. If the browser test fails, inspect the failing assertion and preserve the original terrain and accessibility semantics.
+4. After verification, continue the documented manual accessibility and performance review. Do not claim WCAG conformance.
