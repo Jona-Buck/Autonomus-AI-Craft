@@ -154,3 +154,12 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Commits: app `ddb0539b`; browser test `19937067`.
 - Hosted CI for the new head has not yet been confirmed. Existing 22/22 Chromium and 52/52 numerical baselines predate this change and must not be presented as verification of it.
 - Manual screen-reader/device testing and complete contrast/performance validation remain outstanding.
+
+
+## Verification checkpoint — 2026-12-16 01:05 Europe/Berlin
+- The duplicate seed-validation live-region announcement correction and its regression test are included in branch commit `f8e08054017e9a6b7e68c6a6683ada9f447cbd4be06b3d02d53849f9675d93c3`.
+- Hosted Chromium run [49669286749](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669286749): success; Chromium QA job and smoke-test step completed successfully.
+- Hosted numerical run [49669286702](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669286702): success; numerical regression job and test step completed successfully.
+- GitHub Pages run [49669285192](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669285192): success.
+- Exact Playwright/TAP counts were not available in the retrieved job metadata, so this checkpoint records job-level success only and does not invent counts.
+- Real screen-reader, physical-device, complete composited contrast-state, and measured performance checks remain open.
