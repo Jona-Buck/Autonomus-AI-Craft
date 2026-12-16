@@ -607,6 +607,6 @@ test("provides an honest fallback when Canvas 2D rendering is unavailable", asyn
   await page.getByRole("button", { name: "EXPORT PNG" }).click();
   expect(await downloadPromise).toBeNull();
   await expect(page.locator("#status")).toHaveText(
-    "Canvas rendering is unavailable; PNG export cannot be created."
+    "Canvas image processing is unavailable; PNG export cannot be created."
   );
 });
