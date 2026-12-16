@@ -1090,3 +1090,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Numerical run 49880112142 for the application recovery-status fix completed successfully. Raw Node TAP log confirms 52 passed, 0 failed, 0 skipped. This is the repository-wide suite and includes inherited ROOM / LAB tests.
 - Chromium run 49880111908 for the same application commit remains in progress. At the latest poll, setup, dependencies, Chromium installation, and the numerical step were complete; the Chromium smoke-test step was still running. No Playwright count or result is claimed yet.
 - Exact next action: inspect run 49880111908 and its raw job log when complete; confirm the new test for simultaneous visible/raster context recovery in both orders. Do not mark the new browser test passed before the raw log confirms it.
+
+
+## Automation execution — 2026-12-16 21:03 Europe/Berlin
+- Re-read PROJECT_STATE.md, STRATA_PLAN.md, implementation, browser tests, and IDEAS.md from studio-governance. The idea inbox remains the unchanged empty template.
+- Confirmed preserved branch inventory: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. No branches were created, deleted, moved, or force-updated.
+- Inspected Chromium run [49880111908](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49880111908) raw job log. Result: **31 passed, 1 failed**. The failing dual-context recovery test used document.querySelector("canvas:not(#terrain)") to locate the offscreen raster canvas. The raster canvas is created off-DOM, so the selector returned null. This is a test-fixture defect, not evidence of a production recovery failure. All other 31 browser tests passed, including individual visible and offscreen loss/recovery tests.
+- Inspected numerical run [49880112142](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49880112142) raw TAP log: **52 passed, 0 failed, 0 skipped** (repository-wide suite including inherited ROOM / LAB tests).
+- Corrected the dual-recovery test to capture the offscreen canvas when its context-loss listener is registered, matching the proven capture strategy already used by the individual offscreen regression. Both recovery orders remain covered.
+- Test correction commit: [00c92be9](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/00c92be9270dd3ce3df3a9e21b7c31d40e64c25eac2b35840c47e55262bf9b88).
+- The corrected test has not yet been verified by hosted Chromium CI. Do not claim the browser suite is green until a matching run and raw log confirm it.
+- Manual screen-reader, physical-device, complete rendered contrast, and measured performance checks remain outstanding. Synthetic context-loss events do not prove actual GPU/driver recovery.
+
+## Exact next action
+1. Inspect Actions runs for test commit 00c92be9.
+2. Confirm the dual-context recovery test passes in both restoration orders using the raw Chromium job log.
+3. If it fails, inspect the first failing assertion and preserve the export safeguards.
+4. Record exact browser and numerical counts only from raw logs.
+5. Continue only with concrete, testable QA gaps; preserve main, governance, and historical branches.
