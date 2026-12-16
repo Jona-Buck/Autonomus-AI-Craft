@@ -28,6 +28,7 @@ function makeTerrain() {
     $("seed-error").textContent = "";
     $("seed-error").hidden = true;
     deriveLayers(); draw(); updateReadouts();
+    inspectSample(state.inspectX, state.inspectY);
     setStatus(`Generated seed ${field.seed}. Terrain is reproducible from these settings.`);
     return true;
   } catch (error) {
@@ -109,7 +110,7 @@ function runErosion() {
   requestAnimationFrame(() => {
     try {
       const result = erodeHydraulic(state.original, { seed: Number($("seed").value) ^ 0x5f3759df, droplets: Number($("droplets").value), maxSteps: 40 });
-      state.field = result.field; state.erosionStats = result.stats; deriveLayers(); draw(); updateReadouts();
+      state.field = result.field; state.erosionStats = result.stats; deriveLayers(); draw(); updateReadouts(); inspectSample(state.inspectX, state.inspectY);
       setStatus(`Completed ${result.stats.droplets.toLocaleString()} droplets in ${result.stats.steps.toLocaleString()} steps. Terrain + sediment drift: ${fmt(result.stats.massDrift,6)}.`);
     } catch (error) { setStatus(error.message || "Erosion failed."); }
     finally { button.disabled = false; }
@@ -135,7 +136,7 @@ $("octaves").addEventListener("input", () => { $("octaves-value").value = $("oct
 $("octaves").addEventListener("change", makeTerrain);
 $("droplets").addEventListener("input", () => { $("droplets-value").value = Number($("droplets").value).toLocaleString(); });
 $("erode").addEventListener("click", runErosion);
-$("reset").addEventListener("click", () => { state.field = state.original; state.erosionStats = null; deriveLayers(); draw(); updateReadouts(); setStatus("Restored original terrain."); });
+$("reset").addEventListener("click", () => { state.field = state.original; state.erosionStats = null; deriveLayers(); draw(); updateReadouts(); inspectSample(state.inspectX, state.inspectY); setStatus("Restored original terrain."); });
 $("export").addEventListener("click", exportPng);
 document.querySelectorAll(".layer").forEach(button => button.addEventListener("click", () => selectLayer(button.dataset.layer)));
 function inspectSample(x, y, { announce = false } = {}) {
