@@ -213,7 +213,7 @@ if (canvas && context) {
   canvas.addEventListener("contextrestored", () => {
     visibleContextLost = false;
     draw();
-    setStatus("Canvas rendering restored.");
+    if (!rasterContextLost) setStatus("Canvas rendering restored.");
   });
   raster.addEventListener("contextlost", event => {
     event.preventDefault();
@@ -225,7 +225,7 @@ if (canvas && context) {
     rasterContextLost = false;
     rasterContext = raster.getContext("2d");
     draw();
-    setStatus("Canvas image processing restored.");
+    if (!visibleContextLost) setStatus("Canvas image processing restored.");
   });
   if ("ResizeObserver" in window) {
     const canvasObserver = new ResizeObserver(resizeCanvas);
