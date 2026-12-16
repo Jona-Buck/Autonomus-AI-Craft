@@ -888,3 +888,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Push-triggered numerical run [49770345206](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49770345206) is in progress. Job `153327215730`: repository snapshot download and Node.js setup succeeded; numerical test step is running. No test count or final conclusion is available yet.
 - Branch inventory rechecked: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, moved, or force-updated. The governance `IDEAS.md` remains an empty template and was not modified.
 - Exact next action: poll both runs, inspect the raw Chromium job log after completion, confirm the fallback test specifically, and record exact numerical test counts only from the TAP output. Do not claim either workflow passed until completed.
+
+
+## CI verification update — 2026-12-16 11:56 Europe/Berlin
+- Resumed from the recorded Canvas fallback/export checkpoint. Re-read the authoritative state, STRATA plan, and `IDEAS.md` specifically from `studio-governance`; the inbox remains an empty template and was not modified.
+- Confirmed the branch inventory remains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. Active project remains STRATA on its dedicated branch. No branch was created, deleted, moved, or force-updated; `main` was not modified.
+- Verified Chromium workflow [49770345130](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49770345130), job `153327215037`: actual Playwright log confirms **27 tests passed, 0 failed, 0 skipped**. The new test `provides an honest fallback when Canvas 2D rendering is unavailable` passed. It verifies the fallback message, retained numerical diagnostics, no download, and the explicit PNG-export limitation.
+- Verified numerical workflow [49770345206](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49770345206), job `153327215730`: actual TAP summary confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- No source or test changes were needed after verification. The latest browser run also confirms the previous keyboard, high-DPI, resize, contrast spot-check, focus, and accessible sample-description tests remain green.
+- Non-failing Node.js `punycode` deprecation warning remains. No manual screen-reader, physical-device, full pixel-level contrast, or measured performance testing was performed. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue with the remaining high-priority review of accessible error and failure paths, including whether Canvas fallback and export errors remain understandable and non-duplicative.
+2. Review PNG export at representative DPR and viewport sizes; the current automated tests already cover DPR=2 and responsive resize.
+3. Only claim full rendered-gradient contrast coverage if a real pixel-sampling method evaluates representative rendered positions and states.
+4. Keep NVDA/VoiceOver, physical-device, and performance validation explicitly unverified until performed with suitable real tools/devices.
+5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
