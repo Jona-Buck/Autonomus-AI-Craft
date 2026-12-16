@@ -163,3 +163,10 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - GitHub Pages run [49669285192](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49669285192): success.
 - Exact Playwright/TAP counts were not available in the retrieved job metadata, so this checkpoint records job-level success only and does not invent counts.
 - Real screen-reader, physical-device, complete composited contrast-state, and measured performance checks remain open.
+
+
+## Contrast coverage update — 2026-12-16
+- Added a Playwright regression test for muted explanatory copy: `.controls .note` is checked against its panel surface, and `.intro-copy` is checked against both declared body-gradient endpoint tokens.
+- Test commit: `0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498`.
+- The matching Node regression workflow [49689072432](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432) completed successfully. The matching Chromium workflow [49689072407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407) was still installing Chromium at the last check; the new browser assertion is therefore pending.
+- This is targeted automated sampling, not a complete rendered contrast audit. The translucent panel's underlying gradient compositing and interaction states still need broader review.
