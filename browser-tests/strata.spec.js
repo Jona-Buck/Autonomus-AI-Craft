@@ -450,3 +450,39 @@ test("keeps muted hero text readable at the brightest hero-gradient stop", async
   expect(result.usesGradientToken).toBeTruthy();
   expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5);
 });
+
+test("checks muted explanatory text against its rendered solid and gradient surfaces", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const luminance = color => {
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 1;
+      const ctx = sample.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      const linear = [r, g, b].map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const ratio = (foreground, background) => {
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const notes = [...document.querySelectorAll(".controls .note")].map(element => ({
+      color: getComputedStyle(element).color,
+      surface: getComputedStyle(element.closest(".controls")).backgroundColor
+    }));
+    const intro = document.querySelector(".intro-copy");
+    const introColor = getComputedStyle(intro).color;
+    const root = getComputedStyle(document.documentElement);
+    const gradientStops = [root.getPropertyValue("--bg").trim(), root.getPropertyValue("--glow").trim()];
+    return {
+      notes: notes.map(item => ({ ratio: ratio(item.color, item.surface), ...item })),
+      intro: gradientStops.map(stop => ({ stop, ratio: ratio(introColor, stop) }))
+    };
+  });
+  for (const note of result.notes) expect(note.ratio, JSON.stringify(note)).toBeGreaterThanOrEqual(4.5);
+  for (const stop of result.intro) expect(stop.ratio, JSON.stringify(stop)).toBeGreaterThanOrEqual(4.5);
+});
