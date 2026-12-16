@@ -1008,3 +1008,22 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Manual NVDA/VoiceOver and physical-device validation require real devices/assistive technology and must remain marked unverified until performed.
 4. Keep 2D Canvas scope accurate; 3D/WebGL2 remains deferred.
 5. Preserve `main`, `studio-governance`, historical weekly branches, and `IDEAS.md`.
+
+
+## QA execution update — 2026-12-16 16:58 Europe/Berlin
+- Re-inspected repository metadata, active branch head, recent Actions runs, `PROJECT_STATE.md`, `STRATA_PLAN.md`, the governance-branch `IDEAS.md`, and the Canvas implementation/tests before changing code.
+- Confirmed active branch `week-2026-12-14-strata`; current head before this QA change was `95ca1f99d547c505351011c3bb61692e150bf734626c4cc9953a2e1919e999c5`. Repository default branch remains `main`. All five expected branches remain present; no branch was created, deleted, or moved. `IDEAS.md` on `studio-governance` contains only its empty template sections and was not modified.
+- Audited Canvas sizing. The implementation already used `ResizeObserver` for CSS-size changes and a window-resize fallback only when ResizeObserver was unavailable. A DPR-only display change can occur without a CSS box-size change, so the existing observer alone did not guarantee a backing-store update.
+- Updated `src/strata-app.js` to always listen for window resize and to re-arm a `matchMedia('(resolution: …dppx)')` change listener after each device-pixel-ratio transition. Resize continues to preserve the 256×256 logical terrain raster while resizing the visible backing store to CSS size × DPR; PNG export uses that backing store.
+- Added a Playwright regression that changes the reported DPR without changing the CSS box, dispatches the resize fallback, verifies the backing-store dimensions, decodes the exported PNG, and checks its pixel dimensions.
+- Application commit: `1858775b71b4d829df3edaec0aa6a4bc1818decb8b9edbf2d19d4e47a05dcf36`. Browser-test commit: `f9dd9ab50b1dad39ff798990cf5dab4fd2082bf65d7d145eaf0da6c80fe74f16`.
+- CI for the test commit is in progress at checkpoint time: Chromium run [49839975547](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49839975547), job `153570681916`, had completed checkout/snapshot, Node setup, and dependency installation; Chromium installation was still running, so the new test has not yet been verified. Numerical run [49839975505](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49839975505) completed successfully; its exact TAP count was not retrieved in this cycle. An earlier run for the app-only commit was queued/in progress and is superseded by the test-commit run.
+- Previous baseline on the prior branch head remains verified: Chromium run [49828053255](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49828053255) and numerical run [49828053177](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49828053177) both completed successfully. These baseline runs predate the new DPR-change regression.
+- No manual physical-device, screen-reader, or cross-monitor test was performed. The Playwright test simulates a DPR transition; it is not evidence from a physical display change.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-14-strata`; do not modify `main`.
+2. Poll Chromium run [49839975547](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49839975547), inspect its job log, and verify the new DPR-change test by its actual test name. Fix any real failure before proceeding.
+3. Confirm numerical run [49839975505](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49839975505) and retrieve the exact TAP count from its job log.
+4. Review whether context-loss handling has a concrete reproducible gap before changing it; do not expand scope speculatively.
+5. Keep 3D/WebGL2 deferred. Manual assistive-technology and physical-device validation remain unverified.
