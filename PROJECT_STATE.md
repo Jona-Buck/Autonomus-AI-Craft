@@ -942,3 +942,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If it fails, inspect the failing assertion and correct the real behavior or test setup without weakening the intended guarantee.
 4. Continue remaining documented accessibility and export review only after CI is reconciled.
 5. Preserve `main`, governance, and historical branches.
+
+
+## QA update — 2026-12-16 14:00 Europe/Berlin
+- Inspected failed Chromium run [49791881485](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881485), job `153401288158`. Actual log confirms **27 passed, 1 failed**. The offscreen-canvas regression passed; the failure was the visible-canvas fallback test's exact status-text assertion.
+- The application correctly reported `Canvas image processing is unavailable; PNG export cannot be created.` The test incorrectly expected `Canvas rendering is unavailable; PNG export cannot be created.` The fallback and export behavior themselves were not shown to be broken; this was an assertion/message mismatch.
+- Corrected only the expected text in `browser-tests/strata.spec.js` to match the actual export status already produced by the app. No production code was changed and the assertion still requires the explicit export limitation.
+- Test commit: `3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1`.
+- The matching Chromium and numerical CI runs for this correction are pending; do not mark the corrected test as passed until the new Chromium log is inspected.
+- Numerical runs for the prior app and browser-test commits [49791876938](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791876938) and [49791881771](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881771) each confirm **52 passed, 0 failed, 0 skipped**.
+- The offscreen-canvas regression `provides an honest fallback when the offscreen raster canvas is unavailable` passed in the failed Chromium run. Only the subsequent visible-canvas fallback test failed due to the expected-message mismatch.
+- Manual screen-reader, physical-device, full pixel-level contrast, and measured performance checks remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Inspect push-triggered Chromium and numerical runs for test commit `3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1`.
+2. Retrieve the actual Chromium job log and confirm both Canvas fallback tests pass.
+3. Confirm numerical test count from TAP output; do not infer it from job status.
+4. If green, continue documented accessibility and export review without claiming manual validation.
+5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
