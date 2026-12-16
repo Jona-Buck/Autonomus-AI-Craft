@@ -180,12 +180,23 @@ canvas?.addEventListener("keydown", event => {
   inspectSample(state.inspectX + move[0], state.inspectY + move[1], { announce: true });
 });
 makeTerrain();
+function watchDevicePixelRatio() {
+  if (!window.matchMedia) return;
+  const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  query.addEventListener("change", () => {
+    resizeCanvas();
+    watchDevicePixelRatio();
+  }, { once: true });
+}
+
 if (canvas && context) {
   if ("ResizeObserver" in window) {
     const canvasObserver = new ResizeObserver(resizeCanvas);
     canvasObserver.observe(canvas);
-  } else {
-    window.addEventListener("resize", resizeCanvas);
   }
+  // ResizeObserver tracks CSS dimensions, not necessarily a DPR-only display change.
+  // Keep the window fallback active as well and watch resolution media-query changes.
+  window.addEventListener("resize", resizeCanvas);
+  watchDevicePixelRatio();
   resizeCanvas();
 }
