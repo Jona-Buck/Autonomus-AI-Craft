@@ -170,3 +170,12 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Test commit: `0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498`.
 - The matching Node regression workflow [49689072432](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432) completed successfully. The matching Chromium workflow [49689072407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407) was still installing Chromium at the last check; the new browser assertion is therefore pending.
 - This is targeted automated sampling, not a complete rendered contrast audit. The translucent panel's underlying gradient compositing and interaction states still need broader review.
+
+
+## Verification update — 2026-12-16 03:02 Europe/Berlin
+- Latest contrast-coverage commit `0c3114ae` is verified in hosted CI.
+- Chromium run [49689072407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407): raw job log confirms **23 Playwright tests passed, 0 failed, 0 skipped**. This includes the new muted explanatory-copy and intro-gradient endpoint contrast regression.
+- Repository-wide Node run [49689072432](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432): raw TAP log confirms **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
+- Both jobs completed successfully. The current branch head `382afc47` is a documentation-only descendant of the tested code commit `0c3114ae`.
+- Automated contrast coverage remains targeted. The translucent panel's actual compositing over the spatially varying body gradient and all interaction states still need broader review. No full WCAG conformance claim is made.
+- Manual screen-reader, physical-device, and performance checks remain outstanding.
