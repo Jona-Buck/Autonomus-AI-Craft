@@ -793,3 +793,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Numerical workflow run [49722568094](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568094): actual TAP log confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite including inherited ROOM / LAB tests.
 - Read-back confirms the CSS uses an inset -3px canvas focus outline, the Playwright regression is present, and both project documents contain this checkpoint.
 - Remaining manual screen-reader, physical-device, full contrast-state, and measured performance checks are still unperformed.
+
+
+## CI verification update — 2026-12-16 07:02 Europe/Berlin
+- Re-inspected the active branch, authoritative project state, plan, user idea inbox on `studio-governance`, recent commits, and repository branches before continuing.
+- Confirmed active branch head remains `5d5e131b8d99a59efba400f8edbccfdb0ef93becf3b17650d2d92f0e5e7729b1`; branch list contains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, or moved. `IDEAS.md` on `studio-governance` contains only its empty section placeholders; it was not modified.
+- Verified push-triggered Chromium run [49722625219](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722625219), for branch `week-2026-12-14-strata` and head SHA above. Job `153169594204` completed successfully; its actual log confirms **25 Playwright tests passed, 0 failed**. This includes the new translucent-panel contrast regression and the inset canvas focus-indicator regression.
+- Verified push-triggered numerical run [49722624978](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722624978), for the same branch and SHA. Job `153169593243` completed successfully; actual TAP summary confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite, including inherited ROOM / LAB tests, not 52 STRATA-only tests.
+- No application or test code changed in this verification cycle; only this authoritative checkpoint is being updated.
+- Important limitation: the focus-indicator regression currently calls `map.focus()` and checks computed outline styles; it does not itself prove a full real-keyboard/assistive-technology experience. Existing tab-order and keyboard-visible-focus tests remain separate evidence. Manual NVDA/VoiceOver, physical-device, full rendered-gradient contrast, and measured performance checks remain outstanding.
+
+## Exact next action
+1. Review the current contrast regression for assumptions about gradient composition and verify the actual rendered gradient at representative points rather than treating two endpoints as a complete pixel-level audit.
+2. Review keyboard focus with real Tab navigation across all controls; keep programmatic-focus checks distinct from keyboard modality.
+3. Keep screen-reader and physical-device validation explicitly unverified until tested with actual suitable tools/devices.
+4. Review Canvas fallback/export and gather reproducible performance measurements where possible.
+5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
