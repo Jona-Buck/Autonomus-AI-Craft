@@ -922,3 +922,23 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 
 - Application commit: `03fa4e28f76fa2a86692f8454d993ed2d818abacca228e10691eee4227580962`.
 - Browser-test commit: `a70e7aee849c6a0445e51fe2c5d463d119790d77d3a1f095af59ae7097db9e86`.
+
+
+## QA update — 2026-12-16 13:01 Europe/Berlin (offscreen Canvas fallback)
+- Hardened the secondary rendering failure path: the visible terrain canvas may obtain a 2D context while the detached/offscreen raster canvas cannot. Rendering now detects the missing raster context, keeps numerical diagnostics available, shows the fallback, and refuses PNG export instead of throwing or exporting a blank visible canvas.
+- Added a Playwright regression specifically for the offscreen-context failure. The visible canvas context is allowed; detached canvas 2D contexts are denied. The test checks fallback visibility, retained diagnostics, absence of a download, and the explicit export error.
+- Application commit: `03fa4e28f76fa2a86692f8454d993ed2d818abacca228e10691eee4227580962`.
+- Browser-test commit: `a70e7aee849c6a0445e51fe2c5d463d119790d77d3a1f095af59ae7097db9e86`.
+- State-document commit: `b0ff7b72c738cb0f7fb9d58ba89d92b9189e44349b5e4c922aba32cb9c740f21`.
+- Hosted numerical run [49791876938](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791876938), job `153401274058`: raw TAP log confirms **52 passed, 0 failed, 0 skipped** for the application commit.
+- Hosted numerical run [49791881771](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881771), job `153401288830`: raw TAP log confirms **52 passed, 0 failed, 0 skipped** for the browser-test commit.
+- Hosted Chromium run [49791881485](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881485) for the browser-test commit remains in progress. At the last inspection, dependency installation was complete and Chromium installation was still running; the new offscreen-canvas test is not yet verified.
+- Branch search pagination was exhausted. The five branches remain `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, moved, or force-updated; `main` was not modified.
+- Manual screen-reader, physical-device, full pixel-level contrast, and measured performance checks remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Poll Chromium run `49791881485` until it completes.
+2. Retrieve its actual job log and confirm the offscreen-canvas fallback regression by test name.
+3. If it fails, inspect the failing assertion and correct the real behavior or test setup without weakening the intended guarantee.
+4. Continue remaining documented accessibility and export review only after CI is reconciled.
+5. Preserve `main`, governance, and historical branches.
