@@ -92,3 +92,11 @@ The latest hosted checks for focus-ring contrast correction commit `1718f076d1e6
 - [Node.js regression suite](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49493968634): 52 passed, 0 failed, 0 skipped, including inherited ROOM / LAB tests.
 
 These automated checks do not replace a full contrast audit, manual screen-reader/assistive-technology validation, physical-device testing, or performance testing.
+
+
+### Latest verification update — 2026-12-16 03:02 Europe/Berlin
+The latest contrast-coverage commit `0c3114ae` was verified in hosted CI:
+- [Chromium browser QA](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407): **23 Playwright tests passed, 0 failed, 0 skipped**. The raw job log confirms the explanatory-copy and intro-gradient endpoint contrast regression passed.
+- [Repository-wide Node.js regression](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432): **52 tests passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests and is not a STRATA-only count.
+
+These automated contrast checks are targeted samples. The translucent controls panel's actual compositing over the body gradient, all interaction states, real assistive-technology behavior, physical devices, and measured performance remain unverified. No WCAG conformance claim is made. The current branch head is a documentation-only descendant of the tested code commit.
