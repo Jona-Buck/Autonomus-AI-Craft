@@ -228,3 +228,9 @@ The accessible terrain sample-description synchronization change is now verified
 - Numerical run [49748404860](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748404860): raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
 - The new regression checks accessible-name/readout synchronization after generation, erosion, and reset. The 52-test numerical suite is repository-wide and includes inherited ROOM / LAB tests.
 - These automated results do not replace manual screen-reader, physical-device, complete contrast, or performance validation.
+
+
+## QA correction — 2026-12-16 14:00 Europe/Berlin
+- Chromium run [49791881485](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49791881485) completed with 27 passed and 1 failed. The offscreen-canvas fallback regression passed. The visible-canvas fallback test failed only because its expected export-status string differed from the application's actual message (`Canvas image processing is unavailable; PNG export cannot be created.`).
+- Corrected the test expectation only; production behavior was not changed. Test commit: `3f38fecf59f7c7961815f4fbea8531d263501da5f22c5f15d8327fb5dad86fe1`.
+- New CI verification is pending. Do not count the corrected browser test as passed until its new hosted Chromium log is inspected.
