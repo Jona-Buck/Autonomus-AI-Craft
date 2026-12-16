@@ -632,3 +632,32 @@ test("provides an honest fallback when Canvas 2D rendering is unavailable", asyn
     "Canvas image processing is unavailable; PNG export cannot be created."
   );
 });
+
+
+test("blocks PNG export during visible Canvas context loss and redraws after restoration", async ({ page }) => {
+  const map = page.locator("#terrain");
+  await map.evaluate(canvas => {
+    const lost = new Event("contextlost", { cancelable: true });
+    canvas.dispatchEvent(lost);
+    canvas.dataset.contextLossPrevented = String(lost.defaultPrevented);
+  });
+  await expect(map).toBeVisible();
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await expect(page.locator("#status")).toContainText("temporarily unavailable");
+  await expect(map).toHaveAttribute("data-context-loss-prevented", "true");
+
+  const downloadPromise = page.waitForEvent("download", { timeout: 500 }).catch(() => null);
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  expect(await downloadPromise).toBeNull();
+  await expect(page.locator("#status")).toHaveText(
+    "Canvas image processing is unavailable; PNG export cannot be created."
+  );
+
+  await map.evaluate(canvas => canvas.dispatchEvent(new Event("contextrestored")));
+  await expect(page.locator("#canvas-error")).toBeHidden();
+  await expect(page.locator("#status")).toHaveText("Canvas rendering restored.");
+  const downloadPromiseAfterRestore = page.waitForEvent("download");
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  const download = await downloadPromiseAfterRestore;
+  expect(download.suggestedFilename()).toBe("strata-481516-elevation.png");
+});
