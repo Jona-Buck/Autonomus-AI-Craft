@@ -661,3 +661,36 @@ test("blocks PNG export during visible Canvas context loss and redraws after res
   const download = await downloadPromiseAfterRestore;
   expect(download.suggestedFilename()).toBe("strata-481516-elevation.png");
 });
+
+test("blocks PNG export during offscreen raster context loss and redraws after restoration", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalAddEventListener = HTMLCanvasElement.prototype.addEventListener;
+    HTMLCanvasElement.prototype.addEventListener = function(type, ...args) {
+      if (!this.id && type === "contextlost") window.__strataRasterCanvas = this;
+      return originalAddEventListener.call(this, type, ...args);
+    };
+  });
+  await page.reload();
+  const raster = await page.evaluate(() => {
+    const canvas = window.__strataRasterCanvas;
+    if (!canvas) throw new Error("Offscreen raster canvas was not captured.");
+    const lost = new Event("contextlost", { cancelable: true });
+    canvas.dispatchEvent(lost);
+    return { prevented: lost.defaultPrevented };
+  });
+  expect(raster.prevented).toBe(true);
+  await expect(page.locator("#canvas-error")).toBeVisible();
+  await expect(page.locator("#status")).toContainText("Canvas image processing is temporarily unavailable");
+
+  const downloadDuringLoss = page.waitForEvent("download", { timeout: 500 }).catch(() => null);
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  expect(await downloadDuringLoss).toBeNull();
+
+  await page.evaluate(() => window.__strataRasterCanvas.dispatchEvent(new Event("contextrestored")));
+  await expect(page.locator("#canvas-error")).toBeHidden();
+  await expect(page.locator("#status")).toHaveText("Canvas image processing restored.");
+  const downloadAfterRestore = page.waitForEvent("download");
+  await page.getByRole("button", { name: "EXPORT PNG" }).click();
+  const download = await downloadAfterRestore;
+  expect(download.suggestedFilename()).toBe("strata-481516-elevation.png");
+});
