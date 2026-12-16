@@ -829,3 +829,17 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 ## CI checkpoint — 2026-12-16 08:03 Europe/Berlin
 - Numerical workflow run [49740333629](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49740333629) completed successfully for the accessible sample-description regression commit. The connector confirms the complete Node.js regression job and test step succeeded; exact TAP count was not available from the job metadata and is not inferred.
 - Chromium workflow run [49740333276](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49740333276) remains in progress. Setup and dependencies completed; Chromium installation was still running at the last poll. The new Playwright regression is pending and must not be marked passed yet.
+
+
+## CI failure diagnosis — 2026-12-16 08:56 Europe/Berlin
+- Inspected latest Chromium run 49740380183 and its raw job log (job 153227388464). The job failed with 23 passed and 3 failed.
+- Two failures were test-query assumptions: Playwright did not expose the canvas as role=img in its computed accessibility tree, despite its explicit role and aria-label. Updated tests to target the canvas element directly and assert its accessible-name attribute, while retaining the named-region assertion.
+- The third failure was a real synchronization contract mismatch: visible coordinates used compact form (X / Y / Z / SLOPE / FLOW), while aria-label used prose and different formatting. Updated the canvas accessible name to include the exact visible sample summary plus keyboard instructions.
+- Application commit: 7dfb67d1f2b6649ba926e7685dccfaea8bd47d1b31cd8b857638e8550881f598. Browser-test commit: 889031607a6b18e7361f21c5e7a4be9ef4ae2554fb7f66e2ecc1d3830e7dc88a.
+- New hosted CI is triggered by these commits; no new run is yet verified. Previous numerical workflow 49740380505 passed; exact count not retrieved in this cycle.
+- No branch was created/deleted/moved. `main` was not modified. The governance IDEAS.md remains an empty template.
+
+## Exact next action
+1. Inspect push-triggered Chromium and numerical Actions runs for the two commits above.
+2. Download the latest Chromium job log and verify all tests pass; if not, diagnose the first real failing assertion.
+3. Keep screen-reader, physical-device, full contrast, and measured performance checks explicitly unverified until actually performed.
