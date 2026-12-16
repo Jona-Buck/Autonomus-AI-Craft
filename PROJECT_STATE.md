@@ -863,3 +863,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Keep manual NVDA/VoiceOver and physical-device tests explicitly unverified until actual suitable tools/devices are used.
 4. Review PNG export at representative DPR and viewport sizes, then gather reproducible performance measurements where the environment permits.
 5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
+
+
+## QA update — 2026-12-16 11:01 Europe/Berlin
+- Resumed from the authoritative state and verified the active branch and governance inbox. Active project remains STRATA on `week-2026-12-14-strata`; `IDEAS.md` on `studio-governance` remains an empty template and was not changed.
+- Reviewed the Canvas-unavailable path. The app already displayed a visible fallback message and retained numerical diagnostics, but the PNG export action could still call `toDataURL()` on a canvas with no 2D context and misleadingly report success with an empty/blank image.
+- Added an explicit export guard: when Canvas 2D context is unavailable, export now reports that PNG export cannot be created and does not attempt a download.
+- Added a Playwright regression test that simulates unavailable 2D context for the terrain canvas, confirms the fallback message and numerical diagnostics remain visible, and verifies that export produces no download and reports the limitation.
+- Application commit: `07222c11a4fb4c33589203dbe8dc24a3a3ebb6e53662ffadb2f659f5a4518690`.
+- Browser-test commit: `ab2d9dddeeb6c9a4e13c5b1286d8178ac82c0869995cd14de9149a379c02f0b9`.
+- Hosted CI for these commits has not yet been verified. Do not mark the new regression as passed until the matching Chromium job log is inspected. Numerical regression should also be checked.
+- No manual screen-reader, physical-device, or measured performance testing was performed. No WCAG conformance claim is made.
+
+## Exact next action
+1. Inspect push-triggered Chromium and numerical workflows for the application and test commits.
+2. Retrieve the actual Chromium job log and confirm the new Canvas fallback/export regression passes.
+3. Inspect the numerical test result; do not infer test counts from job-level status.
+4. If the fallback test exposes an issue, fix the actual behavior without weakening the assertion.
+5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
