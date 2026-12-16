@@ -69,7 +69,18 @@ function resizeCanvas() {
 
 function draw() {
   if (!context) { $("canvas-error").hidden = false; return; }
-  const image = (rasterContext || (raster.width = state.field.width, raster.height = state.field.height, rasterContext = raster.getContext("2d"))).createImageData(state.field.width, state.field.height);
+  if (!rasterContext) {
+    raster.width = state.field.width;
+    raster.height = state.field.height;
+    rasterContext = raster.getContext("2d");
+  }
+  if (!rasterContext) {
+    $("canvas-error").hidden = false;
+    setStatus("Canvas image processing is unavailable; numerical terrain analysis remains available.");
+    return;
+  }
+  $("canvas-error").hidden = true;
+  const image = rasterContext.createImageData(state.field.width, state.field.height);
   const values = state.layer === "elevation" ? state.field.data : state.layer === "slope" ? state.slope.data : state.flow.data;
   let max = 1;
   if (state.layer === "slope" || state.layer === "flow") {
@@ -118,7 +129,7 @@ function runErosion() {
 }
 function exportPng() {
   if (!canvas || !state.field) { setStatus("There is no terrain available to export."); return; }
-  if (!context) { setStatus("Canvas rendering is unavailable; PNG export cannot be created."); return; }
+  if (!context || !rasterContext) { setStatus("Canvas image processing is unavailable; PNG export cannot be created."); return; }
   try {
     const link = document.createElement("a");
     link.download = `strata-${state.field.seed}-${state.layer}.png`;
