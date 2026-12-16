@@ -881,3 +881,10 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Inspect the numerical test result; do not infer test counts from job-level status.
 4. If the fallback test exposes an issue, fix the actual behavior without weakening the assertion.
 5. Preserve `main`, `studio-governance`, historical weekly branches, and the user's idea inbox.
+
+
+## CI checkpoint — 2026-12-16 11:01 Europe/Berlin
+- Push-triggered Chromium run [49770345130](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49770345130) for the Canvas fallback/export guard and regression test is in progress. Job `153327215037`: repository snapshot download succeeded; Node.js setup is still in progress; dependency installation, Chromium installation, numerical step, and browser smoke step have not started. The new browser test is not verified.
+- Push-triggered numerical run [49770345206](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49770345206) is in progress. Job `153327215730`: repository snapshot download and Node.js setup succeeded; numerical test step is running. No test count or final conclusion is available yet.
+- Branch inventory rechecked: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, moved, or force-updated. The governance `IDEAS.md` remains an empty template and was not modified.
+- Exact next action: poll both runs, inspect the raw Chromium job log after completion, confirm the fallback test specifically, and record exact numerical test counts only from the TAP output. Do not claim either workflow passed until completed.
