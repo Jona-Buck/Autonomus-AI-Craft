@@ -50,6 +50,8 @@ const slopeStops = [[20,39,45],[55,105,107],[191,173,110],[222,115,75],[247,224,
 const flowStops = [[16,29,27],[25,62,54],[36,123,112],[90,190,170],[210,244,206]];
 const raster = document.createElement("canvas");
 let rasterContext = null;
+let visibleContextLost = false;
+let rasterContextLost = false;
 let cssCanvasSize = 256;
 let pixelRatio = Math.max(1, window.devicePixelRatio || 1);
 
@@ -68,7 +70,16 @@ function resizeCanvas() {
 }
 
 function draw() {
-  if (!context) { $("canvas-error").hidden = false; return; }
+  if (!context || visibleContextLost) {
+    $("canvas-error").hidden = false;
+    setStatus("Canvas rendering is temporarily unavailable; terrain calculations remain available.");
+    return;
+  }
+  if (rasterContextLost) {
+    $("canvas-error").hidden = false;
+    setStatus("Canvas image processing is temporarily unavailable; terrain calculations remain available.");
+    return;
+  }
   if (!rasterContext) {
     raster.width = state.field.width;
     raster.height = state.field.height;
@@ -129,7 +140,10 @@ function runErosion() {
 }
 function exportPng() {
   if (!canvas || !state.field) { setStatus("There is no terrain available to export."); return; }
-  if (!context || !rasterContext) { setStatus("Canvas image processing is unavailable; PNG export cannot be created."); return; }
+  if (!context || !rasterContext || visibleContextLost || rasterContextLost) {
+    setStatus("Canvas image processing is unavailable; PNG export cannot be created.");
+    return;
+  }
   try {
     const link = document.createElement("a");
     link.download = `strata-${state.field.seed}-${state.layer}.png`;
@@ -190,6 +204,29 @@ function watchDevicePixelRatio() {
 }
 
 if (canvas && context) {
+  canvas.addEventListener("contextlost", event => {
+    event.preventDefault();
+    visibleContextLost = true;
+    $("canvas-error").hidden = false;
+    setStatus("Canvas rendering is temporarily unavailable; terrain calculations remain available.");
+  });
+  canvas.addEventListener("contextrestored", () => {
+    visibleContextLost = false;
+    draw();
+    setStatus("Canvas rendering restored.");
+  });
+  raster.addEventListener("contextlost", event => {
+    event.preventDefault();
+    rasterContextLost = true;
+    $("canvas-error").hidden = false;
+    setStatus("Canvas image processing is temporarily unavailable; terrain calculations remain available.");
+  });
+  raster.addEventListener("contextrestored", () => {
+    rasterContextLost = false;
+    rasterContext = raster.getContext("2d");
+    draw();
+    setStatus("Canvas image processing restored.");
+  });
   if ("ResizeObserver" in window) {
     const canvasObserver = new ResizeObserver(resizeCanvas);
     canvasObserver.observe(canvas);
