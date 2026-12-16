@@ -218,3 +218,13 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 
 ## QA note — 2026-12-16
 The Canvas accessible name reports the currently inspected sample's elevation, slope, and flow values. The app now refreshes that description after successful terrain generation, erosion, and reset, keeping it synchronized with the visible coordinate readout. A Playwright regression covers all three transitions. Hosted verification is pending; manual screen-reader testing is still required.
+
+
+## CI verification addendum — 2026-12-16 09:57 Europe/Berlin
+The accessible terrain sample-description synchronization change is now verified in hosted CI:
+- Chromium run [49748399563](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748399563): raw job log confirms **26 passed, 0 failed, 0 skipped**.
+- Numerical run [49748399534](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748399534): raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
+- Chromium run [49748404773](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748404773): raw job log confirms **26 passed, 0 failed, 0 skipped**.
+- Numerical run [49748404860](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49748404860): raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
+- The new regression checks accessible-name/readout synchronization after generation, erosion, and reset. The 52-test numerical suite is repository-wide and includes inherited ROOM / LAB tests.
+- These automated results do not replace manual screen-reader, physical-device, complete contrast, or performance validation.
