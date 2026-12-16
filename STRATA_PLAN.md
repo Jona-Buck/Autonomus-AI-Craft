@@ -187,3 +187,9 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Current token arithmetic: approximately 5.90:1 at the glow endpoint and 6.09:1 at the base endpoint. This is endpoint modeling, not full spatial pixel sampling of the radial gradient.
 - Test commit: `19ec032d53c2c619fbba5fbdb13952439e37b53a5520cea719dec80a9ec2db58`; hosted CI pending.
 - No production CSS or runtime behavior changed. Manual assistive-technology, physical-device, and performance validation remain outstanding.
+
+
+## QA correction — 2026-12-16 04:00 Europe/Berlin
+- Corrected over-escaped regex syntax in the new translucent-panel contrast regression before hosted verification.
+- Final test commit: `1aef17cd0eaac811839ce2fe3d2a8899430e432d35f31fe302736a09c126ecdd`; CI result pending.
+- The test models the translucent panel against both page-gradient endpoint tokens. This remains endpoint compositing, not a complete screenshot/pixel scan of the radial gradient.
