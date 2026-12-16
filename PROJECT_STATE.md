@@ -735,3 +735,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If the test fails, correct the model/assertion only after reading the failing log; do not infer a production defect from an invalid test assumption.
 4. Continue remaining contrast-state review. Manual screen-reader, physical-device, and performance claims require actual testing.
 5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
+
+
+## QA correction — 2026-12-16 04:00 Europe/Berlin
+- During review of the new panel-compositing regression test, caught and corrected over-escaped regular-expression syntax in the computed RGB/alpha parser before treating the test as runnable.
+- Final parser correction commit: `1aef17cd0eaac811839ce2fe3d2a8899430e432d35f31fe302736a09c126ecdd`.
+- The test now parses CSS rgb/rgba channels and alpha, composites the translucent panel over both CSS gradient endpoint colors, and checks the muted note/status text at >= 4.5:1.
+- The earlier test commit `19ec032d` and intermediate parser corrections are superseded by this final test commit.
+- Hosted CI for the final parser correction has not yet been verified. Do not mark the test as passed until a matching completed Chromium job and raw test summary are inspected.
+- No production code or styles changed. No manual assistive-technology, physical-device, or performance testing was performed.
+
+## Exact next action
+1. Check push-triggered Actions runs for final test commit `1aef17cd0eaac811839ce2fe3d2a8899430e432d35f31fe302736a09c126ecdd` and subsequent documentation commits.
+2. Inspect Chromium job logs and confirm exact Playwright result; inspect numerical regression job as well.
+3. If the parser test fails, diagnose from the actual browser output before changing CSS or assumptions.
+4. Continue remaining real-device, screen-reader, complete contrast-state, and performance validation only with suitable tools/devices.
+5. Preserve `main`, governance, and historical project branches.
