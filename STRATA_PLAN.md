@@ -201,3 +201,10 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - Repository-wide Node run [49706415139](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49706415139): raw TAP log confirms **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
 - The new panel test composites the translucent panel against both declared page-gradient endpoint tokens. This is a useful targeted model, not full spatial pixel sampling of the radial gradient or all UI states.
 - Remaining: manual screen-reader/assistive-technology checks, physical-device validation, complete rendered contrast-state review, and measured performance profiling. No WCAG conformance claim is made.
+
+
+## QA update — 2026-12-16 05:58 Europe/Berlin
+- Fixed a focus-indicator clipping risk on the terrain canvas. The map frame intentionally uses overflow:hidden; the canvas focus outline is now inset with a negative 3px offset so it remains inside that clipping boundary.
+- Added a browser regression checking the clipped parent, keyboard focus, solid outline, minimum 2px width, and negative outline offset.
+- CSS commit: e9ecd50e0bd4eb5c75f486f25cb33823a33acb0bf0837aea6cdebe182b7ea87b; test commit: 43283577d2d235820cdefcfe53ce352ede45a801a2bd58ac85d6944a8c9f239c; project-state commit: f3f9924e34ce9dba699e6e5efa515c1bb3223d2bb6a9b2cf67892cfa371c67f4.
+- CI is pending; the new test is not yet verified. No manual assistive-technology or physical-device testing was performed.
