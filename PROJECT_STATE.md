@@ -695,3 +695,12 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If the contrast regression fails, correct the test's surface/compositing assumptions or the actual color token only after establishing the rendered failure.
 4. Continue remaining contrast-state review; do not claim WCAG conformance.
 5. Preserve `main`, all historical branches, and `studio-governance/IDEAS.md`.
+
+
+## CI checkpoint — 2026-12-16 02:03 Europe/Berlin
+- Expanded the Playwright contrast regression with muted explanatory text checks. Test commit: `0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498`.
+- Matching numerical workflow run [49689072432](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072432) completed successfully; its Node.js regression job and test step are both green.
+- Matching Chromium workflow run [49689072407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49689072407) remains in progress. The job has completed checkout/source download, Node setup, and dependency installation; Chromium installation is still running. No browser result or new Playwright count is claimed.
+- STRATA plan addendum was committed as `cd5c0335541ce4053f39014212636f14aed6908e8121af3577fed66c497d255f`.
+- Next: inspect run 49689072407 until Chromium installation and browser smoke tests finish; inspect the actual job log. If it fails, fix the actual failure rather than assuming a test or implementation defect.
+- Manual screen-reader testing, physical-device validation, full contrast-state/compositing review, and measured performance profiling remain outstanding.
