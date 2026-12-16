@@ -678,3 +678,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Review remaining focus/announcement semantics and contrast states against actual rendered surfaces; add focused automated tests only where reliable.
 3. Do not claim manual screen-reader, physical-device, or performance validation without actually running those checks.
 4. Keep `main`, `studio-governance`, historical weekly branches, and the user's `IDEAS.md` entries intact.
+
+
+## QA update — 2026-12-16 02:02 Europe/Berlin
+- Re-read the active branch state, STRATA plan, current HTML/CSS/application source, browser suite, and persistent idea inbox from `studio-governance` before this focused cycle.
+- Confirmed branch inventory still contains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Confirmed the duplicate validation-announcement fix is included in the branch state and the hosted Chromium and Node regression jobs from runs 49669286749 and 49669286702 completed successfully at job level.
+- Added a focused Playwright regression test for muted explanatory text on the controls panel and intro copy against both body-gradient endpoint tokens. This expands coverage beyond the previous hero metadata check without claiming a complete rendered contrast audit.
+- Test commit: 0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498.
+- Hosted CI for this test commit has not yet been observed. Do not mark the new contrast test as passed until a matching Chromium run completes and its job is inspected.
+- Current phase remains final QA. Manual screen-reader, physical-device, and measured performance validation still require real hardware/software and have not been performed.
+
+## Exact next action
+1. Inspect Actions runs triggered by test commit 0c3114ae25f45182d6f450cf70bd41cfd421d29a9d668df944d0da0591042498.
+2. Confirm Chromium and numerical jobs finish; inspect their job summaries/logs.
+3. If the contrast regression fails, correct the test's surface/compositing assumptions or the actual color token only after establishing the rendered failure.
+4. Continue remaining contrast-state review; do not claim WCAG conformance.
+5. Preserve `main`, all historical branches, and `studio-governance/IDEAS.md`.
