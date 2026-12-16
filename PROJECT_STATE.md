@@ -1084,3 +1084,9 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Record exact Playwright/TAP counts only from raw logs.
 4. Continue remaining accessibility/device/performance QA only where actual tools and hardware are available.
 5. Preserve main, studio-governance, all historical branches, and the user's idea inbox.
+
+
+## CI checkpoint — 2026-12-16 20:05 Europe/Berlin
+- Numerical run 49880112142 for the application recovery-status fix completed successfully. Raw Node TAP log confirms 52 passed, 0 failed, 0 skipped. This is the repository-wide suite and includes inherited ROOM / LAB tests.
+- Chromium run 49880111908 for the same application commit remains in progress. At the latest poll, setup, dependencies, Chromium installation, and the numerical step were complete; the Chromium smoke-test step was still running. No Playwright count or result is claimed yet.
+- Exact next action: inspect run 49880111908 and its raw job log when complete; confirm the new test for simultaneous visible/raster context recovery in both orders. Do not mark the new browser test passed before the raw log confirms it.
