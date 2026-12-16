@@ -1063,3 +1063,24 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - New Chromium workflow run [49866909530](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866909530) is still in progress. At the latest check, repository snapshot download, Node setup, and dependency installation succeeded; Chromium installation was still running. The new offscreen-raster context-loss test is not yet verified.
 - New Pages deployment run [49866908851](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866908851) is still in progress.
 - Resume by checking Chromium run 49866909530 and Pages run 49866908851. Do not mark the new offscreen-raster browser test as passed until the browser job completes successfully.
+
+
+## Automation execution — 2026-12-16 20:05 Europe/Berlin
+- Re-inspected the authoritative project state, STRATA plan, current application, browser suite, manual accessibility protocol, repository branch inventory, and IDEAS.md specifically from studio-governance.
+- Confirmed the five preserved branches: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. No branch was created, deleted, moved, or force-updated. The governance idea inbox remains its empty template and was not changed.
+- Verified previous Canvas context-loss implementation commit 309a772664cbcfa02aafa9df71355696ceb5cc44680bf47a91ce61df3b549bbb and visible-context recovery regression commit 81aa2438dc88465e84dbdeea028812145a51453f456233f583c4f00b351ba168.
+- Inspected both recovery handlers and found a concrete status race: if visible and offscreen raster contexts are lost simultaneously, restoring one context called draw() and then unconditionally overwrote the remaining-context failure status with a success message. The canvas fallback remained visible, but the live status could falsely imply full recovery.
+- Fixed both restoration handlers so their success message is emitted only when the other context is no longer lost. The still-lost context diagnostic from draw() remains authoritative.
+- Added a Playwright regression that loses both contexts and tests both restoration orders (visible first, raster first), checking that the remaining failure is still reported and that the final restoration clears the fallback.
+- Application commit: 3dd538485896920f8b1cb88b7e66fac48479cbeee1ca5fb51254490f91a766ed.
+- Browser-test commit: be829d10caaf7c8010b53feb2d57749bd9e91566c61f073a4ac86424e36d111b.
+- Hosted workflows for the app commit are running: Chromium run 49880111908 and repository-wide numerical run 49880112142. At the latest poll both were in progress; Node setup was still running in the numerical job and browser job results were not yet available. No new test count or pass claim is made.
+- The browser regression dispatches synthetic contextlost/contextrestored events. It tests app state and status coordination, not a genuine GPU/driver context loss or physical-device recovery.
+- Manual NVDA/VoiceOver, physical-device, complete rendered contrast, and measured performance checks remain unperformed. No WCAG conformance claim is made.
+
+## Exact next action
+1. Poll Chromium run 49880111908 and numerical run 49880112142; inspect actual job logs and confirm the new two-order recovery regression by its test name.
+2. If a failure occurs, diagnose the first real failing assertion from the raw log before changing implementation or test assumptions.
+3. Record exact Playwright/TAP counts only from raw logs.
+4. Continue remaining accessibility/device/performance QA only where actual tools and hardware are available.
+5. Preserve main, studio-governance, all historical branches, and the user's idea inbox.
