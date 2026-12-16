@@ -1108,3 +1108,19 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If it fails, inspect the first failing assertion and preserve the export safeguards.
 4. Record exact browser and numerical counts only from raw logs.
 5. Continue only with concrete, testable QA gaps; preserve main, governance, and historical branches.
+
+
+## CI verification update — 2026-12-16 22:04 Europe/Berlin
+- Re-inspected the current project state, STRATA plan, implementation, browser tests, manual accessibility protocol, and governance-branch IDEAS.md. The idea inbox remains the unchanged empty template.
+- Confirmed the preserved branch inventory remains: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. No branches were created, deleted, moved, or force-updated in this verification cycle.
+- Verified test-fix commit [00c92be9](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/00c92be9270dd3ce3df3a9e21b7c31d40e64c25eac2b35840c47e55262bf9b88), which captures the off-DOM raster canvas when its context-loss listener is registered; the dual-context recovery test retains both restoration orders.
+- Chromium run [49892320758](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49892320758): inspected raw job log (job 153756315077); **32 Playwright tests passed, 0 failed, 0 skipped**. The final test explicitly confirms accurate recovery status when visible and raster contexts restore in either order.
+- Repository-wide numerical run [49892320656](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49892320656): inspected raw TAP log (job 153756315148); **52 passed, 0 failed, 0 skipped**. This suite includes inherited ROOM / LAB tests and is not 52 STRATA-only tests.
+- The dual-context browser test uses synthetic contextlost/contextrestored events. It validates app state coordination and status messaging, not genuine GPU/driver context loss or physical-device recovery.
+- Manual NVDA/VoiceOver, physical-device validation, full spatial rendered contrast review, and measured performance profiling remain outstanding. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue on week-2026-12-14-strata only; preserve main, governance, and historical branches.
+2. Review remaining concrete Canvas/export edge cases only when reproducible; avoid adding speculative tests.
+3. Keep the 2D Canvas scope accurate; 3D/WebGL2 remains deferred.
+4. Manual assistive-technology and physical-device validation require real devices/software and must remain unverified until performed.
