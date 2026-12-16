@@ -546,3 +546,25 @@ test("keeps the terrain focus indicator inside its clipped map frame", async ({ 
   expect(focusStyle.outlineWidth).toBeGreaterThanOrEqual(2);
   expect(focusStyle.outlineOffset).toBeLessThan(0);
 });
+
+test("keeps the accessible terrain sample description synchronized after terrain changes", async ({ page }) => {
+  const map = page.locator("#terrain");
+  const expectDescriptionToMatchReadout = async () => {
+    const summary = await page.locator("#coordinates").innerText();
+    const label = await map.getAttribute("aria-label");
+    expect(label).toContain(summary);
+  };
+
+  await page.locator("#seed").fill("12345");
+  await page.locator("#seed").dispatchEvent("change");
+  await expect(page.locator("#status")).toContainText("Generated seed 12345");
+  await expectDescriptionToMatchReadout();
+
+  await page.getByRole("button", { name: /Run erosion/ }).click();
+  await expect(page.locator("#status")).toContainText("Completed 6,000 droplets", { timeout: 20_000 });
+  await expectDescriptionToMatchReadout();
+
+  await page.getByRole("button", { name: "Reset to original terrain" }).click();
+  await expect(page.locator("#status")).toHaveText("Restored original terrain.");
+  await expectDescriptionToMatchReadout();
+});
