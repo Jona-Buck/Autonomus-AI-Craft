@@ -214,3 +214,7 @@ A reproducible, not-yet-executed manual accessibility procedure is maintained in
 - The inset canvas focus-ring correction and its regression test are committed. Numerical workflow [49722568094](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568094) passed 52/52 repository-wide tests.
 - Chromium workflow [49722568087](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568087) was still installing Chromium at the last poll; the new browser assertion is pending verification.
 - No manual screen-reader or physical-device test was performed.
+
+
+## QA note — 2026-12-16
+The Canvas accessible name reports the currently inspected sample's elevation, slope, and flow values. The app now refreshes that description after successful terrain generation, erosion, and reset, keeping it synchronized with the visible coordinate readout. A Playwright regression covers all three transitions. Hosted verification is pending; manual screen-reader testing is still required.
