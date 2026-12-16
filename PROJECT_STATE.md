@@ -785,3 +785,11 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. If the new focus test fails, diagnose the rendered focus behavior rather than weakening the assertion without evidence.
 4. Continue remaining contrast-state and Canvas fallback/export review. Manual assistive-technology/device/performance checks remain explicitly unverified.
 5. Preserve main, studio-governance, all historical branches, and the user's idea inbox.
+
+
+## CI checkpoint — 2026-12-16 05:58 Europe/Berlin
+- Focus-indicator clipping fix and regression test are committed on the active STRATA branch.
+- Browser workflow run [49722568087](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568087) for test commit `43283577d2d235820cdefcfe53ce352ede45a801a2bd58ac85d6944a8c9f239c`: Chromium installation was still in progress at the last poll; browser tests have not started. Do not mark the new test as passed yet.
+- Numerical workflow run [49722568094](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49722568094): actual TAP log confirms **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite including inherited ROOM / LAB tests.
+- Read-back confirms the CSS uses an inset -3px canvas focus outline, the Playwright regression is present, and both project documents contain this checkpoint.
+- Remaining manual screen-reader, physical-device, full contrast-state, and measured performance checks are still unperformed.
