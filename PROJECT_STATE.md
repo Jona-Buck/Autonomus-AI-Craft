@@ -1171,3 +1171,22 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not add more synthetic context-loss tests without a newly identified behavior gap.
 3. When real assistive technology or physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions and observed results.
 4. Otherwise, inspect only for a concrete user-facing 2D Canvas/export defect; keep 3D/WebGL2 explicitly deferred.
+
+
+## CI verification update — 2026-12-17 06:58 Europe/Berlin
+- Resumed from the recorded Canvas/export/context-loss review. Re-read `PROJECT_STATE.md`, `STRATA_PLAN.md`, the current STRATA HTML/CSS/runtime/browser-test sources, and the persistent `IDEAS.md` from `studio-governance`.
+- Confirmed the repository branch inventory remains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated. The governance idea inbox still contains only its template placeholders and was not modified.
+- Verified the latest context-loss regression commit `95f19f3e5f44e70a262ef1c67f2f4d0847fe2b67a77d0cf321f54563094a8664` in hosted CI:
+  - Chromium run [49866909530](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866909530), job `153666440838`: raw job log confirms **31 Playwright tests passed, 0 failed, 0 skipped**. The new test `blocks PNG export during offscreen raster context loss and redraws after restoration` passed. The log also confirms the visible Canvas context-loss test, both Canvas fallback tests, DPR/export, resize, keyboard focus, and existing contrast checks.
+  - Repository-wide numerical run [49866909533](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49866909533), job `153666440774`: raw TAP output confirms **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- The context-loss browser tests dispatch synthetic DOM events to verify application state handling, export blocking, restoration, and redraw. They do not simulate a genuine GPU/driver failure or validate physical-device recovery.
+- Re-reviewed the DPR watcher: it re-arms a resolution media-query listener after changes and also retains a window-resize fallback. Existing automated tests simulate DPR changes and validate backing-store/PNG dimensions; no cross-monitor physical-device test was performed.
+- Current public browser-compatibility documentation still marks the 2D Canvas context-loss events and `isContextLost()` as limited availability. MDN's current pages crawled 2026-12-17: [contextlost](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextlost_event), [contextrestored](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextrestored_event), [isContextLost](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/isContextLost). Do not promise context-loss detection/recovery in browsers that do not implement these events.
+- No new reproducible production defect was found, so no application code was changed. No artificial tests or speculative compatibility patch were added.
+- Remaining unverified: real GPU/driver context loss, physical-device and cross-display DPR transitions, manual NVDA/VoiceOver testing, complete rendered contrast-state review, and measured performance profiling. No WCAG conformance claim is made.
+
+## Exact next action
+1. Continue with the remaining accessible error/failure-path review only where a concrete user-facing gap is found.
+2. Keep context-loss support documented as feature-detected/limited by browser implementation; do not imply universal support.
+3. Do not claim real hardware, assistive-technology, full contrast, or performance validation without performing those tests on suitable environments.
+4. Preserve `main`, `studio-governance`, historical weekly branches, and `IDEAS.md`.
