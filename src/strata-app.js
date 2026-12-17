@@ -197,10 +197,18 @@ makeTerrain();
 function watchDevicePixelRatio() {
   if (!window.matchMedia) return;
   const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
-  query.addEventListener("change", () => {
+  const onChange = () => {
+    if (typeof query.removeEventListener === "function") query.removeEventListener("change", onChange);
+    else if (typeof query.removeListener === "function") query.removeListener(onChange);
     resizeCanvas();
     watchDevicePixelRatio();
-  }, { once: true });
+  };
+  if (typeof query.addEventListener === "function") {
+    query.addEventListener("change", onChange, { once: true });
+  } else if (typeof query.addListener === "function") {
+    // Safari versions predating MediaQueryList EventTarget support use this API.
+    query.addListener(onChange);
+  }
 }
 
 if (canvas && context) {
