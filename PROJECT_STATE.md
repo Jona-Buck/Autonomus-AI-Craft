@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-17 14:04 Europe/Berlin_
+_Last updated: 2026-12-17 19:01 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -1318,3 +1318,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not edit the existing STRATA test workflows to address the Pages warning; they already use `actions/setup-node@v5`.
 3. Keep the current Pages deployment intact. Consider a custom Pages workflow using currently supported Pages actions only if a deliberate deployment migration is approved and the Pages source can be changed safely; do not treat the dynamic workflow warning as an application/test failure.
 4. Continue with manual accessibility/device checks when suitable hardware and assistive technology are available. Otherwise, make source changes only for a newly reproduced user-facing 2D Canvas defect. Keep 3D/WebGL2 deferred.
+
+
+## Automation QA update — 2026-12-17 19:01 Europe/Berlin
+- Re-read the active project state and plan, STRATA HTML/CSS/runtime, browser tests, manual accessibility protocol, workflow YAML, and `IDEAS.md` specifically from `studio-governance`.
+- Confirmed the repository still has exactly five branches; the branch search's second page was empty. No branch was created, deleted, moved, or force-updated. The persistent idea inbox still contains only its original template placeholders.
+- Verified the latest STRATA workflow runs for commit `ddb32c66dfff330df9b08ceb8433270b3056b8c44b26937d22fff63a7339833a`:
+  - Chromium run [50095283737](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50095283737), job `154452209457`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**.
+  - Repository-wide numerical run [50095283758](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50095283758), job `154452209439`: raw TAP log confirms **52 tests, 52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+  - Latest confirmed Pages deployment remains run [50082185248](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50082185248); build, upload, deploy, and report-status jobs all succeeded. Its raw build log confirms the non-failing Node.js 20 warning is emitted by the generated Pages build's nested `actions/upload-artifact@v4`, not by either STRATA workflow.
+- Audited Canvas context-loss coverage. The Playwright tests dispatch synthetic `contextlost` and `contextrestored` events to exercise the app's recovery handlers and export gating. They do **not** simulate an actual browser/driver backing-store loss. MDN marks the Canvas 2D context-loss/restoration events and `isContextLost()` as limited-availability features; real browser/device recovery remains unverified. References: [contextlost](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextlost_event), [contextrestored](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextrestored_event), [isContextLost](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/isContextLost).
+- No new reproducible 2D Canvas production defect was found. No application code or synthetic tests were changed. No claim of genuine GPU-loss recovery, Safari/WebKit support, screen-reader conformance, physical-device behavior, or measured performance is made.
+- Current 2D Canvas scope remains unchanged; 3D/WebGL2 remains deferred.
+
+## Exact next action
+1. Keep work on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and both historical weekly branches.
+2. Do not add more simulated context-loss tests unless a concrete uncovered handler behavior is identified.
+3. When real browser/device access is available, execute the manual protocol for Canvas context recovery, screen readers, physical viewport/DPR changes, and performance; record exact browser/device versions and observations.
+4. Until then, change production code only for a newly reproduced user-facing defect. Keep 3D/WebGL2 deferred.
