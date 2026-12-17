@@ -1374,3 +1374,23 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Keep the current Pages deployment intact. A custom workflow using the current Node 24-compatible Pages actions is a separate migration requiring a deliberate Pages-source change; do not make that change without a safe settings path and a verified deployment plan.
 4. Perform manual screen-reader, physical-device, real GPU/context-loss, full contrast, and performance checks only when suitable hardware/software is available; record exact versions and measurements.
 5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-17 23:59 Europe/Berlin
+- Re-inspected repository metadata, all branch names, the active project state, STRATA plan, standalone HTML/CSS/runtime, browser tests, and `IDEAS.md` from `studio-governance`.
+- Repository default branch is `main`; active project branch remains `week-2026-12-14-strata`. The five existing branches are `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Latest branch head before this state update: `bce38c4f685df7cb1c471e8bfb68f98e84bb4c2356272a45c7e1b7a75bef09c6`.
+- Verified latest Chromium run [50168393034](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50168393034), job `154709592832`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. Coverage includes accessible names/landmarks, tab order and visible focus, DPR and responsive resizing, PNG export dimensions, sampled text/non-text/focus contrast, fallback paths, synthetic visible/raster context loss and restoration order, and legacy MediaQueryList listeners.
+- Verified latest repository-wide numerical run [50168392765](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50168392765), job `154709592246`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This suite includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Verified latest Pages run [50168390497](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50168390497): build, upload, deploy, and report-build-status jobs all succeeded.
+- Re-read the current implementation and test suite. No new reproducible defect in the shipped 2D Canvas product was identified; no application code or extra synthetic tests were changed.
+- The 33 browser checks and 52 numerical checks are automated evidence only. No real Safari/WebKit cross-display test, NVDA/VoiceOver session, genuine GPU/driver context loss, full WCAG audit, physical-device validation, or measured hardware performance profile was performed. No such compatibility/conformance claim is made.
+- Public GitHub information checked during this run: GitHub states Node.js 20 was removed from Actions runners on 2026-09-23 and JavaScript actions now use Node.js 24 ([official changelog](https://blog.github.com/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/)). This does not by itself establish the cause of every warning in this repository; the current Playwright logs show a separate non-failing Node `punycode` deprecation. The latest managed Pages deployment succeeded; no deployment migration was justified.
+- `IDEAS.md` on `studio-governance` remains the original placeholder template and was not modified. No new weekly project was selected because the current calendar week has not ended.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and both historical weekly branches.
+2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
+3. Keep the current Pages deployment intact; treat any custom Pages workflow as a separate migration requiring a verified settings/deployment plan.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and performance checks only when suitable hardware/software is available; record exact versions and measurements.
+5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
