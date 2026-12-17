@@ -1257,3 +1257,8 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not add more synthetic DPR/context-loss tests without a newly identified behavior gap.
 3. Perform the documented manual accessibility/device checks only when suitable hardware and assistive technology are available; record exact versions and observations.
 4. Otherwise, make further source changes only for a reproducible user-facing defect in the shipped 2D Canvas product. Keep 3D/WebGL2 deferred.
+
+
+## Public compatibility research — 2026-12-17
+- Fresh MDN lookup confirms Canvas 2D `contextlost` and `contextrestored` remain marked **Limited availability**. MDN browser-compatibility data currently lists Safari as unsupported for these HTMLCanvasElement events. This reinforces the existing limitation: STRATA's synthetic context-loss tests validate its event-handler state machine only; they do not establish that Safari can emit these events or that hardware recovery is universally detectable.
+- Sources checked: [MDN contextlost](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextlost_event), [MDN contextrestored](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextrestored_event), and [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/HTMLCanvasElement.json).
