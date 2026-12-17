@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-17 12:55 Europe/Berlin_
+_Last updated: 2026-12-17 14:04 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -1262,3 +1262,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 ## Public compatibility research — 2026-12-17
 - Fresh MDN lookup confirms Canvas 2D `contextlost` and `contextrestored` remain marked **Limited availability**. MDN browser-compatibility data currently lists Safari as unsupported for these HTMLCanvasElement events. This reinforces the existing limitation: STRATA's synthetic context-loss tests validate its event-handler state machine only; they do not establish that Safari can emit these events or that hardware recovery is universally detectable.
 - Sources checked: [MDN contextlost](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextlost_event), [MDN contextrestored](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/contextrestored_event), and [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/HTMLCanvasElement.json).
+
+
+## Automation verification update — 2026-12-17 14:04 Europe/Berlin
+- Re-inspected the active branch, project state, project plan, standalone STRATA page, CSS, runtime, browser tests, manual accessibility protocol, README, repository branch inventory, and persistent idea inbox before deciding whether a source change was justified.
+- Active branch remains `week-2026-12-14-strata`, head before this documentation update: `1a62b9b275019897f20e2e829d2f4b27800e5082edf8797ae3f6c1af3e39105f`. All five branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Re-read `IDEAS.md` specifically from `studio-governance`; it still contains only the original template placeholders. It was not modified.
+- Latest hosted Chromium run [50047190008](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50047190008), job `154284138412`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. The final tests explicitly cover both visible/raster Canvas context-loss restoration paths, both restoration orders, and the legacy MediaQueryList DPR listener fallback.
+- Latest repository-wide numerical run [50047190228](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50047190228), job `154284139331`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Latest GitHub Pages run [50047188155](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50047188155): build, deploy, and report-build-status jobs all completed successfully.
+- Re-reviewed current accessible names, landmark, keyboard map instructions, polite status/live-region markup, visible focus rules, DPR resize watcher, export guards, and manual test protocol. No new reproducible production defect was established. No application source changes or additional synthetic tests were justified.
+- Hosted logs retain a non-failing Node.js `punycode` deprecation warning.
+- Manual screen-reader, physical-device, actual Safari/WebKit DPR transition, genuine GPU/driver context loss, full rendered contrast-state, and measured performance checks remain unperformed. The manual protocol remains explicitly marked prepared/not executed.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, governance, and historical branches.
+2. Do not add further synthetic tests without a newly identified behavior gap.
+3. Run the documented manual accessibility/device checks only when suitable hardware and assistive technology are available; record exact versions and observations.
+4. Otherwise, make further source changes only for a reproducible user-facing defect in the shipped 2D Canvas product. Keep 3D/WebGL2 deferred.
