@@ -732,3 +732,45 @@ test("keeps the recovery status accurate when visible and raster contexts restor
   await expect(page.locator("#canvas-error")).toBeHidden();
   await expect(page.locator("#status")).toHaveText("Canvas rendering restored.");
 });
+
+test("supports legacy MediaQueryList listeners for device-pixel-ratio changes", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__legacyMediaQueryRegistrations = 0;
+    window.matchMedia = media => {
+      const listeners = new Set();
+      const query = {
+        media,
+        matches: false,
+        addListener(listener) {
+          listeners.add(listener);
+          window.__legacyMediaQueryRegistrations += 1;
+          window.__legacyMediaQuery = {
+            fire() {
+              for (const callback of [...listeners]) callback({ matches: true, media });
+            }
+          };
+        },
+        removeListener(listener) {
+          listeners.delete(listener);
+        }
+      };
+      return query;
+    };
+  });
+  await page.goto("/strata.html");
+  await expect(page.locator("#status")).toContainText("Generated seed 481516");
+  const canvas = page.locator("#terrain");
+  const before = await canvas.evaluate(node => ({
+    width: node.width,
+    css: node.getBoundingClientRect().width
+  }));
+  expect(await page.evaluate(() => window.__legacyMediaQueryRegistrations)).toBe(1);
+
+  await page.evaluate(() => {
+    Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 });
+    window.__legacyMediaQuery.fire();
+  });
+  await expect.poll(() => canvas.evaluate(node => node.width)).toBe(Math.round(before.css * 2));
+  expect(await page.evaluate(() => window.__legacyMediaQueryRegistrations)).toBe(2);
+});
+
