@@ -1239,3 +1239,21 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not add more synthetic DPR/context-loss tests without a newly identified behavior gap.
 3. Perform the documented manual accessibility/device checks only when suitable hardware and assistive technology are available; record exact versions and observed results.
 4. Otherwise, make further source changes only for a reproducible user-facing defect in the shipped 2D Canvas product. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-17 12:55 Europe/Berlin
+- Re-inspected the active STRATA project state, project plan, standalone page, Canvas runtime, browser tests, README, repository branch inventory, and persistent idea inbox before deciding whether a source change was justified.
+- Active weekly project remains STRATA on `week-2026-12-14-strata`; the planned week runs through 2026-12-20. The branch inventory still contains `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Re-read `IDEAS.md` specifically from `studio-governance`; it still contains only the original template placeholders. It was not modified.
+- Independently queried Actions for commit `420308d3693cdf97851168e07735b85356c3c254e283041904c38d158057360a` and retrieved raw job logs. Chromium run [50016244453](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50016244453), job `154177985770`: **33 Playwright tests passed, 0 failed, 0 skipped**. The raw log explicitly confirms the legacy MediaQueryList DPR regression passed.
+- Repository-wide numerical run [50016244655](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50016244655), job `154177986079`: TAP summary **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- GitHub Pages run [50016242211](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50016242211): build, deploy, and report-build-status jobs all completed successfully.
+- Re-reviewed the 2D Canvas sizing, export guards, DPR watcher, legacy listener fallback, and context-loss state handling. No new reproducible user-facing defect was established from the available source and automated evidence; no application code or additional synthetic tests were added.
+- Non-failing Node.js `punycode` deprecation warning remains in the hosted logs.
+- Still unverified: actual older Safari/WebKit hardware and cross-display DPR transitions, manual NVDA/VoiceOver, genuine GPU/driver context loss, full rendered contrast-state review, physical-device behavior, and measured performance. Simulated Playwright events do not prove these hardware/assistive-technology behaviors.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, governance, and historical branches.
+2. Do not add more synthetic DPR/context-loss tests without a newly identified behavior gap.
+3. Perform the documented manual accessibility/device checks only when suitable hardware and assistive technology are available; record exact versions and observations.
+4. Otherwise, make further source changes only for a reproducible user-facing defect in the shipped 2D Canvas product. Keep 3D/WebGL2 deferred.
