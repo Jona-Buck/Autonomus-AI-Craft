@@ -1201,3 +1201,22 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Hosted CI has not yet been checked for these commits in this execution. The new compatibility regression is **pending**, not counted as passed. Existing verified baseline from commit `95f19f3e`: Chromium 31/31 and repository-wide numerical suite 52/52 (runs 49866909530 and 49866909533).
 - No manual Safari device, physical monitor transition, screen-reader, complete contrast, or performance validation was performed.
 - Next: inspect the newly triggered Chromium and numerical workflow runs for the latest branch head, retrieve their job logs, correct any real failure, and record exact counts only after raw-log verification. Preserve `main`, governance, and historical project branches.
+
+
+## CI verification update — 2026-12-17 09:03 Europe/Berlin
+- Resumed from the recorded 08:00 checkpoint and inspected the latest implementation/test commit and matching hosted Actions runs.
+- Application compatibility fix commit: `07233beb271acc54bf985120ec9df2dfa6c6ef572ddedca08fb985120ec9df2dfa6c6ef572ddedca08fb54b8577208da4` (DPR listener now feature-detects modern MediaQueryList events and falls back to legacy addListener/removeListener, retaining the window-resize fallback).
+- Regression-test commit: `9e7e26a77779c6f97e0b56a8c31a9be9fa441c4a4bdc5feb7febc24f220097f6`.
+- Hosted Chromium run [49996979031](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49996979031), job `154113864651`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. The new test `supports legacy MediaQueryList listeners for device-pixel-ratio changes` passed, including simulated DPR change, backing-store resize, and listener re-arming.
+- Hosted repository-wide numerical run [49996979008](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49996979008), job `154113864532`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Both workflows completed successfully. Chromium workflow also ran its numerical regression step successfully.
+- CI logs include a non-failing Node.js `punycode` deprecation warning. No test failures or skipped tests.
+- Public MDN documentation checked on 2026-12-17 confirms `MediaQueryList.addListener()` remains a deprecated backwards-compatibility API for older implementations; modern `addEventListener()` should be preferred where available. Source: https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/addListener.
+- The new test uses a simulated legacy MediaQueryList implementation. It verifies the compatibility branch but does not replace testing on an actual older Safari/WebKit device or a real cross-display DPR transition.
+- No real screen-reader, physical-device, actual GPU context-loss, full spatial contrast, or measured performance session was performed.
+
+## Exact next action
+1. Keep development on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and all historical weekly branches.
+2. Do not add further synthetic tests without a concrete uncovered behavior gap.
+3. If an actual older Safari/WebKit device or cross-display setup becomes available, verify the legacy DPR listener and record browser/device versions and observed results.
+4. Otherwise, continue only with a concrete user-facing 2D Canvas/export/accessibility defect; keep 3D/WebGL2 deferred.
