@@ -1205,7 +1205,7 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 
 ## CI verification update — 2026-12-17 09:03 Europe/Berlin
 - Resumed from the recorded 08:00 checkpoint and inspected the latest implementation/test commit and matching hosted Actions runs.
-- Application compatibility fix commit: `07233beb271acc54bf985120ec9df2dfa6c6ef572ddedca08fb985120ec9df2dfa6c6ef572ddedca08fb54b8577208da4` (DPR listener now feature-detects modern MediaQueryList events and falls back to legacy addListener/removeListener, retaining the window-resize fallback).
+- Application compatibility fix commit: `07233beb271acc54bf985120ec9df2dfa6c6ef572ddedca08fb54b8577208da4` (DPR listener now feature-detects modern MediaQueryList events and falls back to legacy addListener/removeListener, retaining the window-resize fallback).
 - Regression-test commit: `9e7e26a77779c6f97e0b56a8c31a9be9fa441c4a4bdc5feb7febc24f220097f6`.
 - Hosted Chromium run [49996979031](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49996979031), job `154113864651`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. The new test `supports legacy MediaQueryList listeners for device-pixel-ratio changes` passed, including simulated DPR change, backing-store resize, and listener re-arming.
 - Hosted repository-wide numerical run [49996979008](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49996979008), job `154113864532`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
