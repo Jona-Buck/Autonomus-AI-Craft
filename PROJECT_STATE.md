@@ -1190,3 +1190,14 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Keep context-loss support documented as feature-detected/limited by browser implementation; do not imply universal support.
 3. Do not claim real hardware, assistive-technology, full contrast, or performance validation without performing those tests on suitable environments.
 4. Preserve `main`, `studio-governance`, historical weekly branches, and `IDEAS.md`.
+
+## Execution update — 2026-12-17 08:00 Europe/Berlin
+- Inspected the actual active branch head, all five repository branches, the current project plan, the persistent `IDEAS.md` from `studio-governance`, the Canvas runtime, browser tests, and current hosted Actions history.
+- Confirmed active project remains STRATA on `week-2026-12-14-strata`; no weekly project rollover is due (the defined week runs through 2026-12-20). All five existing branches remain present. `IDEAS.md` still contains only its template placeholders and was not modified.
+- Found a concrete browser-compatibility gap in the device-pixel-ratio watcher: it called `MediaQueryList.addEventListener` unconditionally. Older Safari/WebKit versions expose the legacy `addListener` API instead. The existing window-resize fallback does not reliably detect a DPR-only display transition.
+- Updated `src/strata-app.js` to feature-detect the modern listener API and fall back to `addListener`/ `removeListener`, while retaining the window-resize fallback.
+- Added a Playwright regression that replaces `matchMedia` with a legacy-only MediaQueryList implementation, changes the simulated DPR, fires the legacy listener, and checks backing-store resizing and listener re-arming.
+- Application change commit: `07233beb271acc54bf985120ec9df2dfa6c6ef572ddedca08fb54b8577208da4`. Browser-test commit: `9e7e26a77779c6f97e0b56a8c31a9be9fa441c4a4bdc5feb7febc24f220097f6`.
+- Hosted CI has not yet been checked for these commits in this execution. The new compatibility regression is **pending**, not counted as passed. Existing verified baseline from commit `95f19f3e`: Chromium 31/31 and repository-wide numerical suite 52/52 (runs 49866909530 and 49866909533).
+- No manual Safari device, physical monitor transition, screen-reader, complete contrast, or performance validation was performed.
+- Next: inspect the newly triggered Chromium and numerical workflow runs for the latest branch head, retrieve their job logs, correct any real failure, and record exact counts only after raw-log verification. Preserve `main`, governance, and historical project branches.
