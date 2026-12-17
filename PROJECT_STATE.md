@@ -1154,3 +1154,20 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not add more synthetic Canvas tests absent a concrete uncovered defect.
 3. Prioritize a real manual accessibility/device pass when appropriate hardware and assistive technology are available; record exact versions and observed results. Until then, keep these checks explicitly unverified.
 4. Review the current 2D Canvas product for a concrete user-facing defect before any further implementation; keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-17 03:56 Europe/Berlin
+- Re-read the active branch inventory, PROJECT_STATE.md, STRATA_PLAN.md, ACCESSIBILITY_MANUAL_TEST.md, and IDEAS.md from the persistent `studio-governance` branch. Branch inventory remains: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated. IDEAS.md remains the empty template and was not changed.
+- Current STRATA head remains `edabcc0a79d531f2989939f5e068dd9be131800200227d14735a1e1b575048b3`; no application code was changed.
+- Freshly inspected workflow runs for that exact head: Chromium run [49927144862](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49927144862), repository-wide numerical run [49927144830](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49927144830), and Pages deployment [49927142966](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/49927142966). All three workflows completed successfully.
+- Inspected Chromium job log `153880849818`: **32 Playwright tests passed, 0 failed, 0 skipped**. The final test confirms dual visible/raster Canvas recovery status in either restoration order. The same browser job also ran the repository numerical regression step successfully.
+- Inspected Node.js job log `153880850127`: **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite, including inherited ROOM / LAB tests, not 52 STRATA-only tests.
+- The Pages workflow completed successfully for the same branch head.
+- The current implementation remains a 2D Canvas studio. Automated context-loss tests dispatch synthetic events; they do not prove genuine GPU/driver recovery. No manual screen-reader, physical-device, full spatial contrast, or measured performance session was performed in this run. No WCAG conformance claim is made.
+- No reproducible production defect was established during this run; no speculative source change or additional synthetic test was added.
+
+## Exact next action
+1. Keep development on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and all historical branches.
+2. Do not add more synthetic context-loss tests without a newly identified behavior gap.
+3. When real assistive technology or physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions and observed results.
+4. Otherwise, inspect only for a concrete user-facing 2D Canvas/export defect; keep 3D/WebGL2 explicitly deferred.
