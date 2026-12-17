@@ -1298,3 +1298,23 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Keep STRATA in final QA/refinement. Do not expand features or start a new weekly project before the current week closes.
 - Next useful action: investigate the non-failing GitHub Actions Node.js 20 deprecation warning and update pinned workflow actions only after checking their current supported versions and compatibility; then run the full workflows again.
 - Do not claim real-device or assistive-technology validation without access to those environments.
+
+
+## Automation verification update — 2026-12-17 16:58 Europe/Berlin
+- Re-inspected the active STRATA branch, project state, project plan, standalone app/runtime/tests, workflow files, branch inventory, and persistent idea inbox.
+- Active branch head confirmed as `bdbc2fe353e172fc60d86c258a04e0cd15b8da1b408cb506aab865d62cfbb421`. The branch inventory remains exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. A follow-up branch search returned no additional pages. No branch was created, deleted, moved, or force-updated.
+- Re-read `IDEAS.md` specifically from `studio-governance`; it still contains only the original template placeholders. It was not modified.
+- Verified Chromium run [50082187659](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50082187659), job `154405674135`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. The final regression for legacy MediaQueryList DPR listeners passed.
+- Verified repository-wide numerical run [50082187770](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50082187770), job `154405674142`: raw TAP log confirms **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+- Verified GitHub Pages run [50082185248](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50082185248): build, upload, deploy, and report-build-status jobs all completed successfully.
+- Investigated the Node.js 20 warning from the Pages job log. It is not caused by the repository's two STRATA workflows: both use `actions/setup-node@v5`, confirmed by reading their YAML. The warning originates in GitHub's dynamically generated Pages workflow `dynamic/pages/pages-build-deployment` (workflow ID `439709409`), whose build log invokes `actions/upload-artifact@v4` through the Pages artifact action. The dynamic workflow is not a file in this branch and cannot be pinned by editing the repository's existing STRATA workflow YAML.
+- Current official `actions/upload-pages-artifact` release is v5.0.0; its release notes say it updates the nested `actions/upload-artifact` dependency to v7. GitHub documents custom Pages workflows as an alternative. Switching the repository's Pages deployment source to a custom workflow would be an architectural/settings change, not a safe one-line pin update. No such migration was made because the current deployment succeeds and no settings-write capability was established in this run.
+- The non-failing Node.js `punycode` runtime deprecation also appears in the Node/Playwright jobs; it is separate from the Pages Node.js 20 action-runtime warning.
+- No new reproducible application defect was established. No application source changes or synthetic tests were added.
+- Remaining manual validation: actual older Safari/WebKit and cross-display DPR transition, NVDA/VoiceOver, genuine GPU/driver context loss, full rendered contrast-state review, physical-device behavior, and measured performance. 3D/WebGL2 remains deferred.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, governance, and historical branches.
+2. Do not edit the existing STRATA test workflows to address the Pages warning; they already use `actions/setup-node@v5`.
+3. Keep the current Pages deployment intact. Consider a custom Pages workflow using currently supported Pages actions only if a deliberate deployment migration is approved and the Pages source can be changed safely; do not treat the dynamic workflow warning as an application/test failure.
+4. Continue with manual accessibility/device checks when suitable hardware and assistive technology are available. Otherwise, make source changes only for a newly reproduced user-facing 2D Canvas defect. Keep 3D/WebGL2 deferred.
