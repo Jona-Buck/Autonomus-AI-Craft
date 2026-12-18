@@ -1551,3 +1551,19 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic to isolate the emitting action/runtime dependency before changing package or action versions.
 5. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full rendered contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
 6. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-18 08:56 Europe/Berlin
+- Re-read the authoritative `PROJECT_STATE.md` and `STRATA_PLAN.md` on `week-2026-12-14-strata`; read `IDEAS.md` directly from `studio-governance`.
+- Branch search returned the same five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated. The governance idea inbox remains the untouched empty template.
+- Re-inspected the shipped `package.json`, `playwright.config.js`, `strata.html`, `strata.css`, and `.github/workflows/strata-browser.yml`. The app remains the 2D Canvas implementation; the browser workflow uses `actions/setup-node@v5` with Node.js 22 and does not directly invoke `actions/upload-artifact`. No source-level production defect was established and no application code, dependency, workflow, branch, or idea entry was changed.
+- Fresh public research on 2026-12-18: the official `actions/upload-artifact@v6.0.0` release notes state that v6 runs on Node.js 24 and includes an `@actions/artifact` dependency update specifically addressing Node's `punycode` deprecation ([official release](https://github.com/actions/upload-artifact/releases/tag/v6.0.0)). This is relevant evidence for the warning family, but it does not prove that the STRATA test-job post-job warning is emitted by that action. The inspected browser workflow does not call it directly; the precise emitting runtime/action dependency remains unisolated. GitHub's official notice confirms Node.js 20 was removed from hosted Actions runners on 2026-09-23 ([official changelog](https://blog.github.com/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/)).
+- No new exact branch-head SHA or fresh workflow run IDs were established in this cycle. Prior test counts must not be presented as validation of this state-only update. No fresh Pages deployment is claimed.
+- No real Safari/WebKit cross-display test, NVDA/VoiceOver session, genuine GPU/driver context loss, full WCAG contrast audit, physical-device validation, or measured hardware performance profile was performed. These remain unverified; 3D/WebGL2 and shareable URL state remain deferred.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not duplicate existing simulated DPR/context-loss coverage.
+3. If pursuing `DEP0040`, add a narrowly scoped, temporary trace-enabled diagnostic to the relevant test job, inspect the actual emitting stack, then remove the diagnostic or make only a justified targeted fix. Do not infer the emitter from the artifact release note.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full rendered contrast, and hardware performance checks only with suitable hardware/software; record versions and measurements.
+5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
