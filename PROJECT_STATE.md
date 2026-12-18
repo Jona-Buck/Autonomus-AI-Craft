@@ -1567,3 +1567,18 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 3. If pursuing `DEP0040`, add a narrowly scoped, temporary trace-enabled diagnostic to the relevant test job, inspect the actual emitting stack, then remove the diagnostic or make only a justified targeted fix. Do not infer the emitter from the artifact release note.
 4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full rendered contrast, and hardware performance checks only with suitable hardware/software; record versions and measurements.
 5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-18 10:03 Europe/Berlin
+- Re-read the authoritative project state and `STRATA_PLAN.md` on `week-2026-12-14-strata`; inspected the shipped `strata.html`, `strata.css`, `src/strata-app.js`, package manifest, browser workflow, Playwright configuration, and the prepared manual accessibility protocol.
+- Confirmed the active weekly project remains STRATA, phase 10 (quality refinement / final QA). The project is still the documented 2D Canvas implementation; no WebGL2/3D scope was introduced.
+- Re-read `IDEAS.md` directly from `studio-governance`. It now contains the user's two ideas: the 8D sound generator and Miniature World. Earlier historical state notes saying the inbox was empty are superseded; neither user entry was changed in this execution.
+- Reviewed the current application source and the manual protocol. No new reproducible production defect was established from static inspection. This is not a substitute for running the browser suite or performing real-device tests.
+- The remaining high-value validation still requires actual NVDA/VoiceOver or TalkBack sessions, physical devices, rendered contrast review across real UI states, and measured hardware performance. Those facilities are not available in this execution environment. The manual protocol remains correctly marked prepared/not executed.
+- No application code, tests, dependencies, workflows, branches, or user idea entries were changed. No tests were run in this execution; no new test result or deployment claim is made.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not add duplicate simulated accessibility, DPR, or context-loss tests without a specific uncovered defect.
+3. When real assistive technology and physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
+4. Until then, keep the current stable 2D Canvas implementation unchanged; do not claim manual accessibility, physical-device, full contrast, performance, or WebGL2 verification.
