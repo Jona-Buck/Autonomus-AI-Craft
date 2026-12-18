@@ -1774,3 +1774,22 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - No application code, test code, workflow configuration, package manifest, or lockfile was changed. No new tests were run; current hosted logs were inspected.
 - Manual screen-reader/assistive-technology, full rendered contrast, physical-device, genuine GPU/context-loss, and measured hardware-performance checks remain unverified and require suitable hardware/software.
 - Exact resume branch remains `week-2026-12-14-strata`. Keep 2D Canvas scope; 3D/WebGL2 and shareable URL state remain deferred. Preserve `main`, inherited ROOM / LAB, historical branches, and both governance-branch idea entries.
+
+
+## Execution update — 2026-12-18 23:03 Europe/Berlin
+- Re-inspected the repository branch list, recent commits, active project state, STRATA plan, browser workflow, and the persistent studio-governance idea inbox.
+- Confirmed exactly five branches remain: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. Active branch head is 2061b6e575e75d1a51f27fdd2ad9071d89038c55d8876fe10c1c6438a02e8936; no branch was created, deleted, or moved.
+- Verified latest three workflows for that exact head: Chromium run 50387057466, numerical run 50387057693, and Pages run 50387056372 all completed successfully.
+- Inspected raw Chromium job log 155454873912: 33 Playwright tests passed, 0 failed, 0 skipped. It also contains a successful repository-wide TAP run: 52 passed, 0 failed, 0 skipped.
+- Inspected raw numerical job log 155454873701: 52 passed, 0 failed, 0 skipped.
+- Pages build, deploy, and report-build-status jobs all succeeded. Its raw build log still contains Node DEP0040 and DEP0169 warnings and the Node.js 20 deprecation warning for nested actions/upload-artifact@v4.
+- Fresh upstream research found that actions/upload-pages-artifact PR #139 was merged on 2026-04-08 and updates its nested actions/upload-artifact dependency to v7.0.0. However, the repository does not contain a custom Pages workflow; its current Pages deployment is GitHub's managed pages build and deployment workflow. Therefore this repository cannot pin or change that managed nested action from its existing browser/numerical workflow files. A custom Pages workflow would be a separate migration and was not introduced without validating the Pages source/settings and deployment behavior.
+- The current actions/setup-node@v7.2.0 migration is effective for the two repository-owned workflows: their latest raw logs contain no DEP0040 or DEP0169 matches. The Pages warnings are separate and remain unresolved.
+- Re-read IDEAS.md specifically from studio-governance; both user entries (8D-Sound-Generator and Miniature World) remain unchanged. No idea was selected or modified.
+- No application code, workflow configuration, or dependency files were changed in this cycle. Only this project-state record was updated.
+
+## Current authoritative checkpoint — 2026-12-18 23:03 Europe/Berlin
+- Active project remains STRATA, phase 10 — final QA.
+- Latest confirmed hosted results for branch head 2061b6e: Chromium 33/33; repository-wide numerical tests 52/52; Pages build/deploy/status report successful.
+- Repository-owned test workflows are free of the previously investigated DEP0040 / DEP0169 warnings on this head. Managed Pages workflow still emits those warnings and the nested upload-artifact Node 20 warning.
+- Next: preserve the 2D Canvas scope; do not alter managed Pages deployment speculatively. Continue with manual screen-reader, full rendered contrast, physical-device, genuine GPU/context-loss, hardware-performance, and final documentation checks when actual devices/software are available. No further simulated tests without a concrete uncovered behavior.
