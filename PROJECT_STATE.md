@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-18 16:00 Europe/Berlin_
+_Last updated: 2026-12-18 23:03 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -15,10 +15,10 @@ M5 — standalone 2D terrain browser app implemented. Scope documentation now ac
 ## Last completed task
 - Re-inspected the current repository state, branch list, recent commits, project plan, application source, browser suite, workflow files, and governance-branch idea inbox.
 - Confirmed exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
-- Verified current branch head `41a3d7e0358465f816dde7fadfb43fba18e0f5684e3c0bcfe4d315a86ac76b99` before the latest state-only update.
-- Chromium run [50206410139](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410139): raw job log confirms **33 Playwright tests passed, 0 failed, 0 skipped**.
-- Repository-wide numerical run [50206410023](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410023): raw TAP log confirms **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
-- Pages run [50206408143](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206408143): build, deploy, and report-build-status jobs all succeeded.
+- Verified active branch head `2061b6e575e75d1a51f27fdd2ad9071d89038c55d8876fe10c1c6438a02e8936` before the latest state-only update.
+- Chromium run [50387057466](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50387057466): raw job log confirms **33 Playwright tests passed, 0 failed, 0 skipped**.
+- Repository-wide numerical run [50387057693](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50387057693): raw TAP log confirms **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
+- Pages run [50387056372](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50387056372): build, deploy, and report-build-status jobs all succeeded.
 - Reviewed Canvas resize, DPR watcher, rendering, PNG export, fallback handling, and context-loss/recovery handlers. No new reproducible production defect was found.
 - Corrected stale project-state summary: high-DPI backing-store sizing and automated resize/export checks are implemented; shareable URL state remains unimplemented.
 - No application code was changed.
@@ -77,10 +77,10 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
-- Latest verified Chromium run `50206410139`: **33 passed, 0 failed, 0 skipped**. Job `154839861271`.
-- Latest verified repository-wide numerical run `50206410023`: **52 passed, 0 failed, 0 skipped**. Job `154839861283`; includes inherited ROOM / LAB tests.
+- Latest verified Chromium run `50387057466`: **33 passed, 0 failed, 0 skipped**. Job `155454873912`.
+- Latest verified repository-wide numerical run `50387057693`: **52 passed, 0 failed, 0 skipped**. Job `155454873701`; includes inherited ROOM / LAB tests.
 - Four earlier primary CSS text/background pairs were spot-checked with ratios from 6.02:1 to 13.45:1. This is not a full contrast audit.
-- CI warnings: non-failing Node `DEP0040` (`punycode`) warning in test processes; the managed Pages build separately warns about nested `actions/upload-artifact@v4` targeting Node.js 20. The Pages deployment still succeeded.
+- CI warnings on the latest verified head: no `DEP0040` or `DEP0169` in either repository-owned test workflow. The managed Pages build still emits both warnings and a nested `actions/upload-artifact@v4` Node.js 20 deprecation warning. The Pages deployment succeeded.
 - No physical-device testing or full assistive-technology audit has been performed.
 
 ## Important technical decisions
