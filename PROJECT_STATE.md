@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-17 19:01 Europe/Berlin_
+_Last updated: 2026-12-18 04:03 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -48,7 +48,7 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - [x] Reconcile project plan with delivered 2D Canvas architecture; defer 3D/WebGL2.
 - [ ] Complete keyboard tab-order and visible-focus review.
 - [ ] Complete assistive-technology review; manual screen-reader testing remains necessary.
-- [ ] Canvas high-DPI resize and export correctness review.
+- [x] Automated Canvas high-DPI resize and export-dimension regression review; manual physical-display validation remains open.
 - [ ] Full contrast review across all UI states.
 - [ ] Physical-device testing and performance review.
 - [ ] Final documentation and limitations review.
@@ -74,7 +74,7 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - Full accessibility conformance has not been assessed; smoke checks do not prove screen-reader compatibility.
 - D8 routing intentionally leaves flats and local pits as sinks; no depression filling or flat resolution.
 - Erosion is simplified and not physically calibrated; Float32 conversion/clamping can introduce small mass drift.
-- Explicit high-DPI canvas resize logic and shareable URL state are not implemented.
+- Responsive/high-DPI Canvas backing-store sizing is implemented and covered by automated DPR=2, resize, and export-dimension checks. Shareable URL state is not implemented.
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
@@ -88,7 +88,7 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - Pure simulation modules remain independent of rendering.
 - Generation and erosion are deterministic from seed and settings.
 - D8 uses eight neighbours, distance-weighted drop, strict downhill routing, deterministic index tie-breaking, and counts each cell's own contribution.
-- Current browser implementation is a lightweight 2D Canvas product; WebGL2/3D is deferred and must not be described as implemented.
+- Current browser implementation is a lightweight 2D Canvas product; responsive/high-DPI backing-store sizing is implemented, while WebGL2/3D is deferred and must not be described as implemented.
 - CI obtains a source archive through GitHub REST API because the hosted runner's Git client cannot negotiate the repository's SHA-256 object format.
 - Playwright is a development-only dependency; no paid APIs or runtime services.
 - Preserve inherited ROOM / LAB files.
@@ -1455,4 +1455,29 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
 3. Keep the existing Pages deployment unchanged; any custom workflow remains a separate migration requiring a verified settings/deployment plan.
 4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and performance checks only when suitable hardware/software is available; record exact versions and measurements.
+5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-18 04:03 Europe/Berlin
+- Re-read the active project state, STRATA plan, standalone HTML/CSS/runtime, Playwright suite, workflow definitions, and IDEAS.md from `studio-governance`.
+- Active project remains STRATA on `week-2026-12-14-strata`; current weekly cycle runs through 2026-12-20. No new project was selected.
+- Confirmed exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Latest branch head before this documentation update: `41a3d7e0358465f816dde7fadfb43fba18e0f5684e3c0bcfe4d315a86ac76b99`.
+- Verified hosted workflows for that exact commit using the latest Actions run list and decoded job logs:
+  - Chromium run [50206410139](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410139), job `154839861271`: raw log confirms **33 Playwright tests passed, 0 failed, 0 skipped**. Includes the 33-test browser suite covering rendering, validation, keyboard/focus, DPR/resize/export, fallback handling, synthetic context loss/recovery, and targeted contrast checks.
+  - Repository-wide numerical run [50206410023](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410023), job `154839861283`: TAP log confirms **52 passed, 0 failed, 0 skipped**. This suite includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
+  - GitHub Pages run [50206408143](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206408143): build, deploy, and report-build-status jobs all succeeded. Deployment log confirms the Pages deployment for commit `41a3d7e0` was reported successful.
+- Inspected current `resizeCanvas()`, `draw()`, `exportPng()`, ResizeObserver/window fallback, DPR media-query watcher (including legacy listeners), and context-loss/restoration handlers. No new reproducible production defect was found. No application code or additional synthetic tests were added.
+- Corrected stale top-level project-state wording: high-DPI backing-store sizing and automated resize/export checks are implemented; shareable URL state remains unimplemented. This aligns the summary with the later verified implementation history.
+- Raw Chromium and numerical logs still emit non-failing Node `DEP0040` (`punycode`) deprecation warnings. The Pages build separately emits a non-failing Node.js 20 warning for the nested `actions/upload-artifact@v4`; deploy-pages itself completed successfully. The Pages warning originates in GitHub's generated/managed Pages workflow, not a workflow file in this branch. No unsafe Pages migration was attempted.
+- Current public upstream research checked 2026-12-18: the official `actions/upload-artifact` release notes document v6 as the Node.js 24 runtime release and state that it requires runner 2.327.1 or newer ([release notes](https://github.com/actions/upload-artifact/releases/tag/v6.0.0)); the Pages artifact action documentation currently recommends its action in the managed build/deploy pattern ([README](https://github.com/actions/upload-pages-artifact/blob/main/README.md)). The repository's managed Pages process is not configured by a versioned workflow file in this branch, so the warning cannot be safely fixed by editing the checked-in STRATA workflows.
+- The `punycode` warning is distinct from the Pages action-runtime warning. It appears in Node process output in both test jobs; the precise transitive dependency emitting it has not yet been isolated. A trace-deprecation diagnostic would be required before attributing it to a package.
+- `IDEAS.md` on `studio-governance` remains the untouched placeholder template; no user idea is present.
+- No real Safari/WebKit cross-display test, NVDA/VoiceOver session, genuine GPU/driver context loss, full WCAG contrast audit, physical-device validation, or measured hardware performance profile was performed. No such compatibility, hardware-recovery, or conformance claim is made. 3D/WebGL2 remains deferred.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and both historical weekly branches.
+2. Keep the existing Pages deployment unchanged. Any custom Pages workflow is a separate migration requiring a verified settings/deployment plan.
+3. If the non-failing `DEP0040` warning is to be eliminated, first run a diagnostic that captures the emitting dependency; do not blindly add overrides or upgrade unrelated dependencies.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
 5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
