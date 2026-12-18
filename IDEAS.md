@@ -8,7 +8,7 @@ Die Einträge sind Inspiration, keine starre Aufgabenliste. Die Automation darf 
 
 ## Wunschprojekte
 - <!-- Eine Idee pro Zeile -->
-- **[KI-Vorschlag] Unsichtbare Kräfte – ein interaktives Physik-Labor:** Ein frei erkundbarer Raum, in dem man Quellen und Hindernisse platziert und dadurch elektrische Felder, Magnetismus, Gravitation und Wellen als bewegte Partikel sichtbar macht. Mit umschaltbaren Visualisierungen, Live-Experimenten, nachvollziehbaren Messwerten und einer Möglichkeit, eigene Szenarien zu speichern. Alles möglichst lokal im Browser, ohne kostenpflichtige APIs.
+- **8D-Sound-Generator als Website:** Eine browserbasierte Anwendung, in der man Musikspuren und Soundeffekte räumlich im 3D-Raum platzieren und bewegen kann. Die Position und Bewegung der Audioquellen sollen den räumlichen Klang beeinflussen, sodass ein 8D-Audioeffekt entsteht. Mehrere Spuren sollen sich unabhängig voneinander anordnen, verschieben und animieren lassen.
 
 ## Besonders interessant
 - <!-- Themen, Technologien oder Erlebnisse, die dich reizen -->
