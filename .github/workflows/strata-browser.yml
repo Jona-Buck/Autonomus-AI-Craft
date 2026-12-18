@@ -27,7 +27,7 @@ jobs:
             "https://api.github.com/repos/$GH_REPOSITORY/tarball/$GH_REF_NAME" \
             | tar -xz --strip-components=1
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v6.5.0
         with:
           node-version: 22
       - name: Install dependencies
