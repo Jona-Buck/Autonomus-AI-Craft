@@ -1604,3 +1604,24 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 3. When real assistive technology and physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
 4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic in a runnable environment to isolate the actual emitter before changing any dependency or action version.
 5. Keep 3D/WebGL2 and shareable URL state deferred; do not claim manual accessibility, full contrast, physical-device, performance, or GPU recovery verification until those checks are actually performed.
+
+
+## Automation verification update — 2026-12-18 12:01 Europe/Berlin
+- Re-inspected repository metadata, current weekly branch head, the authoritative project state, the STRATA project plan, the shipped HTML/CSS/JavaScript entry point, Playwright configuration, browser workflow, and the manual accessibility protocol.
+- Confirmed the active project remains STRATA on `week-2026-12-14-strata`, phase 10 (quality refinement / final QA). Current branch head at inspection: `3b2eba0b484b2e3b9b9705bee0a5f6d04bd61c256b530e0096dfbd6798adef40`.
+- Branch inventory remains exactly: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Re-read `IDEAS.md` from `studio-governance`; the user's 8D-Sound-Generator and Miniature World entries are both present and unchanged.
+- Fresh GitHub Actions runs for the exact inspected branch head `3b2eba0b484b2e3b9b9705bee0a5f6d04bd61c256b530e0096dfbd6798adef40` completed successfully on 2026-12-18:
+  - Numerical regression run [50272439112](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50272439112), job `155057932829`: **52 passed, 0 failed, 0 skipped**. This is the repository-wide suite and includes inherited ROOM / LAB tests; it is not a STRATA-only count.
+  - Chromium browser run [50272439122](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50272439122), job `155057932215`: **33 passed, 0 failed, 0 skipped**.
+  - Both raw job logs were retrieved and inspected. Both still emit a non-failing Node `DEP0040` warning during post-job cleanup. The emitting runtime/action dependency remains unidentified; no speculative dependency change was made.
+- Re-reviewed the shipped 2D Canvas implementation and current automated coverage. No new reproducible production defect was established from source inspection. No application code, tests, dependencies, workflows, or idea entries were changed.
+- No local tests were run in this execution. The stated test results are from the fresh hosted GitHub Actions logs above.
+- Manual NVDA/VoiceOver/TalkBack testing, physical-device validation, full rendered contrast review, genuine GPU/driver context-loss validation, and measured hardware performance remain unverified and require real devices/software. The current project remains a 2D Canvas application; 3D/WebGL2 and shareable URL state remain deferred.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not duplicate existing automated accessibility, DPR, resize, export, fallback, or synthetic context-recovery coverage without a concrete uncovered defect.
+3. When suitable hardware/software is available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
+4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic in a runnable environment to isolate the actual emitter before changing any dependency or action version.
+5. Keep 3D/WebGL2 and shareable URL state deferred; do not claim manual accessibility, full contrast, physical-device, performance, or genuine GPU recovery verification until those checks are actually performed.
