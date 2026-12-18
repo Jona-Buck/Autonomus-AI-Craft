@@ -13,26 +13,25 @@ _Last updated: 2026-12-18 04:03 Europe/Berlin_
 M5 — standalone 2D terrain browser app implemented. Scope documentation now accurately describes the shipped 2D Canvas implementation; 3D/WebGL2 is deferred.
 
 ## Last completed task
-- Inspected repository branches, latest commits, current project state, project plan, README, and latest Actions runs before making changes.
-- Confirmed branches present: `main`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved in this cycle.
-- Confirmed current STRATA branch head before documentation edits: `c7edf1c20f6045162b532d4c96066881bc996a84d744e0c3f55ff09e24c42257`.
-- Verified latest hosted Chromium run `49355744914` and retrieved its actual job log (job `151888946078`): **10 Playwright tests passed**, 0 failed, 0 skipped. The log names terrain rendering, layer switching, invalid and empty seeds, erosion/reset, PNG export, narrow viewport, keyboard inspection, and validation feedback tests.
-- Verified latest hosted numerical run `49355744917` and retrieved its actual job log (job `151888945796`): **52 tests passed**, 0 failed, 0 skipped. This is the complete repository suite and includes inherited ROOM / LAB tests; it is not 52 STRATA-only tests.
-- Found stale/inconsistent documentation: README incorrectly said hosted browser QA was unverified, while STRATA_PLAN described a WebGL2/3D renderer not present in the implementation.
-- Updated README with current test evidence, 2D Canvas scope, controls, and explicit unverified limitations (commit `1ba9c79c`).
-- Rewrote STRATA_PLAN scope and quality criteria to distinguish delivered 2D Canvas features from deferred 3D/WebGL2 and shareable URL state (commit `7eae59ac`).
-- No application code was changed in this cycle.
+- Re-inspected the current repository state, branch list, recent commits, project plan, application source, browser suite, workflow files, and governance-branch idea inbox.
+- Confirmed exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
+- Verified current branch head `41a3d7e0358465f816dde7fadfb43fba18e0f5684e3c0bcfe4d315a86ac76b99` before the latest state-only update.
+- Chromium run [50206410139](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410139): raw job log confirms **33 Playwright tests passed, 0 failed, 0 skipped**.
+- Repository-wide numerical run [50206410023](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206410023): raw TAP log confirms **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
+- Pages run [50206408143](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50206408143): build, deploy, and report-build-status jobs all succeeded.
+- Reviewed Canvas resize, DPR watcher, rendering, PNG export, fallback handling, and context-loss/recovery handlers. No new reproducible production defect was found.
+- Corrected stale project-state summary: high-DPI backing-store sizing and automated resize/export checks are implemented; shareable URL state remains unimplemented.
+- No application code was changed.
 
 ## Current task
-Continue quality refinement. The largest verified gaps are complete keyboard tab-order/accessibility review, screen-reader/assistive-technology validation, Canvas high-DPI resizing, and actual mobile-device testing.
+Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, export, fallback, and synthetic recovery checks are covered. Remaining gaps are manual assistive-technology, physical-device, genuine GPU/context-loss, full contrast, and hardware performance validation.
 
 ## Next task
-1. Inspect `strata.html`, `strata.css`, `src/strata-app.js`, and `browser-tests/strata.spec.js` for all interactive controls, accessible names/descriptions, focus order, and visible focus.
-2. Add focused Playwright checks for logical tab order and visible focus only where semantics are meaningful.
-3. Review Canvas sizing and device-pixel-ratio behavior; implement responsive/high-DPI resizing only with tests for resize and export correctness.
-4. Expand contrast review across all text/control/state combinations; do not claim a complete WCAG audit from spot checks.
-5. Keep 3D/WebGL2 and shareable URL presets deferred unless the 2D core is fully verified and a deliberate new milestone is justified.
-6. Re-run hosted CI after any application changes and inspect actual logs before updating results.
+1. Keep the existing 2D Canvas implementation and Pages deployment stable.
+2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
+3. If eliminating the non-failing Node `DEP0040` warning is worthwhile, first run a diagnostic that captures the emitting dependency; do not blindly add overrides or upgrade unrelated dependencies.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
+5. Change production code only for a newly reproduced user-facing defect. Keep 3D/WebGL2 and shareable URL state deferred.
 
 ## Remaining tasks
 - [x] Deterministic heightfield generator and tests.
@@ -40,17 +39,16 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - [x] Slope and D8 flow accumulation modules and tests.
 - [x] Independent STRATA browser entry point; inherited ROOM / LAB preserved.
 - [x] Automated Node.js regression workflow.
-- [x] Verify Node.js regression suite: 52/52 in run `49355744917`.
+- [x] Verify repository-wide numerical regression: 52/52 in run `50206410023`.
 - [x] Add Playwright/Chromium test tooling and dedicated Chromium workflow.
-- [x] Verify keyboard inspection and seed validation: 10/10 in run `49355744914`.
-- [x] Verify latest complete repository numerical suite: 52/52 in run `49355744917`.
-- [x] Correct README verification status and clearly disclose 2D Canvas limitations.
-- [x] Reconcile project plan with delivered 2D Canvas architecture; defer 3D/WebGL2.
-- [ ] Complete keyboard tab-order and visible-focus review.
-- [ ] Complete assistive-technology review; manual screen-reader testing remains necessary.
-- [x] Automated Canvas high-DPI resize and export-dimension regression review; manual physical-display validation remains open.
-- [ ] Full contrast review across all UI states.
-- [ ] Physical-device testing and performance review.
+- [x] Verify current browser suite: 33/33 in run `50206410139`.
+- [x] Verify logical keyboard tab order and visible focus.
+- [x] Verify automated high-DPI resize and PNG export dimensions.
+- [x] Verify fallback and simulated context-loss/recovery behavior.
+- [x] Correct README and project-plan scope to describe the delivered 2D Canvas application.
+- [ ] Manual assistive-technology review; screen-reader testing remains necessary.
+- [ ] Full rendered contrast review across all UI states and composited backgrounds.
+- [ ] Physical-device testing and measured hardware performance review.
 - [ ] Final documentation and limitations review.
 
 ## Completed features
@@ -65,7 +63,8 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - Empty seed values are rejected instead of coercing to zero.
 - Canvas fallback text exists for browsers without Canvas 2D support.
 - Keyboard sample inspection: arrows, Shift + arrows for ten-sample movement, Home to centre.
-- Playwright smoke coverage for primary browser interactions, keyboard inspection, and seed validation.
+- Responsive/high-DPI Canvas backing-store sizing with ResizeObserver, window fallback, and DPR media-query watcher.
+- Playwright coverage for 33 browser checks including primary interactions, logical tab order, visible focus, DPR=2, resize/export dimensions, fallback paths, synthetic context recovery, and targeted contrast checks.
 
 ## Known bugs and limitations
 - Root `index.html` remains the inherited ROOM / LAB application; STRATA launches via `strata.html`.
@@ -78,10 +77,10 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
-- Latest Chromium Actions run `49355744914`: **success**; actual job log confirms **10 Playwright tests passed**, 0 failed, 0 skipped. Job `151888946078`.
-- Latest numerical Actions run `49355744917`: **success**; actual TAP log confirms **52 tests passed**, 0 failed, 0 skipped. Job `151888945796`.
+- Latest verified Chromium run `50206410139`: **33 passed, 0 failed, 0 skipped**. Job `154839861271`.
+- Latest verified repository-wide numerical run `50206410023`: **52 passed, 0 failed, 0 skipped**. Job `154839861283`; includes inherited ROOM / LAB tests.
 - Four earlier primary CSS text/background pairs were spot-checked with ratios from 6.02:1 to 13.45:1. This is not a full contrast audit.
-- CI warnings: Node.js 20 action-runtime deprecation for `actions/setup-node@v4` (non-failing; runner forces Node.js 24) and Node `punycode` deprecation warning.
+- CI warnings: non-failing Node `DEP0040` (`punycode`) warning in test processes; the managed Pages build separately warns about nested `actions/upload-artifact@v4` targeting Node.js 20. The Pages deployment still succeeded.
 - No physical-device testing or full assistive-technology audit has been performed.
 
 ## Important technical decisions
@@ -96,16 +95,16 @@ Continue quality refinement. The largest verified gaps are complete keyboard tab
 
 ## Current blockers
 - No critical CI blocker is known.
-- Hosted CI emits a Node.js 20 deprecation warning for `actions/setup-node@v4`; it does not currently fail the run.
+- Hosted test processes emit a non-failing `DEP0040` warning whose transitive dependency is not yet isolated. The generated Pages workflow emits a separate non-failing Node.js 20 warning for `actions/upload-artifact@v4`.
 - Full accessibility conformance, assistive-technology testing, physical-device testing, and complete color-contrast coverage remain unverified.
 
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Latest verified test runs are Chromium `49355744914` (10/10) and numerical `49355744917` (52/52); actual job logs were inspected during this cycle.
-4. Inspect the HTML/CSS/app/test files for focus order and canvas resize behavior; fix the highest-priority real issue and add a focused regression test.
-5. Keep README and plan aligned with actual implementation; 3D/WebGL2 remains deferred.
-6. Preserve `main`, inherited ROOM / LAB, and all historical branches.
+3. Latest verified runs for the previous code head are Chromium `50206410139` (33/33), numerical `50206410023` (52/52), and Pages `50206408143` (all three jobs successful).
+4. Focus-order, visible-focus, high-DPI, resize, and export behavior already have automated regression coverage; do not duplicate it without a concrete gap.
+5. Keep README and plan aligned with the delivered 2D Canvas implementation; 3D/WebGL2 remains deferred.
+6. Preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
 
 
 ## Execution update — 2026-12-14 21:00 Europe/Berlin
