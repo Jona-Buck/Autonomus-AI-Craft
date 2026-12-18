@@ -1582,3 +1582,25 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 2. Do not add duplicate simulated accessibility, DPR, or context-loss tests without a specific uncovered defect.
 3. When real assistive technology and physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
 4. Until then, keep the current stable 2D Canvas implementation unchanged; do not claim manual accessibility, physical-device, full contrast, performance, or WebGL2 verification.
+
+
+## Automation execution update — 2026-12-18 11:04 Europe/Berlin
+- Re-read the authoritative state and project plan on `week-2026-12-14-strata`; inspected the current 2D Canvas application source, HTML/CSS, package manifest, Playwright configuration, Chromium workflow, browser regression tests, and manual accessibility protocol.
+- Re-read `IDEAS.md` from `studio-governance`. Both user-supplied ideas remain intact: the 8D sound generator and Miniature World. No idea entry was changed.
+- Branch search confirms the repository still has exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Re-fetched workflow runs for code commit `2c994a95717a70db8481f0998516283df4a4ec857b479b819da80ef394fafe2f` and inspected their raw job logs:
+  - Chromium run [50221002848](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002848), job `154888264202`: **33 Playwright tests passed, 0 failed, 0 skipped**.
+  - Numerical run [50221002851](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002851), job `154888264216`: **52 passed, 0 failed, 0 skipped**; this is the repository-wide suite, including inherited ROOM / LAB tests.
+  - Both workflow jobs and all listed steps completed successfully. These runs validate the referenced code commit, not this state-document update or any unverified later source revision.
+  - Both logs still contain a non-failing Node `DEP0040` warning in setup/post-job processes. The exact emitting action/runtime dependency remains unidentified; no dependency or workflow was changed.
+- Static review found no newly reproducible application defect. The source remains a 2D Canvas implementation; no WebGL2/3D claim is made. Existing automated checks already cover the principal keyboard path, DPR=2 sizing, viewport resize, export, fallback, and synthetic context-recovery paths; no duplicate tests were added.
+- Attempted to obtain a local checkout to run the test suites in this execution, but the environment could not resolve `github.com` (DNS/network unavailable). Therefore **no tests were run locally in this cycle**. The previously recorded hosted CI results above were re-verified from GitHub logs.
+- Manual NVDA/VoiceOver/TalkBack testing, physical-device behavior, full rendered contrast review, genuine GPU/driver context loss, and measured hardware performance still require real hardware/software and remain unverified. The manual protocol remains prepared but not executed.
+- No application source, tests, dependencies, workflows, branches, or user idea entries were changed. This update records the verified state and the environment limitation only.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not duplicate existing automated coverage or make speculative production changes without a reproducible defect.
+3. When real assistive technology and physical devices are available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
+4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic in a runnable environment to isolate the actual emitter before changing any dependency or action version.
+5. Keep 3D/WebGL2 and shareable URL state deferred; do not claim manual accessibility, full contrast, physical-device, performance, or GPU recovery verification until those checks are actually performed.
