@@ -1625,3 +1625,21 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 3. When suitable hardware/software is available, execute `ACCESSIBILITY_MANUAL_TEST.md` and record exact versions, outcomes, and reproducible issues.
 4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic in a runnable environment to isolate the actual emitter before changing any dependency or action version.
 5. Keep 3D/WebGL2 and shareable URL state deferred; do not claim manual accessibility, full contrast, physical-device, performance, or genuine GPU recovery verification until those checks are actually performed.
+
+
+## Automation execution update — 2026-12-18 12:59 Europe/Berlin
+- Re-read the authoritative PROJECT_STATE.md and STRATA_PLAN.md on week-2026-12-14-strata, and re-read IDEAS.md directly from studio-governance.
+- Confirmed the repository still has exactly five branches: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. The two user ideas (8D-Sound-Generator and Miniature World) remain intact and unchanged.
+- Inspected the STRATA browser workflow and package manifest. The app remains the 2D Canvas implementation; no source or dependency defect was established.
+- Added a temporary job-level NODE_OPTIONS=--trace-deprecation diagnostic to the Chromium workflow in commit 68d2bdea80761c8f6ca9d9e72954a056ef999de626f4ebf58d7e223169d97a51, intending to capture the stack for DEP0040. The connected GitHub workflow lookup returned no run for that commit, so the diagnostic produced no trace and no test result.
+- Removed the temporary instrumentation in commit 53f443bcd43f354225dea1e54d3c66f5b90f3c10a56f66935288e9084621dc69, restoring the workflow to its prior behavior. No unverified workflow result is claimed.
+- Fresh public research confirms Node.js documents DEP0040 as a deprecation of the built-in node:punycode module. On Node.js 22.14.0 and later it is classified as an Application deprecation; Node's documentation distinguishes application code from dependencies loaded under node_modules. This explains why a trace is needed to identify the actual caller, but does not identify this repository's emitter. See https://nodejs.org/download/release/v22.21.0/docs/api/deprecations.html.
+- No local tests were run. Existing hosted results remain the last verified results for the previously tested code head: 33/33 Chromium and 52/52 repository-wide numerical tests. They do not validate the diagnostic commit or this state-only update.
+- Manual assistive-technology, physical-device, full contrast, genuine GPU/context-loss, and hardware performance checks remain unavailable and unverified. No application code, dependencies, tests, or user idea entries were changed.
+
+## Exact next action
+1. Continue only on week-2026-12-14-strata; preserve main, studio-governance, and all historical branches.
+2. Keep the workflow restored without diagnostic NODE_OPTIONS instrumentation.
+3. If DEP0040 remains worth investigating, obtain a workflow run through a trigger that actually executes in this repository, then use a trace-enabled job to capture the emitting stack. Do not infer the emitter from the warning text alone.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks only with suitable hardware/software.
+5. Keep 3D/WebGL2 and shareable URL state deferred; change production code only for a newly reproduced user-facing defect.
