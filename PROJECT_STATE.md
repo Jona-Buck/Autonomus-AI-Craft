@@ -1730,3 +1730,18 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 3. If all workflows pass, retain v7.2.0 and record the warning status precisely. If a workflow fails, inspect the failing step and correct only the demonstrated cause.
 4. Keep STRATA's 2D Canvas scope unchanged. Manual screen-reader, physical-device, full contrast, genuine GPU/context-loss, and hardware performance checks remain open and require suitable hardware/software.
 5. Preserve `main`, `studio-governance`, inherited ROOM / LAB, all historical branches, and both user idea entries.
+
+
+## Execution update — 2026-12-18 20:01 Europe/Berlin
+- Re-read the current `PROJECT_STATE.md`, `STRATA_PLAN.md`, repository metadata, branch list, and `IDEAS.md` specifically from `studio-governance`.
+- Confirmed the repository is public, default branch remains `main`, and the five existing branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
+- Re-inspected the completed GitHub Actions runs from 2026-12-18:
+  - Numerical regression run [50355190418](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50355190418): raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
+  - Chromium run [50355190353](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50355190353): raw Playwright log confirms **33 passed, 0 failed, 0 skipped**.
+  - Pages deployment run [50355189316](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50355189316): build, deploy, and report-build-status jobs all completed successfully.
+- The numerical and Chromium job logs contain no `DEP0040` or `DEP0169` matches. This is a meaningful improvement compared with earlier test-process logs; it does not establish that every workflow is warning-free.
+- The Pages build job still emits `DEP0040` (`punycode`) and `DEP0169` (`url.parse()`) during the Jekyll build. Its cleanup also warns that nested `actions/upload-artifact@v4` targets Node.js 20 and is being forced onto Node.js 24. The Pages deployment succeeded despite these warnings.
+- The current evidence isolates the remaining deprecation output to the Pages build path, not the STRATA numerical or Chromium test jobs. The exact transitive dependency inside the managed Pages build action has not been identified. Do not add dependency overrides or claim the warning is fully fixed.
+- No application code or workflow files were changed in this execution. No new tests were run; existing hosted run logs were inspected.
+- Next: preserve the 2D Canvas scope; investigate the managed Pages build warning only if a supported configuration change is available. Continue manual screen-reader, physical-device, complete rendered contrast, and hardware performance validation only when suitable equipment is available.
+- Exact resume branch remains `week-2026-12-14-strata`. Do not modify `main`, delete branches, or alter the governance idea inbox.
