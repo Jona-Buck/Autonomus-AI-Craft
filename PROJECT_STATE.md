@@ -1394,3 +1394,23 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 3. Keep the current Pages deployment intact; treat any custom Pages workflow as a separate migration requiring a verified settings/deployment plan.
 4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and performance checks only when suitable hardware/software is available; record exact versions and measurements.
 5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-18 01:02 Europe/Berlin
+- Re-read the current PROJECT_STATE.md, STRATA_PLAN.md, standalone HTML/CSS/runtime, browser tests, and IDEAS.md from studio-governance. Active project remains STRATA on `week-2026-12-14-strata`.
+- Exhausted branch search pagination. Exactly five branches are present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Verified push-triggered CI for documentation commit `8f345a4df7a4b6962b52d5cc90ccd709e09f3d58b80867f28ce99402f6b35fcd` using actual workflow job logs:
+  - Chromium run [50178683994](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50178683994), job `154745544641`: **33 Playwright tests passed, 0 failed, 0 skipped**. Raw log confirms DPR/resize/export, fallback, synthetic context-loss/recovery-order, keyboard and contrast coverage.
+  - Repository-wide numerical run [50178683930](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50178683930), job `154745544767`: TAP summary **52 passed, 0 failed, 0 skipped**. Includes inherited ROOM / LAB tests; not 52 STRATA-only tests.
+  - GitHub Pages run [50178681828](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50178681828): build, upload, deploy, and report-build-status jobs all completed successfully.
+- Re-inspected the shipped `resizeCanvas`, `draw`, and `exportPng` implementation and existing tests. No new reproducible defect was established. No production code or extra synthetic tests were added.
+- The Playwright and numerical logs show a non-failing Node `punycode` deprecation. The generated Pages build separately warns that its nested `actions/upload-artifact@v4` targets Node.js 20; Pages deployment still succeeded. GitHub's official notice states Node.js 20 was removed from Actions runners on 2026-09-23 and JavaScript actions now use Node.js 24: https://blog.github.com/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/.
+- IDEAS.md on `studio-governance` remains the untouched template; no user idea is present. No new weekly project was selected because the current calendar week has not ended.
+- No real Safari/WebKit cross-display test, NVDA/VoiceOver session, genuine GPU/driver context loss, full WCAG audit, physical-device validation, or measured hardware performance profile was performed. No such compatibility/conformance claim is made. 3D/WebGL2 remains deferred.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, and historical weekly branches.
+2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
+3. Keep the existing Pages deployment; treat any custom Pages workflow as a separate migration requiring a verified settings/deployment plan.
+4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and performance checks only when suitable hardware/software is available; record exact versions and measurements.
+5. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
