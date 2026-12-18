@@ -1673,3 +1673,24 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 
 ## Current task after this execution
 Continue Phase 10 QA without expanding scope. Keep the 2D Canvas implementation stable. Manual screen-reader/assistive-technology checks, full rendered contrast review, physical-device validation, genuine GPU/context-loss validation, and measured hardware performance remain outstanding. Only change production code for a newly reproduced user-facing defect. Keep 3D/WebGL2 and shareable URL state deferred.
+
+
+
+## Automation execution update — 2026-12-18 16:59 Europe/Berlin
+- Re-read the authoritative PROJECT_STATE.md and STRATA_PLAN.md on `week-2026-12-14-strata`, and read `IDEAS.md` directly from `studio-governance`. Both user idea entries remain unchanged.
+- Confirmed the active project remains STRATA, phase 10 — final QA. The current documented product remains the 2D Canvas implementation; 3D/WebGL2 and shareable URL state remain deferred.
+- Re-verified the three hosted Actions runs recorded in the preceding checkpoint:
+  - Chromium run [50301019088](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50301019088), job `155154769437`: **33 Playwright tests passed, 0 failed, 0 skipped** in the raw log.
+  - Repository-wide numerical run [50301019150](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50301019150), job `155154769837`: **52 passed, 0 failed, 0 skipped** in the raw TAP log.
+  - GitHub Pages run [50301017881](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50301017881): build, deploy, and report-build-status jobs all succeeded.
+  - These runs validate code commit `ba9f723683fe4158e2e6ad659883cdc28c103138b4a4802df92afed0d0599ec3`, not the later documentation-only state commit `cbd36df25d1e9cbd9648cbed5b5c0634e2e901dda2f7351976fb4c528c3a38fa`.
+- Inspected raw logs around `DEP0040`. In both test jobs, the warning appears immediately after `actions/setup-node@v5` reports its cached Node.js 22 installation, before the job's environment details and before test commands; it appears again during post-job cleanup. This narrows the likely source to the setup action/runtime path rather than STRATA application tests, but no stack trace was emitted, so the exact dependency is still unproven. The Pages Jekyll build has separate `DEP0040` / `DEP0169` and Node 20 action-runtime warnings. No dependency or workflow changes were made.
+- No local tests were run. No manual screen-reader, physical-device, full rendered contrast, genuine GPU/context-loss, or hardware-performance checks were possible in this environment.
+- No application code, tests, dependencies, workflows, branches, or user idea entries were changed in this execution.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not duplicate already verified automated coverage or make speculative dependency changes.
+3. If `DEP0040` investigation remains worthwhile, use a trace-enabled diagnostic in a workflow run that is confirmed to execute, then remove the instrumentation; do not claim the setup action as the emitter until a stack trace confirms it.
+4. Execute the prepared manual accessibility/device protocol only with suitable real assistive technology and hardware, recording exact versions and measurements.
+5. Keep 3D/WebGL2 and shareable URL state deferred; change production code only for a newly reproduced user-facing defect.
