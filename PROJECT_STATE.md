@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-18 04:03 Europe/Berlin_
+_Last updated: 2026-12-18 06:01 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -1488,3 +1488,18 @@ Continue STRATA QA from the existing plan. Retrieve raw hosted test logs if avai
 - Latest hosted workflows for that exact head all completed successfully: Chromium run [50214298814](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50214298814), numerical regression run [50214298806](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50214298806), and Pages deployment run [50214297571](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50214297571). Job-level inspection confirms every step succeeded, including numerical and Chromium test commands; Pages build, deploy, and report-build-status jobs all succeeded. The jobs endpoint does not expose per-test TAP/Playwright counts, so the latest run is recorded as successful without inventing new counts. Previously raw-log-verified counts remain 33/33 browser and 52/52 numerical on the earlier code head.
 - No production code, workflow configuration, or user idea entry was changed. No real-device or assistive-technology tests were performed. The next task remains manual validation when suitable hardware/software is available; otherwise preserve the stable 2D Canvas implementation and avoid duplicate synthetic tests.
 - Current upstream research on 2026-12-18: official `actions/upload-artifact@v6` notes Node.js 24 runtime and a dependency update addressing the Node `punycode` deprecation ([release notes](https://github.com/actions/upload-artifact/releases/tag/v6.0.0)). This does not establish that the separate `DEP0040` warnings in this repository's test processes originate from that action; do not attribute or change dependencies without tracing the actual emitter. The managed Pages warning remains a separate generated-workflow issue.
+
+
+## Execution update — 2026-12-18 06:01 Europe/Berlin
+- Re-read the authoritative project state and STRATA plan, inspected the actual active branch head, all repository branches, current workflow definitions, package manifest, browser entry point, CSS, application module, and the user idea inbox from `studio-governance`.
+- Confirmed the active branch is still `week-2026-12-14-strata`, at head `2c994a95717a70db8481f0998516283df4a4ec857b479b819da80ef394fafe2f`. Exactly five branches remain: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`.
+- Confirmed the governance `IDEAS.md` still contains only its original empty section placeholders. It was not changed.
+- For the current head, Chromium workflow run [50221002848](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002848) completed successfully. Its raw job log confirms **33 Playwright tests passed, 0 failed, 0 skipped** (job `154888264202`).
+- For the same head, numerical workflow run [50221002851](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002851) completed successfully. Its raw TAP log confirms **52 passed, 0 failed, 0 skipped** (job `154888264216`); the suite includes inherited ROOM / LAB tests and is repository-wide.
+- The two workflows above are the only push-triggered runs returned for this head. No Pages run was returned for this commit in this lookup; do not describe Pages as freshly verified for this head. The last separately known successful Pages run remains an earlier run.
+- Re-reviewed the shipped HTML, CSS, application code, and Playwright configuration. The 2D Canvas scope and known limitations remain accurately described. No new reproducible production defect or justified code change was found.
+- The Node `DEP0040` warning is visible in the post-job cleanup tail of both current workflow logs. It occurs after successful test completion. The current workflow files use `actions/setup-node@v5`; the warning's precise emitting dependency is not isolated. Although the current public `actions/upload-artifact@v6` release notes mention a Punycode dependency fix, these two workflows do not directly invoke upload-artifact, so attribution to that release would be speculative. No dependency was blindly upgraded.
+- No application code, workflow, branch, or user idea entry was changed in this execution. This state-document update is the only intended repository mutation.
+
+## Current task after this execution
+Continue STRATA final QA without duplicating existing automated coverage. The next meaningful work requires actual assistive technology / screen-reader access, physical-device testing, genuine GPU/context-loss validation, or a full rendered contrast/performance review. Keep 3D/WebGL2 and shareable URL state deferred. If investigating `DEP0040`, isolate the post-job emitter with a targeted diagnostic before changing action or package versions. Preserve `main`, `studio-governance`, ROOM / LAB, and all historical branches.
