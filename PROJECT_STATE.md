@@ -1707,3 +1707,26 @@ Continue Phase 10 QA without expanding scope. Keep the 2D Canvas implementation 
 - No application source, simulation code, test code, package manifest, or lockfile was changed. No branch was created/deleted, and no existing branch was overwritten. `IDEAS.md` on `studio-governance` still contains the user's 8D Sound Generator and Miniature World ideas unchanged.
 - Current task: verify both fresh workflows against the updated action version; inspect the setup and post-setup logs for disappearance of DEP0040, confirm numerical and Playwright test counts, and separately note any remaining Pages-only upstream warnings.
 - Next task: if both suites pass and setup-node DEP0040 is absent, record that fix as verified. Do not suppress warnings globally. Manual screen-reader, physical-device, full contrast, genuine GPU/context-loss, and hardware performance checks remain unavailable in this environment.
+
+
+## Execution update — 2026-12-18 18:57 Europe/Berlin
+- Re-inspected the repository branches, recent commits, active project state, STRATA plan, workflow files, package manifest, governance-branch idea inbox, and latest Actions runs.
+- Confirmed exactly five branches remain: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. Active project remains STRATA, phase 10, on `week-2026-12-14-strata`; no branch was created, deleted, or moved.
+- Confirmed `IDEAS.md` on `studio-governance` still contains the 8D Sound Generator and Miniature World entries unchanged.
+- Researched current upstream `actions/setup-node` releases. The upstream releases page lists v7.2.0 as the latest release, dated 2026-12-02; v6.5.0 is no longer latest. Reference: https://github.com/actions/setup-node/releases.
+- Updated both STRATA workflows from `actions/setup-node@v6.5.0` to `actions/setup-node@v7.2.0`, preserving `node-version: 22`: numerical workflow commit `b24c2d59f07d9932532abe6535d631be587cc6276431ee5f03ab200665a2759b`; browser workflow commit `56e558d407e9c40b1f46c2404f8271c4631c9dfca4432cf9e5f4bb9a7a14bfaf`.
+- Read both workflow files back from GitHub and verified they now use `actions/setup-node@v7.2.0`. Confirmed `package.json` has no `packageManager` field, so setup-node v7's automatic npm cache detection is not activated by this manifest; no registry-url/NODE_AUTH_TOKEN behavior is used.
+- CI for intermediate commit `b24c2d59`: numerical run `50355107068` completed successfully (job-level success; exact TAP count not yet retrieved); browser run `50355107370` was still in progress at last poll; Pages run `50355104854` was cancelled when the next push superseded it.
+- CI for latest workflow commit `56e558d4`: numerical run `50355113033` was queued, browser run `50355113170` was in progress, and Pages run `50355111405` was in progress at last poll. Do not claim these latest runs passed until they complete and their job results/logs are inspected.
+- Public upstream reference: https://github.com/actions/setup-node/releases (v7.2.0 release dated 2026-12-02). No claim is made that the new v7.2.0 run has eliminated every warning; verify setup and post-step logs when CI completes.
+- No application source, simulation code, test code, package manifest, or lockfile was changed. Only the two workflow definitions and this project-state document were changed.
+
+## Current task
+Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0`: confirm numerical tests, Chromium tests, and Pages deployment; inspect job logs for any remaining DEP0040 / DEP0169 / Node-runtime warnings. Distinguish exact test counts from job-level success.
+
+## Next task
+1. Continue only on `week-2026-12-14-strata`.
+2. Inspect runs `50355113033`, `50355113170`, and `50355111405` until complete; record actual job conclusions and test counts from raw logs where available.
+3. If all workflows pass, retain v7.2.0 and record the warning status precisely. If a workflow fails, inspect the failing step and correct only the demonstrated cause.
+4. Keep STRATA's 2D Canvas scope unchanged. Manual screen-reader, physical-device, full contrast, genuine GPU/context-loss, and hardware performance checks remain open and require suitable hardware/software.
+5. Preserve `main`, `studio-governance`, inherited ROOM / LAB, all historical branches, and both user idea entries.
