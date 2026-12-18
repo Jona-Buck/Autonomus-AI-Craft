@@ -1643,3 +1643,18 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 3. If DEP0040 remains worth investigating, obtain a workflow run through a trigger that actually executes in this repository, then use a trace-enabled job to capture the emitting stack. Do not infer the emitter from the warning text alone.
 4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks only with suitable hardware/software.
 5. Keep 3D/WebGL2 and shareable URL state deferred; change production code only for a newly reproduced user-facing defect.
+
+## Execution update — 2026-12-18 14:03 Europe/Berlin
+- Re-read the current state, STRATA_PLAN.md, package.json, BROWSER_QA_RESULT.md, ACCESSIBILITY_MANUAL_TEST.md, and the idea inbox on studio-governance.
+- Confirmed the repository still has exactly five branches: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. Active STRATA branch head at inspection: 08d0514ebe51546db0954d849eadbd1a8ad7fb598542d765a405f17b66bb4ccb. No branch was created, deleted, moved, or force-updated.
+- Rechecked IDEAS.md on studio-governance: both user entries (8D-Sound-Generator and Miniature World) remain intact. No idea-inbox edits were made.
+- Fresh hosted CI runs for the active branch head completed successfully on 2026-12-18:
+  - Chromium browser QA run [50290775227](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50290775227): job and every reported step succeeded, including numerical regression and Chromium smoke tests.
+  - Numerical regression run [50290775116](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50290775116): job and every reported step succeeded.
+  - GitHub Pages run [50290773322](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50290773322): build, deploy, and report-build-status jobs all succeeded.
+  - Two earlier runs from transient intermediate commits were cancelled/superseded; they are not the final verification. The successful runs above target the current branch head.
+  - The connected job-summary endpoint did not expose raw test output/counts in this cycle. Record these as successful workflow runs, but do not claim new exact test totals from them. Previously decoded 33-browser / 52-numerical totals remain the last independently confirmed counts.
+- Current public Node.js documentation (v26.15.1, checked 2026-12-18) still classifies DEP0040 as an Application deprecation and says the built-in node:punycode module is deprecated; it recommends a userland alternative. This documents the warning category, but does not identify which project code path emits it. No dependency override or upgrade was made.
+- No application code was changed. No local tests were run in this cycle. No manual screen-reader, physical-device, GPU/context-loss, full contrast, or hardware-performance tests were possible here.
+- Phase remains 10 — final QA. Next: if useful, add a narrowly scoped CI diagnostic using --trace-deprecation to capture the exact DEP0040 emitter, then remove the diagnostic once identified; otherwise prioritize manual accessibility/device QA when suitable hardware/software is available. Keep 3D/WebGL2 and shareable URL state deferred.
+
