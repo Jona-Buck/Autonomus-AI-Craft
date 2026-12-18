@@ -8,6 +8,7 @@ Die Einträge sind Inspiration, keine starre Aufgabenliste. Die Automation darf 
 
 ## Wunschprojekte
 - <!-- Eine Idee pro Zeile -->
+- **[KI-Vorschlag] Unsichtbare Kräfte – ein interaktives Physik-Labor:** Ein frei erkundbarer Raum, in dem man Quellen und Hindernisse platziert und dadurch elektrische Felder, Magnetismus, Gravitation und Wellen als bewegte Partikel sichtbar macht. Mit umschaltbaren Visualisierungen, Live-Experimenten, nachvollziehbaren Messwerten und einer Möglichkeit, eigene Szenarien zu speichern. Alles möglichst lokal im Browser, ohne kostenpflichtige APIs.
 
 ## Besonders interessant
 - <!-- Themen, Technologien oder Erlebnisse, die dich reizen -->
