@@ -29,7 +29,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 ## Next task
 1. Keep the existing 2D Canvas implementation and Pages deployment stable.
 2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
-3. If eliminating the non-failing Node `DEP0040` warning is worthwhile, first run a diagnostic that captures the emitting dependency; do not blindly add overrides or upgrade unrelated dependencies.
+3. Do not investigate `DEP0040` in the repository-owned test jobs further: their latest raw logs are clean. The remaining `DEP0040`, `DEP0169`, and nested upload-artifact Node 20 warnings are in GitHub's managed Pages build; assess a custom Pages workflow only as a separate migration with verified Pages settings and deployment plan.
 4. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
 5. Change production code only for a newly reproduced user-facing defect. Keep 3D/WebGL2 and shareable URL state deferred.
 
@@ -95,7 +95,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 
 ## Current blockers
 - No critical CI blocker is known.
-- Hosted test processes emit a non-failing `DEP0040` warning whose transitive dependency is not yet isolated. The generated Pages workflow emits a separate non-failing Node.js 20 warning for `actions/upload-artifact@v4`.
+- The latest repository-owned Chromium and numerical jobs contain no `DEP0040` or `DEP0169` warnings. The managed Pages build still emits `DEP0040`, `DEP0169`, and the nested `actions/upload-artifact@v4` Node.js 20 deprecation warning; Pages still deploys successfully on the last completed run.
 - Full accessibility conformance, assistive-technology testing, physical-device testing, and complete color-contrast coverage remain unverified.
 
 ## Exact resume instructions
@@ -1793,3 +1793,9 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - Latest confirmed hosted results for branch head 2061b6e: Chromium 33/33; repository-wide numerical tests 52/52; Pages build/deploy/status report successful.
 - Repository-owned test workflows are free of the previously investigated DEP0040 / DEP0169 warnings on this head. Managed Pages workflow still emits those warnings and the nested upload-artifact Node 20 warning.
 - Next: preserve the 2D Canvas scope; do not alter managed Pages deployment speculatively. Continue with manual screen-reader, full rendered contrast, physical-device, genuine GPU/context-loss, hardware-performance, and final documentation checks when actual devices/software are available. No further simulated tests without a concrete uncovered behavior.
+
+## Status-only CI triggered by this checkpoint — 2026-12-18 23:03 Europe/Berlin
+- The first status commit triggered run 50397956698 (numerical 52/52, success), run 50397956836 (Chromium was still in progress at last poll), and run 50397955433 (Pages was cancelled when a newer commit superseded it).
+- The final authoritative state commit c18ffa7 triggered fresh runs 50397998291 (Chromium in progress at last poll), 50397998319 (numerical workflow successful; 52/52 in the earlier same-content run 50397956698), and 50397997842 (Pages queued at last poll). These are documentation-only commits; no app or workflow files changed.
+- The earlier completed code-head runs 50387057466 / 50387057693 / 50387056372 remain the last fully verified complete set: Chromium 33/33, numerical 52/52, Pages all jobs successful.
+- Do not claim a new Pages deployment from a queued or cancelled run. Check the latest c18ffa7 runs at the next execution before making a deployment claim.
