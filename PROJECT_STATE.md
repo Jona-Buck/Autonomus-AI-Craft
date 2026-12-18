@@ -1527,3 +1527,27 @@ Continue STRATA final QA without duplicating existing automated coverage. The ne
 4. If investigating `DEP0040`, capture the emitting dependency with a targeted diagnostic before changing package/action versions.
 5. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full rendered contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
 6. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
+
+
+## Automation verification update — 2026-12-18 08:03 Europe/Berlin
+- Re-read the active `PROJECT_STATE.md` and `STRATA_PLAN.md` on `week-2026-12-14-strata`; re-read `IDEAS.md` directly from `studio-governance`.
+- Repository metadata confirms the default branch remains `main`; branch search returned exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, moved, or force-updated.
+- Governance inbox remains the untouched template with no user ideas. No user entry was modified.
+- Re-verified the latest previously recorded code-head runs by fetching their raw job logs:
+  - Chromium run [50221002848](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002848), job `154888264202`: **33 Playwright tests passed, 0 failed, 0 skipped**.
+  - Repository-wide numerical run [50221002851](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50221002851), job `154888264216`: **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not a STRATA-only count.
+  - Both jobs and all listed steps completed successfully. These runs are associated with commit `2c994a95717a70db8481f0998516283df4a4ec857b479b819da80ef394fafe2f`; they do not prove any later documentation-only branch update has been tested. No newer Pages run was retrieved for this commit in this execution.
+- The raw logs confirm `DEP0040` appears in Node post-job cleanup, after the test commands complete. It also appears in the setup-node post-job process. The exact action/runtime dependency emitting it is not isolated by the available logs. Do not attribute it to the application or to a particular transitive package without a trace-enabled diagnostic.
+- Fresh public research on 2026-12-18 confirms `actions/upload-artifact@v6` is the Node.js 24 runtime release and its release notes explicitly mention updating `@actions/artifact` to address the Node `punycode` deprecation ([official release notes](https://github.com/actions/upload-artifact/releases/tag/v6.0.0)). This does not establish that the current warning is emitted by that action: the checked-in STRATA workflows do not directly invoke upload-artifact. GitHub's official notice confirms Node.js 20 was removed from hosted Actions runners on 2026-09-23 ([changelog](https://blog.github.com/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/)).
+- Playwright's current accessibility guidance recommends combining automated checks with manual assessments and inclusive user testing; automated scans cannot establish complete accessibility conformance ([documentation](https://playwright.dev/docs/accessibility-testing)).
+- Re-reviewed the current 2D Canvas application entry point, resize/DPR handling, rendering, export, and context recovery paths. No new reproducible production defect was established. No application source, workflow, dependency, or test code was changed.
+- No real Safari/WebKit cross-display test, NVDA/VoiceOver session, genuine GPU/driver context loss, full WCAG contrast audit, physical-device validation, or measured hardware performance profile was performed. These remain unverified; 3D/WebGL2 and shareable URL state remain deferred.
+- Only this state record is being updated. The connector did not expose a branch-head SHA for this run, so no unverified head SHA is asserted.
+
+## Exact next action
+1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
+2. Do not add more simulated DPR/context-loss tests unless a concrete uncovered behavior is found.
+3. Keep the existing Pages deployment unchanged; do not claim a fresh deployment without a run tied to the exact current commit.
+4. If investigating `DEP0040`, use a targeted trace-enabled diagnostic to isolate the emitting action/runtime dependency before changing package or action versions.
+5. Perform manual screen-reader, physical-device, genuine GPU/context-loss, full rendered contrast, and hardware performance checks only when suitable hardware/software is available; record exact versions and measurements.
+6. Change production code only for a newly reproduced user-facing defect in the shipped 2D Canvas application. Keep 3D/WebGL2 deferred.
