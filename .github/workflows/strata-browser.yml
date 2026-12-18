@@ -13,8 +13,6 @@ jobs:
   chromium:
     name: Chromium browser QA
     runs-on: ubuntu-latest
-    env:
-      NODE_OPTIONS: --trace-deprecation
     steps:
       - name: Download branch snapshot (SHA-256 repository compatible)
         env:
