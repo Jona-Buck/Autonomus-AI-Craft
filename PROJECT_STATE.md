@@ -64,7 +64,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 - Canvas fallback text exists for browsers without Canvas 2D support.
 - Keyboard sample inspection: arrows, Shift + arrows for ten-sample movement, Home to centre.
 - Responsive/high-DPI Canvas backing-store sizing with ResizeObserver, window fallback, and DPR media-query watcher.
-- Playwright coverage for 33 browser checks including primary interactions, logical tab order, visible focus, DPR=2, resize/export dimensions, fallback paths, synthetic context recovery, and targeted contrast checks.
+- Playwright coverage for 34 browser checks including primary interactions, logical tab order, visible focus, DPR=2, resize/export dimensions, fallback paths, synthetic context recovery, and targeted contrast checks.
 
 ## Known bugs and limitations
 - Root `index.html` remains the inherited ROOM / LAB application; STRATA launches via `strata.html`.
@@ -77,8 +77,8 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
-- Latest verified Chromium run `50387057466`: **33 passed, 0 failed, 0 skipped**. Job `155454873912`.
-- Latest verified repository-wide numerical run `50387057693`: **52 passed, 0 failed, 0 skipped**. Job `155454873701`; includes inherited ROOM / LAB tests.
+- Latest verified Chromium run `50478926415`: **34 passed, 0 failed, 0 skipped**. Job `155756543532`.
+- Latest verified repository-wide numerical run `50478926417`: **52 passed, 0 failed, 0 skipped**. Job `155756543552`; includes inherited ROOM / LAB tests.
 - Four earlier primary CSS text/background pairs were spot-checked with ratios from 6.02:1 to 13.45:1. This is not a full contrast audit.
 - CI warnings on the latest verified head: no `DEP0040` or `DEP0169` in either repository-owned test workflow. The managed Pages build still emits both warnings and a nested `actions/upload-artifact@v4` Node.js 20 deprecation warning. The Pages deployment succeeded.
 - No physical-device testing or full assistive-technology audit has been performed.
@@ -101,7 +101,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Latest verified runs for the previous code head are Chromium `50206410139` (33/33), numerical `50206410023` (52/52), and Pages `50206408143` (all three jobs successful).
+3. Latest verified runs for the current code head `36f0cc3fd8f083b515b748dcbeabf307b1413a92e815ee189eaa17a6fe079be0` are Chromium `50478926415` (34/34), numerical `50478926417` (52/52), and Pages `50478925494` (build, deploy, and report-build-status all successful).
 4. Focus-order, visible-focus, high-DPI, resize, and export behavior already have automated regression coverage; do not duplicate it without a concrete gap.
 5. Keep README and plan aligned with the delivered 2D Canvas implementation; 3D/WebGL2 remains deferred.
 6. Preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
@@ -2003,3 +2003,19 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - Re-read `ACCESSIBILITY_MANUAL_TEST.md`: it remains prepared but not executed. No real screen reader, physical device, genuine GPU/context-loss hardware test, full rendered-state contrast audit, or measured hardware performance session was available/performed. Do not claim these manual checks or WCAG conformance.
 - No application, test, or workflow source was changed. No duplicate synthetic tests were added. No Pages migration was attempted. This run verified existing CI, inspected current public release information, and recorded exact evidence and limitations.
 - Resume: preserve the stable 2D Canvas scope. Keep STRATA on its current branch. Complete manual accessibility/device/performance checks only with suitable real hardware/software. Keep 3D/WebGL2 and shareable URL state deferred. Before the next weekly project selection, re-read `IDEAS.md` from `studio-governance` and assess STRATA honestly; do not mark it complete merely because the week ends.
+
+
+## Execution update — 2026-12-19 15:03 Europe/Berlin
+- Re-read the authoritative project state and STRATA_PLAN.md from week-2026-12-14-strata; re-read IDEAS.md specifically from studio-governance.
+- Confirmed the repository still has exactly five branches: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, and week-2026-12-14-strata. No branch was created, deleted, or moved. main was not modified.
+- Confirmed the active branch head before this state update is 36f0cc3fd8f083b515b748dcbeabf307b1413a92e815ee189eaa17a6fe079be0.
+- Inspected latest hosted workflow runs for that exact head:
+  - Chromium run 50478926415, job 155756543532: raw log confirms 34 Playwright tests passed, 0 failed, 0 skipped.
+  - Repository-wide numerical run 50478926417, job 155756543552: raw TAP log confirms 52 passed, 0 failed, 0 skipped.
+  - Pages run 50478925494: build, deploy, and report-build-status jobs all succeeded.
+- Corrected the stale test count in this state file from 33 to 34 for the current browser suite. No application source or tests were changed in this execution.
+- The managed Pages build job 155756543845 still emits DEP0040, DEP0169, and a Node.js 20 deprecation warning for nested actions/upload-artifact@v4. The two repository-owned test workflows have no corresponding deprecation warnings. Pages deployment nevertheless succeeded.
+- Official public release lookup on 2026-12-19: actions/upload-pages-artifact lists v5.0.0 as Latest. The actions/upload-artifact release history includes v6.0.0 with Node.js 24 support; verify exact release tag and compatibility before any migration. Do not conflate the nested managed Pages dependency with repository-owned workflows or assume a repository edit can change GitHub's managed build.
+- The studio-governance idea inbox remains unchanged and contains the two existing Wunschprojekte: the 8D-Sound-Generator and Miniature World.
+- No new reproducible production defect was found. No application code was changed. Manual screen-reader, physical-device, full rendered-contrast, genuine GPU/context-loss, and hardware-performance checks remain unavailable without suitable real devices/software.
+- Next: keep STRATA stable through the current project week (2026-12-14 to 2026-12-20). At the next weekly project selection, re-read IDEAS.md from studio-governance, review previous projects for repetition, and only then choose/create the next weekly project branch. Preserve all existing branches and projects.
