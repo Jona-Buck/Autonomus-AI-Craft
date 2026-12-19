@@ -2075,3 +2075,24 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - Reconfirmed that `IDEAS.md` remains unchanged and contains the two Wunschprojekte: the 8D spatial-audio generator and Miniature World. No new weekly project was selected because the current STRATA week runs through 2026-12-20.
 - `ACCESSIBILITY_MANUAL_TEST.md` remains prepared but not executed. No real screen-reader, physical-device, genuine GPU/context-loss, full rendered-state contrast, or measured hardware-performance session was performed. No WCAG conformance claim is made.
 - No application, test, or workflow source was changed. No new reproducible production defect was found. No Pages migration was attempted. Preserve STRATA and all existing branches through the current project week; at the next weekly selection, assess completion honestly and re-read `IDEAS.md` from `studio-governance` before selecting a new concept and creating its dedicated branch.
+
+
+## Automation execution update — 2026-12-19 21:00 Europe/Berlin
+- Re-read the authoritative `PROJECT_STATE.md` and `STRATA_PLAN.md` from `week-2026-12-14-strata`, the prepared `ACCESSIBILITY_MANUAL_TEST.md`, and `IDEAS.md` specifically from `studio-governance`.
+- Confirmed the repository branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved; `main` was not modified.
+- Confirmed the current active-branch documentation commit is `519046a7619b3be790e26853343ce64bd29c7a4780d8ea76ca8c864b4a09308f` (`docs: record Dec 19 evening CI and release checkpoint`).
+- Queried GitHub Actions for that exact commit and inspected the raw logs:
+  - Chromium run [50520315156](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50520315156), job `155883989103`: **34 passed, 0 failed, 0 skipped**.
+  - Repository-wide numerical run [50520315068](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50520315068), job `155883988769`: **52 passed, 0 failed, 0 skipped**. This includes inherited ROOM / LAB tests; it is not a STRATA-only count.
+  - No Pages workflow was returned for commit `519046a7...`. The last confirmed Pages deployment remains run [50478925494](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50478925494), whose build, deploy, and report-build-status jobs all succeeded.
+- Re-inspected the managed Pages build job log for run `50478925494`: its nested upload step invokes `actions/upload-artifact@v4`, emits `DEP0040` and `DEP0169`, and ends with the Node.js 20 deprecation warning. The artifact upload and deployment still succeeded.
+- Corrected the release research using the current official GitHub release pages on 2026-12-19:
+  - `actions/upload-pages-artifact`: **v5.0.1**, released 17 December 2026. Its changelog includes the macOS artifact-comparison test fix and a bump of `actions/download-artifact` from 4 to 8. This supersedes earlier notes that v5.0.0 was Latest.
+  - `actions/deploy-pages`: **v5.0.1**, released 1 September 2026; adds backoff/jitter to deployment polling and improves deployment request test coverage.
+  - `actions/upload-artifact`: **v7.0.2**, released 7 October 2026.
+  - Official sources: https://github.com/actions/upload-pages-artifact/releases ; https://github.com/actions/deploy-pages/releases ; https://github.com/actions/upload-artifact/releases .
+- Important distinction: these standalone action releases do not change the version invoked by GitHub's currently managed Jekyll Pages build. Its raw log still shows nested `actions/upload-artifact@v4`. No custom Pages migration was attempted because the repository's Pages publishing-source settings are not verified and the current deployment succeeds.
+- Reconfirmed `IDEAS.md` is unchanged and contains the two Wunschprojekte: the 8D spatial-audio generator and Miniature World.
+- `ACCESSIBILITY_MANUAL_TEST.md` remains prepared but not executed. No real screen-reader, physical-device, genuine GPU/context-loss, full rendered-state contrast, or measured hardware-performance session was performed. No WCAG conformance claim is made.
+- No application, test, or workflow source was changed. No reproducible production defect was found. The current STRATA week runs through 2026-12-20; no new project was selected in this run.
+- Resume: preserve STRATA through 2026-12-20. At the next weekly selection, assess completion honestly, review previous projects for repetition, and re-read `IDEAS.md` from `studio-governance` before selecting a new concept and creating its dedicated branch. Preserve all existing branches and projects.
