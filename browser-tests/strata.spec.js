@@ -201,6 +201,23 @@ test("shows a visible focus indicator through the complete keyboard tab sequence
   }
 });
 
+test("shows a high-contrast focus indicator on the STRATA home link", async ({ page }) => {
+  await page.keyboard.press("Tab");
+  const brand = page.locator(".brand");
+  await expect(brand).toBeFocused();
+  const focus = await brand.evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      outlineStyle: style.outlineStyle,
+      outlineWidth: parseFloat(style.outlineWidth),
+      outlineColor: style.outlineColor
+    };
+  });
+  expect(focus.outlineStyle).toBe("solid");
+  expect(focus.outlineWidth).toBeGreaterThanOrEqual(2);
+  expect(focus.outlineColor).toBe("rgb(213, 141, 98)");
+});
+
 test("updates the Canvas backing store after a responsive viewport resize", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator("#terrain").evaluate(canvas =>
