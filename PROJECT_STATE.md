@@ -1936,3 +1936,20 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - Read `ACCESSIBILITY_MANUAL_TEST.md`; it correctly labels the manual protocol as prepared but not executed. No real screen reader, physical device, genuine GPU/context-loss, or hardware performance test was performed. These remain open and cannot be honestly completed from the connected GitHub environment alone.
 - No application, test, or workflow source was changed. No new tests or deployments were started. The existing 2D Canvas scope remains unchanged. Do not add duplicate simulated tests or claim WCAG conformance based on token calculations.
 - Next: preserve the stable 2D Canvas implementation; complete the documented manual accessibility/device/performance protocol only with real hardware and assistive software; keep the managed Pages migration deferred until the Pages source/ownership settings and rollback plan are verifiable. Preserve all five branches, inherited ROOM / LAB, main, and both governance ideas.
+
+## Execution update — 2026-12-19 08:59 Europe/Berlin
+- Re-inspected the repository branches, active branch head, project state, STRATA plan, manual accessibility protocol, current source CSS, governance-branch idea inbox, and latest Actions runs.
+- Confirmed five branches remain: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. Active branch head is `8da274596e863f99e2c6dd64f82ee08b54acf0865b216a74a444bec9dfe78227`; `main` was not modified.
+- Chromium run [50457883402](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50457883402), job `155690454908`: inspected raw job log; **34 Playwright tests passed, 0 failed, 0 skipped**. This includes the explicit keyboard focus regression on the brand/home link.
+- Repository-wide numerical run [50457883252](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50457883252), job `155690454906`: inspected raw TAP log; **52 passed, 0 failed, 0 skipped**, including inherited ROOM / LAB tests.
+- Latest confirmed GitHub Pages deployment remains run [50441368715](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50441368715), commit `49287db25fca82eaeae109a7157e348f2878a4878285d5568d0fbd15f9c45fa3`; build, artifact upload, deploy, and report-build-status jobs all succeeded. The current `8da2745` head is a subsequent documentation-only checkpoint; no newer Pages run was present for it.
+- Inspected Pages build log: it still downloads `actions/upload-artifact@v4` and emits `DEP0040`, `DEP0169`, and the Node.js 20 deprecation warning. The repository-owned browser and numerical workflows are green. No Pages migration was attempted because Pages settings and a safe custom deployment migration have not been verified.
+- Re-read `ACCESSIBILITY_MANUAL_TEST.md`: it explicitly remains prepared but not executed. Real screen-reader, physical-device, actual GPU/context-loss, and measured hardware-performance checks cannot be truthfully claimed from hosted CI. No suitable physical device or assistive-technology session is available in this execution.
+- Re-read `IDEAS.md` specifically from `studio-governance`; both Wunschprojekte remain intact and unchanged. No new weekly project selection is due before the current week ends.
+- No application code was changed. No branch was created, deleted, or moved. No production defect was reproduced, so no additional code change was justified.
+
+## Current task after this execution
+- Keep STRATA stable on `week-2026-12-14-strata`.
+- When suitable real hardware and assistive technology are available, execute and record the manual protocol with exact device, OS, browser, screen-reader versions, viewport, and observed results.
+- Continue to treat the Pages deprecation warnings as an isolated managed-build issue; do not migrate without verified repository Pages settings and a tested deployment plan.
+- Preserve the 2D Canvas scope; 3D/WebGL2 and shareable URL state remain deferred.
