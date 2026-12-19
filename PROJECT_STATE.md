@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-19 03:02 Europe/Berlin_
+_Last updated: 2026-12-19 03:58 Europe/Berlin_
 
 ## Active weekly project
 **Working title:** STRATA — Interactive Geomorphology Studio
@@ -1864,3 +1864,18 @@ Verify the latest CI runs for commit `56e558d4` using `actions/setup-node@v7.2.0
 - No application code changed and no tests were rerun; this execution inspected completed hosted runs and raw logs only. No new Pages deployment was initiated.
 - Remaining manual validation: actual screen-reader/assistive-technology testing, full rendered contrast across UI states, physical-device behavior, genuine GPU/context-loss behavior, and measured hardware performance. These cannot be honestly marked complete without the relevant devices/software.
 - Resume only on `week-2026-12-14-strata`. Preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches. Keep 3D/WebGL2 and shareable URL state deferred. Do not create synthetic QA work or modify production code absent a reproducible defect.
+
+
+## Automation execution update — 2026-12-19 03:58 Europe/Berlin
+- Re-inspected the repository branch list, active branch head, authoritative project state, STRATA plan, workflow definitions, and the persistent idea inbox on `studio-governance`.
+- Confirmed exactly five branches remain: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. Active STRATA branch head before this documentation checkpoint: `ef071f8c7dc8f86a4029b1111f3891b7100b275de8934c5610855772f29b2507`. No branch was created, deleted, or moved.
+- Re-read `IDEAS.md` specifically from `studio-governance`. Both user ideas remain unchanged: the 8D spatial-audio generator and Miniature World.
+- Freshly inspected completed workflow runs for exact head `ef071f8c` and downloaded raw job logs:
+  - Chromium run [50429175046](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50429175046), job `155598056296`: **33 Playwright tests passed, 0 failed, 0 skipped**. Raw log contains no `DEP0040` or `DEP0169` matches.
+  - Numerical run [50429175027](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50429175027), job `155598056290`: TAP summary **52 passed, 0 failed, 0 skipped**. Raw log contains no `DEP0040` or `DEP0169` matches.
+  - Managed Pages run [50429173661](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50429173661): build, deploy, and report-build-status jobs all completed successfully. Its raw build log confirms it still downloads and invokes `actions/upload-artifact@v4`, emitting `DEP0040`, `DEP0169`, and the Node.js 20 deprecation annotation.
+- Fresh public release lookup: `actions/setup-node@v7.2.0` was released on 2026-12-02; `actions/upload-artifact@v6.0.0` was released on 2026-12-12 and runs on Node.js 24; `actions/upload-pages-artifact@v5.0.0` remains the latest listed Pages artifact action and its release notes update its nested artifact dependency to v7. Sources: [setup-node v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0), [upload-artifact releases](https://github.com/actions/upload-artifact/releases), [upload-pages-artifact releases](https://github.com/actions/upload-pages-artifact/releases).
+- The repository's own STRATA workflows use `actions/setup-node@v7.2.0` with Node.js 22. The managed Pages build remains separate and still uses the older nested artifact action. The GitHub Pages settings endpoint remains unavailable through the connected read operation, so the exact Pages source/settings cannot be independently confirmed. No deployment migration was attempted.
+- No application code, workflow configuration, package manifest, or lockfile was changed. No tests were rerun; this execution inspected completed hosted job logs. No new Pages deployment was initiated.
+- Manual assistive-technology, full rendered contrast, physical-device, genuine GPU/context-loss, and measured hardware-performance validation remain unverified and require suitable real devices/software.
+- Resume on `week-2026-12-14-strata`. Preserve `main`, `studio-governance`, inherited ROOM / LAB, all historical branches, and both user idea entries. Keep 3D/WebGL2 and shareable URL state deferred. Do not introduce synthetic QA tests or speculative Pages migration.
