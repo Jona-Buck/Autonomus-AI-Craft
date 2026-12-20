@@ -1,15 +1,15 @@
 # Project State
 
-_Last updated: 2026-12-20 09:58 Europe/Berlin_
+_Last updated: 2026-12-20 11:03 Europe/Berlin_
 
-## Latest execution verification — 2026-12-20 09:58 Europe/Berlin
+## Latest execution verification — 2026-12-20 11:03 Europe/Berlin
 - Confirmed repository metadata and all five branches; `main` and historical project branches remain untouched.
 - Re-read `IDEAS.md` from `studio-governance`; both Wunschprojekte remain unchanged. No new weekly project was selected because the current weekly period ends on 2026-12-20 and the next cycle begins 2026-12-21.
 - Confirmed branch head `de73b74f1125ed52157cb4df9ce8dc163f991f7757e66bdffa3164e9efbd0ef5`.
 - Chromium workflow run [50578340456](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50578340456): raw job log confirms **34 passed, 0 failed, 0 skipped**.
 - Repository-wide numerical workflow run [50578340211](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50578340211): raw TAP log confirms **52 passed, 0 failed, 0 skipped**.
 - No Pages workflow was triggered for this push; the previous successful Pages deployment remains the latest deployment evidence.
-- Official GitHub release API confirms `actions/upload-pages-artifact@v5.0.1` (published 2026-12-17), `actions/deploy-pages@v5.0.1` (2026-09-01), and `actions/upload-artifact@v7.0.2` (2026-10-07).
+- Official GitHub release pages rechecked 2026-12-20: `actions/upload-pages-artifact@v5.0.0` (published 2026-04-10; v5.0.0 is the latest release), `actions/deploy-pages@v5.0.1` (published 2026-09-01), and `actions/upload-artifact@v7.0.2` (published 2026-10-07). Earlier state entries claiming upload-pages-artifact v5.0.1 / 2026-12-17 were incorrect and are superseded by this correction.
 - No application-code defect or justified production-code change was found. No new project branch was created before the weekly boundary.
 
 
