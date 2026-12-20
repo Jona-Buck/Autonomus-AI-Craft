@@ -2279,3 +2279,16 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - Current date is Sunday 2026-12-20. The next weekly cycle begins Monday 2026-12-21; therefore no new weekly branch or project was selected during this Sunday run.
 - Remaining STRATA limitations are unchanged: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, and measured hardware performance are not verified. Do not claim full accessibility conformance.
 - Resume next cycle: first re-read `IDEAS.md` from `studio-governance`, review all preserved project branches for repetition, then begin the new weekly project on a new branch. Do not modify `main` or delete any historical branch.
+
+
+## Final pre-boundary verification — 2026-12-20 23:58 Europe/Berlin
+- Connected GitHub branch search confirms exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved; `main` remains untouched.
+- Re-read the complete `IDEAS.md` from `studio-governance`. Both Wunschprojekte remain unchanged: the browser-based 8D sound generator and Miniature World.
+- Reviewed the READMEs for Tidal Garden and ROOM / LAB and the STRATA project plan to confirm the previous project domains and avoid repetition in the next cycle.
+- The previous commit `7c0616c3b52e0a1c8226ac51bd23cefc78aa1589d862199d7f130afe8f6e791b` exists, but its fetched changed-file list contains only `RUN_LOGS/2026-12-20-2301.md`; it did not update this state file. That discrepancy is corrected by this entry and the separate 23:58 run log.
+- Fresh official release-page lookup on 2026-12-20 marks `actions/upload-pages-artifact@v5.0.0` as Latest (published 2026-04-10). The earlier claim that v5.0.1 was released on 2026-12-17 is unsupported by the official release page. Latest versions for other Actions were not established in this pass.
+- No new application-code defect was established. No application, test, or workflow source was changed.
+- Current date is Sunday 2026-12-20; the new weekly cycle begins Monday 2026-12-21. Do not select or create the next project before that boundary.
+- Next action: on 2026-12-21, re-inspect branch heads and previous project contents, re-read `IDEAS.md` from `studio-governance`, select exactly one new project, create its dedicated branch from an appropriate baseline, and write its full project plan. Preserve all existing branches and do not modify `main`.
+- Outstanding STRATA limitations remain: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, genuine GPU/context-loss validation, and measured hardware performance are unverified. Do not claim full accessibility conformance or hardware validation.
+- Detailed record: [RUN_LOGS/2026-12-20-2358.md](RUN_LOGS/2026-12-20-2358.md).
