@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-20 17:59 Europe/Berlin_
+_Last updated: 2026-12-20 22:04 Europe/Berlin_
 
 ## Earlier execution verification — 2026-12-20 11:03 Europe/Berlin
 - Confirmed repository metadata and all five branches; `main` and historical project branches remain untouched.
@@ -112,7 +112,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Current branch head is `8be544b64ecf9b58e24762c0ef92470cc3d97dae45b73ac7ebd58d3cd727d59c`. On this exact head, Chromium run `50647237284`, numerical run `50647237316`, and Pages run `50647236279` are all completed successfully. Job-level status was verified; individual test totals were not retrieved for these latest reruns.
+3. Current branch head is `02428ff7236455eee30ff60a0b70d7ab9902d7a4447567b64aa45b48ef7dacea`. On this exact head, Chromium run `50672851413` completed successfully with **34 passed, 0 failed, 0 skipped** (job `156360666688`); numerical run `50672851394` completed successfully with **52 passed, 0 failed, 0 skipped** (job `156360666412`).
 4. Focus-order, visible-focus, high-DPI, resize, and export behavior already have automated regression coverage; do not duplicate it without a concrete gap.
 5. Keep README and plan aligned with the delivered 2D Canvas implementation; 3D/WebGL2 remains deferred.
 6. Preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
@@ -2268,3 +2268,14 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - No production defect was found and no application or workflow source was changed. Manual assistive-technology, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks remain unverified.
 - Immutable run report: [RUN_LOGS/2026-12-20-2058.md](RUN_LOGS/2026-12-20-2058.md), commit `b5b317502dbd9ba765fc2bdec7231a4bbf6af9683c1affdaa9223b697978d1cc`.
 - Next action: on 2026-12-21, re-inspect branch heads and previous project contents, re-read `IDEAS.md` from `studio-governance`, choose exactly one new project, create its dedicated weekly branch from a suitable baseline, and write its full project plan. Preserve all existing branches and do not modify `main`. Keep the concept undisclosed until a meaningful completed result exists.
+
+
+## Execution update — 2026-12-20 22:04 Europe/Berlin
+- Re-read the authoritative `IDEAS.md` from `studio-governance`. Both Wunschprojekte remain unchanged: the browser-based 8D sound generator and Miniature World. No user entry was modified.
+- Re-checked the repository branch list: exactly `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branch was created, deleted, or moved. `main` remains untouched.
+- Confirmed current STRATA branch head `02428ff7236455eee30ff60a0b70d7ab9902d7a4447567b64aa45b48ef7dacea`.
+- Chromium run `50672851413`, job `156360666688`: **34 passed, 0 failed, 0 skipped**. Numerical run `50672851394`, job `156360666412`: **52 passed, 0 failed, 0 skipped**. Both completed successfully on the current head.
+- Repository tree and README reviewed: ROOM / LAB and STRATA are distinct preserved applications; the audio-related tests belong to the existing ROOM / LAB application, not an accidental replacement of STRATA.
+- Current date is Sunday 2026-12-20. The next weekly cycle begins Monday 2026-12-21; therefore no new weekly branch or project was selected during this Sunday run.
+- Remaining STRATA limitations are unchanged: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, and measured hardware performance are not verified. Do not claim full accessibility conformance.
+- Resume next cycle: first re-read `IDEAS.md` from `studio-governance`, review all preserved project branches for repetition, then begin the new weekly project on a new branch. Do not modify `main` or delete any historical branch.
