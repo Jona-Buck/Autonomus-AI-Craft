@@ -1,6 +1,6 @@
 # Project State
 
-_Last updated: 2026-12-20 15:55 Europe/Berlin_
+_Last updated: 2026-12-20 17:59 Europe/Berlin_
 
 ## Earlier execution verification — 2026-12-20 11:03 Europe/Berlin
 - Confirmed repository metadata and all five branches; `main` and historical project branches remain untouched.
@@ -112,7 +112,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 ## Exact resume instructions
 1. Read this file and `STRATA_PLAN.md`.
 2. Continue only on `week-2026-12-14-strata`.
-3. Current branch head is `de73b74f1125ed52157cb4df9ce8dc163f991f7757e66bdffa3164e9efbd0ef5`. Chromium `50578340456` (34/34) and numerical `50578340211` (52/52) are verified for this head. The latest separately confirmed Pages deployment remains run `50478925494` (build, deploy, and report-build-status all successful); no Pages workflow was triggered by this documentation-only push.
+3. Current branch head is `8be544b64ecf9b58e24762c0ef92470cc3d97dae45b73ac7ebd58d3cd727d59c`. On this exact head, Chromium run `50647237284`, numerical run `50647237316`, and Pages run `50647236279` are all completed successfully. Job-level status was verified; individual test totals were not retrieved for these latest reruns.
 4. Focus-order, visible-focus, high-DPI, resize, and export behavior already have automated regression coverage; do not duplicate it without a concrete gap.
 5. Keep README and plan aligned with the delivered 2D Canvas implementation; 3D/WebGL2 remains deferred.
 6. Preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
@@ -2243,3 +2243,14 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - No new application-code defect or justified production-code change was found. Manual assistive-technology, physical-device, genuine GPU/context-loss, full contrast, and hardware performance checks remain unverified and require suitable hardware/software.
 - No Pages workflow run was returned for the verified commit in this check; do not infer a new deployment from the two successful test workflows.
 - Next cycle begins 2026-12-21: re-inspect branch state and IDEAS.md from studio-governance before selecting a new project. Preserve all prior branches and projects.
+
+
+## Execution update — 2026-12-20 17:59 Europe/Berlin
+- Inspected the repository through the connected GitHub account before making changes.
+- Confirmed exactly five branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, and `week-2026-12-14-strata`. No branches were created, deleted, or moved; `main` was not modified.
+- Confirmed the active STRATA branch head is `8be544b64ecf9b58e24762c0ef92470cc3d97dae45b73ac7ebd58d3cd727d59c`.
+- Read `STRATA_PLAN.md` and the complete `IDEAS.md` from `studio-governance`. The two Wunschprojekte remain unchanged. The current weekly period ends 2026-12-20; do not select or create the next weekly project before 2026-12-21.
+- Verified exact-head workflow runs: Chromium `50647237284` (job `156280519185`), numerical regression `50647237316` (job `156280519336`), and Pages build/deploy `50647236279` (jobs `156280519999`, `156280726988`, `156280727050`) all completed with conclusion `success`. The latest job-level run summaries were inspected; exact test totals were not retrieved for these reruns and are not restated.
+- Rechecked official action release pages on 2026-12-20: `actions/upload-pages-artifact@v5.0.0` is marked Latest; `actions/deploy-pages@v5.0.1` is marked Latest; `actions/upload-artifact@v7.0.2` is the latest listed release. Sources: https://github.com/actions/upload-pages-artifact/releases ; https://github.com/actions/deploy-pages/releases ; https://github.com/actions/upload-artifact/releases .
+- No production-code defect was established and no application code was changed. No new project branch was created before the weekly boundary.
+- Next action: on 2026-12-21, re-read `IDEAS.md` from `studio-governance`, compare the prior projects, conclude STRATA with its outstanding manual-validation limitations clearly recorded, then create one dedicated branch and project plan for the new weekly project. Keep all existing branches intact.
