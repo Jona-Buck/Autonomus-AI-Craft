@@ -104,3 +104,35 @@ test("motion sampling is deterministic when the playhead seeks backward and forw
   assert.deepEqual(backToTwo, atTwo);
   assert.notDeepEqual(atFive, atTwo);
 });
+
+test("linear loop wraps exactly at each duration boundary", () => {
+  const path = {
+    type: "linear", from: { x: -0.8, y: 0.2, z: 0.1 },
+    to: { x: 0.8, y: -0.2, z: -0.1 }, duration: 4, loop: true
+  };
+  assert.deepEqual(evaluateMotion(path, origin, 0), path.from);
+  assert.deepEqual(evaluateMotion(path, origin, 4), path.from);
+  assert.deepEqual(evaluateMotion(path, origin, 8), path.from);
+  const justBefore = evaluateMotion(path, origin, 4 - 1e-6);
+  assert.ok(justBefore.x > 0.799999);
+});
+
+test("orbit positions remain inside scene bounds when the path crosses an edge", () => {
+  const center = { x: 0.9, y: -0.9, z: 0.9 };
+  for (const plane of ["xy", "xz", "yz"]) {
+    const path = { type: "orbit", center, radius: 0.5, duration: 8, plane };
+    for (const time of [0, 2, 4, 6, 8, 10.25]) {
+      const point = evaluateMotion(path, center, time);
+      for (const coordinate of [point.x, point.y, point.z]) {
+        assert.ok(coordinate >= -1 && coordinate <= 1, `out-of-bounds ${plane} orbit at ${time}s`);
+      }
+    }
+  }
+});
+
+test("non-looping linear motion holds its exact endpoint after completion", () => {
+  const path = { type: "linear", from: origin, to: { x: 1, y: -1, z: 0.5 }, duration: 2 };
+  assert.deepEqual(evaluateMotion(path, origin, 2), path.to);
+  assert.deepEqual(evaluateMotion(path, origin, 200), path.to);
+});
+
