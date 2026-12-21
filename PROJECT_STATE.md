@@ -2325,3 +2325,38 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - The complete architecture and baseline findings are recorded in `SPATIAL_AUDIO_PLAN.md`.
 - No application code or tests have been implemented yet; no tests were run in this cycle.
 - Next focused task: M1 — implement and unit-test the coordinate system, track model/validation, and deterministic motion-path functions. Keep the existing applications unchanged.
+
+
+# Execution log — 2026-12-21 01:58 Europe/Berlin
+
+## Objective
+Complete M1: implement and test the pure spatial-audio domain model, then establish branch-specific CI.
+
+## Repository safety
+- Working branch: `week-2026-12-21-spatial-audio`.
+- Existing branches preserved; no branch deletion or main-branch change.
+- Governance `IDEAS.md` was re-read from `studio-governance`; the selected project is still the first Wunschprojekt. The inbox was not modified.
+
+## Changes
+- `spatial-audio/core/coordinates.js`: normalized coordinates, clamping, validation, pointer mapping, audio-world conversion, 3D distance.
+- `spatial-audio/core/motion.js`: stationary, linear, and orbit path validation/evaluation.
+- `spatial-audio/core/track.js`: track factory and solo/mute effective gain logic.
+- `test/spatial-core.test.js`: 10 unit tests.
+- `.github/workflows/spatial-audio.yml`: dedicated Node.js CI for this branch.
+
+## Commits
+- `2bf8b2e` coordinate model
+- `1d9145c` motion model
+- `1210038` track model
+- `4a74974` initial unit tests
+- `ad0b211` deterministic orbit phase normalization
+- `d64a340` track identifier normalization
+- `ad7d7bb` normalized identifier test
+- `e9eeac4` branch-specific CI workflow
+
+## Verification
+- GitHub Actions run [50704508621](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704508621) was queued at the last check.
+- No local test runner was available in this execution; test success is not claimed.
+
+## Next action
+Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine lifecycle. If red, fix the exact failing test before implementing further features.
