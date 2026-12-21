@@ -1,3 +1,48 @@
+# Current verified state — 2026-12-21 16:03 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — motion model extension and regression QA.
+- Last completed: deterministic multi-keyframe sequence motion added to the pure domain model with four new unit tests.
+- Current task: obtain hosted unit-test verification for the latest code commits.
+- Next task: after green unit CI, expose keyframe sequences through a focused motion editor; keep the multi-lane clip timeline and export as separate milestones.
+
+## Latest implementation
+- Added `type: "sequence"` to the motion domain model.
+- Supports 2–64 keyframes, ordered timestamps, normalized XYZ positions, and bounded duration.
+- Interpolates between adjacent keyframes in 3D.
+- Non-looping sequences hold their final position; looping sequences wrap at exact duration boundaries.
+- Code commits: `bd1d60dd`, `d8964491`.
+
+## Verification status
+- Four new unit tests were added, but no local test run was available.
+- Latest observed GitHub Actions event for the test commit was a GitHub Pages deployment run [50829348263](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829348263), which is pending and does not verify the unit tests.
+- The existing `.github/workflows/spatial-audio.yml` includes `push`, `pull_request`, and `workflow_dispatch` for this branch. No unit workflow run for the new code was visible at the time of this update.
+- Do not claim the new sequence implementation passes until a hosted unit run has completed and its raw log is inspected.
+
+## Remaining work
+- Hosted unit verification of sequence motion.
+- UI keyframe editor and sequence preview.
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+
+## Preservation
+- Six branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No write targeted `main` or historical branches.
+- `IDEAS.md` was read from `studio-governance` and left unchanged.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Inspect Actions for the latest branch head and verify the unit workflow, including the four sequence tests.
+3. If CI is green, implement a UI editor for ordered motion keyframes without duplicating interpolation logic.
+4. Keep multi-lane clip editing and WAV export as separate milestones.
+5. Do not claim export or subjective spatial audio quality until independently validated.
+
+---
+
 # Current verified state — 2026-12-21 14:59 Europe/Berlin
 
 ## Active project
