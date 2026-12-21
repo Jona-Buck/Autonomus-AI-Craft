@@ -288,3 +288,14 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - The first Chromium attempt failed because the audio fixture was only 0.1 seconds and the source naturally ended before the assertion. Extending the fixture to 3 seconds stabilized the test; the later run confirms the correction.
 - The keyframe sequence capability remains a pure model feature, not yet exposed in the UI.
 - Next: build an accessible selected-track keyframe editor and preview, with tests for add/remove/edit, validation, and playhead synchronization.
+
+## M4 — User-facing keyframe sequence editor — 2026-12-21 17:00 Europe/Berlin
+
+- Added a dedicated `sequence` option to the selected-source motion editor.
+- The editor renders an ordered list of timestamp + XYZ keyframes. Endpoint frames are protected from deletion; intermediate frames can be inserted or removed.
+- Inserted points are placed halfway through the final segment and their initial position is calculated through the existing pure `evaluateMotion` function. No duplicate interpolation implementation was introduced.
+- Sequence apply and preview both use `validateMotion` / `evaluateMotion`; validation errors are exposed in a live status region.
+- Preview pauses active playback before moving the source to the selected sequence time. Seeking the shared transport continues to evaluate the same applied sequence model.
+- Added Playwright coverage for keyframe add/remove, invalid time ordering, XYZ preview, apply, and transport seek synchronization.
+- UI implementation and browser test are committed on the weekly branch. Fresh hosted unit and Chromium CI for these changes are pending; no new pass result is claimed.
+- Follow-up verification must inspect the raw Playwright output to confirm the new test name ran, not merely trust a green workflow badge.
