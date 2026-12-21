@@ -179,9 +179,14 @@ function syncMotionControls() {
   elements.motionTargetZ.value = String(motion.to?.z ?? base.z);
   elements.motionRadius.value = String(motion.radius ?? 0.35);
   elements.motionLoop.checked = Boolean(motion.loop);
-  elements.motionTargets.hidden = motion.type !== "linear";
-  elements.motionRadiusWrap.hidden = motion.type !== "orbit";
-  elements.motionLoopRow.hidden = motion.type !== "linear";
+  updateMotionControlVisibility();
+}
+
+function updateMotionControlVisibility() {
+  const type = elements.motionType.value;
+  elements.motionTargets.hidden = type !== "linear";
+  elements.motionRadiusWrap.hidden = type !== "orbit";
+  elements.motionLoopRow.hidden = type !== "linear";
 }
 
 function render() {
@@ -372,7 +377,7 @@ elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
 elements.scrub.addEventListener("input", () => scrubTo(elements.scrub.value));
-elements.motionType.addEventListener("change", syncMotionControls);
+elements.motionType.addEventListener("change", updateMotionControlVisibility);
 elements.applyMotion.addEventListener("click", applySelectedMotion);
 elements.model.addEventListener("change", () => { engine.setPanningModel(elements.model.value); announce(`Spatializer: ${elements.model.value}`); });
 window.addEventListener("pagehide", () => { cancelAnimationFrame(animationFrame); void engine.dispose(); });
