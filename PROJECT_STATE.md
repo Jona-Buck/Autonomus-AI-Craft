@@ -1,6 +1,6 @@
 # Active Project State — 2026-12-21
 
-_Last verified: 2026-12-21 02:57 Europe/Berlin_
+_Last verified: 2026-12-21 04:00 Europe/Berlin_
 
 ## Active weekly project
 - **Project:** Spatial Audio Studio
@@ -11,7 +11,7 @@ _Last verified: 2026-12-21 02:57 Europe/Berlin_
 - **Latest execution log:** `RUN_LOGS/2026-12-21-0400.md`
 
 ## Last completed task
-M1 domain model was verified in hosted CI. Workflow [50704646591](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704646591), job `156461263130`, completed successfully. Raw TAP output confirms **62 passed, 0 failed, 0 skipped**. The suite includes 10 spatial-domain tests plus inherited repository tests.
+M2 audio-engine core implemented and verified in hosted CI. Workflow [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683), job `156504374886`, completed successfully. Raw TAP output confirms **71 passed, 0 failed, 0 skipped**.
 
 ## Completed features
 - Normalized 3D scene coordinate validation, clamping, pointer mapping, Web Audio position conversion, and distance calculation.
@@ -38,8 +38,8 @@ Add browser integration tests using the actual browser AudioContext, local test-
 - [ ] M6 Browser QA, performance, cross-browser limitations, and documentation.
 
 ## Known limitations / blockers
-- No audio engine or UI exists yet; current implementation is domain-model only.
-- Local Node/browser execution was unavailable in the last automation run. Hosted CI is the source of the 62/62 verification.
+- The browser audio engine module exists and its mocked lifecycle tests pass; it is not yet connected to a user interface.
+- Local Node/browser execution was unavailable in this automation run. Hosted CI is the source of the 71/71 verification.
 - HRTF behavior, OfflineAudioContext support, headphone perception, and cross-browser differences remain unverified.
 - Do not claim physical listening tests or offline HRTF export.
 
@@ -154,6 +154,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 - Optional Google Fonts may require internet; core simulation has no runtime service dependency.
 
 ## Test results
+- Latest verified spatial-audio unit run `50718279683`: **71 passed, 0 failed, 0 skipped**; job `156504374886`.
 - Latest verified Chromium run `50578340456`: **34 passed, 0 failed, 0 skipped**. Job `156065692333`.
 - Latest verified repository-wide numerical run `50578340211`: **52 passed, 0 failed, 0 skipped**. Job `156065691422`; includes inherited ROOM / LAB tests.
 - Four earlier primary CSS text/background pairs were spot-checked with ratios from 6.02:1 to 13.45:1. This is not a full contrast audit.
@@ -171,7 +172,7 @@ Final quality refinement. Automated browser, keyboard/focus, high-DPI, resize, e
 - Never modify `main` or delete historical branches.
 
 ## Current blockers
-- No critical CI blocker is known.
+- No critical unit-CI blocker is known. Real-browser audio integration and UI wiring remain unfinished.
 - The latest repository-owned Chromium and numerical jobs contain no `DEP0040` or `DEP0169` warnings. The managed Pages build still emits `DEP0040`, `DEP0169`, and the nested `actions/upload-artifact@v4` Node.js 20 deprecation warning; Pages still deploys successfully on the last completed run.
 - Full accessibility conformance, assistive-technology testing, physical-device testing, and complete color-contrast coverage remain unverified.
 
