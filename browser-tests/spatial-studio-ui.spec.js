@@ -63,5 +63,24 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+
+  await page.locator("#motion-type").selectOption("linear");
+  await page.locator("#motion-duration").fill("1");
+  await page.locator("#motion-target-x").fill("-0.8");
+  await page.locator("#motion-target-y").fill("0.36");
+  await page.locator("#motion-target-z").fill("0");
+  await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Bewegung konfiguriert");
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.waitForFunction(() => Number(document.querySelector("#source-x").value) < 0.4);
+  const movingPosition = Number(await page.locator("#source-x").inputValue());
+  expect(movingPosition).toBeLessThan(0.4);
+  await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
+  const frozenPosition = await page.locator("#source-x").inputValue();
+  await page.waitForTimeout(120);
+  await expect(page.locator("#source-x")).toHaveValue(frozenPosition);
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#source-x")).toHaveValue("0.56");
   expect(pageErrors).toEqual([]);
 });
