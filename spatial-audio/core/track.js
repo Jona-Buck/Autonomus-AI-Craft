@@ -18,7 +18,7 @@ export function createTrack({
     throw new RangeError("duration must be null or in (0, 86400] seconds");
   }
   return {
-    id,
+    id: id.trim(),
     name: name.trim(),
     position: validatePosition(position),
     gain,
