@@ -64,8 +64,8 @@
         <div class="panel-heading tracks-heading"><div><p class="eyebrow">ARRANGEMENT / SOURCES</p><h2 id="tracks-heading">Audio tracks</h2></div><span class="muted-copy">Jede Spur ist eine unabhängige Klangquelle.</span></div>
         <div id="track-list" class="track-list"><div class="track-placeholder">Noch keine Audiospuren · Importiere eine Datei, um zu beginnen.</div></div>
         <div class="transport">
-          <div class="transport-buttons"><button id="play-button" class="transport-play" type="button" disabled aria-label="Alle Spuren abspielen">▶</button><button id="stop-button" class="transport-stop" type="button" disabled aria-label="Wiedergabe stoppen">■</button></div>
-          <div class="transport-copy"><strong id="transport-title">Bereit zum Abspielen</strong><span id="transport-detail">Importiere eine Audiodatei, um loszulegen.</span></div>
+          <div class="transport-buttons"><button id="play-button" class="transport-play" type="button" disabled aria-label="Alle Spuren abspielen">▶</button><button id="pause-button" class="transport-stop" type="button" disabled aria-label="Wiedergabe pausieren">Ⅱ</button><button id="stop-button" class="transport-stop" type="button" disabled aria-label="Wiedergabe stoppen">■</button></div>
+          <div class="transport-copy"><strong id="transport-title">Bereit zum Abspielen</strong><span id="transport-detail">Importiere eine Audiodatei, um loszulegen.</span><div class="timeline-control"><output id="timeline-current">0:00</output><input id="timeline-scrub" type="range" min="0" max="0" step="0.01" value="0" disabled aria-label="Wiedergabeposition"><output id="timeline-duration">0:00</output></div></div>
           <span class="transport-tag">BROWSER AUDIO ENGINE</span>
         </div>
       </section>
