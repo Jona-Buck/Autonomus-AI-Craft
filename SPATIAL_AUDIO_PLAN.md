@@ -1,3 +1,15 @@
+## M4 motion playback implementation — 2026-12-21 11:58 Europe/Berlin
+
+- Added an inspector motion editor for stationary, linear, and XZ-orbit paths.
+- Linear motion exposes duration, destination XYZ, and repeat/loop control. Orbit motion exposes duration and radius.
+- The existing pure `evaluateMotion` / `validateMotion` domain functions remain the source of truth; no duplicate interpolation logic was introduced in the UI.
+- The studio derives motion time from the shared transport playhead, itself derived from `AudioContext.currentTime`. At each sample, one renderer updates the track model, spatial marker, inspector values, and audio engine PannerNode position.
+- Motion is evaluated on play, animation frames, pause, timeline scrub, and stop reset. Manual source movement resets that source's motion to stationary.
+- Playwright coverage now checks that a linear source moves during playback, freezes when paused, and returns to its origin on stop.
+- A Node test now verifies deterministic motion sampling when the playhead is queried out of order (seek backward/forward).
+- **Verification status:** code and tests committed; fresh hosted Chromium and unit runs were not returned by the connector lookup at the time of this log. Do not mark this M4 slice CI-verified until those workflows complete successfully.
+- Remaining M4 work: richer motion-path editing/keyframes, loop and orbit edge-case coverage, track lifecycle during motion, and visual polish. The current timeline remains a shared transport scrubber, not a multi-lane clip editor.
+
 # Weekly Project Plan — 2026-W52
 
 ## Vision
