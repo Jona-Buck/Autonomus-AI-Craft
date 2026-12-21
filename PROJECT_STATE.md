@@ -1,3 +1,24 @@
+# Current verified state — 2026-12-21 11:01 Europe/Berlin
+
+## Latest execution verification
+
+- Active branch: `week-2026-12-21-spatial-audio`; repository branch inventory contains six branches. `main` remains unchanged.
+- The previously reported failing Chromium workflow [50755949543](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50755949543) was rerun as attempt 2 and completed with **success**. Its job `156656193347` completed all steps, including the real-browser integration tests.
+- A fresh Chromium workflow for the current branch head `c921217970730e113d4892a8613b5badc220a96d100867e5acc08eb08f1a9c3b` also completed successfully: [50756097811](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50756097811), job `156623967911`.
+- The matching unit workflow completed successfully: [50756097902](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50756097902), job `156623968590`.
+- The browser workflow explicitly runs `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js`. The current run's job completed successfully. The earlier explicit two-spec run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482) recorded **2 passed, 0 failed**; the unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597) recorded **71 passed, 0 failed, 0 skipped**.
+- M4 pause/resume/scrub verification gate is now green in hosted Chromium. This verifies the automated browser scenarios, not subjective headphone listening, HRTF fidelity across browsers, or physical-device QA.
+
+## Active project
+- **Project:** Spatial Audio Studio
+- **Phase:** M4 — synchronized transport foundation implemented and hosted Chromium-verified.
+- **Plan:** `SPATIAL_AUDIO_PLAN.md`
+- **UI entry:** `spatial-audio/index.html`
+- **Next task:** inspect existing `spatial-audio/core/motion.js` and wire deterministic motion-path playback to the shared AudioContext playhead; keep visual and audio positions derived from the same clock.
+- **Deferred:** offline HRTF export until browser behavior is independently validated.
+
+---
+
 # Active Project State — 2026-12-21
 
 ## Current verified state — 2026-12-21 08:58 Europe/Berlin
