@@ -3,6 +3,44 @@
 ## Active project
 - Project: Spatial Audio Studio
 - Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.2 — playback coordinator and cleanup hardening implemented; hosted unit verification pending.
+- Last completed: corrected arrangement timing assertions and fixed a real asynchronous cleanup race in partial clip-start failure.
+- Test expectation correction: commit `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc`.
+- Cleanup race fix: commit `398df8e3d9fc3a964ccfbc5580e53c6d7650466284f699e8405cadca22e11768`.
+- New delayed-start regression test: commit `e87698a5523fa3d56270d739e00e6aeb2511db9136ff1d31e968ce1d81c466f9`.
+- Unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393): first run reported 90 passed / 1 failed of 91. Its rerun job `157149044594` also failed with the same stale assertion (expected 3 calls, actual 4). Raw TAP logs inspected. The current branch test file fetched at its exact commit contains the corrected expectation of 4, duration 2, and end seek 10. This indicates the rerun executed a stale source snapshot; do not treat it as verification of the current test file.
+- Fresh workflow lookup for commit `e87698a5` returned no runs at inspection time. The corrected 91-test suite plus the new delayed-start cleanup test (expected 92 tests) has not been verified.
+- Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351), job `157148377374`: **5 passed**; raw Playwright log inspected. These are existing regression scenarios and do not exercise ArrangementPlayback.
+- Current task: obtain a fresh hosted unit workflow for the latest code commit and inspect raw TAP. Do not claim passing tests until the exact latest source snapshot is run.
+- Next: after green unit CI, add a real Chromium scenario for overlapping clip playback, pause/seek/resume, and stop before wiring the coordinator into the studio UI.
+
+## M5.2 cleanup hardening
+- Replaced early-rejecting `Promise.all` with `Promise.allSettled` when starting clip instances.
+- Reason: one `startClip` rejection could cause cleanup to run while another asynchronous `startClip` was still creating its source node. The late-started node could then escape cleanup.
+- Cleanup now waits for all start attempts to settle, stops every pending clip ID, resets coordinator state, and rethrows the original rejection.
+- Added a delayed-start regression test with a deferred clip start to verify no active instance remains after partial scheduling failure.
+- No local Node/browser execution claimed.
+
+## Known limitations
+- No fresh hosted unit run for commits `398df8e3` / `e87698a5` yet.
+- ArrangementPlayback is not wired into the studio UI.
+- Existing Chromium suite does not exercise multi-clip arrangement playback.
+- Master metering, OfflineAudioContext HRTF validation, WAV export, cross-browser QA, and physical headphone listening remain open.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
+2. Obtain a fresh unit run whose source includes commit `e87698a5` or later. The previous rerun is stale and must not be used as evidence.
+3. Inspect raw TAP and verify all 92 tests, including the delayed-start cleanup regression.
+4. If workflow dispatch is not available, do not manufacture a no-op commit; report the exact CI trigger limitation and keep verification pending.
+5. After green unit CI, add a real Chromium scenario for multi-clip playback and only then wire the coordinator into the studio UI.
+6. Preserve existing per-track panner/gain routing and legacy single-track behavior.
+
+---
+
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
 - Phase: M5.2 — playback coordinator implemented; corrected unit tests committed; hosted unit retry queued.
 - Last completed: diagnosed three timing assertion mismatches from raw TAP output and corrected the current branch test expectations.
 - Test correction commit: `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc`.
