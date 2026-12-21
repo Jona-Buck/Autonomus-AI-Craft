@@ -315,3 +315,43 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - A test setup issue was corrected before the final run: playback is started before seeking so the range input has a nonzero maximum.
 - The keyframe editor milestone is hosted-CI verified. No physical listening, subjective HRTF assessment, cross-browser testing, or device testing is implied.
 - Next: assess the user experience of editing longer sequences, then design multi-lane clip arrangement as a separate milestone. Keep master metering and export deferred until offline HRTF behavior is validated.
+
+
+## M4 — Arrangement architecture checkpoint (2026-12-21 17:59 Europe/Berlin)
+
+### Repository inspection
+- Re-read `PROJECT_STATE.md`, this plan, the keyframe editor, motion model, stylesheet, HTML, and Playwright studio tests from `week-2026-12-21-spatial-audio`.
+- Re-read `IDEAS.md` specifically from `studio-governance`. Both Wunschprojekte remain intact; the current Spatial Audio Studio continues to implement the 8D-sound-generator idea.
+- Confirmed the repository still has six branches: `main`, `studio-governance`, and the four dated weekly project branches including the active Spatial Audio branch.
+- No application code was changed in this run. No local or hosted test was run in this run; the previously recorded hosted results remain the latest verified results.
+
+### Proposed arrangement domain model (design decision, not yet implemented)
+The current imported audio source is represented as one track and the transport duration is the maximum source-buffer duration. A multi-lane arrangement must not overload the motion sequence duration or assume every source begins at zero.
+
+Use separate concepts:
+- **Track**: stable lane identity, display name, mute and track-level gain.
+- **Clip**: stable clip identity, owning track ID, source buffer reference, timeline start, source-in, source-out, and optional clip gain.
+- **Timeline duration**: maximum of each clip's timeline end, where end = start + (source-out - source-in).
+- **Motion time**: the global transport playhead, evaluated against each source's motion model. Keep motion/keyframe duration independent from clip source range.
+- **Playback instance**: one scheduled source node per active clip, with source offset derived from source-in plus the elapsed timeline time after clip start.
+
+### Required behavior before implementation
+1. Clips may be moved along the timeline without changing their source-in/source-out values.
+2. Trimming either edge changes the visible clip range and corresponding source offset deterministically.
+3. Overlapping clips on the same lane must have a defined policy; initial version should allow overlap and mix them, unless tests show the engine's one-node-per-track registry must be refactored first.
+4. Playback starts only clips whose timeline interval contains or follows the requested playhead; clips already in progress start at the correct source offset.
+5. Seeking, pausing, resuming, and stopping must recreate all active clip playback instances from the same shared AudioContext timebase.
+6. Removing a clip must not remove its track; removing the final clip should leave a valid empty lane.
+7. Overall duration is the maximum clip end, not the longest underlying source file.
+8. Motion evaluation remains deterministic and independent of clip arrangement.
+
+### Implementation sequence
+- M5.1: introduce and unit-test pure clip validation, duration calculation, and playhead-to-source-offset mapping.
+- M5.2: refactor audio-engine playback ownership from track ID to clip/playback-instance ID, preserving existing single-source behavior through a compatibility path.
+- M5.3: render one lane per track with draggable clip regions and keyboard-accessible start/trim controls.
+- M5.4: integrate transport, overlap mixing, clip removal, and source-range edge cases.
+- M5.5: add browser regression tests for offset starts, trims, overlap, seek/pause/resume, and removal.
+- Only after arrangement stability: implement master metering, investigate offline HRTF rendering, and design WAV export.
+
+### Audio automation research note
+MDN documents `AudioParam.setValueCurveAtTime()` as widely available and suitable for scheduling a value curve over a defined interval. It may be useful for supported parameter automation, but it does not by itself replace the current XYZ motion evaluator or prove offline HRTF export fidelity. Reference: https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setValueCurveAtTime (checked 2026-12-21).
