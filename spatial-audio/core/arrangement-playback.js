@@ -64,9 +64,13 @@ export class ArrangementPlayback {
       });
     }
 
-    try {
-      await Promise.all(pending.map(item => this.engine.startClip(item.trackId, item.clipId, item)));
-    } catch (error) {
+    const results = await Promise.allSettled(
+      pending.map(item => this.engine.startClip(item.trackId, item.clipId, item))
+    );
+    const failure = results.find(result => result.status === "rejected");
+    if (failure) {
+      // Wait for every asynchronous start to settle before cleanup. Promise.all
+      // can reject early while another startClip is still creating its node.
       for (const item of pending) {
         try { this.engine.stopClip(item.trackId, item.clipId); } catch {}
       }
@@ -74,7 +78,7 @@ export class ArrangementPlayback {
       this.playing = false;
       this.startedAt = null;
       this.active = [];
-      throw error;
+      throw failure.reason;
     }
     this.active = pending.map(({ trackId, clipId }) => ({ trackId, clipId }));
     this.startedAt = commonStart;
