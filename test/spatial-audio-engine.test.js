@@ -138,6 +138,7 @@ test("rejects duplicate tracks, invalid offsets and unknown identifiers", async 
   const context = new FakeContext();
   const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
   engine.addTrack(track(), buffer);
+  assert.throws(() => engine.addTrack({ ...track("bad"), gain: 4 }, buffer), /track gain must be between 0 and 2/);
   assert.throws(() => engine.addTrack(track(), buffer), /already exists/);
   await assert.rejects(() => engine.startTrack("missing"), /unknown track/);
   await assert.rejects(() => engine.startTrack("a", { offset: 4 }), /within the audio buffer/);
