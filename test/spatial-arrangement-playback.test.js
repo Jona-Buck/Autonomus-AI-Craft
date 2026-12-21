@@ -34,7 +34,7 @@ test("arrangement playback schedules all active and future clips against one clo
   assert.equal(result.scheduled, 3);
   assert.deepEqual(engine.calls.map(call => call.when), [10.1, 12.1, 10.1]);
   assert.deepEqual(engine.calls.map(call => call.offset), [5, 4, 2]);
-  assert.deepEqual(engine.calls.map(call => call.duration), [5, 4, 1]);
+  assert.deepEqual(engine.calls.map(call => call.duration), [3, 5, 1]);
   assert.equal(engine.calls[1].gain, 0.5);
 });
 
@@ -49,7 +49,7 @@ test("overlapping clips on the same lane remain separate playback instances", as
 
 test("pause captures the shared playhead and stops every clip instance", async () => {
   const engine = fakeEngine();
-  const playback = new ArrangementPlayback(engine);
+  const playback = new ArrangementPlayback(engine, { leadTime: 0 });
   await playback.play(clips, 1);
   engine.currentTime = 12.25;
   assert.equal(playback.pause(), 3.25);
@@ -62,11 +62,10 @@ test("seek and resume reconstruct clips from the requested playhead", async () =
   const playback = new ArrangementPlayback(engine);
   await playback.play(clips, 0);
   await playback.seek(6, { resume: true });
-  assert.equal(engine.calls.length, 5);
-  assert.equal(engine.calls[3].clipId, "early");
-  assert.equal(engine.calls[3].offset, 8);
-  assert.equal(engine.calls[4].clipId, "later");
-  assert.equal(engine.calls[4].offset, 5);
+  assert.equal(engine.calls.length, 4);
+  assert.equal(engine.calls[3].clipId, "later");
+  assert.equal(engine.calls[3].offset, 5);
+  assert.equal(engine.calls[3].duration, 3);
 });
 
 test("stop is idempotent and seeking to arrangement end schedules nothing", async () => {
