@@ -398,3 +398,11 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Fresh workflow lookup for `e3f0218e` returned no run at the time of this check. Hosted verification remains pending; no pass is claimed.
 - Chromium workflow [50898361425](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50898361425): 5 existing browser tests passed. Raw Playwright log confirms the existing suite ran, but it does not cover ArrangementPlayback or multi-clip playback.
 - Current next action: obtain a fresh unit run for `e3f0218e`, inspect TAP, then add a browser integration test that actually exercises independent clip instances.
+
+## M5.2 — corrected assertions and latest hosted workflow state (2026-12-21 22:56 Europe/Berlin)
+
+- Current branch file `test/spatial-arrangement-playback.test.js` was fetched again; its blob SHA `053b0b94` confirms the corrected assertions: remaining duration 2 at playhead 3, four total calls after seek to 6, and end seek at playhead 10.
+- Unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393), initial job `157148377256`: 90 passed / 1 failed of 91. Raw log showed a stale seek/resume assertion (expected 3, actual 4), despite the current branch file expecting 4.
+- Rerun of the failed unit job was started; rerun job `157149044594` was queued at last inspection. No pass result claimed.
+- Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351), job `157148377374`: **5 passed**; raw Playwright output confirms all five existing scenarios. This does not test ArrangementPlayback.
+- Next: inspect the queued unit rerun and raw TAP; only after green, add a browser integration test for actual multi-clip playback.
