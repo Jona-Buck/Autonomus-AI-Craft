@@ -1,0 +1,60 @@
+import { test, expect } from "@playwright/test";
+
+function makeWav() {
+  const sampleRate = 48000;
+  const frames = 4800;
+  const buffer = Buffer.alloc(44 + frames * 2);
+  buffer.write("RIFF", 0); buffer.writeUInt32LE(36 + frames * 2, 4);
+  buffer.write("WAVE", 8); buffer.write("fmt ", 12);
+  buffer.writeUInt32LE(16, 16); buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22); buffer.writeUInt32LE(sampleRate, 24);
+  buffer.writeUInt32LE(sampleRate * 2, 28); buffer.writeUInt16LE(2, 32);
+  buffer.writeUInt16LE(16, 34); buffer.write("data", 36);
+  buffer.writeUInt32LE(frames * 2, 40);
+  for (let i = 0; i < frames; i++) buffer.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * i / sampleRate) * 4000), 44 + i * 2);
+  return buffer;
+}
+
+test("spatial studio imports a local source and supports keyboard, drag, mute and transport", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await expect(page.getByRole("heading", { name: "Spatial field" })).toBeVisible();
+  await expect(page.getByText("Dein Raum ist noch leer.")).toBeVisible();
+
+  await page.locator("#audio-files").setInputFiles({
+    name: "orbit-fixture.wav",
+    mimeType: "audio/wav",
+    buffer: makeWav()
+  });
+  const marker = page.getByRole("button", { name: /orbit-fixture, Position/ });
+  await expect(marker).toBeVisible();
+  await expect(page.locator(".track-row")).toHaveCount(1);
+  await expect(page.locator("#track-count")).toHaveText("01");
+
+  await marker.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#source-x")).toHaveValue("0.03");
+  await expect(page.locator("#position-readout")).toContainText("X 0.03");
+
+  const box = await marker.boundingBox();
+  const stage = await page.locator("#spatial-stage").boundingBox();
+  expect(box).not.toBeNull();
+  expect(stage).not.toBeNull();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + stage.width * 0.78, stage.y + stage.height * 0.32, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator("#source-x")).toHaveValue("0.56");
+  await expect(page.locator("#source-y")).toHaveValue("0.36");
+
+  await page.getByRole("checkbox", { name: "Quelle stummschalten" }).check();
+  await expect(page.locator(".track-action[aria-pressed=true]")).toHaveCount(1);
+  await page.getByRole("checkbox", { name: "Quelle stummschalten" }).uncheck();
+
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  expect(pageErrors).toEqual([]);
+});
