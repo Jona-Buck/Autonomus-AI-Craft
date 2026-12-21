@@ -5,10 +5,10 @@ _Last verified: 2026-12-21 02:57 Europe/Berlin_
 ## Active weekly project
 - **Project:** Spatial Audio Studio
 - **Branch:** `week-2026-12-21-spatial-audio`
-- **Branch head at inspection:** `e0de8f6ed40d67be56d77ca938851edfd227fc44c64ae4269b891aefac263d3a`
-- **Phase:** M1 complete; M2 audio-engine implementation is next.
+- **Branch head at inspection:** `e029a6a6d3e35a68e5eae3287533df8780996b29476db5532adad85ffabfe9c2`
+- **Phase:** M2 audio-engine core implemented; hosted unit CI is green (71/71); browser integration is next.
 - **Plan:** `SPATIAL_AUDIO_PLAN.md`
-- **Latest execution log:** `RUN_LOGS/2026-12-21-0257.md`
+- **Latest execution log:** `RUN_LOGS/2026-12-21-0400.md`
 
 ## Last completed task
 M1 domain model was verified in hosted CI. Workflow [50704646591](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704646591), job `156461263130`, completed successfully. Raw TAP output confirms **62 passed, 0 failed, 0 skipped**. The suite includes 10 spatial-domain tests plus inherited repository tests.
@@ -21,13 +21,17 @@ M1 domain model was verified in hosted CI. Workflow [50704646591](https://github
 - M1 test correction for floating-point interpolation; corrected hosted run is green.
 
 ## Current task
-M2 — implement lifecycle-safe browser audio engine. No M2 implementation is currently claimed.
+M2 — connect the implemented lifecycle-safe audio engine to real browser integration tests and then the spatial UI.
+
+## Last completed task
+Implemented `spatial-audio/core/audio-engine.js` and nine mock-based engine tests. Corrected AudioParam camel-case property mapping after hosted CI exposed the defect. Latest hosted run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683), job `156504374886`, confirms **71 passed, 0 failed, 0 skipped**.
 
 ## Next task
-Create an isolated browser audio engine module with lazy AudioContext creation/resume, local file decoding, per-track source/gain/PannerNode graph, listener configuration, HRTF/equal-power selection, safe transport lifecycle, and cleanup. Add mock-based unit tests and browser integration tests.
+Add browser integration tests using the actual browser AudioContext, local test-file decoding, and playback/stop lifecycle. Do not claim physical listening, cross-browser HRTF fidelity, or offline HRTF export.
 
 ## Remaining milestones
-- [ ] M2 Audio engine and lifecycle tests.
+- [x] M2 core audio engine and mocked lifecycle tests (71/71 hosted CI).
+- [ ] M2 real-browser integration and UI wiring.
 - [ ] M3 Spatial interface and accessible source manipulation.
 - [ ] M4 Motion/timeline integration.
 - [ ] M5 Offline render and WAV export, after HRTF/offline behavior is verified.
@@ -2430,3 +2434,12 @@ Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine li
 - Corrected the test to compare the interpolated X coordinate with a 1e-12 tolerance while still asserting Y and Z exactly. Commit: 3ecd1511c2775b5cf88bd94c7314fb578d85fa96d3ecb12e1f1b904e6113f57d.
 - Updated the workflow display name in a separate commit to prompt a fresh branch push event: f9c0572daee5e29d75a8cd1a0f67943933b0b11f446e82f46dff1e805469aa40. A new run was not returned by the connected run lookup at the time of this check; therefore the correction is not yet hosted-verified.
 - No local Node runner is available here. Do not claim a green test suite. Next action: obtain a fresh run for the corrected head (or manually dispatch the workflow if available), inspect the raw TAP summary, then continue M2 only after M1 is green.
+
+
+## Execution update — 2026-12-21 04:00 Europe/Berlin
+- Inspected current branch metadata, root/test/spatial directories, active state, project plan, and governance-branch idea inbox. Confirmed six branches; `main` remains untouched.
+- Implemented browser audio engine module and nine mock-based tests. Engine supports local decoding, lazy activation, per-track panner/gain graph, listener orientation, HRTF/equal-power selection, position/gain/mute controls, and source/node cleanup.
+- Hosted CI found a vector AudioParam casing defect; fixed the helper to map x/y/z to X/Y/Z and added an invalid gain regression assertion.
+- Latest raw TAP verification: run 50718279683, job 156504374886 — **71 passed, 0 failed, 0 skipped**.
+- No local runtime, real browser integration, physical listening, or cross-browser HRTF test was performed.
+- Next: real-browser integration tests and UI wiring; keep offline HRTF export deferred.
