@@ -270,3 +270,13 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Code commits: `bd1d60dd` (motion model), `d8964491` (unit coverage).
 - No local test execution is available in this run. Hosted CI verification is pending; a GitHub Pages deployment run was observed for the test commit, but that is not the unit-test workflow and is not evidence that tests passed.
 - Next: verify the current unit workflow in GitHub Actions. If the contents-API commits do not trigger it, use the existing workflow's `workflow_dispatch` capability if an authorized dispatch action becomes available. Then add the sequence editor to the studio UI only after the core tests are green.
+
+
+## M4 — Keyframe sequence core and browser fixture correction — 2026-12-21 16:07 Europe/Berlin
+
+- The sequence motion core and four new unit tests are hosted-CI verified: unit run [50829534886](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829534886), job `156872867275`, **79 passed, 0 failed, 0 skipped**. Raw TAP output confirms all four sequence tests.
+- The first Chromium run for the same branch snapshot failed one existing audio-engine lifecycle test while three studio UI tests passed. The assertion inspected `entry.source` after a click, but the test's WAV fixture lasted only 0.1 seconds and could naturally end before the assertion.
+- Increased the browser fixture to 3 seconds in commit `75fe7af4` so the lifecycle assertion has a stable observation window. This changes test data only, not production audio behavior.
+- Fresh Chromium run [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`, was still installing Chromium at last inspection. The fixture correction is not yet browser-verified.
+- The keyframe model is not yet exposed in the studio UI. Next: finish Chromium verification, then build the editor without duplicating core interpolation.
+
