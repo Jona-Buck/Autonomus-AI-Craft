@@ -2704,3 +2704,21 @@ Obtain fresh hosted CI for the latest code and inspect raw job logs. The connect
 4. If CI fails, inspect the raw logs and fix the actual cause; do not claim success based only on a queued run.
 5. Update this state with verified counts and run URLs after CI completes.
 
+# Current verified state — 2026-12-21 13:57 Europe/Berlin
+
+## Verification update
+- Unit workflow [50805848434](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848434), job `156791311335`: **75 passed, 0 failed, 0 skipped**. Raw TAP output confirms the new motion boundary tests ran.
+- Chromium workflow [50805848486](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848486), job `156791312461`: **4 passed, 0 failed**. Raw Playwright output confirms the audio engine test, existing studio test, moving-track removal regression, and near-end seek regression.
+- Documentation-triggered follow-up runs [50805947580](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947580) and [50805947697](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947697) also completed successfully. The follow-up browser log again confirms four passed.
+- M4 regression hardening is hosted-CI verified. No local execution or physical listening is claimed.
+
+## Last completed task
+Fixed transport state when removing active tracks; added exact loop-end, orbit-bound, endpoint-hold, moving-track removal, and near-end seek regressions; verified all new tests in hosted CI.
+
+## Next task
+Continue M4 with motion-path editing quality and lifecycle QA. Before implementing richer keyframes or multiple motion segments, review orbit UI controls and consider a more complete automation model. Keep WAV export deferred until OfflineAudioContext HRTF behavior is independently validated.
+
+## Remaining limitations
+- Timeline is still a shared transport scrubber, not a multi-lane clip editor.
+- No physical headphone listening or cross-browser HRTF comparison.
+- Offline HRTF export is not validated and remains deferred.
