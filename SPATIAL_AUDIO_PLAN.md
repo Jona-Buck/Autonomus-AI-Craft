@@ -159,3 +159,15 @@ M2 — implement the browser audio engine after M1 hosted tests pass. Start with
 - Latest run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683), job `156504374886`: **71 passed, 0 failed, 0 skipped** (raw TAP log verified).
 - M2 is not complete as a product milestone yet: real browser integration, UI wiring, transport synchronization, and physical listening remain unverified. Offline HRTF export remains deferred.
 - Next: add browser integration tests using the actual browser AudioContext and local fixture decoding, then connect the engine to the spatial stage without modifying inherited applications.
+
+
+## M2 — Real Chromium integration coverage (2026-12-21 05:01 Europe/Berlin)
+- Added a focused Playwright test using the real Chromium AudioContext, not a mock. It generates a short PCM16 WAV fixture in-browser, decodes it through `decodeAudioData`, creates a track with the production engine, and verifies the AudioContext is initially suspended.
+- Playback is initiated by a real Playwright click on a test button; the test checks that the context becomes running, the HRTF PannerNode is configured, source position maps to expected world coordinates, and a BufferSource exists.
+- The test then stops the track, verifies source cleanup, and disposes the engine.
+- Added dedicated `.github/workflows/spatial-audio-browser.yml` for Chromium installation and this focused test on the active weekly branch.
+- Workflow [50725179518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50725179518), job `156526247826`, was in progress at the end of this run. No browser test result is claimed yet.
+- No physical listening, headphone perception, or cross-browser HRTF fidelity has been verified.
+
+## Next
+Inspect workflow 50725179518 and its raw job log. If green, proceed to the spatial stage/UI integration; if red, fix the actual browser failure first. Keep offline HRTF export deferred.
