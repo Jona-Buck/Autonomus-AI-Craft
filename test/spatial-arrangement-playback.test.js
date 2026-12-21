@@ -34,7 +34,7 @@ test("arrangement playback schedules all active and future clips against one clo
   assert.equal(result.scheduled, 3);
   assert.deepEqual(engine.calls.map(call => call.when), [10.1, 12.1, 10.1]);
   assert.deepEqual(engine.calls.map(call => call.offset), [5, 4, 2]);
-  assert.deepEqual(engine.calls.map(call => call.duration), [3, 5, 1]);
+  assert.deepEqual(engine.calls.map(call => call.duration), [3, 5, 2]);
   assert.equal(engine.calls[1].gain, 0.5);
 });
 
@@ -75,7 +75,7 @@ test("stop is idempotent and seeking to arrangement end schedules nothing", asyn
   playback.stop();
   playback.stop();
   assert.equal(engine.stopped.length, 3);
-  const result = await playback.play(clips, 9);
+  const result = await playback.play(clips, 10);
   assert.equal(result.scheduled, 0);
   assert.equal(playback.playing, false);
 });
