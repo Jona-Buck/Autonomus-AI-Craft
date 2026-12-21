@@ -55,6 +55,30 @@
             <label>Z <input id="source-z" type="number" min="-1" max="1" step="0.05"></label>
           </div>
           <p class="hint">Werte von −1 bis +1. Die Höhe Z wird akustisch berücksichtigt.</p>
+          <div class="inspector-divider"></div>
+          <section class="motion-editor" aria-labelledby="motion-heading">
+            <p class="control-label" id="motion-heading">Bewegungspfad</p>
+            <label class="motion-field" for="motion-type">Modus
+              <select id="motion-type"><option value="stationary">Fest</option><option value="linear">Lineare Fahrt</option><option value="orbit">Orbit · XZ</option></select>
+            </label>
+            <label class="motion-field" for="motion-duration">Dauer in Sekunden
+              <input id="motion-duration" type="number" min="0.1" max="86400" step="0.1" value="8">
+            </label>
+            <div id="motion-targets" class="motion-targets" hidden>
+              <span class="motion-caption">Zielposition</span>
+              <div class="axis-inputs">
+                <label>X <input id="motion-target-x" type="number" min="-1" max="1" step="0.05" value="0.6"></label>
+                <label>Y <input id="motion-target-y" type="number" min="-1" max="1" step="0.05" value="0"></label>
+                <label>Z <input id="motion-target-z" type="number" min="-1" max="1" step="0.05" value="0"></label>
+              </div>
+            </div>
+            <label id="motion-radius-wrap" class="motion-field" for="motion-radius" hidden>Orbit-Radius
+              <input id="motion-radius" type="number" min="0" max="2" step="0.05" value="0.35">
+            </label>
+            <label id="motion-loop-row" class="check-row" for="motion-loop"><input id="motion-loop" type="checkbox"> Lineare Bewegung wiederholen</label>
+            <button class="button button-secondary motion-apply" id="apply-motion" type="button">Bewegung übernehmen</button>
+            <p class="hint">Die Bewegung wird beim Abspielen aus derselben Timeline-Zeit berechnet wie die Audioposition.</p>
+          </section>
           <button class="button button-danger-ghost" id="remove-source" type="button">Quelle entfernen</button>
         </div>
         <div class="inspector-note"><span>ⓘ</span><p>Für den binauralen Raumeindruck werden Kopfhörer empfohlen. Die Verarbeitung bleibt auf diesem Gerät.</p></div>
