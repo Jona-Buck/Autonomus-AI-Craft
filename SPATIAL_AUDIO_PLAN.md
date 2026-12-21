@@ -150,3 +150,12 @@ M2 — implement the browser audio engine after M1 hosted tests pass. Start with
 - Configure listener orientation and HRTF/equal-power panning.
 - Test stop, remove, repeated cleanup, decode failure, and suspended-context handling.
 - Keep offline HRTF export deferred until browser behavior is measured.
+
+
+## M2 — Browser audio engine core implemented (2026-12-21 04:00 Europe/Berlin)
+- Added `spatial-audio/core/audio-engine.js`: lazy AudioContext creation; resume on explicit playback calls; local file decoding with a 128 MiB guard; per-track BufferSource → PannerNode → GainNode → master gain graph; listener position/orientation; HRTF/equal-power selection; track position, gain, mute, stop, remove, and idempotent disposal.
+- Added nine mock-based tests in `test/spatial-audio-engine.test.js` for context activation, decode success/failure, graph wiring, position and listener mapping, gain/mute, panning model, restart/stop/remove/dispose, and invalid input.
+- Hosted CI initially exposed a Web Audio parameter naming defect: AudioParam properties are camel-cased (e.g. `positionX`), not lowercase suffixes. Fixed the vector setter and added invalid gain coverage.
+- Latest run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683), job `156504374886`: **71 passed, 0 failed, 0 skipped** (raw TAP log verified).
+- M2 is not complete as a product milestone yet: real browser integration, UI wiring, transport synchronization, and physical listening remain unverified. Offline HRTF export remains deferred.
+- Next: add browser integration tests using the actual browser AudioContext and local fixture decoding, then connect the engine to the spatial stage without modifying inherited applications.
