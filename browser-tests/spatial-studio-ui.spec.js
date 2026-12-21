@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 function makeWav() {
   const sampleRate = 48000;
-  const frames = 4800;
+  const frames = 144000;
   const buffer = Buffer.alloc(44 + frames * 2);
   buffer.write("RIFF", 0); buffer.writeUInt32LE(36 + frames * 2, 4);
   buffer.write("WAVE", 8); buffer.write("fmt ", 12);
@@ -57,7 +57,7 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe pausiert");
   await expect(page.getByRole("button", { name: "Wiedergabe fortsetzen" })).toBeEnabled();
-  await page.locator("#timeline-scrub").fill("0.1");
+  await page.locator("#timeline-scrub").evaluate((input) => { input.value = "0.1"; input.dispatchEvent(new Event("input", { bubbles: true })); });
   await expect(page.locator("#timeline-current")).toHaveText("0:00");
   await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
