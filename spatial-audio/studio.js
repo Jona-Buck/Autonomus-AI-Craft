@@ -28,6 +28,7 @@ const elements = {
   motionType: $("motion-type"), motionDuration: $("motion-duration"),
   motionTargetX: $("motion-target-x"), motionTargetY: $("motion-target-y"), motionTargetZ: $("motion-target-z"),
   motionTargets: $("motion-targets"), motionRadius: $("motion-radius"), motionRadiusWrap: $("motion-radius-wrap"),
+  motionOrbitControls: $("motion-orbit-controls"), motionPlane: $("motion-plane"), motionClockwise: $("motion-clockwise"),
   motionLoop: $("motion-loop"), motionLoopRow: $("motion-loop-row"), applyMotion: $("apply-motion")
 };
 
@@ -178,6 +179,8 @@ function syncMotionControls() {
   elements.motionTargetY.value = String(motion.to?.y ?? base.y);
   elements.motionTargetZ.value = String(motion.to?.z ?? base.z);
   elements.motionRadius.value = String(motion.radius ?? 0.35);
+  elements.motionPlane.value = motion.plane ?? "xz";
+  elements.motionClockwise.checked = Boolean(motion.clockwise);
   elements.motionLoop.checked = Boolean(motion.loop);
   updateMotionControlVisibility();
 }
@@ -186,6 +189,7 @@ function updateMotionControlVisibility() {
   const type = elements.motionType.value;
   elements.motionTargets.hidden = type !== "linear";
   elements.motionRadiusWrap.hidden = type !== "orbit";
+  elements.motionOrbitControls.hidden = type !== "orbit";
   elements.motionLoopRow.hidden = type !== "linear";
 }
 
@@ -242,7 +246,14 @@ function applySelectedMotion() {
       duration, loop: elements.motionLoop.checked
     };
   } else {
-    definition = { type: "orbit", center: base, radius: Number(elements.motionRadius.value), duration, plane: "xz" };
+    definition = {
+      type: "orbit",
+      center: base,
+      radius: Number(elements.motionRadius.value),
+      duration,
+      plane: elements.motionPlane.value,
+      clockwise: elements.motionClockwise.checked
+    };
   }
   try {
     item.motion = validateMotion(definition);
