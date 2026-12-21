@@ -3056,3 +3056,45 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Corrected the scenario to start playback first, verify the transport is running, then seek to 1 second and assert the sequence's interpolated XYZ position. This now tests the actual shared transport playhead rather than a range input clamped to zero.
 - Correction committed as `fe51d1e7`. A new Chromium workflow is expected from this branch push; earlier in-progress browser runs were triggered before this correction and must not be used to verify the final test.
 - Current UI implementation remains committed; fresh hosted Chromium verification is pending.
+
+
+# Current verified state — 2026-12-21 17:59 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 keyframe editor verified; M5 arrangement architecture defined, implementation not started.
+- Last completed: repository reinspection and written architecture checkpoint for multi-lane clip arrangement.
+- Current task: preserve the verified keyframe editor baseline and begin the pure clip-domain model as a separate unit-tested layer.
+- Next task: inspect `spatial-audio/core/track.js`, audio-engine playback ownership, and current track lifecycle tests; then specify and implement pure clip validation, timeline-duration calculation, and source-offset mapping before changing playback internals.
+
+## This run's inspection
+- Re-read `PROJECT_STATE.md`, `SPATIAL_AUDIO_PLAN.md`, `spatial-audio/studio.js`, `spatial-audio/index.html`, `spatial-audio/studio.css`, `spatial-audio/core/motion.js`, `browser-tests/spatial-studio-ui.spec.js`, and `package.json` from the active branch.
+- Re-read `IDEAS.md` from `studio-governance`; the two user entries were left unchanged.
+- Confirmed six repository branches remain present. No application code, historical branch, or `main` was changed.
+- No tests were run in this run. The latest previously verified hosted results remain unit **79/79** and Chromium **5/5**, as recorded in the preceding state section.
+
+## Arrangement design decisions
+- Separate track/lane identity from clip instances.
+- A clip stores source reference, track ID, timeline start, source-in, and source-out.
+- Clip end = timeline start + (source-out - source-in); total arrangement duration is the maximum clip end.
+- Motion/keyframe duration remains independent from clip duration and source trimming.
+- Playback must be clip-instance based so overlapping clips can coexist on one lane without colliding in a one-source-per-track registry.
+- Seek/pause/resume must recreate each active clip from the shared AudioContext clock and calculate source offset from the clip's timeline position.
+- Initial overlap policy: allow overlapping clips and mix them, subject to engine refactoring and regression tests.
+
+## Known limitations and open work
+- Multi-lane clip timeline is designed but not implemented.
+- Current UI still treats each imported file as one source/track and current transport duration is based on source buffers.
+- Master metering is not implemented.
+- OfflineAudioContext HRTF behavior has not been validated; WAV export remains deferred.
+- No physical headphone listening, cross-browser QA, or physical-device QA is claimed.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; never modify `main`.
+2. Read the arrangement architecture checkpoint at the end of `SPATIAL_AUDIO_PLAN.md`.
+3. Inspect `spatial-audio/core/track.js`, `spatial-audio/core/audio-engine.js`, and existing core unit tests before editing.
+4. Implement and test a pure clip model first: validation, clip end, arrangement duration, and timeline-to-source offset.
+5. Keep existing keyframe/motion tests green; do not couple clip timing to motion-sequence duration.
+6. Only then refactor playback ownership for multiple clip instances and build the lane UI.
+7. Do not claim new test results until fresh hosted CI logs explicitly confirm them.
