@@ -251,3 +251,10 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - The previous baseline (72 unit tests and 2 browser tests) was green. The new tests and lifecycle fix require fresh hosted CI; no new result is claimed yet.
 - Keep export deferred pending independent OfflineAudioContext HRTF validation.
 
+## M4 regression verification — 2026-12-21 13:57 Europe/Berlin
+
+- The transport source-removal lifecycle fix and new regression tests are now verified in hosted CI.
+- Unit workflow [50805848434](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848434): **75 passed, 0 failed, 0 skipped**; raw TAP confirms the new loop-endpoint, orbit-bounds, and non-loop endpoint tests.
+- Chromium workflow [50805848486](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848486): **4 passed, 0 failed**; raw Playwright log confirms both existing browser tests plus the new moving-track removal and near-end seek tests.
+- Documentation-triggered follow-up runs [50805947580](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947580) and [50805947697](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947697) also completed successfully; the latest Chromium raw log again confirms four passing tests.
+- The M4 regression slice is verified. Physical listening, cross-browser HRTF comparisons, and offline HRTF export are still unverified/deferred.
