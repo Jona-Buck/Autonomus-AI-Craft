@@ -371,3 +371,16 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Research basis: MDN documents `AudioBufferSourceNode.start(when, offset, duration)` for scheduled starts and source-buffer offsets, while `AudioContext.currentTime` provides the shared audio timeline. References checked 2026-12-21: https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start and https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/currentTime.
 - Verification: hosted CI pending; no local test result is claimed.
 - Next: inspect unit CI raw logs, then refactor engine playback ownership from one source per track to independent clip instances only after M5.1 is green.
+
+## M5.2 — Shared-clock clip playback implementation (2026-12-21 22:00 Europe/Berlin)
+
+- Added independent per-track clip-source registries while preserving the legacy one-source track API.
+- Each clip instance uses its own AudioBufferSourceNode and clip GainNode, routed through the existing track PannerNode and track GainNode. This allows multiple overlapping clips on one track without replacing each other.
+- Added engine APIs `preparePlayback()`, `currentTime`, `startClip()`, and `stopClip()`. Track stop/removal and engine disposal clean up all clip instances. Legacy `startTrack()` now only replaces its legacy source.
+- Added `ArrangementPlayback` to validate an arrangement and schedule active/future clips against one shared AudioContext start time. It maps playhead time to source offsets, handles pause, seek/resume, stop, and cleans up on partial scheduling failure.
+- Added six focused unit tests covering shared-clock scheduling, active/future clip offsets, overlap, pause, seek/resume, stop/end behavior, and partial failure cleanup.
+- Current M5.2 code commits: `efff7489`, `1c1b6f51`, `9028a9b3`, `631160d3`, `045c904d`.
+- Hosted unit CI lookup for commit `631160d3` returned no workflow run at the first check. No local test execution is available. The six new tests are committed but **not yet verified**.
+- The browser UI is not wired to the coordinator yet; existing Chromium results remain regression baseline only and do not verify arrangement playback.
+- Research note: MDN's Web Audio sequencing guide recommends scheduling multiple sources against a shared AudioContext clock; AudioBufferSourceNode.start(when, offset, duration) supports future starts and source-window playback. References: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques and https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start.
+- Next: inspect fresh hosted unit CI and raw TAP logs; fix any failure. Only after unit verification, integrate the coordinator with the UI and add a real Chromium multi-clip scenario.
