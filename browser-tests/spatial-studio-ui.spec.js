@@ -173,3 +173,51 @@ test("studio can seek near the end of a motion and finish playback cleanly", asy
   expect(pageErrors).toEqual([]);
 });
 
+
+
+test("studio edits keyframe sequences, validates frames, and previews the shared motion model", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "keyframe-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await page.locator("#motion-type").selectOption("sequence");
+  await expect(page.locator("#sequence-editor")).toBeVisible();
+  await page.locator("#motion-duration").fill("2");
+  await page.locator("#add-keyframe").click();
+  await expect(page.locator(".keyframe-row")).toHaveCount(3);
+
+  // Add then remove an intermediate point to exercise ordered CRUD.
+  await page.locator("#add-keyframe").click();
+  await expect(page.locator(".keyframe-row")).toHaveCount(4);
+  await page.getByRole("button", { name: "Keyframe 3 entfernen" }).click();
+  await expect(page.locator(".keyframe-row")).toHaveCount(3);
+
+  const middle = page.locator(".keyframe-row").nth(1);
+  await middle.locator('[data-field="time"]').fill("1");
+  await middle.locator('[data-field="x"]').fill("0.2");
+  await middle.locator('[data-field="y"]').fill("0.3");
+  await middle.locator('[data-field="z"]').fill("0.1");
+  await page.locator(".keyframe-row").nth(2).locator('[data-field="time"]').fill("2");
+
+  await middle.locator('[data-field="time"]').fill("0");
+  await page.locator("#preview-sequence").click();
+  await expect(page.locator("#sequence-error")).toContainText("strictly increasing");
+  await middle.locator('[data-field="time"]').fill("1");
+  await page.locator("#sequence-preview-time").fill("1");
+  await page.locator("#preview-sequence").click();
+  await expect(page.locator("#source-x")).toHaveValue("0.20");
+  await expect(page.locator("#source-y")).toHaveValue("0.30");
+  await expect(page.locator("#source-z")).toHaveValue("0.10");
+
+  await page.locator("#apply-motion").click();
+  await expect(page.locator("#transport-title")).toHaveText("Bewegung konfiguriert");
+  await page.locator("#timeline-scrub").evaluate(input => {
+    input.value = "1";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#source-x")).toHaveValue("0.20");
+  await expect(page.locator("#source-y")).toHaveValue("0.30");
+  expect(pageErrors).toEqual([]);
+});
