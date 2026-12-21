@@ -102,3 +102,14 @@ Planning and architecture. No application implementation is claimed yet.
 
 ## Resume instruction
 First inspect the new branch and inherited repository files. Read package.json, existing test scripts, relevant browser test setup, and current root layout. Then complete M0 with a concrete implementation architecture and only begin M1 after the baseline is understood.
+
+
+## M0 — Repository baseline inspection (2026-12-21 01:01 Europe/Berlin)
+- The inherited repository is a native ES-module project (`"type": "module"`) with Node.js >=20, `npm test` mapped to `node --test test/*.test.js`, and Playwright available as a development dependency.
+- Existing browser configuration serves the repository root on port 4173 and uses `browser-tests/` as its test directory. A new browser test can target a dedicated `spatial-audio/` route without replacing the existing STRATA test.
+- The root `index.html` and `src/audio.js` belong to ROOM / LAB. Existing audio preview is an oscillator feeding a ConvolverNode; it does not implement a multi-track spatial stage or per-track PannerNode. Preserve it unchanged.
+- The root test glob automatically discovers additional `test/*.test.js` files. New project modules and tests should use a distinctive `spatial-` prefix to avoid confusing inherited tests.
+- The inherited Playwright configuration starts at `/strata.html`; browser tests can still navigate to `/spatial-audio/index.html` on the same local server. A branch-specific workflow must explicitly include this branch; current test workflow branch filters do not automatically guarantee CI coverage for the new weekly branch.
+- Architecture decision: isolate the product under `spatial-audio/`, with independent HTML/CSS/ES modules. Add pure domain modules under `spatial-audio/core/` and tests under `test/spatial-*.test.js`. Do not modify ROOM / LAB root files or the existing STRATA app.
+- The first implementation milestone will establish a normalized listener-relative coordinate model and deterministic motion-path functions before wiring browser audio nodes. This makes the visual and audible positions share one tested source of truth.
+- No application implementation has been added in M0. No new test result is claimed.
