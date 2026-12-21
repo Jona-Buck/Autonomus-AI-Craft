@@ -86,6 +86,15 @@
               <label class="check-row" for="motion-clockwise"><input id="motion-clockwise" type="checkbox"> Im Uhrzeigersinn</label>
             </div>
             <label id="motion-loop-row" class="check-row" for="motion-loop"><input id="motion-loop" type="checkbox"> Lineare Bewegung wiederholen</label>
+            <section id="sequence-editor" class="sequence-editor" aria-labelledby="sequence-heading" hidden>
+              <div class="sequence-heading"><span class="motion-caption" id="sequence-heading">KEYFRAME SEQUENCE</span><button class="button button-secondary keyframe-add" id="add-keyframe" type="button">＋ Punkt</button></div>
+              <div id="keyframe-list" class="keyframe-list" aria-label="Bewegungspunkte"></div>
+              <label class="check-row" for="sequence-loop"><input id="sequence-loop" type="checkbox"> Sequenz wiederholen</label>
+              <label class="motion-field" for="sequence-preview-time">Vorschauzeit in Sekunden<input id="sequence-preview-time" type="number" min="0" step="0.1" value="0"></label>
+              <button class="button button-secondary" id="preview-sequence" type="button">Position vorschauen</button>
+              <p id="sequence-error" class="sequence-error" role="status" aria-live="polite"></p>
+              <p class="hint">Der erste Punkt muss bei 0 s und der letzte exakt bei der Sequenzdauer liegen. Zwischenpunkte lassen sich frei bearbeiten.</p>
+            </section>
             <button class="button button-secondary motion-apply" id="apply-motion" type="button">Bewegung übernehmen</button>
             <p class="hint">Die Bewegung wird beim Abspielen aus derselben Timeline-Zeit berechnet wie die Audioposition.</p>
           </section>
