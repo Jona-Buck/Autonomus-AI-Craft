@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 function makeWavDataUrl() {
   const sampleRate = 48000;
-  const frames = 4800;
+  const frames = 144000;
   const bytes = new ArrayBuffer(44 + frames * 2);
   const view = new DataView(bytes);
   const write = (offset, value) => {
