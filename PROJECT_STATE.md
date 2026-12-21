@@ -1,3 +1,42 @@
+# Current verified state — 2026-12-21 21:00 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.1 verified; M5.2 playback-adapter design and implementation next.
+- Last completed: pure clip arrangement model and six arrangement unit tests.
+- Corrected test commit: `573b73bf4c8c96937b68e4ad08dbb33bc4c2f450c783d4b3380273bb283877cd`.
+- Latest hosted unit workflow [50876437434](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876437434), job `157036426642`: **85 passed, 0 failed, 0 skipped**; raw TAP log inspected and arrangement tests 70–75 passed.
+- Latest hosted Chromium workflow [50876437490](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876437490), job `157036427337`: **5 passed, 0 failed**; raw Playwright log inspected and all five existing browser scenarios ran.
+- Browser-scope limitation: current Chromium suite does not cover arrangement UI or multi-clip playback because those are not integrated yet. It is a regression baseline only.
+- Current task: implement an isolated multi-clip playback adapter while preserving existing track panner/gain routing and single-track transport behavior.
+- Next: inspect the full audio-engine test fixture and transport controller; define independent playback-instance scheduling/cleanup; add tests for shared-clock scheduling, active/future clip offsets, overlap, seek/pause/resume reconstruction, and cleanup.
+
+## M5.1 verified model
+- Clip IDs, track references, source windows, timeline offsets, gain, and 24-hour bounds are validated.
+- Clip duration and timeline end are derived from source-in/source-out.
+- Half-open timeline intervals [start, end) avoid duplicate boundary ownership.
+- Arrangement duration is the maximum clip timeline end.
+- Overlapping clips on the same lane are permitted at the domain layer.
+- Source offset is mapped deterministically from the shared playhead.
+- Six arrangement tests passed in hosted unit CI (overall suite 85/85).
+
+## Preservation
+- Six branches confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No code or documentation writes in this run targeted `main`, governance, or historical branches.
+- `IDEAS.md` was re-read from `studio-governance`; both user ideas remain unchanged.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Read `spatial-audio/core/audio-engine.js`, the full audio-engine test fixture, and studio transport controller.
+3. Keep the existing per-track panner and gain nodes; introduce independent playback instances per clip so overlapping clips can coexist on one track.
+4. Schedule future clips against a common AudioContext time and start already-active clips at `sourceIn + (playhead - timelineStart)`.
+5. Ensure pause/resume/seek reconstruct active instances from the same playhead and that stop/removal/onended cleanup is idempotent.
+6. Add focused unit tests before wiring any arrangement UI.
+7. Do not claim browser coverage for arrangement until a browser test actually exercises it.
+
+---
+
 # Current verified state — 2026-12-21 20:04 Europe/Berlin
 
 ## Active project
