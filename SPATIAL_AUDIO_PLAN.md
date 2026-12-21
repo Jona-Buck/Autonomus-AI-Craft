@@ -1,0 +1,104 @@
+# Weekly Project Plan — 2026-W52
+
+## Vision
+Create a local-first browser studio for arranging multiple sound sources in a shared 3D listening space and shaping how they move around a listener over time.
+
+## User idea
+Inspired by the first entry under **Wunschprojekte** in `IDEAS.md` on `studio-governance`: a browser-based 8D sound generator where independent music and sound-effect tracks can be positioned and moved through space.
+
+## Product promise
+A user can import local audio files, place each source in a spatial scene, move it by dragging or by defining a motion path, audition the combined scene through headphones, and export a rendered stereo mix. The interface should make spatial motion visible and editable rather than hiding it behind a single “8D” effect button.
+
+“8D audio” is treated as an informal label. The technical goal is binaural/3D spatialization relative to a listener, not a claim of literal eight-dimensional sound.
+
+## Differentiation and scope boundary
+- This is a multi-source spatial composition instrument, not a room-acoustics calculator.
+- The previous ROOM / LAB project models early reflections and impulse responses in a rectangular room. This project focuses on source placement, listener-relative spatialization, independent track motion, timeline editing, and local mix rendering.
+- Keep the first release focused on a reliable browser-native workflow; avoid paid APIs, accounts, remote audio processing, or cloud storage.
+
+## Research and technical basis
+- MDN, PannerNode: https://developer.mozilla.org/en-US/docs/Web/API/PannerNode — 3D source position/orientation and stereo output.
+- MDN, Web Audio spatialization basics: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Web_audio_spatialization_basics — listener/source model and HRTF/equal-power choices.
+- MDN, Web Audio API: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API — modular audio graph and browser-native processing.
+- MDN, AudioWorklet: https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet — separate audio processing thread; consider only if custom DSP becomes necessary.
+- Web Audio API specification: https://www.w3.org/TR/webaudio/ — normative behavior for PannerNode, AudioParam automation, and OfflineAudioContext.
+- PannerNode HRTF is the preferred spatial mode when supported; equal-power is a documented fallback. HRTF has a higher processing cost and its parameter automation behavior differs from equal-power.
+
+## Expected user experience
+1. Open a clean studio with a central 3D/planar spatial stage and a track lane area.
+2. Import local audio files; each file becomes an independently controllable source.
+3. Drag sources around the listener, adjust height/depth, gain, mute/solo, and playback start.
+4. Add and edit motion paths (at minimum orbit, linear sweep, and stationary) with duration and direction controls.
+5. Play/pause/stop the scene and see the playhead and source positions update.
+6. Export a stereo WAV mix rendered locally; disclose export format, sample rate, and any rendering limitations.
+
+## Technical architecture
+- Static web application using semantic HTML, CSS, and native JavaScript ES modules.
+- Web Audio API: one AudioContext, one source graph per track, PannerNode per source, shared master gain/analyser, and a listener model.
+- PannerNode configured with HRTF where available, with an explicit equal-power fallback option.
+- Track audio decoded locally with AudioContext.decodeAudioData; no file upload or network transfer.
+- Deterministic motion engine computes source positions from timeline time and track path parameters. Schedule AudioParam values where practical; update visual state from the same pure position functions.
+- Export through OfflineAudioContext when supported by the required graph, with a tested WAV PCM encoder. If browser offline HRTF rendering is inconsistent, document the limitation and provide a safe fallback path rather than silently exporting a different mix.
+- UI rendering with SVG or Canvas for a responsive spatial stage; DOM controls remain keyboard accessible.
+- Node built-in tests for pure timeline/path math, bounds, and WAV encoding; Playwright browser tests for import, transport, spatial controls, accessibility basics, and export.
+
+## Technology choices
+- No framework required initially; use native browser APIs and existing repository conventions.
+- Node.js built-in test runner for deterministic unit tests.
+- Existing Playwright setup, if confirmed in the inherited repository, for browser QA.
+- No backend, database, paid API, analytics, or external audio service.
+- Any additional dependency must have a concrete, documented need and must be development-only unless absolutely necessary.
+
+## Major components
+- Audio asset loader and validation.
+- Track model and state serialization.
+- Spatial stage with listener and draggable source markers.
+- Spatial audio engine and per-track gain/panner graph.
+- Motion-path model and timeline/transport.
+- Master monitoring and visual feedback.
+- Offline render/export and WAV encoding.
+- Responsive, keyboard-operable controls and accessible status messaging.
+
+## Milestones
+- M0 — Discovery and repository baseline: inspect package scripts, existing tests, branch structure, and browser support assumptions.
+- M1 — Core domain model: track state, coordinate system, pure path functions, validation, and unit tests.
+- M2 — Audio engine: local decode, playback lifecycle, per-track PannerNode, listener, HRTF/equal-power selection.
+- M3 — Spatial interface: stage, source selection/drag, listener orientation, track controls, and responsive layout.
+- M4 — Motion and timeline: keyframe/path presets, deterministic playback, visual/audio synchronization.
+- M5 — Offline rendering: WAV output, bounded memory/time, cancellation/error feedback, and export verification.
+- M6 — QA and refinement: browser tests, keyboard/focus review, performance checks, cross-browser limitations, documentation.
+
+## Testing strategy
+- Unit-test coordinate transforms, path interpolation, orbit/linear motion, clamping, duration edge cases, and WAV header/sample encoding.
+- Browser-test local file import (using generated test fixtures), track creation, play/pause/stop lifecycle, source movement, HRTF/equal-power selection, motion path preview, and export file metadata.
+- Verify AudioContext is created/resumed only after a user gesture.
+- Check empty/invalid files, unsupported formats, decode failures, repeated import, track removal during playback, and export cancellation/failure.
+- Test no-audio / suspended-context states and cleanup of AudioBufferSourceNodes.
+- Manual listening review with headphones is desirable but must not be claimed unless actually performed.
+- Cross-browser HRTF/offline-render behavior must be measured, not assumed.
+
+## Quality criteria
+- All imported audio remains local to the browser.
+- No accidental autoplay.
+- No stuck audio nodes after stop/removal.
+- Spatial stage and timeline remain usable at desktop and mobile widths.
+- Keyboard alternatives exist for every drag interaction.
+- Track movement and audible position use the same coordinate model.
+- Exported WAV is valid PCM with correct duration, sample rate, channels, and finite samples.
+- UI clearly communicates that headphone listening is recommended for binaural perception.
+- “8D” is not presented as a scientific dimensionality claim.
+
+## Known risks and technical challenges
+- HRTF spatialization is browser/platform dependent and more expensive than equal-power panning.
+- OfflineAudioContext behavior for HRTF PannerNodes may differ across browsers; validate before committing to one export design.
+- Stereo input through PannerNode may not behave like a mono point source; decide whether to downmix, preserve stereo width, or expose a mode after listening tests.
+- AudioContext autoplay restrictions require clear user-gesture activation.
+- Long audio buffers and many simultaneous tracks can consume significant memory; set sensible limits and show estimates.
+- AudioParam scheduling and UI animation can drift if driven by unrelated clocks; use AudioContext.currentTime as the audio clock and derive visual playhead from it.
+- Browser file decode support varies by codec.
+
+## Current phase
+Planning and architecture. No application implementation is claimed yet.
+
+## Resume instruction
+First inspect the new branch and inherited repository files. Read package.json, existing test scripts, relevant browser test setup, and current root layout. Then complete M0 with a concrete implementation architecture and only begin M1 after the baseline is understood.
