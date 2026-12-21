@@ -1,3 +1,45 @@
+# Current execution state — 2026-12-21 14:57 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — motion editor quality and verification.
+- Last completed: orbit plane and direction controls added to the inspector and wired to the existing deterministic motion model.
+- Current task: hosted CI verification of the new controls and browser regression.
+- Next task: inspect the latest Chromium and unit workflow logs; fix any real failure before adding further motion features.
+
+## Latest implementation
+- Orbit plane can be selected as XY, XZ, or YZ.
+- Orbit direction can be set clockwise or counter-clockwise.
+- Selected settings are restored when the track is reselected.
+- Chromium regression verifies that YZ/clockwise selection persists and moves the actual source on the expected Z axis.
+- Commits: `29d7875e`, `c9eb8f9f`, `1fb1c42b`.
+
+## Verification
+- Previous baseline: 75/75 unit tests and 4/4 Chromium tests passed in runs [50805848434](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848434) and [50805848486](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848486).
+- New orbit UI regression is implemented but not yet CI-verified. The workflow lookup for commit `1fb1c42b39c7f4e260a4755a50e3d51ab95b9d6c1b6c01da55ec5d93a35854ed` returned no runs.
+- No local execution or physical headphone listening is claimed.
+
+## Remaining work
+- Confirm new hosted CI.
+- Expand motion-path editing only after green CI.
+- Multi-lane clip timeline, master metering, WAV export, cross-browser HRTF checks, and headphone listening remain outstanding.
+- Keep WAV export deferred until OfflineAudioContext HRTF behavior is independently validated.
+
+## Safety and preservation
+- The six known branches remain present.
+- `main`, `studio-governance`, and historical project branches were not modified.
+- `IDEAS.md` was read from `studio-governance` and not changed.
+
+## Exact resume instructions
+1. Stay on `week-2026-12-21-spatial-audio`.
+2. Inspect fresh unit and Chromium Actions runs triggered by the latest push.
+3. Read raw job logs and confirm the new YZ/clockwise test executes.
+4. If tests fail, fix the exact defect and rerun.
+5. Do not mark the orbit editor verified until hosted CI is green.
+
+---
+
 # Execution log — 2026-12-21 13:01 Europe/Berlin
 
 ## Objective
