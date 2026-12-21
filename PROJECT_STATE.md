@@ -1,3 +1,42 @@
+# Execution log — 2026-12-21 13:01 Europe/Berlin
+
+## Objective
+Verify the corrected M4 motion implementation in fresh hosted CI, inspect the motion model and tests, and preserve an accurate continuation state.
+
+## Repository and branch verification
+- Confirmed active branch `week-2026-12-21-spatial-audio` at head `d9bdac41154d83525f3b4bc682dc8d618b9a79abca439245395343af8eae002e`.
+- Confirmed six branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No write targeted `main` or any historical branch.
+- Re-read `IDEAS.md` from `studio-governance`; the user's two Wunschprojekte remain intact. The current Spatial Audio Studio continues to correspond to the first Wunschprojekt.
+
+## Verification completed
+- Fresh Chromium workflow [50786365998](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786365998), job `156725362081`: **2 passed, 0 failed**. Raw job log explicitly shows both `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js` passing.
+- Fresh unit workflow [50786366018](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786366018), job `156725362181`: **72 passed, 0 failed, 0 skipped**. Raw TAP output ends with `1..72`, `# pass 72`, `# fail 0`.
+- The earlier runs [50786301613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786301613) (Chromium) and [50786301593](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786301593) (unit) also completed successfully; the later pair above was inspected as the freshest verification for the branch head.
+- The corrected motion selector and linear-motion playback UI test are therefore hosted-CI verified.
+- No local Node/Chromium execution, physical headphone listening, cross-browser HRTF comparison, or subjective audio-quality test is claimed.
+
+## Code inspection and next risks
+- Inspected `spatial-audio/core/motion.js`, `test/spatial-core.test.js`, `browser-tests/spatial-studio-ui.spec.js`, `spatial-audio/studio.js`, and the studio HTML.
+- Current pure motion model supports stationary, linear, and orbit paths; linear loop uses fractional-cycle progress, and orbit positions are clamped to normalized scene bounds.
+- Current UI browser coverage verifies linear motion setup, visible movement, pause freeze, and stop-to-origin. It does not yet verify orbit UI, track removal while moving, or scrub behavior at/near a path boundary.
+- Keep WAV export deferred until offline HRTF behavior is independently validated.
+
+## Next focused task
+Add focused unit/browser regression coverage for orbit boundary clamping, exact loop endpoints, pause/scrub near path completion, and removing a track while motion is active. Fix any discovered defect before extending motion editing.
+
+## Checklist
+- [x] Repository state inspected
+- [x] Correct weekly branch confirmed
+- [x] Current phase identified (M4 motion playback)
+- [x] Corrected Chromium workflow inspected
+- [x] Unit workflow inspected
+- [x] Raw browser and TAP logs inspected
+- [x] Branch preservation confirmed
+- [x] PROJECT_STATE.md updated
+- [x] Exact next task recorded
+
+
 # Current verified state — 2026-12-21 11:58 Europe/Berlin
 
 ## Latest correction — motion mode selector bug fixed; hosted re-verification pending
