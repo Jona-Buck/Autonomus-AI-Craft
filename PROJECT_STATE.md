@@ -1,3 +1,19 @@
+## Current verified state — 2026-12-21 07:56 Europe/Berlin
+
+- Active branch: `week-2026-12-21-spatial-audio`; exactly six repository branches remain. `main` and all historical project branches are untouched.
+- Engine Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183): **1 passed, 0 failed**.
+- First M3 UI slice implemented in `spatial-audio/index.html`, `studio.css`, and `studio.js`: local multi-file import, source selection, pointer and keyboard movement, numeric XYZ controls, gain, mute, removal, HRTF/equal-power selection, and play/stop transport.
+- Added `browser-tests/spatial-studio-ui.spec.js` and updated the workflow to explicitly run both spatial browser specs.
+- Fresh Chromium run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`: **2 passed, 0 failed**. Raw log confirms both `spatial-audio.spec.js` and `spatial-studio-ui.spec.js` ran.
+- Repository unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597), job `156596471869`: **71 passed, 0 failed, 0 skipped**.
+- The initial wildcard pattern missed the UI spec; it was replaced with explicit test paths before the successful two-test run.
+- Pointer-capture stability fixes were made before verification. No local execution, headphone listening, cross-browser HRTF comparison, or physical-device QA is claimed.
+
+## Active project
+- **Project:** Spatial Audio Studio
+- **Phase:** M3 — first integrated UI implemented and hosted Chromium-verified.
+- **Next:** improve synchronized transport, then integrate deterministic motion paths and timeline controls. Keep offline HRTF export deferred until browser behavior is independently validated.
+
 ## Execution update — 2026-12-21 07:56 Europe/Berlin (verified)
 
 - Confirmed exactly six branches; all historical branches and `main` remain untouched.
