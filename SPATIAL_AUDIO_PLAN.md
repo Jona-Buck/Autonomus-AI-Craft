@@ -242,3 +242,12 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 3. If CI fails, fix the actual failure and rerun. In particular verify the timeline range input, pause offset calculation, and synchronized start scheduling.
 4. After green, add deterministic motion-path playback and derive visual and audio positions from the same AudioContext-based playhead.
 5. Keep WAV export deferred until offline HRTF behavior is independently validated.
+
+## M4 regression and lifecycle hardening — 2026-12-21 13:57 Europe/Berlin
+
+- Added regression coverage for exact linear-loop wrap boundaries, non-looping endpoint hold, and orbit bounds at scene edges in all three orbit planes.
+- Hardened source removal during transport: the controller now captures the current playhead, recalculates duration from remaining tracks, preserves transport when a remaining track is active, and stops cleanly when the final track is removed or the playhead exceeds the remaining duration.
+- Added Chromium scenarios for removing a moving track while another remains, removing the final track, seeking near the motion endpoint, and resuming near the audio end.
+- The previous baseline (72 unit tests and 2 browser tests) was green. The new tests and lifecycle fix require fresh hosted CI; no new result is claimed yet.
+- Keep export deferred pending independent OfflineAudioContext HRTF validation.
+
