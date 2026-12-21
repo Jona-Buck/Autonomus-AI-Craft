@@ -2316,3 +2316,12 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - Next task: complete M0 repository baseline inspection, then implement/test the pure track, coordinate, and motion-path domain model (M1).
 - No app code or user idea inbox content has been changed. No CI/test result is claimed for the new branch.
 - Preserve all historical branches and never modify `main`.
+
+
+## Execution update — 2026-12-21 01:01 Europe/Berlin (M0 complete)
+- Repository baseline inspection is complete. Native ES modules, Node.js >=20, Node built-in test runner, Playwright dev dependency, and root static-server setup were confirmed from the actual files.
+- Existing ROOM / LAB audio implementation was inspected and is limited to local oscillator/ConvolverNode room-response audition. The new project is isolated in its own `spatial-audio/` route and will not replace or alter ROOM / LAB or STRATA.
+- Unit tests will be added under `test/spatial-*.test.js`, which are included by the existing `npm test` glob. Browser tests will live in `browser-tests/` and target the dedicated route. A dedicated branch-filtered CI workflow is required before claiming hosted verification.
+- The complete architecture and baseline findings are recorded in `SPATIAL_AUDIO_PLAN.md`.
+- No application code or tests have been implemented yet; no tests were run in this cycle.
+- Next focused task: M1 — implement and unit-test the coordinate system, track model/validation, and deterministic motion-path functions. Keep the existing applications unchanged.
