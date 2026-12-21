@@ -3098,3 +3098,16 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 5. Keep existing keyframe/motion tests green; do not couple clip timing to motion-sequence duration.
 6. Only then refactor playback ownership for multiple clip instances and build the lane UI.
 7. Do not claim new test results until fresh hosted CI logs explicitly confirm them.
+
+
+## M5.1 — Pure clip arrangement model (2026-12-21 19:04 Europe/Berlin)
+
+- Added `spatial-audio/core/arrangement.js` as a separate pure domain module; existing motion and track models were not changed.
+- Clip validation now covers stable clip/track IDs, source duration, source-in/source-out bounds, non-empty source windows, timeline start, clip gain, and the 24-hour timeline ceiling.
+- Clip duration and timeline end are derived values. Arrangement duration is the maximum clip timeline end, not the underlying source-file duration.
+- Added deterministic half-open clip interval semantics `[timelineStart, timelineEnd)`; source-offset mapping returns null outside the clip and maps in-range playhead time to `sourceIn + elapsedTimelineTime`.
+- Arrangement validation enforces unique lane and clip IDs and valid track references. Overlapping clips on the same lane are intentionally accepted at the domain layer; the playback/mixing policy remains a later integration milestone.
+- Added six unit tests for clip creation, trim/source-offset mapping, invalid ranges, duration calculation, same-lane overlap, track references, duplicate IDs, and invalid playhead values.
+- Implementation commits: see branch history after `42d3c01d`.
+- No local Node execution is available in this run. Hosted CI must complete before this model is described as test-verified.
+- Next: inspect the fresh unit workflow and raw TAP output. If green, design the playback-instance refactor separately; do not yet change the audio engine or claim multi-clip playback.
