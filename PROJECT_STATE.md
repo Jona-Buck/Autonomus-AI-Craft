@@ -2668,3 +2668,39 @@ Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine li
 3. If CI fails, fix the actual failure and rerun. In particular verify the timeline range input, pause offset calculation, and synchronized start scheduling.
 4. After green, add deterministic motion-path playback and derive visual and audio positions from the same AudioContext-based playhead.
 5. Keep WAV export deferred until offline HRTF behavior is independently validated.
+
+# Current verified state — 2026-12-21 13:57 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — motion playback and regression hardening.
+- Previous verified baseline: 72/72 unit tests and 2/2 Chromium tests (runs [50786366018](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786366018) and [50786365998](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786365998)).
+- Current latest code commits: `c9dda7a8` (active-track removal lifecycle), `87d7af2e` (motion boundary unit tests), `1307de1e` (browser regressions).
+
+## Last completed task
+Reviewed motion boundary behavior and track removal during active playback. Fixed stale/invalid transport state when removing tracks and added unit/browser regression coverage.
+
+## Current task
+Obtain fresh hosted CI for the latest code and inspect raw job logs. The connector lookup for commit `1307de1ef412aa7713618444690e5e50b49754dce49bfda3f584154832a98aa6` returned no associated workflows at the first check.
+
+## Remaining tasks
+- Verify new unit tests and browser regressions in hosted CI.
+- Fix any failing test or real defect.
+- Continue motion-path edge-case QA.
+- Develop richer path editing only after regression coverage is green.
+- Validate OfflineAudioContext HRTF behavior before implementing WAV export.
+
+## Known limitations
+- No local Node/Chromium execution is claimed in this run.
+- No physical headphone listening or cross-browser HRTF comparison is claimed.
+- The current timeline is a shared transport scrubber, not a multi-lane clip editor.
+- Export remains intentionally deferred.
+
+## Exact resume instructions
+1. Stay on `week-2026-12-21-spatial-audio`; do not modify `main` or historical branches.
+2. Check Actions for the latest branch push and inspect the unit and Chromium jobs.
+3. Confirm the unit TAP summary includes the three new motion tests and the browser log executes both existing specs plus the two new UI scenarios.
+4. If CI fails, inspect the raw logs and fix the actual cause; do not claim success based only on a queued run.
+5. Update this state with verified counts and run URLs after CI completes.
+
