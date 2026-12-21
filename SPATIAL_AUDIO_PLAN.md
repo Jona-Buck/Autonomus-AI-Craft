@@ -1,3 +1,10 @@
+## M4 motion playback correction — 2026-12-21 11:58 Europe/Berlin
+
+- First hosted motion UI test timed out because the mode selector's change handler called the full model-to-controls synchronization routine. That routine reset the just-selected linear mode back to the track's stationary model state.
+- Split the behavior: `updateMotionControlVisibility()` now reads the selected UI mode and only shows/hides linear/orbit fields; `syncMotionControls()` remains responsible for loading a selected track's saved motion into the editor.
+- Added explicit Playwright assertions for the selected linear mode and visible target controls, so this regression fails close to its cause instead of waiting for a motion timeout.
+- The preceding unit workflow passed **72/72**. The corrected browser workflow has not yet been returned for commit `f8298164`; do not claim the fix passes until a fresh Chromium run is green.
+
 ## M4 motion playback implementation — 2026-12-21 11:58 Europe/Berlin
 
 - Added an inspector motion editor for stationary, linear, and XZ-orbit paths.
