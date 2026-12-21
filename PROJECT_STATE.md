@@ -1,4 +1,49 @@
-# Current verified state — 2026-12-21 22:00 Europe/Berlin
+# Current verified state — 2026-12-21 22:56 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.2 — playback coordinator implemented; unit-test expectation corrections committed; fresh hosted unit verification pending.
+- Last completed: inspected current GitHub branch, master plan, idea inbox, implementation and CI logs. Corrected the remaining arrangement timing assertions.
+- Latest implementation commit under review: `045c904d0d7dd9b49aade0dc85418c5e7f387c66b5338d9d9f1007a219eccae2`.
+- Hosted unit run [50898361399](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50898361399): **failed, 88 passed / 3 failed of 91**. Raw TAP log inspected. The three failures were expectation mismatches: a clip active at playhead 3 has 2 seconds remaining (not 1); a seek to 6 leaves only the later clip active; seeking to 9 is before arrangement end 10 and therefore still schedules the later clip.
+- The current branch test file had already corrected the seek/resume count and offset; this run corrected the remaining duration expectation to 2 and changed the end-boundary case from playhead 9 to 10.
+- New test correction commit: `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc`.
+- Fresh workflow lookup for `e3f0218e` returned no runs at inspection time. No new pass result is claimed.
+- Hosted Chromium run [50898361425](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50898361425): **5 passed**; raw Playwright log inspected. It is the existing regression suite and does not exercise ArrangementPlayback or multi-clip UI.
+- Previous M5.1 verified baseline: 85/85 unit tests and 5/5 existing Chromium tests (runs 50876437434 and 50876437490).
+- Current task: obtain fresh hosted unit CI for commit `e3f0218e`, inspect raw TAP output, and resolve any remaining failures.
+- Next: after green unit CI, add an actual browser integration test for independent clip instances and shared-clock multi-clip playback before integrating the coordinator into the UI.
+
+## M5.2 playback coordinator — current understanding
+- Independent clip sources use separate AudioBufferSourceNode and per-clip GainNode instances routed through each track's existing PannerNode and track GainNode.
+- ArrangementPlayback schedules active and future clips against one AudioContext clock and maps the playhead to source offsets.
+- The arrangement fixture's clip windows are:
+  - early: timeline [0,6), source [2,8)
+  - later: timeline [5,10), source [4,9)
+  - other-lane: timeline [2,5), source [1,4)
+- At playhead 3, remaining durations are 3, 5, and 2 seconds respectively.
+- At playhead 6, only the later clip remains active; it starts at source offset 5 and has 3 seconds remaining.
+- Arrangement end is 10 seconds; playhead 9 is still inside the later clip. End-of-arrangement no-op must be tested at 10.
+- The current test corrections are assertion fixes based on half-open clip intervals and source-window arithmetic; production scheduling code was not changed in this run.
+
+## Known limitations
+- Fresh unit CI after commit `e3f0218e` has not yet been observed.
+- No local Node/browser execution claimed.
+- ArrangementPlayback is not wired into the studio UI.
+- Existing Chromium tests do not exercise multi-clip arrangement playback.
+- Master metering, OfflineAudioContext HRTF validation, WAV export, cross-browser QA, and physical headphone listening remain open.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
+2. Fetch Actions runs for commit `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc` with push event.
+3. If a unit run exists, inspect its job and raw TAP log; verify the six M5.2 tests and total count rather than relying on a green badge.
+4. If no run exists, do not claim verification; use an authorized workflow-dispatch capability only if one is actually available. Do not manufacture a no-op commit.
+5. After green unit CI, add a real Chromium scenario for overlapping clip playback, pause/seek/resume, and stop; only then integrate the coordinator into the studio UI.
+6. Keep existing per-track panner and gain routing and preserve legacy single-track behavior.
+
+---
+
 
 ## Active project
 - Project: Spatial Audio Studio
