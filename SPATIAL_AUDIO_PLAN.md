@@ -406,3 +406,14 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Rerun of the failed unit job was started; rerun job `157149044594` was queued at last inspection. No pass result claimed.
 - Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351), job `157148377374`: **5 passed**; raw Playwright output confirms all five existing scenarios. This does not test ArrangementPlayback.
 - Next: inspect the queued unit rerun and raw TAP; only after green, add a browser integration test for actual multi-clip playback.
+
+## M5.2 — asynchronous cleanup race hardening (2026-12-21 22:56 Europe/Berlin)
+
+- Raw TAP inspection of unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393) and rerun job `157149044594` found a repeated stale seek/resume expectation (expected 3 calls, actual 4). The current branch file fetched at its exact commit contains the corrected expectation of 4, plus corrected remaining duration 2 and end seek 10. Treat the rerun as stale-source evidence, not as verification of the current file.
+- Inspected the coordinator's partial-failure path and found a genuine race: `Promise.all` can reject before a different asynchronous `startClip` finishes creating its node, allowing that late node to escape cleanup.
+- Replaced early rejection with `Promise.allSettled`; cleanup now runs only after every start attempt has settled.
+- Added a delayed-start failure regression test to prove all clip instances are cleaned after partial scheduling failure.
+- Code commit `398df8e3`; test commit `e87698a5`.
+- Fresh workflow lookup for `e87698a5` returned no run. Expected suite size is now 92, but no test result is claimed.
+- Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351) passed 5 existing tests; raw log confirms they do not exercise ArrangementPlayback.
+- Next: obtain and inspect a fresh unit run for the latest code before UI integration.
