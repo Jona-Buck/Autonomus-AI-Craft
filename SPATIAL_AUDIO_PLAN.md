@@ -258,3 +258,15 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Chromium workflow [50805848486](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848486): **4 passed, 0 failed**; raw Playwright log confirms both existing browser tests plus the new moving-track removal and near-end seek tests.
 - Documentation-triggered follow-up runs [50805947580](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947580) and [50805947697](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805947697) also completed successfully; the latest Chromium raw log again confirms four passing tests.
 - The M4 regression slice is verified. Physical listening, cross-browser HRTF comparisons, and offline HRTF export are still unverified/deferred.
+
+
+## M4 — Deterministic multi-keyframe motion core — 2026-12-21 16:03 Europe/Berlin
+
+- Added a pure `sequence` motion type to `spatial-audio/core/motion.js`. A sequence contains 2–64 ordered keyframes, each with a finite time and normalized XYZ position.
+- Validation requires the first keyframe at time 0, strictly increasing keyframe times, and the final keyframe exactly at the declared duration. Sequence duration is bounded by the same 24-hour limit as other motion types.
+- Evaluation linearly interpolates between adjacent keyframes in 3D. Non-looping sequences hold the final position; looping sequences wrap to the first keyframe at exact duration boundaries. Evaluation remains deterministic for arbitrary playhead order, supporting seek/pause/resume without accumulated state.
+- Added four unit tests for 3D multi-segment interpolation, exact loop boundaries and endpoint hold, non-monotonic seek sampling, and malformed keyframe validation.
+- This is a domain-model capability only. The current studio inspector does not yet expose a sequence/keyframe editor, so do not describe the feature as user-editable in the UI.
+- Code commits: `bd1d60dd` (motion model), `d8964491` (unit coverage).
+- No local test execution is available in this run. Hosted CI verification is pending; a GitHub Pages deployment run was observed for the test commit, but that is not the unit-test workflow and is not evidence that tests passed.
+- Next: verify the current unit workflow in GitHub Actions. If the contents-API commits do not trigger it, use the existing workflow's `workflow_dispatch` capability if an authorized dispatch action becomes available. Then add the sequence editor to the studio UI only after the core tests are green.
