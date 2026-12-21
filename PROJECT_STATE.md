@@ -8,8 +8,8 @@
 - Test expectation correction: commit `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc`.
 - Cleanup race fix: commit `398df8e3d9fc3a964ccfbc5580e53c6d7650466284f699e8405cadca22e11768`.
 - New delayed-start regression test: commit `e87698a5523fa3d56270d739e00e6aeb2511db9136ff1d31e968ce1d81c466f9`.
-- Unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393): first run reported 90 passed / 1 failed of 91. Its rerun job `157149044594` also failed with the same stale assertion (expected 3 calls, actual 4). Raw TAP logs inspected. The current branch test file fetched at its exact commit contains the corrected expectation of 4, duration 2, and end seek 10. This indicates the rerun executed a stale source snapshot; do not treat it as verification of the current test file.
-- Fresh workflow lookup for commit `e87698a5` returned no runs at inspection time. The corrected 91-test suite plus the new delayed-start cleanup test (expected 92 tests) has not been verified.
+- Unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393): earlier runs failed on three timing assertions; the rerun job `157149044594` still showed one mismatch. A later exact-head run [50909409183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909409183), head SHA `e87698a5`, ran 92 tests and reported 91 passed / 1 failed. Raw TAP showed the failure was the remaining duration assertion after seek to 6: expected 3, actual 4. The call-count assertion of 4 passed; the correct remaining clip duration is 4 seconds because its timeline interval is [5,10).
+- Corrected duration expectation committed as `bf4f9332`; a fresh workflow lookup for that commit returned no run at the last check. The 92-test suite remains unverified.
 - Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351), job `157148377374`: **5 passed**; raw Playwright log inspected. These are existing regression scenarios and do not exercise ArrangementPlayback.
 - Current task: obtain a fresh hosted unit workflow for the latest code commit and inspect raw TAP. Do not claim passing tests until the exact latest source snapshot is run.
 - Next: after green unit CI, add a real Chromium scenario for overlapping clip playback, pause/seek/resume, and stop before wiring the coordinator into the studio UI.
@@ -30,7 +30,7 @@
 ## Exact resume instructions
 1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
 2. Obtain a fresh unit run whose source includes commit `e87698a5` or later. The previous rerun is stale and must not be used as evidence.
-3. Inspect raw TAP and verify all 92 tests, including the delayed-start cleanup regression.
+3. Inspect raw TAP and verify all 92 tests, including the delayed-start cleanup regression and the corrected 4-second seek remainder.
 4. If workflow dispatch is not available, do not manufacture a no-op commit; report the exact CI trigger limitation and keep verification pending.
 5. After green unit CI, add a real Chromium scenario for multi-clip playback and only then wire the coordinator into the studio UI.
 6. Preserve existing per-track panner/gain routing and legacy single-track behavior.
