@@ -1,3 +1,48 @@
+# Current verified state — 2026-12-21 16:08 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — motion model extension and regression QA.
+- Last completed: deterministic multi-keyframe sequence motion implemented and verified in hosted unit CI; corrected Chromium lifecycle fixture verified in hosted browser CI.
+- Next task: implement a user-facing keyframe editor and preview that reuse the pure motion model.
+
+## Latest implementation
+- Added `type: "sequence"` to `spatial-audio/core/motion.js`.
+- Supports 2–64 keyframes, strictly increasing timestamps, normalized XYZ positions, and duration up to 24 hours.
+- Interpolates adjacent keyframes in 3D.
+- Non-looping sequences hold the final point; looping sequences wrap to the first point at exact duration boundaries.
+- Added four unit tests for interpolation, loop/hold boundaries, backward/forward seek determinism, and validation.
+- Stabilized the existing browser audio lifecycle fixture from 0.1 seconds to 3 seconds; this avoids the test checking a BufferSource after its short sample naturally ended.
+- Code commits: `bd1d60dd`, `d8964491`, `75fe7af4`.
+
+## Latest hosted verification
+- Unit workflow [50829534886](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829534886), job `156872867275`: **79 passed, 0 failed, 0 skipped**. Raw TAP log inspected; all four sequence tests passed.
+- Corrected Chromium workflow [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`: **4 passed, 0 failed**. Raw Playwright log inspected; real Chromium decoded the WAV and all three studio UI regressions passed.
+- Earlier Chromium run [50829349521](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829349521) had 1 failure / 3 passes due to the too-short test fixture. The fixture correction is verified by the later green run.
+- No local execution, headphone listening, subjective HRTF comparison, cross-browser QA, or physical-device QA is claimed.
+
+## Remaining work
+- User-facing keyframe editor and sequence preview.
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+
+## Preservation
+- Six branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No write targeted `main` or historical branches.
+- `IDEAS.md` was read from `studio-governance` and left unchanged.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Read this state and `SPATIAL_AUDIO_PLAN.md`.
+3. Implement an accessible keyframe editor for the selected source: list/add/remove ordered keyframes, edit timestamp and XYZ, set duration/loop, and preview the path using `evaluateMotion`.
+4. Add unit and Chromium tests for keyframe CRUD, validation feedback, and preview/playback synchronization.
+5. Keep multi-lane clip editing, master metering, offline HRTF validation, WAV export, cross-browser QA, and physical headphone listening as separate unfinished tasks.
+
+---
+
 # Current verified state — 2026-12-21 16:07 Europe/Berlin
 
 ## Active project
