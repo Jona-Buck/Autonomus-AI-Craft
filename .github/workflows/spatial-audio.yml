@@ -1,4 +1,4 @@
-name: Spatial Audio Studio CI
+name: Spatial Audio Studio CI — M1
 
 on:
   push:
