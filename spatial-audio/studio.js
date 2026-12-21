@@ -1,6 +1,7 @@
 import { SpatialAudioEngine } from "./core/audio-engine.js";
 import { createTrack } from "./core/track.js";
 import { pointerToScene } from "./core/coordinates.js";
+import { evaluateMotion, validateMotion } from "./core/motion.js";
 
 const $ = (id) => document.getElementById(id);
 const engine = new SpatialAudioEngine({ radius: 8, panningModel: "HRTF" });
@@ -23,7 +24,11 @@ const elements = {
   gainValue: $("gain-value"), muted: $("source-muted"), x: $("source-x"), y: $("source-y"), z: $("source-z"),
   remove: $("remove-source"), play: $("play-button"), pause: $("pause-button"), stop: $("stop-button"), scrub: $("timeline-scrub"), currentTime: $("timeline-current"), duration: $("timeline-duration"),
   model: $("panning-model"), status: $("engine-status"), title: $("transport-title"),
-  detail: $("transport-detail"), announcer: $("announcer")
+  detail: $("transport-detail"), announcer: $("announcer"),
+  motionType: $("motion-type"), motionDuration: $("motion-duration"),
+  motionTargetX: $("motion-target-x"), motionTargetY: $("motion-target-y"), motionTargetZ: $("motion-target-z"),
+  motionTargets: $("motion-targets"), motionRadius: $("motion-radius"), motionRadiusWrap: $("motion-radius-wrap"),
+  motionLoop: $("motion-loop"), motionLoopRow: $("motion-loop-row"), applyMotion: $("apply-motion")
 };
 
 function announce(message) { elements.announcer.textContent = message; }
@@ -36,7 +41,7 @@ function selectTrack(id) {
   render();
 }
 
-function setPosition(id, position) {
+function renderPosition(id, position) {
   const item = tracks.get(id);
   if (!item) return;
   item.position = { x: position.x, y: position.y, z: position.z };
@@ -46,7 +51,24 @@ function setPosition(id, position) {
     Object.assign(marker.style, markerPosition(item.position));
     marker.setAttribute("aria-label", `${item.name}, Position X ${item.position.x.toFixed(2)}, Y ${item.position.y.toFixed(2)}`);
   }
-  syncInspector();
+  if (selectedId === id) syncInspector();
+}
+
+function setPosition(id, position) {
+  const item = tracks.get(id);
+  if (!item) return;
+  item.motion = { type: "stationary" };
+  item.motionBasePosition = { x: position.x, y: position.y, z: position.z };
+  renderPosition(id, position);
+  if (selectedId === id) syncMotionControls();
+}
+
+function updateMotionPositions(playhead) {
+  for (const [id, item] of tracks) {
+    const base = item.motionBasePosition ?? item.position;
+    const position = evaluateMotion(item.motion ?? { type: "stationary" }, base, Math.max(0, playhead));
+    renderPosition(id, position);
+  }
 }
 
 function markerPosition(position) {
@@ -145,10 +167,28 @@ function syncInspector() {
   elements.y.value = item.position.y.toFixed(2);
   elements.z.value = item.position.z.toFixed(2);
 }
+function syncMotionControls() {
+  const item = current();
+  if (!item) return;
+  const motion = item.motion ?? { type: "stationary" };
+  const base = item.motionBasePosition ?? item.position;
+  elements.motionType.value = motion.type;
+  elements.motionDuration.value = String(motion.duration ?? 8);
+  elements.motionTargetX.value = String(motion.to?.x ?? Math.max(-1, Math.min(1, base.x + 0.6)));
+  elements.motionTargetY.value = String(motion.to?.y ?? base.y);
+  elements.motionTargetZ.value = String(motion.to?.z ?? base.z);
+  elements.motionRadius.value = String(motion.radius ?? 0.35);
+  elements.motionLoop.checked = Boolean(motion.loop);
+  elements.motionTargets.hidden = motion.type !== "linear";
+  elements.motionRadiusWrap.hidden = motion.type !== "orbit";
+  elements.motionLoopRow.hidden = motion.type !== "linear";
+}
+
 function render() {
-  renderStage(); renderList(); syncInspector();
+  renderStage(); renderList(); syncInspector(); syncMotionControls();
   elements.count.textContent = String(tracks.size).padStart(2, "0");
   elements.play.disabled = tracks.size === 0;
+  elements.applyMotion.disabled = !current();
   elements.play.textContent = paused ? "▶" : "▶";
   elements.play.setAttribute("aria-label", paused ? "Wiedergabe fortsetzen" : "Alle Spuren abspielen");
   elements.pause.disabled = !playing;
@@ -171,7 +211,7 @@ async function importFiles(files) {
       const id = `source-${++sequence}`;
       const model = createTrack({ id, name: file.name.replace(/\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
       engine.addTrack(model, buffer);
-      tracks.set(id, { ...model, buffer });
+      tracks.set(id, { ...model, buffer, motionBasePosition: { ...model.position } });
       selectedId = id;
       announce(`${file.name} wurde importiert.`);
     } catch (error) {
@@ -181,6 +221,37 @@ async function importFiles(files) {
   setStatus("Engine bereit");
   render();
 }
+function applySelectedMotion() {
+  const item = current();
+  if (!item) return;
+  const type = elements.motionType.value;
+  const duration = Number(elements.motionDuration.value);
+  const base = { ...item.position };
+  let definition;
+  if (type === "stationary") {
+    definition = { type: "stationary" };
+  } else if (type === "linear") {
+    definition = {
+      type: "linear", from: base,
+      to: { x: Number(elements.motionTargetX.value), y: Number(elements.motionTargetY.value), z: Number(elements.motionTargetZ.value) },
+      duration, loop: elements.motionLoop.checked
+    };
+  } else {
+    definition = { type: "orbit", center: base, radius: Number(elements.motionRadius.value), duration, plane: "xz" };
+  }
+  try {
+    item.motion = validateMotion(definition);
+    item.motionBasePosition = base;
+    updateMotionPositions(getPlayhead());
+    syncMotionControls();
+    announce(`${type === "stationary" ? "Feste Position" : type === "linear" ? "Lineare Bewegung" : "Orbit"} für ${item.name} übernommen.`);
+    elements.title.textContent = "Bewegung konfiguriert";
+    elements.detail.textContent = "Die Quelle folgt ihrer Bewegung synchron zur Timeline.";
+  } catch (error) {
+    announce(`Bewegung ungültig: ${error.message}`);
+  }
+}
+
 function formatClock(seconds) {
   const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
   return `${Math.floor(safe / 60)}:${String(Math.floor(safe % 60)).padStart(2, "0")}`;
@@ -199,6 +270,7 @@ function tickTimeline() {
   if (!playing) return;
   const position = getPlayhead();
   updateTimelineDisplay();
+  updateMotionPositions(position);
   if (position >= playbackDuration) {
     stopAll();
     elements.title.textContent = "Wiedergabe abgeschlossen";
@@ -213,6 +285,7 @@ async function playAll() {
     playbackDuration = Math.max(...[...tracks.values()].map(item => item.buffer.duration));
     if (!paused) playbackOffset = 0;
     if (playbackOffset >= playbackDuration) playbackOffset = 0;
+    updateMotionPositions(playbackOffset);
     const context = engine.context;
     const scheduledAt = (context?.currentTime ?? 0) + 0.08;
     const starts = [...tracks.values()]
@@ -239,6 +312,7 @@ async function playAll() {
 function pauseAll() {
   if (!playing || !engine.context) return;
   playbackOffset = getPlayhead();
+  updateMotionPositions(playbackOffset);
   engine.stopAll();
   playing = false;
   paused = playbackOffset < playbackDuration;
@@ -253,6 +327,7 @@ function stopAll() {
   playing = false;
   paused = false;
   playbackOffset = 0;
+  updateMotionPositions(0);
   cancelAnimationFrame(animationFrame);
   setStatus("Engine bereit");
   elements.title.textContent = "Wiedergabe gestoppt";
@@ -269,6 +344,7 @@ function scrubTo(value) {
     cancelAnimationFrame(animationFrame);
   }
   playbackOffset = next;
+  updateMotionPositions(next);
   paused = next < playbackDuration;
   if (!paused) playbackOffset = 0;
   updateTimelineDisplay();
@@ -296,6 +372,8 @@ elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
 elements.scrub.addEventListener("input", () => scrubTo(elements.scrub.value));
+elements.motionType.addEventListener("change", syncMotionControls);
+elements.applyMotion.addEventListener("click", applySelectedMotion);
 elements.model.addEventListener("change", () => { engine.setPanningModel(elements.model.value); announce(`Spatializer: ${elements.model.value}`); });
 window.addEventListener("pagehide", () => { cancelAnimationFrame(animationFrame); void engine.dispose(); });
 render();
