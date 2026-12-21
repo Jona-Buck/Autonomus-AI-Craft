@@ -54,6 +54,13 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
 
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe pausiert");
+  await expect(page.getByRole("button", { name: "Wiedergabe fortsetzen" })).toBeEnabled();
+  await page.locator("#timeline-scrub").fill("0.1");
+  await expect(page.locator("#timeline-current")).toHaveText("0:00");
+  await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
   expect(pageErrors).toEqual([]);
