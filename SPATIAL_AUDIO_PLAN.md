@@ -428,3 +428,11 @@ Implemented the first arrangement-domain slice without touching the current audi
 - The delayed-start cleanup race fix (`Promise.allSettled`) and its regression test are included in the tested 92-test source snapshot.
 - Chromium run [50909409236](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909409236): 5 existing browser tests passed; they still do not cover ArrangementPlayback.
 - Next: obtain a fresh unit run for `bf4f9332`, inspect all 92 TAP tests, then add a dedicated browser test for actual multi-clip playback.
+
+## M5.2 — hosted verification complete (2026-12-21)
+
+- Corrected the seek/resume remaining-duration assertion: at playhead 6, the later clip interval [5,10) has 4 seconds remaining, not 3. Correction commit `bf4f9332`.
+- Unit workflow [50909679459](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909679459), job `157150832842`: **92 passed, 0 failed, 0 skipped**. Raw TAP inspected; all six arrangement playback tests and the delayed-start cleanup regression ran.
+- Chromium workflow [50909679540](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909679540), job `157150833062`: **5 passed**. Raw Playwright log inspected; the five tests cover existing audio lifecycle, studio import/transport, track removal, near-end seek, and keyframe editing. They do not cover ArrangementPlayback.
+- The coordinator's partial-failure path now uses `Promise.allSettled`, ensuring all asynchronous clip starts settle before cleanup. This closes a real race where a late-created source could escape a cleanup triggered by an early `Promise.all` rejection.
+- Next: add a real Chromium integration scenario for multi-clip playback, overlap, pause/seek/resume, and stop before wiring the coordinator into the visible studio UI.
