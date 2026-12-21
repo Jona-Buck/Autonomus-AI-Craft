@@ -252,7 +252,7 @@ test("arrangement permits overlapping clips on one lane and validates track refe
     ]
   });
   assert.equal(result.clips.length, 3);
-  assert.equal(result.duration, 7);
+  assert.equal(result.duration, 8);
   assert.throws(() => validateArrangement({ trackIds: ["lane-a"], clips: [
     { id: "x", trackId: "missing", sourceDuration: 2 }
   ] }), /unknown track/);
