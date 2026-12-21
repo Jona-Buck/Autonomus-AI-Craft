@@ -197,3 +197,11 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Corrected the workflow command to explicitly pass both test paths. Fresh run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`, is in progress. Its log endpoint was not yet available while Chromium installation was running.
 - Repository unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597) completed with **71 passed, 0 failed, 0 skipped**.
 - UI browser verification remains pending until the explicit two-spec run is complete and its raw log confirms both test files executed.
+
+
+## M3 hosted UI verification — 2026-12-21 07:56 Europe/Berlin
+
+- Corrected workflow run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`, completed successfully. Raw log confirms **2 passed, 0 failed** and names both `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js`.
+- The first wildcard run [50747415045](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747415045) ran only the original engine test because its pattern did not match the UI spec filename. The workflow was corrected to pass both test paths explicitly; only the later two-test run is evidence of UI coverage.
+- Repository unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597) completed with **71 passed, 0 failed, 0 skipped**.
+- M3 first UI slice is hosted-CI verified for the covered import, keyboard/pointer position, mute, play/stop, and no-page-error flows. This does not certify physical listening, HRTF fidelity across browsers, accessibility conformance, or device performance.
