@@ -1,3 +1,53 @@
+# Current verified state — 2026-12-21 17:00 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — keyframe editor implementation and hosted regression QA.
+- Current task: verify the newly added sequence editor in fresh unit and Chromium workflows.
+- Last completed: accessible keyframe editor UI, ordered keyframe CRUD, validation feedback, and explicit position preview are implemented and committed on the active weekly branch.
+- Next task: inspect the fresh hosted workflow results and raw logs; fix any real failure before extending the editor.
+
+## New implementation in this execution
+- Added a `Keyframe-Sequenz` motion mode to the inspector.
+- Added a keyframe list with editable timestamp and normalized XYZ coordinates.
+- Start and end keyframes cannot be removed; intermediate keyframes can be added and removed.
+- Adding a point inserts a deterministic midpoint evaluated by the existing pure `evaluateMotion` function.
+- Sequence validation reuses `validateMotion`, including strict timestamp ordering, first time = 0, final time = declared duration, coordinate bounds, and the 64-frame maximum.
+- Added loop control and an explicit time-based position preview. Preview pauses active transport first and uses the same motion evaluator as playback.
+- Added accessible labels, status feedback, keyboard focus outlines, and responsive styling.
+- Hardened numeric field parsing so blank values become non-finite and are rejected rather than silently becoming zero.
+- UI, logic, styles, and browser regression commits: `ad6a30ff`, `b956fd78`, `2605830a`, `c1547cc6`, `b700cf11`, `b11328e9`.
+
+## Verification status
+- Previous core baseline remains hosted-CI verified: unit run [50829534886](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829534886), **79 passed**; Chromium run [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), **4 passed**.
+- Previous latest Chromium docs-push run [50829712230](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829712230), job `156873464662`: completed successfully. It predates the new keyframe editor and does not verify it.
+- New keyframe editor browser test covers add/remove intermediate frames, invalid ordering feedback, XYZ preview, applying the sequence, and shared transport seek synchronization.
+- The new UI and test changes have not yet been verified by fresh hosted CI. Do not claim the new feature passes until both relevant workflows complete and raw logs are inspected.
+- No local Node/Chromium execution, physical headphone listening, subjective HRTF comparison, cross-browser QA, or physical-device QA is claimed.
+
+## Remaining work
+- Inspect fresh unit and Chromium workflows for the latest branch commits; inspect raw job logs.
+- Fix any keyframe editor or test failure before extending functionality.
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+
+## Preservation
+- Six branches were last confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- All writes in this execution targeted only `week-2026-12-21-spatial-audio`.
+- `IDEAS.md` remains unchanged on `studio-governance`.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Fetch Actions runs for the current branch head and inspect the new unit and Chromium workflow jobs.
+3. Inspect raw logs, confirming the new Playwright keyframe test actually ran.
+4. Fix any failure before claiming verification.
+5. Keep multi-lane clip editing, master metering, offline HRTF validation, WAV export, cross-browser QA, and physical headphone listening as separate unfinished tasks.
+
+---
+
 # Current verified state — 2026-12-21 16:08 Europe/Berlin
 
 ## Active project
