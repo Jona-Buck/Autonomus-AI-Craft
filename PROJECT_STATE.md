@@ -3391,3 +3391,15 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - GitHub Actions configuration confirms the weekly workflow has branch-specific push and workflow_dispatch triggers, but the latest commit currently has only a GitHub Pages dynamic deployment run; no unit workflow run is present.
 - The connected GitHub toolset in this execution exposes no workflow-dispatch action. A local shallow clone attempt failed because the execution environment could not resolve github.com. No local or hosted test result is claimed for M5.1.
 - Exact next action: dispatch the weekly workflow using an authorized Actions-capable session, inspect raw TAP logs, and fix any failures before M5.2 audio-engine refactoring.
+
+
+## 2026-12-22 execution — real-browser arrangement coverage added
+- Repository state and recent commits were inspected before changes. Active branch remains `week-2026-12-21-spatial-audio`; six branches exist and `main` was not modified.
+- Re-read `IDEAS.md` specifically from `studio-governance`; both user entries remain unchanged.
+- Confirmed hosted M5.2 unit workflow [50909879808](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909879808), job `157151526972`: raw TAP ends at **92 passed, 0 failed, 0 skipped**. This run tested the source at the documented latest verification commit.
+- Added `browser-tests/arrangement-playback.spec.js`: real Chromium `AudioContext` + decoded-in-memory `AudioBuffer`, two overlapping clips on one track, independent source-node checks, pause, seek/resume, and stop cleanup.
+- Added dedicated workflow `.github/workflows/spatial-audio-arrangement-browser.yml` to run the new scenario. Test commit: `57e780c9cf5d559235de3dbbe0be627f13eb053fc8ec53596b0ea4a7f4a0c1ad`; workflow commit: `702c7430aaf532e4da54af74be68e83ddbb66388ea03c56c77d008e14508f48d`.
+- New dedicated Chromium workflow run [50921098885](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50921098885) was observed in progress at the end of this execution. **No pass/fail result is claimed yet.**
+- Existing unit and spatial browser workflows were also triggered by the push and were still in progress at last inspection.
+- Current task: inspect run `50921098885` and its job logs; if failed, correct the browser scenario and rerun through a meaningful commit. If passed, integrate the coordinator into the studio UI and add visible multi-clip controls only after preserving the existing single-track transport.
+- Known limitation: the new browser scenario tests the actual playback coordinator and Web Audio nodes, but the coordinator is not yet wired into the visible studio transport or clip-lane UI.
