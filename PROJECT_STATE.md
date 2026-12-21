@@ -2360,3 +2360,11 @@ Complete M1: implement and test the pure spatial-audio domain model, then establ
 
 ## Next action
 Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine lifecycle. If red, fix the exact failing test before implementing further features.
+
+
+## CI review and regression correction — 2026-12-21 01:59 Europe/Berlin
+- Inspected Spatial Audio Studio CI run [50704508621](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704508621), job unit (156460836793).
+- The first hosted run executed 62 repository tests: 61 passed and 1 failed. The only failure was a strict deep-equality assertion for linear-loop interpolation: actual -0.6000000000000001 versus expected -0.6. This is normal IEEE-754 rounding, not a path-model defect.
+- Corrected the test to compare the interpolated X coordinate with a 1e-12 tolerance while still asserting Y and Z exactly. Commit: 3ecd1511c2775b5cf88bd94c7314fb578d85fa96d3ecb12e1f1b904e6113f57d.
+- Updated the workflow display name in a separate commit to prompt a fresh branch push event: f9c0572daee5e29d75a8cd1a0f67943933b0b11f446e82f46dff1e805469aa40. A new run was not returned by the connected run lookup at the time of this check; therefore the correction is not yet hosted-verified.
+- No local Node runner is available here. Do not claim a green test suite. Next action: obtain a fresh run for the corrected head (or manually dispatch the workflow if available), inspect the raw TAP summary, then continue M2 only after M1 is green.
