@@ -384,3 +384,17 @@ Implemented the first arrangement-domain slice without touching the current audi
 - The browser UI is not wired to the coordinator yet; existing Chromium results remain regression baseline only and do not verify arrangement playback.
 - Research note: MDN's Web Audio sequencing guide recommends scheduling multiple sources against a shared AudioContext clock; AudioBufferSourceNode.start(when, offset, duration) supports future starts and source-window playback. References: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques and https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start.
 - Next: inspect fresh hosted unit CI and raw TAP logs; fix any failure. Only after unit verification, integrate the coordinator with the UI and add a real Chromium multi-clip scenario.
+
+
+## M5.2 — CI diagnosis and test expectation correction (2026-12-21 22:56 Europe/Berlin)
+
+- Inspected branch state, the current playback coordinator, audio engine, arrangement tests, and current Actions logs.
+- Unit workflow [50898361399](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50898361399), job `157112133279`: failed with 88 passed and 3 failed out of 91. Raw TAP log inspected.
+- Failures were timing expectation mismatches in the test fixture, not evidence of a production scheduling defect:
+  - At playhead 3, the third clip starts at 2 and ends at 5, so 2 seconds remain, not 1.
+  - At playhead 6, the first clip's half-open interval [0,6) has ended; only the later clip is active. The current branch already expects four total calls and source offset 5 after resume.
+  - Playhead 9 is still inside the later clip ending at 10; the no-op-at-end assertion must use playhead 10.
+- Corrected the remaining assertions in `test/spatial-arrangement-playback.test.js`, commit `e3f0218e`.
+- Fresh workflow lookup for `e3f0218e` returned no run at the time of this check. Hosted verification remains pending; no pass is claimed.
+- Chromium workflow [50898361425](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50898361425): 5 existing browser tests passed. Raw Playwright log confirms the existing suite ran, but it does not cover ArrangementPlayback or multi-clip playback.
+- Current next action: obtain a fresh unit run for `e3f0218e`, inspect TAP, then add a browser integration test that actually exercises independent clip instances.
