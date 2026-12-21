@@ -188,3 +188,12 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Timeline, pause/scrub, motion-path editing/playback, master metering, and WAV export are not implemented.
 - Z is currently editable numerically and is used by the audio engine, but the stage is a 2D plan view.
 - Manual headphone listening, cross-browser HRTF comparison, and physical-device QA remain outstanding.
+
+
+## M3 hosted verification correction — 2026-12-21 07:56 Europe/Berlin
+
+- The engine-only Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183) passed 1/1.
+- The first post-UI run [50747415045](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747415045) also ran only the original engine spec. The glob `browser-tests/spatial-audio*.spec.js` did not match `spatial-studio-ui.spec.js`; do not count this as UI coverage.
+- Corrected the workflow command to explicitly pass both test paths. Fresh run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`, is in progress. Its log endpoint was not yet available while Chromium installation was running.
+- Repository unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597) completed with **71 passed, 0 failed, 0 skipped**.
+- UI browser verification remains pending until the explicit two-spec run is complete and its raw log confirms both test files executed.
