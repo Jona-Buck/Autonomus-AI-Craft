@@ -1,0 +1,106 @@
+import { test, expect } from "@playwright/test";
+
+function makeWavDataUrl() {
+  const sampleRate = 48000;
+  const frames = 4800;
+  const bytes = new ArrayBuffer(44 + frames * 2);
+  const view = new DataView(bytes);
+  const write = (offset, value) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+  write(0, "RIFF");
+  view.setUint32(4, 36 + frames * 2, true);
+  write(8, "WAVE");
+  write(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  write(36, "data");
+  view.setUint32(40, frames * 2, true);
+  for (let i = 0; i < frames; i++) {
+    const sample = Math.sin((2 * Math.PI * 440 * i) / sampleRate) * 0.15;
+    view.setInt16(44 + i * 2, sample * 32767, true);
+  }
+  return bytes;
+}
+
+test("real Chromium AudioContext decodes a local WAV and runs the spatial track lifecycle", async ({ page }) => {
+  await page.goto("/strata.html");
+  await page.evaluate(async () => {
+    const { SpatialAudioEngine } = await import("/spatial-audio/core/audio-engine.js");
+    window.__spatialAudioTest = { engine: new SpatialAudioEngine({ panningModel: "HRTF", radius: 8 }) };
+  });
+
+  await page.evaluate(() => {
+    const { engine } = window.__spatialAudioTest;
+    const sampleRate = 48000;
+    const frames = 4800;
+    const bytes = new ArrayBuffer(44 + frames * 2);
+    const view = new DataView(bytes);
+    const write = (offset, value) => {
+      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+    };
+    write(0, "RIFF"); view.setUint32(4, 36 + frames * 2, true);
+    write(8, "WAVE"); write(12, "fmt "); view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    write(36, "data"); view.setUint32(40, frames * 2, true);
+    for (let i = 0; i < frames; i++) view.setInt16(44 + i * 2, Math.sin(2 * Math.PI * 440 * i / sampleRate) * 3276, true);
+    const file = new File([bytes], "browser-fixture.wav", { type: "audio/wav" });
+    window.__spatialAudioTest.file = file;
+  });
+
+  const decoded = await page.evaluate(async () => {
+    const { engine, file } = window.__spatialAudioTest;
+    const buffer = await engine.decodeFile(file);
+    engine.addTrack({ id: "fixture", name: "Browser fixture", gain: 0.5, position: { x: 0.5, y: -0.25, z: 0 } }, buffer);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Start spatial fixture";
+    button.id = "start-spatial-fixture";
+    button.addEventListener("click", async () => {
+      await engine.startTrack("fixture");
+      button.dataset.started = "true";
+    });
+    document.body.append(button);
+    return { duration: buffer.duration, channels: buffer.numberOfChannels, contextState: engine.context.state };
+  });
+
+  expect(decoded.duration).toBeGreaterThan(0.09);
+  expect(decoded.channels).toBe(1);
+  expect(decoded.contextState).toBe("suspended");
+
+  await page.getByRole("button", { name: "Start spatial fixture" }).click();
+  await expect(page.locator("#start-spatial-fixture")).toHaveAttribute("data-started", "true");
+  const running = await page.evaluate(() => {
+    const { engine } = window.__spatialAudioTest;
+    const entry = engine.tracks.get("fixture");
+    return {
+      state: engine.context.state,
+      sourceCreated: Boolean(entry.source),
+      panningModel: entry.panner.panningModel,
+      positionX: entry.panner.positionX.value,
+      positionY: entry.panner.positionY.value
+    };
+  });
+  expect(running.state).toBe("running");
+  expect(running.sourceCreated).toBe(true);
+  expect(running.panningModel).toBe("HRTF");
+  expect(running.positionX).toBe(4);
+  expect(running.positionY).toBe(-2);
+
+  await page.evaluate(() => window.__spatialAudioTest.engine.stopTrack("fixture"));
+  const stopped = await page.evaluate(() => {
+    const entry = window.__spatialAudioTest.engine.tracks.get("fixture");
+    return { source: entry.source, count: window.__spatialAudioTest.engine.getTrackCount() };
+  });
+  expect(stopped.source).toBeNull();
+  expect(stopped.count).toBe(1);
+
+  await page.evaluate(async () => window.__spatialAudioTest.engine.dispose());
+});
