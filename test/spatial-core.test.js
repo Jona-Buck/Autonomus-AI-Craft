@@ -40,7 +40,10 @@ test("linear motion interpolates, holds at end, and loops deterministically", ()
   assert.deepEqual(evaluateMotion(path, origin, 5), origin);
   assert.deepEqual(evaluateMotion(path, origin, 10), path.to);
   assert.deepEqual(evaluateMotion(path, origin, 20), path.to);
-  assert.deepEqual(evaluateMotion({ ...path, loop: true }, origin, 12), { x: -0.6, y: 0, z: 0 });
+  const looped = evaluateMotion({ ...path, loop: true }, origin, 12);
+  assert.ok(Math.abs(looped.x + 0.6) < 1e-12);
+  assert.equal(looped.y, 0);
+  assert.equal(looped.z, 0);
 });
 
 test("orbit motion completes a deterministic revolution in each plane", () => {
