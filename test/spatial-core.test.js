@@ -200,3 +200,72 @@ test("sequence validation rejects malformed, unordered, and excessive keyframes"
     { time: 0, position: origin }, { time: 1, position: origin }
   ] }), RangeError);
 });
+
+
+import {
+  arrangementDuration, clipContainsTime, createClip, sourceOffsetAtPlayhead, validateArrangement, validateClip
+} from "../spatial-audio/core/arrangement.js";
+
+test("clip factory derives duration and timeline end from a source window", () => {
+  const clip = createClip({ id: "c1", trackId: "a", sourceDuration: 12, timelineStart: 5, sourceIn: 2, sourceOut: 8 });
+  assert.equal(clip.duration, 6);
+  assert.equal(clip.timelineEnd, 11);
+  assert.equal(clip.gain, 1);
+});
+
+test("clip source offsets map playhead positions and use a half-open end", () => {
+  const clip = createClip({ id: "c1", trackId: "a", sourceDuration: 10, timelineStart: 4, sourceIn: 3, sourceOut: 7 });
+  assert.equal(sourceOffsetAtPlayhead(clip, 3.99), null);
+  assert.equal(sourceOffsetAtPlayhead(clip, 4), 3);
+  assert.equal(sourceOffsetAtPlayhead(clip, 6.5), 5.5);
+  assert.equal(sourceOffsetAtPlayhead(clip, 8), null);
+  assert.equal(clipContainsTime(clip, 7.999), true);
+  assert.equal(clipContainsTime(clip, 8), false);
+});
+
+test("clip validation rejects invalid IDs, source ranges, gains, and timeline overflow", () => {
+  const valid = { id: "c", trackId: "t", sourceDuration: 10 };
+  assert.throws(() => validateClip({ ...valid, id: " " }), TypeError);
+  assert.throws(() => validateClip({ ...valid, sourceIn: -1 }), RangeError);
+  assert.throws(() => validateClip({ ...valid, sourceOut: 11 }), RangeError);
+  assert.throws(() => validateClip({ ...valid, sourceIn: 5, sourceOut: 5 }), RangeError);
+  assert.throws(() => validateClip({ ...valid, gain: 2.1 }), RangeError);
+  assert.throws(() => validateClip({ ...valid, timelineStart: 86400 }), RangeError);
+});
+
+test("arrangement duration uses clip timeline ends, not source file duration", () => {
+  const clips = [
+    createClip({ id: "a", trackId: "one", sourceDuration: 30, timelineStart: 2, sourceIn: 5, sourceOut: 10 }),
+    createClip({ id: "b", trackId: "two", sourceDuration: 12, timelineStart: 20, sourceIn: 1, sourceOut: 8 })
+  ];
+  assert.equal(arrangementDuration(clips), 27);
+  assert.equal(arrangementDuration([]), 0);
+});
+
+test("arrangement permits overlapping clips on one lane and validates track references", () => {
+  const result = validateArrangement({
+    trackIds: ["lane-a", "lane-b"],
+    clips: [
+      { id: "first", trackId: "lane-a", sourceDuration: 8, timelineStart: 0, sourceOut: 5 },
+      { id: "second", trackId: "lane-a", sourceDuration: 8, timelineStart: 3, sourceIn: 1, sourceOut: 6 },
+      { id: "third", trackId: "lane-b", sourceDuration: 4, timelineStart: 1 }
+    ]
+  });
+  assert.equal(result.clips.length, 3);
+  assert.equal(result.duration, 7);
+  assert.throws(() => validateArrangement({ trackIds: ["lane-a"], clips: [
+    { id: "x", trackId: "missing", sourceDuration: 2 }
+  ] }), /unknown track/);
+  assert.throws(() => validateArrangement({ trackIds: ["lane-a", "lane-a"], clips: [] }), /unique/);
+  assert.throws(() => validateArrangement({ trackIds: ["lane-a"], clips: [
+    { id: "x", trackId: "lane-a", sourceDuration: 2 },
+    { id: "x", trackId: "lane-a", sourceDuration: 2 }
+  ] }), /duplicate clip id/);
+});
+
+test("playhead and clip validation reject non-finite timing values", () => {
+  const clip = { id: "c", trackId: "t", sourceDuration: 5 };
+  assert.throws(() => sourceOffsetAtPlayhead(clip, Infinity), RangeError);
+  assert.throws(() => clipContainsTime(clip, -0.1), RangeError);
+  assert.throws(() => arrangementDuration(null), TypeError);
+});
