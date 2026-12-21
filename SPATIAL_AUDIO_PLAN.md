@@ -299,3 +299,10 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Added Playwright coverage for keyframe add/remove, invalid time ordering, XYZ preview, apply, and transport seek synchronization.
 - UI implementation and browser test are committed on the weekly branch. Fresh hosted unit and Chromium CI for these changes are pending; no new pass result is claimed.
 - Follow-up verification must inspect the raw Playwright output to confirm the new test name ran, not merely trust a green workflow badge.
+
+## M4 — Keyframe editor verification follow-up — 2026-12-21 17:03 Europe/Berlin
+
+- Corrected the Playwright sequence test to initialize transport before seeking. Without playback, the timeline range maximum is still zero, so assigning a positive value is clamped by the browser; the corrected test now verifies a real 1-second seek against the shared transport.
+- Fresh unit workflow [50840917957](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917957), job `156912549423`: **79 passed, 0 failed, 0 skipped**; raw TAP summary inspected.
+- Fresh Chromium workflow [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`, remained in progress during Chromium installation. No browser pass is claimed yet; inspect the raw Playwright log after completion.
+- The user-facing sequence editor remains implemented but not yet browser-CI verified.
