@@ -125,9 +125,72 @@ export class SpatialAudioEngine {
       panner,
       gainNode,
       source: null,
+      clipSources: new Map(),
       track: { ...track, position: normalized }
     });
     return track.id;
+  }
+
+  async preparePlayback() {
+    const context = await this._activate();
+    return context.currentTime;
+  }
+
+  get currentTime() {
+    return this.context?.currentTime ?? 0;
+  }
+
+  async startClip(trackId, clipId, { when, offset = 0, duration, gain = 1 } = {}) {
+    const context = await this._activate();
+    const entry = this._getTrack(trackId);
+    if (typeof clipId !== "string" || !clipId.trim()) throw new TypeError("clipId must be a non-empty string");
+    if (entry.clipSources.has(clipId)) throw new Error(`clip already playing: ${clipId}`);
+    finite(offset, "offset");
+    finite(duration, "duration");
+    finite(gain, "gain");
+    if (offset < 0 || offset >= entry.buffer.duration) throw new RangeError("offset must be within the audio buffer duration");
+    if (duration <= 0 || offset + duration > entry.buffer.duration + 1e-7) {
+      throw new RangeError("clip duration must fit within the remaining audio buffer");
+    }
+    if (gain < 0 || gain > 2) throw new RangeError("clip gain must be between 0 and 2");
+    const startAt = when === undefined ? context.currentTime : when;
+    finite(startAt, "when");
+    if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
+
+    const source = context.createBufferSource();
+    const clipGain = context.createGain();
+    source.buffer = entry.buffer;
+    clipGain.gain.value = gain;
+    source.connect(clipGain);
+    clipGain.connect(entry.panner);
+    const instance = { source, gainNode: clipGain };
+    entry.clipSources.set(clipId, instance);
+    source.onended = () => {
+      if (entry.clipSources.get(clipId) === instance) entry.clipSources.delete(clipId);
+      try { source.disconnect(); } catch {}
+      try { clipGain.disconnect(); } catch {}
+    };
+    try {
+      source.start(startAt, offset, duration);
+    } catch (error) {
+      entry.clipSources.delete(clipId);
+      try { source.disconnect(); } catch {}
+      try { clipGain.disconnect(); } catch {}
+      throw error;
+    }
+    return { clipId, startAt, offset, duration };
+  }
+
+  stopClip(trackId, clipId) {
+    const entry = this._getTrack(trackId);
+    const instance = entry.clipSources.get(clipId);
+    if (!instance) return false;
+    entry.clipSources.delete(clipId);
+    instance.source.onended = null;
+    try { instance.source.stop(); } catch {}
+    try { instance.source.disconnect(); } catch {}
+    try { instance.gainNode.disconnect(); } catch {}
+    return true;
   }
 
   async startTrack(id, { when, offset = 0 } = {}) {
@@ -163,13 +226,19 @@ export class SpatialAudioEngine {
 
   stopTrack(id) {
     const entry = this._getTrack(id);
+    let stopped = false;
     const source = entry.source;
-    if (!source) return false;
-    entry.source = null;
-    source.onended = null;
-    try { source.stop(); } catch {}
-    try { source.disconnect(); } catch {}
-    return true;
+    if (source) {
+      entry.source = null;
+      source.onended = null;
+      try { source.stop(); } catch {}
+      try { source.disconnect(); } catch {}
+      stopped = true;
+    }
+    for (const clipId of [...entry.clipSources.keys()]) {
+      if (this.stopClip(id, clipId)) stopped = true;
+    }
+    return stopped;
   }
 
   stopAll() {
