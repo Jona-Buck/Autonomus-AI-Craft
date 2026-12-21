@@ -98,7 +98,7 @@ A user can import local audio files, place each source in a spatial scene, move 
 - Browser file decode support varies by codec.
 
 ## Current phase
-Planning and architecture. No application implementation is claimed yet.
+M2 — browser audio engine core implemented and hosted unit tests green (71/71). Real-browser integration and UI wiring remain.
 
 ## Resume instruction
 First inspect the new branch and inherited repository files. Read package.json, existing test scripts, relevant browser test setup, and current root layout. Then complete M0 with a concrete implementation architecture and only begin M1 after the baseline is understood.
