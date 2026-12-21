@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { clamp, clampPosition, distance3D, pointerToScene, sceneToAudioPosition, validatePosition } from "../spatial-audio/core/coordinates.js";
+import { evaluateMotion, validateMotion } from "../spatial-audio/core/motion.js";
+import { createTrack, effectiveTrackGain, trackIsAudible } from "../spatial-audio/core/track.js";
+
+const origin = { x: 0, y: 0, z: 0 };
+
+test("scene coordinates validate and map to Web Audio metres", () => {
+  assert.deepEqual(sceneToAudioPosition({ x: 0.5, y: -0.25, z: 1 }, 8), { x: 4, y: -2, z: 8 });
+  assert.deepEqual(validatePosition(origin), origin);
+  assert.throws(() => validatePosition({ x: 2, y: 0, z: 0 }), RangeError);
+  assert.throws(() => validatePosition({ x: NaN, y: 0, z: 0 }), TypeError);
+});
+
+test("clamping and pointer conversion preserve stage orientation", () => {
+  assert.deepEqual(clampPosition({ x: 4, y: -3, z: 0.2 }), { x: 1, y: -1, z: 0.2 });
+  assert.equal(clamp(7, -2, 2), 2);
+  const rect = { left: 10, top: 20, width: 200, height: 100 };
+  assert.deepEqual(pointerToScene(110, 70, rect), origin);
+  assert.deepEqual(pointerToScene(10, 20, rect), { x: -1, y: 1, z: 0 });
+  assert.deepEqual(pointerToScene(210, 120, rect), { x: 1, y: -1, z: 0 });
+  assert.throws(() => pointerToScene(1, 1, { left: 0, top: 0, width: 0, height: 10 }), RangeError);
+});
+
+test("3D distance is Euclidean", () => {
+  assert.equal(distance3D(origin, { x: 1, y: 1, z: 1 }), Math.sqrt(3));
+});
+
+test("stationary motion returns a copy of the base position", () => {
+  const base = { x: 0.2, y: -0.3, z: 0.4 };
+  const result = evaluateMotion({ type: "stationary" }, base, 12);
+  assert.deepEqual(result, base);
+  assert.notEqual(result, base);
+});
+
+test("linear motion interpolates, holds at end, and loops deterministically", () => {
+  const path = { type: "linear", from: { x: -1, y: 0, z: 0 }, to: { x: 1, y: 0, z: 0 }, duration: 10 };
+  assert.deepEqual(evaluateMotion(path, origin, 0), path.from);
+  assert.deepEqual(evaluateMotion(path, origin, 5), origin);
+  assert.deepEqual(evaluateMotion(path, origin, 10), path.to);
+  assert.deepEqual(evaluateMotion(path, origin, 20), path.to);
+  assert.deepEqual(evaluateMotion({ ...path, loop: true }, origin, 12), { x: -0.6, y: 0, z: 0 });
+});
+
+test("orbit motion completes a deterministic revolution in each plane", () => {
+  for (const plane of ["xy", "xz", "yz"]) {
+    const path = { type: "orbit", center: origin, radius: 0.5, duration: 8, plane };
+    assert.deepEqual(evaluateMotion(path, origin, 0), plane === "xy" ? { x: 0.5, y: 0, z: 0 } : plane === "xz" ? { x: 0.5, y: 0, z: 0 } : { x: 0, y: 0.5, z: 0 });
+    assert.deepEqual(evaluateMotion(path, origin, 8), evaluateMotion(path, origin, 0));
+  }
+});
+
+test("orbit phase and direction are respected", () => {
+  const path = { type: "orbit", center: origin, radius: 0.5, duration: 8, plane: "xz", phase: Math.PI / 2, clockwise: true };
+  assert.ok(Math.abs(evaluateMotion(path, origin, 0).z - 0.5) < 1e-12);
+  assert.ok(Math.abs(evaluateMotion(path, origin, 2).x - 0.5) < 1e-12);
+});
+
+test("motion validation rejects invalid types, ranges, and durations", () => {
+  assert.throws(() => validateMotion(null), TypeError);
+  assert.throws(() => validateMotion({ type: "unknown" }), RangeError);
+  assert.throws(() => validateMotion({ type: "linear", from: origin, to: origin, duration: 0 }), RangeError);
+  assert.throws(() => validateMotion({ type: "orbit", center: origin, radius: 3, duration: 2 }), RangeError);
+  assert.throws(() => validateMotion({ type: "orbit", center: origin, radius: 1, duration: 2, plane: "bad" }), RangeError);
+});
+
+test("track factory validates and normalizes track state", () => {
+  const track = createTrack({ id: "  source-1 ", name: "  Rain  ", gain: 1.5, muted: true });
+  assert.equal(track.id, "  source-1 ");
+  assert.equal(track.name, "Rain");
+  assert.equal(track.gain, 1.5);
+  assert.equal(track.muted, true);
+  assert.deepEqual(track.position, origin);
+  assert.throws(() => createTrack({ id: "" }), TypeError);
+  assert.throws(() => createTrack({ id: "x", gain: 2.1 }), RangeError);
+});
+
+test("track solo and mute state calculate effective gain", () => {
+  const normal = createTrack({ id: "a", gain: 0.7 });
+  const solo = createTrack({ id: "b", gain: 0.9, solo: true });
+  const muted = createTrack({ id: "c", gain: 1, muted: true });
+  assert.equal(effectiveTrackGain(normal), 0.7);
+  assert.equal(effectiveTrackGain(normal, true), 0);
+  assert.equal(effectiveTrackGain(solo, true), 0.9);
+  assert.equal(effectiveTrackGain(muted), 0);
+  assert.equal(trackIsAudible(solo, true), true);
+});
