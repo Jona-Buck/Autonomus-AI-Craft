@@ -2506,3 +2506,12 @@ Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine li
 - Latest raw TAP verification: run 50718279683, job 156504374886 — **71 passed, 0 failed, 0 skipped**.
 - No local runtime, real browser integration, physical listening, or cross-browser HRTF test was performed.
 - Next: real-browser integration tests and UI wiring; keep offline HRTF export deferred.
+
+
+## Execution update — 2026-12-21 07:00 Europe/Berlin
+- Re-inspected the active branch, authoritative project state, browser integration test, audio engine, workflow definition, and previous Chromium job logs. Confirmed the active branch is `week-2026-12-21-spatial-audio`; repository still contains six branches and `main` was not modified.
+- Re-read the previous Chromium failure log for run [50725179518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50725179518). The failure was the brittle assertion that a newly created AudioContext must initially be `suspended`; Chromium headless returned `running`. The corrected test removes that environment-dependent assertion and instead verifies that decoding/import does not create a BufferSource before the explicit Play action.
+- Fresh hosted Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183), job `156547538923`, completed successfully. Raw job log confirms **1 passed, 0 failed** for `browser-tests/spatial-audio.spec.js` using Chromium 161.0.8219.4 (Playwright Chromium v1260).
+- The 71/71 unit suite remains the latest separately verified unit result from run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683). The current browser run verifies actual Chromium WAV decoding, HRTF panner configuration, spatial position mapping, playback after the explicit Play click, stop cleanup, and engine disposal.
+- No local browser execution, physical headphone listening, cross-browser HRTF fidelity, or OfflineAudioContext export verification is claimed.
+- M2 real-browser integration gate is now green. Next milestone: M3 — build the isolated spatial studio interface and wire local file import, track list, spatial stage, and accessible keyboard controls to the verified engine. Preserve existing projects and do not modify `main`.
