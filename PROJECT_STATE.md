@@ -1,15 +1,66 @@
 # Active Project State — 2026-12-21
 
-## Execution update — 2026-12-21 05:01 Europe/Berlin
+## Execution update — 2026-12-21 05:59 Europe/Berlin
 
-- Re-inspected the active branch and authoritative state before work. Active branch remains `week-2026-12-21-spatial-audio`; all six repository branches remain present and `main` was not modified.
-- Reviewed the M2 engine, unit tests, plan, and browser-test setup. The previous hosted unit run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683) remains green at **71 passed, 0 failed, 0 skipped**.
-- Added `browser-tests/spatial-audio.spec.js`, a real Chromium integration test that imports the actual engine module, decodes a generated local PCM WAV fixture with the browser's real AudioContext, verifies suspended-context state before playback, resumes on a real Playwright button click, checks HRTF panner configuration and source position, then verifies stop cleanup and disposes the engine.
-- Added `.github/workflows/spatial-audio-browser.yml` to install Chromium and run the focused integration test on pushes and pull requests to this branch.
-- Browser workflow [50725179518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50725179518) was created and is currently in progress. Its job is `156526247826`. No browser-test pass/fail result is claimed until the completed job log is inspected.
-- No local browser execution is claimed. This is a genuine-browser CI test, but it does not constitute physical headphone listening or cross-browser HRTF validation.
-- Next: inspect the completed Chromium job and raw logs. Fix any real-browser issue before wiring a user interface. Keep offline HRTF export deferred.
+- Inspected the authoritative project state, spatial audio plan, browser integration test, audio engine, workflow definition, and previous Chromium job logs on `week-2026-12-21-spatial-audio`.
+- Previous hosted unit suite remains verified at **71 passed, 0 failed, 0 skipped** (run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683)).
+- Inspected Chromium workflow [50725179518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50725179518), job `156526247826`. Chromium installed successfully and the test executed, but failed at the assertion expecting `AudioContext.state === "suspended"`; Chromium headless returned `"running"` before the Play click. This is an environment/autoplay-policy-dependent assumption, not evidence that a source was playing.
+- Corrected `browser-tests/spatial-audio.spec.js` in commit `a8c3d93e0aff1f2f4cfcb07ebae19ab330b019f72daa83c57a108d4f358cab56`: the pre-play invariant now checks that no BufferSource has been created after decode/import, rather than assuming a specific initial AudioContext state. The test still checks actual playback begins only after the explicit Play-button click, and verifies HRTF, position, stop cleanup, and disposal.
+- A workflow run for the corrective commit was not returned by the available commit-run lookup at this inspection. Therefore the revised browser test is **not yet hosted-CI verified**. Do not claim it passes.
+- No local browser execution is claimed. No physical headphone listening or cross-browser HRTF validation is claimed.
+- Current next action: obtain a fresh hosted Chromium run for the corrected test and inspect its raw job log. If no workflow is triggered automatically, manually dispatch the existing `spatial-audio-browser.yml` workflow from GitHub Actions; do not use the old failed run as evidence for the corrected test.
+- No production audio-engine code was changed in this cycle; only the browser test's brittle state assertion was corrected.
 
+## Active weekly project
+- **Project:** Spatial Audio Studio
+- **Branch:** `week-2026-12-21-spatial-audio`
+- **Phase:** M2 — real-browser integration test corrected; awaiting a fresh hosted run before UI wiring.
+- **Plan:** `SPATIAL_AUDIO_PLAN.md`
+- **Latest code commit:** `a8c3d93e0aff1f2f4cfcb07ebae19ab330b019f72daa83c57a108d4f358cab56`
+
+## Last completed task
+Corrected the Chromium test's assumption about AudioContext initial state. The browser test now asserts the meaningful invariant that no source is created before the explicit Play action.
+
+## Current task
+Verify the corrected browser integration test in a fresh hosted Chromium run.
+
+## Next task
+1. Trigger or locate a fresh run of `.github/workflows/spatial-audio-browser.yml` for commit `a8c3d93e0aff1f2f4cfcb07ebae19ab330b019f72daa83c57a108d4f358cab56`.
+2. Inspect job status and raw logs. Fix any genuine integration defect and repeat.
+3. Only after a green browser run, proceed to the spatial UI (M3).
+4. Preserve all prior projects and never modify `main`.
+
+## Completed features
+- M1 coordinate, motion, and track domain models with hosted unit tests.
+- M2 lifecycle-safe browser audio engine with local decode, per-track PannerNode, HRTF/equal-power selection, listener model, gain/mute, position updates, stop/remove/dispose behavior.
+- Hosted unit suite: 71/71 green in run `50718279683`.
+- Real Chromium integration test and dedicated branch-filtered workflow.
+- Browser-test correction for headless Chromium's variable initial AudioContext state.
+
+## Known limitations / blockers
+- Chromium run `50725179518` failed only because the test expected a suspended context; raw logs show it was already running in headless CI.
+- Corrected browser test has not yet been verified by a new hosted run.
+- The application UI, timeline, and export are not implemented yet.
+- HRTF listening quality, OfflineAudioContext HRTF behavior, headphone perception, and cross-browser differences remain unverified.
+- Local Node/browser execution is unavailable in this run.
+
+## Important decisions
+- Treat AudioContext initial state as browser/autoplay-policy dependent; test application invariants rather than assuming suspended state in headless CI.
+- Import/decode alone must not create a BufferSource; explicit Play action initiates track playback.
+- Keep audio assets local; do not upload user files or introduce paid APIs.
+- Keep the project isolated under `spatial-audio/`; preserve ROOM / LAB and STRATA.
+- Never modify `main` or delete historical branches.
+
+## Exact resume instructions
+1. Read this update, then `SPATIAL_AUDIO_PLAN.md` and the browser test.
+2. Confirm current branch is `week-2026-12-21-spatial-audio`.
+3. Obtain a fresh CI run for the corrected browser test and inspect raw job logs.
+4. Do not claim browser integration passes until the new run is green.
+5. After green, begin M3 UI work. Keep export deferred until offline HRTF behavior is verified.
+
+---
+
+## Historical project records
 
 _Last verified: 2026-12-21 04:00 Europe/Berlin_
 
