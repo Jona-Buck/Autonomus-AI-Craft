@@ -213,10 +213,13 @@ test("studio edits keyframe sequences, validates frames, and previews the shared
 
   await page.locator("#apply-motion").click();
   await expect(page.locator("#transport-title")).toHaveText("Bewegung konfiguriert");
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
   await page.locator("#timeline-scrub").evaluate(input => {
     input.value = "1";
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
+  await expect(page.locator("#transport-title")).toHaveText("Position vorgemerkt");
   await expect(page.locator("#source-x")).toHaveValue("0.20");
   await expect(page.locator("#source-y")).toHaveValue("0.30");
   expect(pageErrors).toEqual([]);
