@@ -355,3 +355,19 @@ Use separate concepts:
 
 ### Audio automation research note
 MDN documents `AudioParam.setValueCurveAtTime()` as widely available and suitable for scheduling a value curve over a defined interval. It may be useful for supported parameter automation, but it does not by itself replace the current XYZ motion evaluator or prove offline HRTF export fidelity. Reference: https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setValueCurveAtTime (checked 2026-12-21).
+
+
+## M5.1 — Pure clip arrangement model implementation (2026-12-21 19:04 Europe/Berlin)
+
+Implemented the first arrangement-domain slice without touching the current audio-engine playback ownership.
+
+- New module: `spatial-audio/core/arrangement.js`.
+- Public functions: `createClip`, `validateClip`, `clipContainsTime`, `sourceOffsetAtPlayhead`, `arrangementDuration`, and `validateArrangement`.
+- A clip stores `id`, `trackId`, `sourceDuration`, `timelineStart`, `sourceIn`, `sourceOut`, and `gain`; `duration` and `timelineEnd` are derived.
+- Timeline intervals are half-open, so a playhead exactly at a clip's end is outside that clip. This avoids duplicate ownership at adjacent clip boundaries.
+- Arrangement duration is the maximum derived clip end; empty arrangements have duration zero.
+- Overlap on a lane is accepted by the pure model. The playback layer must schedule and mix each clip as an independent playback instance.
+- Six new tests were appended to `test/spatial-core.test.js`.
+- Research basis: MDN documents `AudioBufferSourceNode.start(when, offset, duration)` for scheduled starts and source-buffer offsets, while `AudioContext.currentTime` provides the shared audio timeline. References checked 2026-12-21: https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start and https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/currentTime.
+- Verification: hosted CI pending; no local test result is claimed.
+- Next: inspect unit CI raw logs, then refactor engine playback ownership from one source per track to independent clip instances only after M5.1 is green.
