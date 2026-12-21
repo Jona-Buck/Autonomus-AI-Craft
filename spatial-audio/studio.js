@@ -8,6 +8,11 @@ const tracks = new Map();
 let selectedId = null;
 let sequence = 0;
 let playing = false;
+let paused = false;
+let playbackStartAt = 0;
+let playbackOffset = 0;
+let playbackDuration = 0;
+let animationFrame = 0;
 let dragPointer = null;
 
 const elements = {
@@ -16,7 +21,7 @@ const elements = {
   count: $("track-count"), empty: $("empty-state"), inspector: $("source-inspector"),
   selected: $("selected-name"), position: $("position-readout"), gain: $("source-gain"),
   gainValue: $("gain-value"), muted: $("source-muted"), x: $("source-x"), y: $("source-y"), z: $("source-z"),
-  remove: $("remove-source"), play: $("play-button"), stop: $("stop-button"),
+  remove: $("remove-source"), play: $("play-button"), pause: $("pause-button"), stop: $("stop-button"), scrub: $("timeline-scrub"), currentTime: $("timeline-current"), duration: $("timeline-duration"),
   model: $("panning-model"), status: $("engine-status"), title: $("transport-title"),
   detail: $("transport-detail"), announcer: $("announcer")
 };
@@ -144,7 +149,15 @@ function render() {
   renderStage(); renderList(); syncInspector();
   elements.count.textContent = String(tracks.size).padStart(2, "0");
   elements.play.disabled = tracks.size === 0;
-  elements.stop.disabled = !playing;
+  elements.play.textContent = paused ? "▶" : "▶";
+  elements.play.setAttribute("aria-label", paused ? "Wiedergabe fortsetzen" : "Alle Spuren abspielen");
+  elements.pause.disabled = !playing;
+  elements.pause.textContent = "Ⅱ";
+  elements.pause.setAttribute("aria-label", "Wiedergabe pausieren");
+  elements.stop.disabled = !playing && !paused;
+  elements.scrub.disabled = tracks.size === 0;
+  elements.scrub.max = String(Math.max(0, playbackDuration));
+  updateTimelineDisplay();
 }
 function setStatus(message) { elements.status.textContent = message.toUpperCase(); }
 
@@ -168,27 +181,100 @@ async function importFiles(files) {
   setStatus("Engine bereit");
   render();
 }
+function formatClock(seconds) {
+  const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+  return `${Math.floor(safe / 60)}:${String(Math.floor(safe % 60)).padStart(2, "0")}`;
+}
+function getPlayhead() {
+  if (playing && engine.context) return Math.min(playbackDuration, playbackOffset + Math.max(0, engine.context.currentTime - playbackStartAt));
+  return Math.min(playbackDuration, playbackOffset);
+}
+function updateTimelineDisplay() {
+  const position = getPlayhead();
+  elements.scrub.value = String(position);
+  elements.currentTime.textContent = formatClock(position);
+  elements.duration.textContent = formatClock(playbackDuration);
+}
+function tickTimeline() {
+  if (!playing) return;
+  const position = getPlayhead();
+  updateTimelineDisplay();
+  if (position >= playbackDuration) {
+    stopAll();
+    elements.title.textContent = "Wiedergabe abgeschlossen";
+    elements.detail.textContent = "Alle Spuren wurden abgespielt.";
+    return;
+  }
+  animationFrame = requestAnimationFrame(tickTimeline);
+}
 async function playAll() {
-  if (!tracks.size) return;
+  if (!tracks.size || playing) return;
   try {
-    setStatus("Wiedergabe");
-    for (const item of tracks.values()) await engine.startTrack(item.id);
+    playbackDuration = Math.max(...[...tracks.values()].map(item => item.buffer.duration));
+    if (!paused) playbackOffset = 0;
+    if (playbackOffset >= playbackDuration) playbackOffset = 0;
+    const context = engine.context;
+    const scheduledAt = (context?.currentTime ?? 0) + 0.08;
+    const starts = [...tracks.values()]
+      .filter(item => playbackOffset < item.buffer.duration)
+      .map(item => engine.startTrack(item.id, { when: scheduledAt, offset: playbackOffset }));
+    await Promise.all(starts);
+    playbackStartAt = scheduledAt;
     playing = true;
+    paused = false;
+    setStatus("Wiedergabe");
     elements.title.textContent = "Wiedergabe läuft";
-    elements.detail.textContent = `${tracks.size} Quelle(n) · ${elements.model.value} Spatializer`;
+    elements.detail.textContent = `${tracks.size} Quelle(n) · synchroner Transport · ${elements.model.value}`;
     render();
+    cancelAnimationFrame(animationFrame);
+    animationFrame = requestAnimationFrame(tickTimeline);
   } catch (error) {
-    engine.stopAll(); playing = false; setStatus("Audiofehler");
+    engine.stopAll(); playing = false; paused = false; playbackOffset = 0;
+    setStatus("Audiofehler");
     elements.title.textContent = "Wiedergabe nicht möglich";
     elements.detail.textContent = error.message;
     render();
   }
 }
+function pauseAll() {
+  if (!playing || !engine.context) return;
+  playbackOffset = getPlayhead();
+  engine.stopAll();
+  playing = false;
+  paused = playbackOffset < playbackDuration;
+  cancelAnimationFrame(animationFrame);
+  setStatus("Pausiert");
+  elements.title.textContent = "Wiedergabe pausiert";
+  elements.detail.textContent = "Play setzt alle Spuren synchron an dieser Position fort.";
+  render();
+}
 function stopAll() {
-  engine.stopAll(); playing = false; setStatus("Engine bereit");
+  engine.stopAll();
+  playing = false;
+  paused = false;
+  playbackOffset = 0;
+  cancelAnimationFrame(animationFrame);
+  setStatus("Engine bereit");
   elements.title.textContent = "Wiedergabe gestoppt";
   elements.detail.textContent = "Alle aktiven Quellen wurden angehalten.";
   render();
+}
+function scrubTo(value) {
+  const next = Math.max(0, Math.min(playbackDuration, Number(value)));
+  if (playing) {
+    playbackOffset = getPlayhead();
+    engine.stopAll();
+    playing = false;
+    paused = true;
+    cancelAnimationFrame(animationFrame);
+  }
+  playbackOffset = next;
+  paused = next < playbackDuration;
+  if (!paused) playbackOffset = 0;
+  updateTimelineDisplay();
+  render();
+  elements.title.textContent = paused ? "Position vorgemerkt" : "Bereit zum Abspielen";
+  elements.detail.textContent = paused ? "Play setzt die Wiedergabe an der gewählten Position fort." : "Importiere eine Audiodatei, um loszulegen.";
 }
 function updatePositionFromInputs() {
   const item = current(); if (!item) return;
@@ -207,7 +293,9 @@ elements.muted.addEventListener("change", () => { const item = current(); if (!i
 for (const input of [elements.x, elements.y, elements.z]) input.addEventListener("change", updatePositionFromInputs);
 elements.remove.addEventListener("click", () => { const item = current(); if (!item) return; engine.removeTrack(item.id); tracks.delete(item.id); selectedId = tracks.keys().next().value ?? null; render(); announce(`${item.name} entfernt.`); });
 elements.play.addEventListener("click", playAll);
+elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
+elements.scrub.addEventListener("input", () => scrubTo(elements.scrub.value));
 elements.model.addEventListener("change", () => { engine.setPanningModel(elements.model.value); announce(`Spatializer: ${elements.model.value}`); });
-window.addEventListener("pagehide", () => { void engine.dispose(); });
+window.addEventListener("pagehide", () => { cancelAnimationFrame(animationFrame); void engine.dispose(); });
 render();
