@@ -38,4 +38,4 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real-browser integration tests
-        run: npx playwright test browser-tests/spatial-audio.spec.js
+        run: npx playwright test browser-tests/spatial-audio*.spec.js
