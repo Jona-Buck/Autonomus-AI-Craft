@@ -372,7 +372,27 @@ elements.files.addEventListener("change", async () => { await importFiles(elemen
 elements.gain.addEventListener("input", () => { const item = current(); if (!item) return; item.gain = Number(elements.gain.value) / 100; engine.setTrackGain(item.id, item.gain); elements.gainValue.textContent = `${elements.gain.value} %`; renderList(); });
 elements.muted.addEventListener("change", () => { const item = current(); if (!item) return; item.muted = elements.muted.checked; engine.setTrackMuted(item.id, item.muted); render(); });
 for (const input of [elements.x, elements.y, elements.z]) input.addEventListener("change", updatePositionFromInputs);
-elements.remove.addEventListener("click", () => { const item = current(); if (!item) return; engine.removeTrack(item.id); tracks.delete(item.id); selectedId = tracks.keys().next().value ?? null; render(); announce(`${item.name} entfernt.`); });
+elements.remove.addEventListener("click", () => {
+  const item = current();
+  if (!item) return;
+  const playhead = getPlayhead();
+  engine.removeTrack(item.id);
+  tracks.delete(item.id);
+  selectedId = tracks.keys().next().value ?? null;
+
+  if (!tracks.size) {
+    stopAll();
+  } else {
+    playbackDuration = Math.max(...[...tracks.values()].map(track => track.buffer.duration));
+    if (playhead >= playbackDuration) {
+      stopAll();
+    } else {
+      if (!playing) playbackOffset = playhead;
+      render();
+    }
+  }
+  announce(`${item.name} entfernt.`);
+});
 elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
