@@ -3111,3 +3111,11 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Implementation commits: see branch history after `42d3c01d`.
 - No local Node execution is available in this run. Hosted CI must complete before this model is described as test-verified.
 - Next: inspect the fresh unit workflow and raw TAP output. If green, design the playback-instance refactor separately; do not yet change the audio engine or claim multi-clip playback.
+
+
+## M5.1 verification blocker — 2026-12-21 19:04 Europe/Berlin
+
+- M5.1 implementation and six tests are committed. Expected suite size is 85 if the previous 79-test baseline remains unchanged.
+- GitHub Actions configuration confirms the weekly workflow has branch-specific push and workflow_dispatch triggers, but the latest commit currently has only a GitHub Pages dynamic deployment run; no unit workflow run is present.
+- The connected GitHub toolset in this execution exposes no workflow-dispatch action. A local shallow clone attempt failed because the execution environment could not resolve github.com. No local or hosted test result is claimed for M5.1.
+- Exact next action: dispatch the weekly workflow using an authorized Actions-capable session, inspect raw TAP logs, and fix any failures before M5.2 audio-engine refactoring.
