@@ -84,6 +84,24 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#source-x")).toHaveValue(frozenPosition);
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#source-x")).toHaveValue("0.56");
+
+  // Orbit controls must preserve the selected plane and direction and move
+  // the actual source on the matching axes, not only change the UI labels.
+  await page.locator("#motion-type").selectOption("orbit");
+  await expect(page.locator("#motion-orbit-controls")).toBeVisible();
+  await page.locator("#motion-duration").fill("1");
+  await page.locator("#motion-radius").fill("0.35");
+  await page.locator("#motion-plane").selectOption("yz");
+  await page.locator("#motion-clockwise").check();
+  await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
+  await expect(page.locator("#motion-plane")).toHaveValue("yz");
+  await expect(page.locator("#motion-clockwise")).toBeChecked();
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.waitForFunction(() => Number(document.querySelector("#source-z").value) < -0.2);
+  expect(Number(await page.locator("#source-z").inputValue())).toBeLessThan(-0.2);
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#source-z")).toHaveValue("0.00");
   expect(pageErrors).toEqual([]);
 });
 
