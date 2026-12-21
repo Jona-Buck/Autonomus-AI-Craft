@@ -53,7 +53,8 @@ export function evaluateMotion(motionInput, basePosition, timeSeconds) {
   }
 
   const direction = motion.clockwise ? -1 : 1;
-  const angle = motion.phase + direction * (timeSeconds / motion.duration) * Math.PI * 2;
+  const rawAngle = motion.phase + direction * (timeSeconds / motion.duration) * Math.PI * 2;
+  const angle = ((rawAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   const u = Math.cos(angle) * motion.radius;
   const v = Math.sin(angle) * motion.radius;
   const point = { ...motion.center };
