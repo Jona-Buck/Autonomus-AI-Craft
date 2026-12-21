@@ -3,6 +3,42 @@
 ## Active project
 - Project: Spatial Audio Studio
 - Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.2 — playback coordinator implemented; corrected unit tests committed; hosted unit retry queued.
+- Last completed: diagnosed three timing assertion mismatches from raw TAP output and corrected the current branch test expectations.
+- Test correction commit: `e3f0218e97931c989a5e4d3ffcff0800600b9ba5137cafe103105b4a8407d3dc`.
+- Initial unit workflow [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393), job `157148377256`: **90 passed / 1 failed of 91**. Raw TAP log inspected. The remaining failure reported the old seek/resume expectation (expected 3 calls, actual 4), while the current branch file at `e3f0218e` and active branch now expects 4 calls. The current branch file was fetched again and its blob SHA `053b0b94` confirms the corrected assertion, duration 2, and end seek at 10.
+- The failed unit job was rerun through GitHub Actions; rerun job `157149044594` is **queued** at last inspection. No passing unit result is claimed.
+- Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351), job `157148377374`: **5 passed**. Raw Playwright log inspected. It ran the existing spatial audio lifecycle, studio import/transport, track-removal, near-end seek, and keyframe-editor scenarios. It does **not** exercise ArrangementPlayback or multi-clip UI.
+- Previous M5.1 verified baseline: 85/85 unit tests and 5/5 existing Chromium tests (runs 50876437434 and 50876437490).
+- Current task: inspect the queued unit rerun `157149044594`; if it completes, inspect the raw TAP output and verify the six M5.2 playback tests.
+- Next: after green unit CI, add a real Chromium scenario for overlapping clip playback, pause/seek/resume, and stop. Do not claim browser coverage for arrangement playback until that scenario runs.
+
+## M5.2 playback model and timing facts
+- Each clip uses an independent AudioBufferSourceNode and per-clip GainNode routed through the owning track's existing PannerNode and track GainNode.
+- ArrangementPlayback schedules active/future clips against one shared AudioContext clock and maps timeline playhead to source-buffer offsets.
+- Fixture clips: early [0,6), later [5,10), other-lane [2,5). At playhead 3, remaining durations are 3, 5, and 2 seconds. At playhead 6, only later is active with source offset 5 and 3 seconds remaining. Arrangement end is 10; seeking to 9 still schedules later, so end-boundary test uses 10.
+- Production playback code was not changed during this run; only test expectations were corrected.
+
+## Known limitations
+- Unit CI retry is queued; M5.2 tests are not yet verified.
+- ArrangementPlayback is not wired into the studio UI.
+- Existing Chromium suite does not exercise multi-clip arrangement playback.
+- No local Node/browser execution claimed.
+- Master metering, OfflineAudioContext HRTF validation, WAV export, cross-browser QA, and physical headphone listening remain open.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
+2. Check run [50908954393](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954393) and rerun job `157149044594`.
+3. Inspect raw TAP; verify 91/91 and specifically all six M5.2 playback tests. If the rerun still uses stale assertions, do not claim a pass; investigate the workflow's source commit and run context.
+4. After unit CI passes, add a real Chromium multi-clip scenario and wire the coordinator into the studio UI.
+5. Preserve existing panner/gain routing and legacy single-track behavior.
+
+---
+
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
 - Phase: M5.2 — playback coordinator implemented; unit-test expectation corrections committed; fresh hosted unit verification pending.
 - Last completed: inspected current GitHub branch, master plan, idea inbox, implementation and CI logs. Corrected the remaining arrangement timing assertions.
 - Latest implementation commit under review: `045c904d0d7dd9b49aade0dc85418c5e7f387c66b5338d9d9f1007a219eccae2`.
