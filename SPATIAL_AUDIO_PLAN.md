@@ -135,3 +135,18 @@ M2 — implement the browser audio engine after M1 hosted tests pass. Start with
 - Corrected the test to compare the interpolated X coordinate with a 1e-12 tolerance while still asserting Y and Z exactly. Commit: 3ecd1511c2775b5cf88bd94c7314fb578d85fa96d3ecb12e1f1b904e6113f57d.
 - Updated the workflow display name in a separate commit to prompt a fresh branch push event: f9c0572daee5e29d75a8cd1a0f67943933b0b11f446e82f46dff1e805469aa40. A new run was not returned by the connected run lookup at the time of this check; therefore the correction is not yet hosted-verified.
 - No local Node runner is available here. Do not claim a green test suite. Next action: obtain a fresh run for the corrected head (or manually dispatch the workflow if available), inspect the raw TAP summary, then continue M2 only after M1 is green.
+
+
+## M1 hosted verification — 2026-12-21 02:57 Europe/Berlin
+- Corrected branch head `e0de8f6ed40d67be56d77ca938851edfd227fc44c64ae4269b891aefac263d3a` was verified by workflow [50704646591](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704646591).
+- Raw job log for job `156461263130` confirms **62 passed, 0 failed, 0 skipped**.
+- The initial 61/62 failure was an exact floating-point comparison; the test now uses a `1e-12` tolerance and passes in hosted CI.
+- M1 is complete. M2 is the next milestone. No local execution or audio listening is claimed.
+
+## M2 entry criteria
+- Implement lifecycle-safe AudioContext activation and resume on a user gesture.
+- Decode local audio buffers without network upload.
+- Create and dispose one source/gain/PannerNode graph per track.
+- Configure listener orientation and HRTF/equal-power panning.
+- Test stop, remove, repeated cleanup, decode failure, and suspended-context handling.
+- Keep offline HRTF export deferred until browser behavior is measured.
