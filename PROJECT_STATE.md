@@ -1,3 +1,50 @@
+# Current verified state — 2026-12-21 17:05 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — keyframe editor verified; continue toward arrangement and automation refinement.
+- Last completed: accessible user-facing keyframe editor with add/remove, validation, preview, and transport synchronization.
+- Next task: improve motion-editor usability and then design the multi-lane clip arrangement without changing the existing shared transport model until the arrangement requirements are specified.
+
+## Keyframe editor — implemented
+- Added `Keyframe-Sequenz` mode to the selected-source inspector.
+- Editable ordered keyframes expose timestamp and normalized XYZ values.
+- First and final keyframes cannot be removed; intermediate keyframes can be inserted or deleted.
+- Inserted points are placed halfway through the final segment and initialized with the existing `evaluateMotion` function.
+- Sequence application and preview reuse `validateMotion` and `evaluateMotion`; no duplicate interpolation logic.
+- Added loop control, time-based preview, accessible labels and validation feedback, and responsive styling.
+- Empty numeric fields are rejected through `valueAsNumber`.
+- Preview pauses active transport first. Applied sequence position and the transport scrubber use the same motion evaluator.
+
+## Hosted verification — current feature
+- Unit workflow [50840917957](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917957), job `156912549423`: **79 passed, 0 failed, 0 skipped**. Raw TAP log inspected.
+- Chromium workflow [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`: **5 passed, 0 failed**. Raw Playwright log inspected; it explicitly includes `studio edits keyframe sequences, validates frames, and previews the shared motion model`.
+- Chromium workflow concluded successfully on 2026-12-21 at 16:02:46Z. The earlier attempts that were still installing Chromium are not used as verification.
+- The latest tested code snapshot includes the keyframe UI, logic, CSS, and corrected Playwright test. Subsequent commits only updated project documentation.
+- No local execution, physical headphone listening, subjective HRTF comparison, cross-browser QA, or physical-device QA is claimed.
+
+## Remaining work
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+- Further keyframe editor usability and edge-case refinement.
+
+## Preservation
+- Six branches confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- All implementation and documentation writes targeted only `week-2026-12-21-spatial-audio`; `main` and historical branches were not modified.
+- `IDEAS.md` was re-read from `studio-governance`; both user ideas remain unchanged. The active project remains inspired by the first Wunschprojekt.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Inspect the current keyframe editor implementation and its five passing Chromium scenarios before modifying it.
+3. Keep the pure `evaluateMotion` / `validateMotion` model as the source of truth.
+4. Plan the multi-lane arrangement as a separate domain model: track start offsets, clip regions, per-track duration, and transport duration must be considered independently of motion keyframe duration.
+5. Keep master metering, offline HRTF validation, WAV export, cross-browser QA, and physical headphone listening as explicit unfinished tasks.
+
+---
+
 # Current verified state — 2026-12-21 17:03 Europe/Berlin
 
 ## Active project
