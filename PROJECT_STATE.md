@@ -3403,3 +3403,15 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Existing unit and spatial browser workflows were also triggered by the push and were still in progress at last inspection.
 - Current task: inspect run `50921098885` and its job logs; if failed, correct the browser scenario and rerun through a meaningful commit. If passed, integrate the coordinator into the studio UI and add visible multi-clip controls only after preserving the existing single-track transport.
 - Known limitation: the new browser scenario tests the actual playback coordinator and Web Audio nodes, but the coordinator is not yet wired into the visible studio transport or clip-lane UI.
+
+
+## 2026-12-22 execution — arrangement browser test passed
+- Dedicated workflow [50921098885](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50921098885), job `157189766802`: **success**. Raw job log inspected; Playwright reports **1 passed** for `browser-tests/arrangement-playback.spec.js`.
+- The scenario ran in real Chromium with a real `AudioContext` and in-memory `AudioBuffer`; it scheduled two overlapping clip instances on the same track, confirmed two independent source nodes, paused, sought to 1.2 seconds, resumed both overlapping clips, and stopped with zero active clip nodes.
+- Unit workflow [50921098297](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50921098297), job `157189766047`: **92 passed, 0 failed, 0 skipped**; raw TAP summary inspected.
+- Existing Chromium regression workflow [50921098424](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50921098424): **success**. It remains separate from the new dedicated arrangement scenario.
+- New test file: `browser-tests/arrangement-playback.spec.js`. New workflow: `.github/workflows/spatial-audio-arrangement-browser.yml`.
+- Test and workflow commits: `57e780c9`, `702c7430`. State documentation commit: `121bd21a` (this entry follows in a later state commit).
+- Current phase: M5.2 core playback is unit-verified and has one passing real-browser integration scenario. The arrangement coordinator is **still not wired into the visible studio UI**; do not describe the multi-clip timeline as user-facing or complete.
+- Next task: integrate ArrangementPlayback into the studio transport while preserving legacy single-track playback, then expose editable clip lanes and add browser tests through the visible UI.
+- Remaining: multi-clip UI, master metering, WAV export, cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening.
