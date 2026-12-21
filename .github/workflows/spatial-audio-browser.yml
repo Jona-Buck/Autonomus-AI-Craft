@@ -1,0 +1,41 @@
+name: Spatial Audio Studio — Chromium integration
+
+on:
+  push:
+    branches:
+      - week-2026-12-21-spatial-audio
+  pull_request:
+    branches:
+      - week-2026-12-21-spatial-audio
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Real browser audio integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download branch snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPOSITORY/tarball/$GH_REF_NAME" \
+            | tar -xz --strip-components=1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser integration tests
+        run: npx playwright test browser-tests/spatial-audio.spec.js
