@@ -171,3 +171,20 @@ M2 — implement the browser audio engine after M1 hosted tests pass. Start with
 
 ## Next
 Inspect workflow 50725179518 and its raw job log. If green, proceed to the spatial stage/UI integration; if red, fix the actual browser failure first. Keep offline HRTF export deferred.
+
+
+## M3 — First integrated spatial studio UI (2026-12-21 07:56 Europe/Berlin)
+
+- Added `spatial-audio/index.html`, `studio.css`, and `studio.js` as an isolated responsive studio entry point; inherited ROOM / LAB and STRATA entry points remain untouched.
+- Implemented local multi-file import and browser decoding through the existing engine; each decoded file becomes a track with a selectable spatial source marker.
+- Added source selection, pointer dragging, arrow-key movement (Shift + arrow for larger steps), numeric XYZ editing, gain, mute, remove, HRTF/equal-power selection, and play/stop transport.
+- Added a dedicated Playwright UI test in `browser-tests/spatial-studio-ui.spec.js` for local WAV import, keyboard movement, pointer dragging, mute, playback/stop, and page errors.
+- Updated the branch-filtered Chromium workflow to run both the engine integration and studio UI specs.
+- Code review found and fixed two pointer-capture issues before hosted verification: marker updates preserve the active DOM node, and pointer-down selection no longer rerenders the marker layer.
+- Existing engine Chromium test remains green in run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183), job `156547538923` (1 passed).
+- The newly expanded UI suite is awaiting a fresh hosted CI result. No local execution is claimed and no pass result is claimed for the new UI test yet.
+
+### M3 limitations still open
+- Timeline, pause/scrub, motion-path editing/playback, master metering, and WAV export are not implemented.
+- Z is currently editable numerically and is used by the audio engine, but the stage is a 2D plan view.
+- Manual headphone listening, cross-browser HRTF comparison, and physical-device QA remain outstanding.
