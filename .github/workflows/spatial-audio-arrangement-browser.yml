@@ -1,0 +1,40 @@
+name: Spatial Audio Studio — Arrangement Chromium integration
+
+on:
+  push:
+    branches:
+      - week-2026-12-21-spatial-audio
+  pull_request:
+    branches:
+      - week-2026-12-21-spatial-audio
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arrangement:
+    name: Arrangement playback in real Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download branch snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            | tar -xz --strip-components=1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run arrangement browser integration
+        run: npx playwright test browser-tests/arrangement-playback.spec.js
