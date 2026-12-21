@@ -2952,3 +2952,10 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Timeline is still a shared transport scrubber, not a multi-lane clip editor.
 - No physical headphone listening or cross-browser HRTF comparison.
 - Offline HRTF export is not validated and remains deferred.
+
+## Keyframe browser-test correction — 2026-12-21 17:02 Europe/Berlin
+
+- Review of the new Playwright scenario found a test setup issue before relying on its result: the test attempted to seek the transport before playback had initialized `playbackDuration`, so the range input's maximum was still zero.
+- Corrected the scenario to start playback first, verify the transport is running, then seek to 1 second and assert the sequence's interpolated XYZ position. This now tests the actual shared transport playhead rather than a range input clamped to zero.
+- Correction committed as `fe51d1e7`. A new Chromium workflow is expected from this branch push; earlier in-progress browser runs were triggered before this correction and must not be used to verify the final test.
+- Current UI implementation remains committed; fresh hosted Chromium verification is pending.
