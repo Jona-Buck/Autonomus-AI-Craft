@@ -1,3 +1,29 @@
+# Current verified state — 2026-12-21 11:58 Europe/Berlin
+
+## Latest execution — deterministic motion-path playback implemented; CI pending
+
+- Active branch: `week-2026-12-21-spatial-audio`; six branches were present at the start of this run. No operation targeted `main`.
+- Inspected the authoritative project state, motion model, audio engine, studio UI, plan, test suite, and prior hosted workflow results.
+- M4 transport foundation remains hosted-CI verified by Chromium run [50756097811](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50756097811) and unit run [50756097902](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50756097902).
+- Added a per-track motion editor with stationary, linear, and XZ-orbit modes; configurable duration, linear target coordinates, loop option, and orbit radius.
+- The studio now evaluates each track's pure motion model against the shared AudioContext-derived playhead. The same `renderPosition` path updates both the visible source marker and the track's Web Audio PannerNode position.
+- Motion is sampled at playback start, every animation frame, pause, scrub preview, and stop/reset. Manual drag or coordinate edits return the track to a stationary position and establish a new motion origin.
+- Extended the hosted Chromium UI test to cover linear path setup, visible movement during playback, frozen position while paused, and reset to the path origin on stop.
+- Added a deterministic non-monotonic sampling unit test to protect seek/pause/resume behavior.
+- Latest code/test commits were created on the active weekly branch. A workflow lookup for the final browser-test commit returned no runs yet; therefore the new motion UI and unit test are **implemented but not yet CI-verified**. No local execution or physical listening is claimed.
+- Current task: inspect the fresh Chromium and unit workflow results for the latest branch push. Fix any genuine failure before extending motion controls.
+- Deferred: multi-lane clip editing, automation/keyframe curves, master metering, WAV export, cross-browser HRTF QA, headphone listening, and physical-device QA.
+
+## Exact resume instructions
+1. Read this current state, then inspect `SPATIAL_AUDIO_PLAN.md` and `RUN_LOGS/2026-12-21-1158.md`.
+2. Confirm active branch `week-2026-12-21-spatial-audio`; preserve all other branches and do not touch `main`.
+3. Check GitHub Actions for the latest branch commit. The Chromium workflow must execute both `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js`; the unit workflow must run `npm test`.
+4. Do not claim motion playback passes until the new browser test and unit suite are green.
+5. If green, inspect motion edge cases (orbit boundary clamping, repeated loops, pause/scrub at end, track removal while moving) before adding richer path editing.
+6. Keep WAV export deferred until offline HRTF behavior is independently validated.
+
+---
+
 # Current verified state — 2026-12-21 11:01 Europe/Berlin
 
 ## Latest execution verification
