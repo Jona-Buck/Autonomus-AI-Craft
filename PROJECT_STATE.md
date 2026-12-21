@@ -1,3 +1,53 @@
+# Current verified state — 2026-12-21 17:03 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — keyframe editor hosted regression QA.
+- Last completed: keyframe editor UI and browser test correction committed; fresh hosted unit suite passed.
+- Current task: wait for and inspect the fresh Chromium workflow for the corrected keyframe UI test.
+- Next task: inspect the raw Playwright log, confirm the new test actually ran, and fix any failure before proceeding.
+
+## Keyframe editor implementation
+- Added a `Keyframe-Sequenz` motion mode to the inspector.
+- Added an ordered list of editable timestamp and normalized XYZ keyframes.
+- First and last points are protected; intermediate points can be added and removed.
+- Add inserts a midpoint in the final segment using the existing pure `evaluateMotion` function.
+- Apply and preview reuse `validateMotion` and `evaluateMotion`; no duplicate interpolation code.
+- Added loop control, time-based preview, accessible labels/status feedback, and responsive styling.
+- Blank numeric fields are rejected using `valueAsNumber` rather than silently becoming zero.
+- Browser test covers add/remove, invalid ordering feedback, XYZ preview, apply, and transport seek synchronization.
+- The test was corrected to start transport before seeking, because before playback the scrub range has a maximum of zero.
+
+## Latest hosted verification
+- Fresh unit workflow [50840917957](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917957), job `156912549423`: **79 passed, 0 failed, 0 skipped**. Raw TAP log inspected.
+- Corrected Chromium workflow [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`: still in progress at last inspection, currently installing Chromium; the Playwright test step has not started.
+- Earlier Chromium workflow [50840896754](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840896754) is also in progress on the corrected test commit `fe51d1e7`; its Chromium installation was still running. Neither pending run is evidence of browser-test success.
+- A raw-log fetch while the browser job was still installing returned a transient 404/BlobNotFound; retry after the job completes.
+- No local execution, physical headphone listening, subjective HRTF comparison, cross-browser QA, or physical-device QA is claimed.
+
+## Remaining work
+- Inspect fresh Chromium run [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`, and its raw Playwright log.
+- Fix any keyframe editor or browser-test failure before extending functionality.
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+
+## Preservation
+- Six branches were last confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- All writes in this execution targeted only `week-2026-12-21-spatial-audio`.
+- `IDEAS.md` was re-read from `studio-governance`; both Wunschprojekte remain unchanged. The active Spatial Audio Studio is still inspired by the first Wunschprojekt.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Inspect run [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991) until Chromium completes; fetch its job log.
+3. Confirm the named keyframe editor Playwright test ran and passed; do not infer coverage from a green workflow alone.
+4. Fix any real failure and rerun CI.
+5. Keep multi-lane clip editing, master metering, offline HRTF validation, WAV export, cross-browser QA, and physical headphone listening as separate unfinished tasks.
+
+---
+
 # Current verified state — 2026-12-21 17:00 Europe/Berlin
 
 ## Active project
