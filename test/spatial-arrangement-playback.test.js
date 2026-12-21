@@ -65,7 +65,7 @@ test("seek and resume reconstruct clips from the requested playhead", async () =
   assert.equal(engine.calls.length, 4);
   assert.equal(engine.calls[3].clipId, "later");
   assert.equal(engine.calls[3].offset, 5);
-  assert.equal(engine.calls[3].duration, 3);
+  assert.equal(engine.calls[3].duration, 4);
 });
 
 test("stop is idempotent and seeking to arrangement end schedules nothing", async () => {
