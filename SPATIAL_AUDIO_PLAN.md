@@ -306,3 +306,12 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Fresh unit workflow [50840917957](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917957), job `156912549423`: **79 passed, 0 failed, 0 skipped**; raw TAP summary inspected.
 - Fresh Chromium workflow [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`, remained in progress during Chromium installation. No browser pass is claimed yet; inspect the raw Playwright log after completion.
 - The user-facing sequence editor remains implemented but not yet browser-CI verified.
+
+## M4 — Keyframe editor hosted verification complete — 2026-12-21 17:05 Europe/Berlin
+
+- Unit workflow [50840917957](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917957), job `156912549423`: **79 passed, 0 failed, 0 skipped**; raw TAP summary inspected.
+- Chromium workflow [50840917991](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50840917991), job `156912550062`: **5 passed, 0 failed**. Raw Playwright log explicitly confirms the keyframe sequence editor test ran and passed.
+- The browser test covers ordered add/remove, invalid time ordering feedback, XYZ preview, applying the sequence, and seeking the shared transport to the interpolated position.
+- A test setup issue was corrected before the final run: playback is started before seeking so the range input has a nonzero maximum.
+- The keyframe editor milestone is hosted-CI verified. No physical listening, subjective HRTF assessment, cross-browser testing, or device testing is implied.
+- Next: assess the user experience of editing longer sequences, then design multi-lane clip arrangement as a separate milestone. Keep master metering and export deferred until offline HRTF behavior is validated.
