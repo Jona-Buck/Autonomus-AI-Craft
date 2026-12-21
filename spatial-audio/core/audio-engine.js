@@ -111,10 +111,14 @@ export class SpatialAudioEngine {
     panner.connect(gainNode);
     gainNode.connect(this.masterGain);
 
+    const trackGain = track.gain ?? 1;
+    if (!Number.isFinite(trackGain) || trackGain < 0 || trackGain > 2) {
+      throw new RangeError("track gain must be between 0 and 2");
+    }
     const normalized = validatePosition(track.position ?? { x: 0, y: 0, z: 0 });
     const position = sceneToAudioPosition(normalized, this.radius);
     setVector(panner, "position", position, context.currentTime);
-    gainNode.gain.value = track.muted ? 0 : (track.gain ?? 1);
+    gainNode.gain.value = track.muted ? 0 : trackGain;
     this.tracks.set(track.id, {
       id: track.id,
       buffer: audioBuffer,
