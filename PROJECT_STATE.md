@@ -2539,3 +2539,21 @@ Inspect run 50704508621 and its job log. If green, proceed to M2 audio-engine li
 - The 71/71 unit suite remains the latest separately verified unit result from run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683). The current browser run verifies actual Chromium WAV decoding, HRTF panner configuration, spatial position mapping, playback after the explicit Play click, stop cleanup, and engine disposal.
 - No local browser execution, physical headphone listening, cross-browser HRTF fidelity, or OfflineAudioContext export verification is claimed.
 - M2 real-browser integration gate is now green. Next milestone: M3 — build the isolated spatial studio interface and wire local file import, track list, spatial stage, and accessible keyboard controls to the verified engine. Preserve existing projects and do not modify `main`.
+
+
+## M4 — Synchronized transport foundation (2026-12-21 08:58 Europe/Berlin)
+
+- Added a pause/resume transport state to the studio UI. Pausing captures the playhead from the shared AudioContext clock and stops all active BufferSource nodes; resuming recreates each source at the captured offset.
+- All active tracks are scheduled against one shared AudioContext start time, rather than starting sequentially and accumulating per-track timing skew.
+- Added a timeline scrub control and current/duration readouts. Scrubbing during playback pauses at the selected offset; Play resumes from that offset.
+- Extended the Playwright studio test to cover pause, seek, resume, and stop. Increased the generated WAV fixture to three seconds to avoid a short fixture ending during UI interaction.
+- Changes committed on `week-2026-12-21-spatial-audio`: HTML `486ce5d0`, transport logic `986c8a2c`, responsive styles `859a15ac`, browser test `79aed8f5`, test stability refinement `d82223bd`.
+- Hosted workflow lookup for the final test commit returned no run yet. Therefore pause/resume/timeline browser behavior is **implemented but not CI-verified** in this execution. Local Node/browser execution is unavailable.
+- Known limitation: the current timeline is a transport seek bar, not a multi-lane clip editor. Motion-path playback and visual source animation remain for the next M4 slice.
+
+### Exact resume instructions
+1. Inspect the branch head and GitHub Actions for commit `d82223bdb30f5c3fb711e1fbd0861bf02de3c0572f43c76b54796443d82f7215`.
+2. Obtain a fresh Chromium workflow run and inspect the raw job log. Do not claim the new pause/resume/scrub test passes until it is green.
+3. If CI fails, fix the actual failure and rerun. In particular verify the timeline range input, pause offset calculation, and synchronized start scheduling.
+4. After green, add deterministic motion-path playback and derive visual and audio positions from the same AudioContext-based playhead.
+5. Keep WAV export deferred until offline HRTF behavior is independently validated.
