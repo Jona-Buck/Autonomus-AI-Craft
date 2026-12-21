@@ -1,5 +1,16 @@
 # Active Project State — 2026-12-21
 
+## Execution update — 2026-12-21 05:01 Europe/Berlin
+
+- Re-inspected the active branch and authoritative state before work. Active branch remains `week-2026-12-21-spatial-audio`; all six repository branches remain present and `main` was not modified.
+- Reviewed the M2 engine, unit tests, plan, and browser-test setup. The previous hosted unit run [50718279683](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50718279683) remains green at **71 passed, 0 failed, 0 skipped**.
+- Added `browser-tests/spatial-audio.spec.js`, a real Chromium integration test that imports the actual engine module, decodes a generated local PCM WAV fixture with the browser's real AudioContext, verifies suspended-context state before playback, resumes on a real Playwright button click, checks HRTF panner configuration and source position, then verifies stop cleanup and disposes the engine.
+- Added `.github/workflows/spatial-audio-browser.yml` to install Chromium and run the focused integration test on pushes and pull requests to this branch.
+- Browser workflow [50725179518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50725179518) was created and is currently in progress. Its job is `156526247826`. No browser-test pass/fail result is claimed until the completed job log is inspected.
+- No local browser execution is claimed. This is a genuine-browser CI test, but it does not constitute physical headphone listening or cross-browser HRTF validation.
+- Next: inspect the completed Chromium job and raw logs. Fix any real-browser issue before wiring a user interface. Keep offline HRTF export deferred.
+
+
 _Last verified: 2026-12-21 04:00 Europe/Berlin_
 
 ## Active weekly project
