@@ -1,9 +1,11 @@
-## Current verified state — 2026-12-21 07:56 Europe/Berlin
+# Active Project State — 2026-12-21
+
+## Current verified state — 07:56 Europe/Berlin
 
 - Active branch: `week-2026-12-21-spatial-audio`; exactly six repository branches remain. `main` and all historical project branches are untouched.
 - Engine Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183): **1 passed, 0 failed**.
-- First M3 UI slice implemented in `spatial-audio/index.html`, `studio.css`, and `studio.js`: local multi-file import, source selection, pointer and keyboard movement, numeric XYZ controls, gain, mute, removal, HRTF/equal-power selection, and play/stop transport.
-- Added `browser-tests/spatial-studio-ui.spec.js` and updated the workflow to explicitly run both spatial browser specs.
+- M3 first UI slice implemented in `spatial-audio/index.html`, `studio.css`, and `studio.js`: local multi-file import, source selection, pointer and keyboard movement, numeric XYZ controls, gain, mute, removal, HRTF/equal-power selection, and play/stop transport.
+- Added `browser-tests/spatial-studio-ui.spec.js`; workflow now explicitly runs both spatial browser specs.
 - Fresh Chromium run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`: **2 passed, 0 failed**. Raw log confirms both `spatial-audio.spec.js` and `spatial-studio-ui.spec.js` ran.
 - Repository unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597), job `156596471869`: **71 passed, 0 failed, 0 skipped**.
 - The initial wildcard pattern missed the UI spec; it was replaced with explicit test paths before the successful two-test run.
@@ -12,71 +14,11 @@
 ## Active project
 - **Project:** Spatial Audio Studio
 - **Phase:** M3 — first integrated UI implemented and hosted Chromium-verified.
-- **Next:** improve synchronized transport, then integrate deterministic motion paths and timeline controls. Keep offline HRTF export deferred until browser behavior is independently validated.
-
-## Execution update — 2026-12-21 07:56 Europe/Berlin (verified)
-
-- Confirmed exactly six branches; all historical branches and `main` remain untouched.
-- Engine-only Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183): **1 passed, 0 failed**.
-- Implemented the first integrated UI in `spatial-audio/index.html`, `studio.css`, and `studio.js`: local multi-file import, selectable spatial markers, pointer and keyboard movement, numeric XYZ controls, gain, mute, removal, HRTF/equal-power selection, and play/stop transport.
-- Added `browser-tests/spatial-studio-ui.spec.js` and explicitly updated the browser workflow to execute both spatial browser specs.
-- The first wildcard workflow run [50747415045](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747415045) ran only the engine spec; the pattern did not match the UI spec. This was corrected with an explicit two-file command.
-- Fresh run [50747463482](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463482), job `156596471501`, completed successfully. Raw log confirms **2 tests passed, 0 failed**: both `spatial-audio.spec.js` and `spatial-studio-ui.spec.js`.
-- Repository-wide unit run [50747463597](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50747463597), job `156596471869`: **71 passed, 0 failed, 0 skipped**.
-- Fixed pointer-capture hazards during code review: marker updates preserve the active DOM node, and pointer-down selection no longer rebuilds the marker layer.
-- No local browser execution, headphone listening, cross-browser HRTF comparison, or physical-device QA is claimed.
-
-## Active weekly project
-- **Project:** Spatial Audio Studio
-- **Branch:** `week-2026-12-21-spatial-audio`
-- **Phase:** M3 — first integrated UI implemented and hosted Chromium-verified.
 - **Plan:** `SPATIAL_AUDIO_PLAN.md`
 - **UI entry:** `spatial-audio/index.html`
-
-## Last completed task
-Implemented and verified the first integrated studio UI. Hosted browser coverage now includes local file import, keyboard and pointer source positioning, mute, playback/stop, and runtime error detection.
-
-## Current task
-Refine transport and source lifecycle behavior, then add deterministic motion/timeline controls. Keep the export milestone deferred until OfflineAudioContext HRTF behavior is independently validated.
-
-## Next task
-1. Add pause/resume and synchronized multi-track start using a shared AudioContext time.
-2. Integrate deterministic motion paths with visual and audible positions from the same clock.
-3. Add focused unit and Chromium coverage for transport, motion, and cleanup.
-4. Preserve all prior projects and never modify `main`.
-
----
-
-## Execution update — 2026-12-21 07:56 Europe/Berlin
-
-- Confirmed the repository still has exactly six branches, including the active `week-2026-12-21-spatial-audio`; historical branches and `main` were not changed.
-- Verified fresh hosted Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183), job `156547538923`, completed successfully. Raw job log confirms **1 passed, 0 failed** on Chromium 161.0.8219.4. The corrected test decoded a local WAV, configured HRTF, mapped source position, started playback after a user click, stopped, and disposed the engine.
-- Began M3 and added an isolated first-pass studio interface at `spatial-audio/index.html`, `spatial-audio/studio.css`, and `spatial-audio/studio.js`. It includes local multi-file import, source markers, keyboard and pointer positioning, gain/mute, HRTF/equal-power selection, and play/stop transport.
-- Added `browser-tests/spatial-studio-ui.spec.js` covering local WAV import, marker keyboard movement, pointer dragging, mute, playback/stop, and page errors. Updated the Chromium workflow to run both spatial-audio browser specs.
-- During code review, corrected two pointer-capture hazards: source position updates no longer rebuild the marker DOM, and pointer-down selection no longer replaces the active marker before drag events finish.
-- Hosted UI-test result is **pending / not yet returned** by the available commit-run lookup. No local browser execution is claimed. Do not mark the new UI test as passing until the new hosted run and raw logs are inspected.
-- Current UI scope is a first integrated stage, not the complete planned studio: motion timeline, pause/scrub, master metering, export, advanced 3D height visualization, and broader cross-browser QA remain outstanding.
-- External technical review this cycle reconfirmed browser-native spatial audio as a suitable direction; MDN's Web Audio spatialization guide and the Web Audio specification remain the primary technical references. No new runtime dependency or paid service was introduced.
-
-## Active weekly project
-- **Project:** Spatial Audio Studio
-- **Branch:** `week-2026-12-21-spatial-audio`
-- **Phase:** M3 — first studio UI implemented; awaiting hosted Chromium UI-test verification.
-- **Plan:** `SPATIAL_AUDIO_PLAN.md`
-- **UI entry:** `spatial-audio/index.html`
-
-## Last completed task
-Implemented the first integrated studio UI and added a dedicated browser test for import, source positioning, mute, and transport.
-
-## Current task
-Obtain and inspect a fresh hosted run for the updated Chromium workflow, which now runs both `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js`.
-
-## Next task
-1. Inspect the new GitHub Actions run and raw job log for the UI integration test.
-2. Fix any reproducible failure before adding more UI features.
-3. After the UI test is green, improve transport synchronization and source controls, then begin motion/timeline work.
-4. Keep offline HRTF export deferred until its browser behavior is validated.
-5. Preserve all prior projects and never modify `main`.
+- **Current task:** improve synchronized transport, then integrate deterministic motion paths and timeline controls.
+- **Next task:** add pause/resume and synchronized multi-track scheduling using one AudioContext timebase; add tests before moving to motion UI.
+- **Deferred:** offline HRTF export until browser behavior is independently validated.
 
 ---
 
