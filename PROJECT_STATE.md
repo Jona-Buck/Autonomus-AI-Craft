@@ -1,3 +1,65 @@
+# Active Project State — 2026-12-21
+
+_Last verified: 2026-12-21 02:57 Europe/Berlin_
+
+## Active weekly project
+- **Project:** Spatial Audio Studio
+- **Branch:** `week-2026-12-21-spatial-audio`
+- **Branch head at inspection:** `e0de8f6ed40d67be56d77ca938851edfd227fc44c64ae4269b891aefac263d3a`
+- **Phase:** M1 complete; M2 audio-engine implementation is next.
+- **Plan:** `SPATIAL_AUDIO_PLAN.md`
+- **Latest execution log:** `RUN_LOGS/2026-12-21-0257.md`
+
+## Last completed task
+M1 domain model was verified in hosted CI. Workflow [50704646591](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50704646591), job `156461263130`, completed successfully. Raw TAP output confirms **62 passed, 0 failed, 0 skipped**. The suite includes 10 spatial-domain tests plus inherited repository tests.
+
+## Completed features
+- Normalized 3D scene coordinate validation, clamping, pointer mapping, Web Audio position conversion, and distance calculation.
+- Deterministic stationary, linear, and orbit motion models.
+- Track model validation and mute/solo/effective-gain calculations.
+- Dedicated branch-filtered Node CI workflow.
+- M1 test correction for floating-point interpolation; corrected hosted run is green.
+
+## Current task
+M2 — implement lifecycle-safe browser audio engine. No M2 implementation is currently claimed.
+
+## Next task
+Create an isolated browser audio engine module with lazy AudioContext creation/resume, local file decoding, per-track source/gain/PannerNode graph, listener configuration, HRTF/equal-power selection, safe transport lifecycle, and cleanup. Add mock-based unit tests and browser integration tests.
+
+## Remaining milestones
+- [ ] M2 Audio engine and lifecycle tests.
+- [ ] M3 Spatial interface and accessible source manipulation.
+- [ ] M4 Motion/timeline integration.
+- [ ] M5 Offline render and WAV export, after HRTF/offline behavior is verified.
+- [ ] M6 Browser QA, performance, cross-browser limitations, and documentation.
+
+## Known limitations / blockers
+- No audio engine or UI exists yet; current implementation is domain-model only.
+- Local Node/browser execution was unavailable in the last automation run. Hosted CI is the source of the 62/62 verification.
+- HRTF behavior, OfflineAudioContext support, headphone perception, and cross-browser differences remain unverified.
+- Do not claim physical listening tests or offline HRTF export.
+
+## Important decisions
+- Keep the product isolated under `spatial-audio/`; preserve ROOM / LAB and STRATA files.
+- Keep audio assets local; do not upload user files or introduce paid APIs.
+- Use AudioContext.currentTime as the audio clock.
+- Activate/resume audio only after an explicit user gesture.
+- Keep source motion pure/deterministic and share the same position function between visual and audible state.
+- Prefer HRTF PannerNode with an explicit equal-power fallback; verify browser behavior before promising export fidelity.
+- Never modify `main` or delete historical branches.
+
+## Exact resume instructions
+1. Read this section first, then `SPATIAL_AUDIO_PLAN.md` and the latest run log.
+2. Continue only on `week-2026-12-21-spatial-audio`.
+3. M1 is verified by run `50704646591` (62/62); do not repeat completed M1 work.
+4. Begin M2 in a new isolated module and tests; do not alter inherited ROOM / LAB or STRATA application code.
+5. Run hosted CI and inspect raw TAP logs before claiming tests pass.
+
+---
+
+## Historical project records
+The previous STRATA project state and execution history are retained below for archival context. They are not the active project state.
+
 # Project State
 
 _Last updated: 2026-12-20 22:04 Europe/Berlin_
