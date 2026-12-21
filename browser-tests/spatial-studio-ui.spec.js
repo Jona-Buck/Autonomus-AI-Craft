@@ -86,3 +86,72 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#source-x")).toHaveValue("0.56");
   expect(pageErrors).toEqual([]);
 });
+
+test("studio keeps transport valid when a moving track and then the final track are removed", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles([
+    { name: "steady.wav", mimeType: "audio/wav", buffer: makeWav() },
+    { name: "moving.wav", mimeType: "audio/wav", buffer: makeWav() }
+  ]);
+  await expect(page.locator("#track-count")).toHaveText("02");
+
+  await page.locator("#motion-type").selectOption("linear");
+  await page.locator("#motion-duration").fill("1");
+  await page.locator("#motion-target-x").fill("-0.8");
+  await page.locator("#motion-target-y").fill("0");
+  await page.locator("#motion-target-z").fill("0");
+  await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.waitForFunction(() => Number(document.querySelector("#source-x").value) < -0.1);
+
+  await page.locator("#remove-source").click();
+  await expect(page.locator("#track-count")).toHaveText("01");
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expect(page.locator(".track-row")).toHaveCount(1);
+
+  await page.locator("#remove-source").click();
+  await expect(page.locator("#track-count")).toHaveText("00");
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  await expect(page.locator("#play-button")).toBeDisabled();
+  expect(pageErrors).toEqual([]);
+});
+
+test("studio can seek near the end of a motion and finish playback cleanly", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "seek-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await page.locator("#motion-type").selectOption("linear");
+  await page.locator("#motion-duration").fill("1");
+  await page.locator("#motion-target-x").fill("-0.8");
+  await page.locator("#motion-target-y").fill("0");
+  await page.locator("#motion-target-z").fill("0");
+  await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+
+  await page.locator("#timeline-scrub").evaluate(input => {
+    input.value = "0.95";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#transport-title")).toHaveText("Position vorgemerkt");
+  expect(Number(await page.locator("#source-x").inputValue())).toBeLessThan(-0.65);
+
+  await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.locator("#timeline-scrub").evaluate(input => {
+    input.value = "2.95";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#transport-title")).toHaveText("Position vorgemerkt");
+  await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe abgeschlossen", { timeout: 1500 });
+  expect(pageErrors).toEqual([]);
+});
+
