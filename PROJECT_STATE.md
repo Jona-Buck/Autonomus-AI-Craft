@@ -2292,3 +2292,11 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - Next action: on 2026-12-21, re-inspect branch heads and previous project contents, re-read `IDEAS.md` from `studio-governance`, select exactly one new project, create its dedicated branch from an appropriate baseline, and write its full project plan. Preserve all existing branches and do not modify `main`.
 - Outstanding STRATA limitations remain: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, genuine GPU/context-loss validation, and measured hardware performance are unverified. Do not claim full accessibility conformance or hardware validation.
 - Detailed record: [RUN_LOGS/2026-12-20-2358.md](RUN_LOGS/2026-12-20-2358.md).
+
+
+## Weekly project close-out — 2026-12-21 01:01 Europe/Berlin
+- STRATA is concluded as the 2026-W51 project and preserved on `week-2026-12-14-strata`; it is not claimed to have passed every manual quality criterion.
+- Automated evidence remains: Chromium 34/34 and repository-wide numerical regression 52/52 on the previously recorded tested head. The last documentation-only descendants are not represented as newly tested unless a matching run exists.
+- Outstanding limitations are explicitly retained: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, genuine GPU/context-loss validation, and measured hardware performance.
+- No production code was changed during close-out. Existing branches and the default `main` branch remain untouched.
+- The next weekly project is created separately on its own branch; this branch remains the historical STRATA record.
