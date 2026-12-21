@@ -75,6 +75,16 @@
             <label id="motion-radius-wrap" class="motion-field" for="motion-radius" hidden>Orbit-Radius
               <input id="motion-radius" type="number" min="0" max="2" step="0.05" value="0.35">
             </label>
+            <div id="motion-orbit-controls" class="motion-orbit-controls" hidden>
+              <label class="motion-field" for="motion-plane">Bewegungsebene
+                <select id="motion-plane">
+                  <option value="xy">XY · horizontal</option>
+                  <option value="xz" selected>XZ · Tiefe</option>
+                  <option value="yz">YZ · vertikal</option>
+                </select>
+              </label>
+              <label class="check-row" for="motion-clockwise"><input id="motion-clockwise" type="checkbox"> Im Uhrzeigersinn</label>
+            </div>
             <label id="motion-loop-row" class="check-row" for="motion-loop"><input id="motion-loop" type="checkbox"> Lineare Bewegung wiederholen</label>
             <button class="button button-secondary motion-apply" id="apply-motion" type="button">Bewegung übernehmen</button>
             <p class="hint">Die Bewegung wird beim Abspielen aus derselben Timeline-Zeit berechnet wie die Audioposition.</p>
