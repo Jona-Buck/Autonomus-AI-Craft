@@ -1,0 +1,202 @@
+import { SpatialAudioEngine } from "./core/audio-engine.js";
+import { createTrack } from "./core/track.js";
+import { pointerToScene } from "./core/coordinates.js";
+
+const $ = (id) => document.getElementById(id);
+const engine = new SpatialAudioEngine({ radius: 8, panningModel: "HRTF" });
+const tracks = new Map();
+let selectedId = null;
+let sequence = 0;
+let playing = false;
+let dragPointer = null;
+
+const elements = {
+  files: $("audio-files"), import: $("import-button"), emptyImport: $("empty-import"),
+  stage: $("spatial-stage"), layer: $("source-layer"), list: $("track-list"),
+  count: $("track-count"), empty: $("empty-state"), inspector: $("source-inspector"),
+  selected: $("selected-name"), position: $("position-readout"), gain: $("source-gain"),
+  gainValue: $("gain-value"), muted: $("source-muted"), x: $("source-x"), y: $("source-y"), z: $("source-z"),
+  remove: $("remove-source"), play: $("play-button"), stop: $("stop-button"),
+  model: $("panning-model"), status: $("engine-status"), title: $("transport-title"),
+  detail: $("transport-detail"), announcer: $("announcer")
+};
+
+function announce(message) { elements.announcer.textContent = message; }
+function formatTime(seconds) { return Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "—"; }
+function current() { return selectedId ? tracks.get(selectedId) : null; }
+
+function selectTrack(id) {
+  if (!tracks.has(id)) return;
+  selectedId = id;
+  render();
+}
+
+function setPosition(id, position) {
+  const item = tracks.get(id);
+  if (!item) return;
+  item.position = { x: position.x, y: position.y, z: position.z };
+  engine.setTrackPosition(id, item.position);
+  render();
+}
+
+function markerPosition(position) {
+  return { left: `${(position.x + 1) * 50}%`, top: `${(1 - position.y) * 50}%` };
+}
+
+function renderStage() {
+  elements.layer.replaceChildren();
+  for (const [index, item] of [...tracks.values()].entries()) {
+    const marker = document.createElement("button");
+    marker.type = "button";
+    marker.className = "source-marker";
+    marker.textContent = String(index + 1).padStart(2, "0");
+    marker.setAttribute("aria-label", `${item.name}, Position X ${item.position.x.toFixed(2)}, Y ${item.position.y.toFixed(2)}`);
+    marker.setAttribute("aria-pressed", String(item.id === selectedId));
+    Object.assign(marker.style, markerPosition(item.position));
+    marker.addEventListener("click", () => selectTrack(item.id));
+    marker.addEventListener("keydown", (event) => {
+      if (![ "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown" ].includes(event.key)) return;
+      event.preventDefault();
+      const delta = event.shiftKey ? 0.1 : 0.025;
+      const next = { ...item.position };
+      if (event.key === "ArrowLeft") next.x -= delta;
+      if (event.key === "ArrowRight") next.x += delta;
+      if (event.key === "ArrowUp") next.y += delta;
+      if (event.key === "ArrowDown") next.y -= delta;
+      setPosition(item.id, { x: Math.max(-1, Math.min(1, next.x)), y: Math.max(-1, Math.min(1, next.y)), z: next.z });
+      elements.layer.querySelectorAll("button")[ [...tracks.keys()].indexOf(item.id) ]?.focus();
+    });
+    marker.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragPointer = { id: item.id, pointerId: event.pointerId };
+      marker.setPointerCapture(event.pointerId);
+      selectTrack(item.id);
+    });
+    marker.addEventListener("pointermove", (event) => {
+      if (!dragPointer || dragPointer.id !== item.id || dragPointer.pointerId !== event.pointerId) return;
+      const rect = elements.stage.getBoundingClientRect();
+      const point = pointerToScene(event.clientX, event.clientY, rect, item.position.z);
+      setPosition(item.id, point);
+    });
+    marker.addEventListener("pointerup", () => { dragPointer = null; });
+    marker.addEventListener("pointercancel", () => { dragPointer = null; });
+    elements.layer.append(marker);
+  }
+}
+
+function renderList() {
+  elements.list.replaceChildren();
+  if (!tracks.size) {
+    const empty = document.createElement("div");
+    empty.className = "track-placeholder";
+    empty.textContent = "Noch keine Audiospuren · Importiere eine Datei, um zu beginnen.";
+    elements.list.append(empty);
+  }
+  for (const [index, item] of [...tracks.values()].entries()) {
+    const row = document.createElement("div");
+    row.className = `track-row${item.id === selectedId ? " selected" : ""}`;
+    const number = document.createElement("span"); number.className = "track-index"; number.textContent = String(index + 1).padStart(2, "0");
+    const nameWrap = document.createElement("div");
+    const name = document.createElement("div"); name.className = "track-name"; name.textContent = item.name; name.title = item.name;
+    const meta = document.createElement("span"); meta.className = "track-meta"; meta.textContent = `${formatTime(item.buffer.duration)} · ${item.buffer.numberOfChannels} CH`;
+    nameWrap.append(name, meta);
+    nameWrap.addEventListener("click", () => selectTrack(item.id));
+    const gain = document.createElement("input"); gain.className = "track-gain"; gain.type = "range"; gain.min = "0"; gain.max = "200"; gain.value = String(Math.round(item.gain * 100)); gain.setAttribute("aria-label", `Lautstärke ${item.name}`);
+    gain.addEventListener("input", () => { item.gain = Number(gain.value) / 100; engine.setTrackGain(item.id, item.gain); if (selectedId === item.id) syncInspector(); });
+    const mute = document.createElement("button"); mute.type = "button"; mute.className = "track-action"; mute.textContent = item.muted ? "M" : "◖"; mute.setAttribute("aria-label", item.muted ? `${item.name} Stummschaltung aufheben` : `${item.name} stummschalten`); mute.setAttribute("aria-pressed", String(item.muted));
+    mute.addEventListener("click", () => { item.muted = !item.muted; engine.setTrackMuted(item.id, item.muted); render(); });
+    const choose = document.createElement("button"); choose.type = "button"; choose.className = "track-action"; choose.textContent = "↗"; choose.setAttribute("aria-label", `${item.name} auswählen`); choose.addEventListener("click", () => selectTrack(item.id));
+    row.append(number, nameWrap, gain, mute, choose);
+    elements.list.append(row);
+  }
+}
+
+function syncInspector() {
+  const item = current();
+  elements.empty.hidden = Boolean(item);
+  elements.inspector.hidden = !item;
+  if (!item) {
+    elements.selected.textContent = "Keine Quelle ausgewählt";
+    elements.position.textContent = "X 0.00 · Y 0.00 · Z 0.00";
+    return;
+  }
+  elements.selected.textContent = item.name;
+  elements.position.textContent = `X ${item.position.x.toFixed(2)} · Y ${item.position.y.toFixed(2)} · Z ${item.position.z.toFixed(2)}`;
+  elements.gain.value = String(Math.round(item.gain * 100));
+  elements.gainValue.textContent = `${Math.round(item.gain * 100)} %`;
+  elements.muted.checked = item.muted;
+  elements.x.value = item.position.x.toFixed(2);
+  elements.y.value = item.position.y.toFixed(2);
+  elements.z.value = item.position.z.toFixed(2);
+}
+function render() {
+  renderStage(); renderList(); syncInspector();
+  elements.count.textContent = String(tracks.size).padStart(2, "0");
+  elements.play.disabled = tracks.size === 0;
+  elements.stop.disabled = !playing;
+}
+function setStatus(message) { elements.status.textContent = message.toUpperCase(); }
+
+async function importFiles(files) {
+  const incoming = [...files].filter(file => file.type.startsWith("audio/") || /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(file.name));
+  if (!incoming.length) { announce("Keine unterstützte Audiodatei ausgewählt."); return; }
+  for (const file of incoming) {
+    try {
+      setStatus("Audio wird dekodiert");
+      const buffer = await engine.decodeFile(file);
+      const id = `source-${++sequence}`;
+      const model = createTrack({ id, name: file.name.replace(/\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
+      engine.addTrack(model, buffer);
+      tracks.set(id, { ...model, buffer });
+      selectedId = id;
+      announce(`${file.name} wurde importiert.`);
+    } catch (error) {
+      announce(`${file.name} konnte nicht importiert werden: ${error.message}`);
+    }
+  }
+  setStatus("Engine bereit");
+  render();
+}
+async function playAll() {
+  if (!tracks.size) return;
+  try {
+    setStatus("Wiedergabe");
+    for (const item of tracks.values()) await engine.startTrack(item.id);
+    playing = true;
+    elements.title.textContent = "Wiedergabe läuft";
+    elements.detail.textContent = `${tracks.size} Quelle(n) · ${elements.model.value} Spatializer`;
+    render();
+  } catch (error) {
+    engine.stopAll(); playing = false; setStatus("Audiofehler");
+    elements.title.textContent = "Wiedergabe nicht möglich";
+    elements.detail.textContent = error.message;
+    render();
+  }
+}
+function stopAll() {
+  engine.stopAll(); playing = false; setStatus("Engine bereit");
+  elements.title.textContent = "Wiedergabe gestoppt";
+  elements.detail.textContent = "Alle aktiven Quellen wurden angehalten.";
+  render();
+}
+function updatePositionFromInputs() {
+  const item = current(); if (!item) return;
+  const position = { x: Number(elements.x.value), y: Number(elements.y.value), z: Number(elements.z.value) };
+  if (![position.x, position.y, position.z].every(value => Number.isFinite(value) && value >= -1 && value <= 1)) {
+    announce("Position muss für X, Y und Z zwischen minus eins und plus eins liegen."); syncInspector(); return;
+  }
+  setPosition(item.id, position);
+}
+
+elements.import.addEventListener("click", () => elements.files.click());
+elements.emptyImport.addEventListener("click", () => elements.files.click());
+elements.files.addEventListener("change", async () => { await importFiles(elements.files.files); elements.files.value = ""; });
+elements.gain.addEventListener("input", () => { const item = current(); if (!item) return; item.gain = Number(elements.gain.value) / 100; engine.setTrackGain(item.id, item.gain); elements.gainValue.textContent = `${elements.gain.value} %`; renderList(); });
+elements.muted.addEventListener("change", () => { const item = current(); if (!item) return; item.muted = elements.muted.checked; engine.setTrackMuted(item.id, item.muted); render(); });
+for (const input of [elements.x, elements.y, elements.z]) input.addEventListener("change", updatePositionFromInputs);
+elements.remove.addEventListener("click", () => { const item = current(); if (!item) return; engine.removeTrack(item.id); tracks.delete(item.id); selectedId = tracks.keys().next().value ?? null; render(); announce(`${item.name} entfernt.`); });
+elements.play.addEventListener("click", playAll);
+elements.stop.addEventListener("click", stopAll);
+elements.model.addEventListener("change", () => { engine.setPanningModel(elements.model.value); announce(`Spatializer: ${elements.model.value}`); });
+window.addEventListener("pagehide", () => { void engine.dispose(); });
+render();
