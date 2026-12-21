@@ -7,7 +7,7 @@
 - Fixed by separating control visibility updates from model-to-control synchronization. Changing the mode now only toggles the relevant fields; the selected mode is preserved until the user applies it.
 - Added browser assertions that the linear mode remains selected and its destination controls become visible before applying the path.
 - The hosted unit workflow for the preceding motion implementation passed **72/72** (run [50785969741](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50785969741), job `156724015937`; raw TAP output confirms 72 passed, 0 failed, 0 skipped).
-- The corrected browser-test commit is `f8298164c56e71e0b90c58bb55dab04a346e6b5287f8b068a46c662854b2ea96`. A fresh workflow lookup for this exact commit returned no run yet. Therefore the correction is **not yet hosted-CI verified**.
+- The corrected browser-test commit is `f8298164c56e71e0b90c58bb55dab04a346e6b5287f8b068a46c662854b2ea96`. A later documentation push triggered fresh workflows: Chromium run [50786301613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786301613), job `156725137205`, and unit run [50786301593](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50786301593), job `156725137332`. Both were in progress at the last inspection; the correction is **not yet hosted-CI verified**.
 - A previous browser run for the same feature is still in progress (run [50785845650](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50785845650)); it is testing the pre-fix source and must not be used as evidence for the correction.
 - No local Node/Chromium run is claimed; the execution container could not resolve github.com when attempting a shallow clone.
 
