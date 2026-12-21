@@ -1,42 +1,44 @@
-# Current execution state — 2026-12-21 14:57 Europe/Berlin
+# Current verified state — 2026-12-21 14:59 Europe/Berlin
 
 ## Active project
 - Project: Spatial Audio Studio
 - Branch: `week-2026-12-21-spatial-audio`
-- Phase: M4 — motion editor quality and verification.
-- Last completed: orbit plane and direction controls added to the inspector and wired to the existing deterministic motion model.
-- Current task: hosted CI verification of the new controls and browser regression.
-- Next task: inspect the latest Chromium and unit workflow logs; fix any real failure before adding further motion features.
+- Phase: M4 — motion editor and regression QA.
+- Last completed: orbit plane and direction controls implemented and verified in hosted Chromium.
+- Next task: improve motion sequencing and timeline editing only after reviewing the verified current source.
 
 ## Latest implementation
-- Orbit plane can be selected as XY, XZ, or YZ.
-- Orbit direction can be set clockwise or counter-clockwise.
-- Selected settings are restored when the track is reselected.
-- Chromium regression verifies that YZ/clockwise selection persists and moves the actual source on the expected Z axis.
-- Commits: `29d7875e`, `c9eb8f9f`, `1fb1c42b`.
+- Orbit plane selection: XY, XZ, and YZ.
+- Orbit direction: clockwise or counter-clockwise.
+- Selected plane and direction are restored when a track is selected again.
+- Chromium regression verifies YZ/clockwise selection and actual Z-axis movement.
+- Code commits: `29d7875e`, `c9eb8f9f`, `1fb1c42b`.
 
-## Verification
-- Previous baseline: 75/75 unit tests and 4/4 Chromium tests passed in runs [50805848434](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848434) and [50805848486](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50805848486).
-- New orbit UI regression is implemented but not yet CI-verified. The workflow lookup for commit `1fb1c42b39c7f4e260a4755a50e3d51ab95b9d6c1b6c01da55ec5d93a35854ed` returned no runs.
-- No local execution or physical headphone listening is claimed.
+## Latest hosted verification
+- Unit workflow [50816741316](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50816741316), job `156828610990`: **75 passed, 0 failed, 0 skipped**.
+- Chromium workflow [50816741375](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50816741375), job `156828610845`: **4 passed, 0 failed**.
+- Raw TAP and Playwright logs inspected. The browser suite includes the new orbit UI assertions as part of the studio interaction test.
+- No local execution, headphone listening, subjective HRTF comparison, or physical-device QA is claimed.
 
 ## Remaining work
-- Confirm new hosted CI.
-- Expand motion-path editing only after green CI.
-- Multi-lane clip timeline, master metering, WAV export, cross-browser HRTF checks, and headphone listening remain outstanding.
-- Keep WAV export deferred until OfflineAudioContext HRTF behavior is independently validated.
+- Multi-lane clip timeline and per-track arrangement.
+- Richer motion sequencing/keyframes and editing quality.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
 
-## Safety and preservation
-- The six known branches remain present.
-- `main`, `studio-governance`, and historical project branches were not modified.
-- `IDEAS.md` was read from `studio-governance` and not changed.
+## Preservation
+- Six branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No write targeted `main` or historical branches.
+- `IDEAS.md` was read from `studio-governance` and left unchanged.
 
 ## Exact resume instructions
-1. Stay on `week-2026-12-21-spatial-audio`.
-2. Inspect fresh unit and Chromium Actions runs triggered by the latest push.
-3. Read raw job logs and confirm the new YZ/clockwise test executes.
-4. If tests fail, fix the exact defect and rerun.
-5. Do not mark the orbit editor verified until hosted CI is green.
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Read this state and `SPATIAL_AUDIO_PLAN.md`.
+3. Inspect current motion UI and tests before adding richer path sequencing.
+4. Keep multi-lane clips and export separate milestones.
+5. Do not claim export or subjective spatial audio quality until independently validated.
+
 
 ---
 
