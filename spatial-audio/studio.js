@@ -282,10 +282,9 @@ function renderKeyframeEditor(keyframes) {
   });
 }
 function readSequenceDefinition() {
-  const item = current();
   const duration = Number(elements.motionDuration.value);
   const keyframes = [...elements.keyframeList.querySelectorAll(".keyframe-row")].map(row => {
-    const value = field => Number(row.querySelector(`[data-field="${field}"]`).value);
+    const value = field => row.querySelector(`[data-field="${field}"]`).valueAsNumber;
     return { time: value("time"), position: { x: value("x"), y: value("y"), z: value("z") } };
   });
   return validateMotion({ type: "sequence", duration, loop: elements.sequenceLoop.checked, keyframes });
@@ -298,11 +297,11 @@ function addSequenceKeyframe() {
     const rows = [...elements.keyframeList.querySelectorAll(".keyframe-row")];
     if (rows.length >= 64) throw new RangeError("Maximal 64 Keyframes erlaubt.");
     const read = row => ({
-      time: Number(row.querySelector('[data-field="time"]').value),
+      time: row.querySelector('[data-field="time"]').valueAsNumber,
       position: {
-        x: Number(row.querySelector('[data-field="x"]').value),
-        y: Number(row.querySelector('[data-field="y"]').value),
-        z: Number(row.querySelector('[data-field="z"]').value)
+        x: row.querySelector('[data-field="x"]').valueAsNumber,
+        y: row.querySelector('[data-field="y"]').valueAsNumber,
+        z: row.querySelector('[data-field="z"]').valueAsNumber
       }
     });
     const frames = rows.map(read);
@@ -373,7 +372,7 @@ function applySelectedMotion() {
     if (type === "sequence") renderKeyframeEditor(item.motion.keyframes);
     updateMotionPositions(getPlayhead());
     syncMotionControls();
-    announce(`${type === "stationary" ? "Feste Position" : type === "linear" ? "Lineare Bewegung" : "Orbit"} für ${item.name} übernommen.`);
+    announce(`${type === "stationary" ? "Feste Position" : type === "linear" ? "Lineare Bewegung" : type === "sequence" ? "Keyframe-Sequenz" : "Orbit"} für ${item.name} übernommen.`);
     elements.title.textContent = "Bewegung konfiguriert";
     elements.detail.textContent = "Die Quelle folgt ihrer Bewegung synchron zur Timeline.";
   } catch (error) {
