@@ -36,7 +36,12 @@ function setPosition(id, position) {
   if (!item) return;
   item.position = { x: position.x, y: position.y, z: position.z };
   engine.setTrackPosition(id, item.position);
-  render();
+  const marker = [...elements.layer.querySelectorAll(".source-marker")].find(node => node.dataset.trackId === id);
+  if (marker) {
+    Object.assign(marker.style, markerPosition(item.position));
+    marker.setAttribute("aria-label", `${item.name}, Position X ${item.position.x.toFixed(2)}, Y ${item.position.y.toFixed(2)}`);
+  }
+  syncInspector();
 }
 
 function markerPosition(position) {
@@ -49,6 +54,7 @@ function renderStage() {
     const marker = document.createElement("button");
     marker.type = "button";
     marker.className = "source-marker";
+    marker.dataset.trackId = item.id;
     marker.textContent = String(index + 1).padStart(2, "0");
     marker.setAttribute("aria-label", `${item.name}, Position X ${item.position.x.toFixed(2)}, Y ${item.position.y.toFixed(2)}`);
     marker.setAttribute("aria-pressed", String(item.id === selectedId));
