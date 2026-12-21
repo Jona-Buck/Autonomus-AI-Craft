@@ -15,7 +15,7 @@ function setParam(param, value, time = 0) {
 
 function setVector(target, prefix, vector, time) {
   for (const axis of ["x", "y", "z"]) {
-    setParam(target[`${prefix}${axis}`], vector[axis], time);
+    setParam(target[`${prefix}${axis.toUpperCase()}`], vector[axis], time);
   }
 }
 
