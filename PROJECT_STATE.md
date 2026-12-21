@@ -1,3 +1,49 @@
+# Current verified state — 2026-12-21 16:07 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M4 — deterministic motion sequences and regression QA.
+- Last completed: multi-keyframe sequence motion added to the pure domain model; four new unit tests verified in hosted CI.
+- Current task: complete hosted Chromium re-verification after stabilizing a short audio fixture.
+- Next task: if Chromium is green, add a UI editor for ordered keyframes and preview; if it fails, inspect the raw log and fix the actual cause.
+
+## Latest implementation
+- Added `type: "sequence"` to `spatial-audio/core/motion.js`.
+- Supports 2–64 keyframes, strictly increasing timestamps, normalized XYZ positions, and a bounded duration.
+- Interpolates adjacent keyframes in 3D; non-looping sequences hold the final point; looping sequences wrap at exact duration boundaries.
+- Added four tests for interpolation, loop/hold boundaries, backward/forward seek determinism, and validation failures.
+- Extended the browser audio fixture from 0.1 seconds to 3 seconds to prevent the existing source-lifecycle assertion from racing the natural end of the buffer.
+- Code commits: `bd1d60dd`, `d8964491`, `75fe7af4`.
+
+## Latest hosted verification
+- Unit workflow [50829534886](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829534886), job `156872867275`: **79 passed, 0 failed, 0 skipped**. Raw TAP log inspected; all four new sequence tests passed.
+- Browser workflow [50829349521](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829349521), job `156872236454`: **1 failed, 3 passed**. Failure was in the pre-existing audio-engine lifecycle spec: the test fixture was only 0.1 seconds, so the BufferSource naturally ended before the post-click source reference was inspected.
+- Corrective test commit `75fe7af4` increases that fixture to 3 seconds. Fresh Chromium workflow [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`, was still installing Chromium at last inspection. The correction is **not yet browser-CI verified**.
+- Do not claim all tests pass until that Chromium workflow completes and its raw log is inspected.
+
+## Remaining work
+- Confirm Chromium workflow after fixture stabilization.
+- UI keyframe editor and sequence preview.
+- Multi-lane clip timeline and per-track arrangement.
+- Master metering.
+- Validate OfflineAudioContext HRTF behavior before WAV export.
+- Cross-browser HRTF and physical headphone QA.
+
+## Preservation
+- Six branches remain present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No write targeted `main` or historical branches.
+- `IDEAS.md` was read from `studio-governance` and left unchanged.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Inspect workflow [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`, until Chromium finishes; inspect its raw job log.
+3. If all browser tests pass, implement a UI keyframe editor that stores ordered frames and reuses `evaluateMotion`.
+4. If browser CI fails, fix the exact issue before extending UI.
+5. Keep multi-lane clip editing, master metering, and WAV export as separate unfinished milestones.
+
+---
+
 # Current verified state — 2026-12-21 16:03 Europe/Berlin
 
 ## Active project
