@@ -29,7 +29,10 @@ const elements = {
   motionTargetX: $("motion-target-x"), motionTargetY: $("motion-target-y"), motionTargetZ: $("motion-target-z"),
   motionTargets: $("motion-targets"), motionRadius: $("motion-radius"), motionRadiusWrap: $("motion-radius-wrap"),
   motionOrbitControls: $("motion-orbit-controls"), motionPlane: $("motion-plane"), motionClockwise: $("motion-clockwise"),
-  motionLoop: $("motion-loop"), motionLoopRow: $("motion-loop-row"), applyMotion: $("apply-motion")
+  motionLoop: $("motion-loop"), motionLoopRow: $("motion-loop-row"), applyMotion: $("apply-motion"),
+  sequenceEditor: $("sequence-editor"), keyframeList: $("keyframe-list"), addKeyframe: $("add-keyframe"),
+  sequenceLoop: $("sequence-loop"), sequencePreviewTime: $("sequence-preview-time"),
+  previewSequence: $("preview-sequence"), sequenceError: $("sequence-error")
 };
 
 function announce(message) { elements.announcer.textContent = message; }
@@ -175,6 +178,11 @@ function syncMotionControls() {
   const base = item.motionBasePosition ?? item.position;
   elements.motionType.value = motion.type;
   elements.motionDuration.value = String(motion.duration ?? 8);
+  elements.sequenceLoop.checked = Boolean(motion.loop);
+  renderKeyframeEditor(motion.type === "sequence" ? motion.keyframes : [
+    { time: 0, position: { ...base } },
+    { time: Number(elements.motionDuration.value) || 8, position: { x: Math.max(-1, Math.min(1, base.x + 0.5)), y: base.y, z: base.z } }
+  ]);
   elements.motionTargetX.value = String(motion.to?.x ?? Math.max(-1, Math.min(1, base.x + 0.6)));
   elements.motionTargetY.value = String(motion.to?.y ?? base.y);
   elements.motionTargetZ.value = String(motion.to?.z ?? base.z);
@@ -189,6 +197,7 @@ function updateMotionControlVisibility() {
   const type = elements.motionType.value;
   elements.motionTargets.hidden = type !== "linear";
   elements.motionRadiusWrap.hidden = type !== "orbit";
+  elements.sequenceEditor.hidden = type !== "sequence";
   elements.motionOrbitControls.hidden = type !== "orbit";
   elements.motionLoopRow.hidden = type !== "linear";
 }
@@ -230,6 +239,106 @@ async function importFiles(files) {
   setStatus("Engine bereit");
   render();
 }
+function renderKeyframeEditor(keyframes) {
+  elements.keyframeList.replaceChildren();
+  keyframes.forEach((frame, index) => {
+    const row = document.createElement("div");
+    row.className = "keyframe-row";
+    row.dataset.index = String(index);
+    const heading = document.createElement("div");
+    heading.className = "keyframe-row-heading";
+    const title = document.createElement("strong");
+    title.textContent = `K${index + 1}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "keyframe-remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Keyframe ${index + 1} entfernen`);
+    remove.disabled = index === 0 || index === keyframes.length - 1;
+    heading.append(title, remove);
+    const fields = document.createElement("div");
+    fields.className = "keyframe-fields";
+    for (const [field, value, label, min, max] of [
+      ["time", frame.time, "t", "0", "86400"],
+      ["x", frame.position.x, "X", "-1", "1"],
+      ["y", frame.position.y, "Y", "-1", "1"],
+      ["z", frame.position.z, "Z", "-1", "1"]
+    ]) {
+      const wrapper = document.createElement("label");
+      wrapper.textContent = label;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = field === "time" ? "0.1" : "0.01";
+      input.min = min;
+      input.max = max;
+      input.value = String(value);
+      input.dataset.field = field;
+      input.setAttribute("aria-label", `Keyframe ${index + 1} ${label}`);
+      wrapper.append(input);
+      fields.append(wrapper);
+    }
+    row.append(heading, fields);
+    elements.keyframeList.append(row);
+  });
+}
+function readSequenceDefinition() {
+  const item = current();
+  const duration = Number(elements.motionDuration.value);
+  const keyframes = [...elements.keyframeList.querySelectorAll(".keyframe-row")].map(row => {
+    const value = field => Number(row.querySelector(`[data-field="${field}"]`).value);
+    return { time: value("time"), position: { x: value("x"), y: value("y"), z: value("z") } };
+  });
+  return validateMotion({ type: "sequence", duration, loop: elements.sequenceLoop.checked, keyframes });
+}
+function addSequenceKeyframe() {
+  const item = current();
+  if (!item) return;
+  try {
+    const duration = Number(elements.motionDuration.value);
+    const rows = [...elements.keyframeList.querySelectorAll(".keyframe-row")];
+    if (rows.length >= 64) throw new RangeError("Maximal 64 Keyframes erlaubt.");
+    const read = row => ({
+      time: Number(row.querySelector('[data-field="time"]').value),
+      position: {
+        x: Number(row.querySelector('[data-field="x"]').value),
+        y: Number(row.querySelector('[data-field="y"]').value),
+        z: Number(row.querySelector('[data-field="z"]').value)
+      }
+    });
+    const frames = rows.map(read);
+    frames[frames.length - 1].time = duration;
+    const previous = frames[frames.length - 2];
+    const last = frames[frames.length - 1];
+    const time = (previous.time + last.time) / 2;
+    if (!(time > previous.time && time < last.time)) throw new RangeError("Zwischen den letzten Punkten ist kein Platz für einen weiteren Keyframe.");
+    const existing = validateMotion({ type: "sequence", duration, loop: elements.sequenceLoop.checked, keyframes: frames });
+    const position = evaluateMotion(existing, item.motionBasePosition ?? item.position, time);
+    frames.splice(frames.length - 1, 0, { time, position });
+    renderKeyframeEditor(frames);
+    elements.sequenceError.textContent = "";
+    announce("Keyframe hinzugefügt.");
+  } catch (error) {
+    elements.sequenceError.textContent = error.message;
+    announce(error.message);
+  }
+}
+function previewSequencePosition() {
+  const item = current();
+  if (!item) return;
+  try {
+    const motion = readSequenceDefinition();
+    const time = Number(elements.sequencePreviewTime.value);
+    if (!Number.isFinite(time) || time < 0 || time > motion.duration) throw new RangeError("Vorschauzeit muss innerhalb der Sequenzdauer liegen.");
+    if (playing) pauseAll();
+    const position = evaluateMotion(motion, item.motionBasePosition ?? item.position, time);
+    renderPosition(item.id, position);
+    elements.sequenceError.textContent = "";
+    announce(`Vorschau bei ${time.toFixed(1)} Sekunden.`);
+  } catch (error) {
+    elements.sequenceError.textContent = error.message;
+    announce(`Sequenz ungültig: ${error.message}`);
+  }
+}
 function applySelectedMotion() {
   const item = current();
   if (!item) return;
@@ -245,6 +354,8 @@ function applySelectedMotion() {
       to: { x: Number(elements.motionTargetX.value), y: Number(elements.motionTargetY.value), z: Number(elements.motionTargetZ.value) },
       duration, loop: elements.motionLoop.checked
     };
+  } else if (type === "sequence") {
+    definition = readSequenceDefinition();
   } else {
     definition = {
       type: "orbit",
@@ -258,12 +369,15 @@ function applySelectedMotion() {
   try {
     item.motion = validateMotion(definition);
     item.motionBasePosition = base;
+    elements.sequenceError.textContent = "";
+    if (type === "sequence") renderKeyframeEditor(item.motion.keyframes);
     updateMotionPositions(getPlayhead());
     syncMotionControls();
     announce(`${type === "stationary" ? "Feste Position" : type === "linear" ? "Lineare Bewegung" : "Orbit"} für ${item.name} übernommen.`);
     elements.title.textContent = "Bewegung konfiguriert";
     elements.detail.textContent = "Die Quelle folgt ihrer Bewegung synchron zur Timeline.";
   } catch (error) {
+    if (type === "sequence") elements.sequenceError.textContent = error.message;
     announce(`Bewegung ungültig: ${error.message}`);
   }
 }
@@ -408,7 +522,26 @@ elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
 elements.scrub.addEventListener("input", () => scrubTo(elements.scrub.value));
-elements.motionType.addEventListener("change", updateMotionControlVisibility);
+elements.motionType.addEventListener("change", () => {
+  updateMotionControlVisibility();
+  if (elements.motionType.value === "sequence" && !elements.keyframeList.children.length) syncMotionControls();
+});
+elements.addKeyframe.addEventListener("click", addSequenceKeyframe);
+elements.keyframeList.addEventListener("click", event => {
+  const button = event.target.closest(".keyframe-remove");
+  if (!button || button.disabled) return;
+  const row = button.closest(".keyframe-row");
+  row.remove();
+  [...elements.keyframeList.querySelectorAll(".keyframe-row")].forEach((node, index) => {
+    node.dataset.index = String(index);
+    node.querySelector("strong").textContent = `K${index + 1}`;
+    const remove = node.querySelector(".keyframe-remove");
+    remove.disabled = index === 0 || index === elements.keyframeList.children.length - 1;
+    remove.setAttribute("aria-label", `Keyframe ${index + 1} entfernen`);
+    node.querySelectorAll("[data-field]").forEach(input => input.setAttribute("aria-label", `Keyframe ${index + 1} ${input.dataset.field.toUpperCase()}`));
+  });
+});
+elements.previewSequence.addEventListener("click", previewSequencePosition);
 elements.applyMotion.addEventListener("click", applySelectedMotion);
 elements.model.addEventListener("change", () => { engine.setPanningModel(elements.model.value); announce(`Spatializer: ${elements.model.value}`); });
 window.addEventListener("pagehide", () => { cancelAnimationFrame(animationFrame); void engine.dispose(); });
