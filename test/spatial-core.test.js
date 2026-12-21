@@ -89,3 +89,18 @@ test("track solo and mute state calculate effective gain", () => {
   assert.equal(effectiveTrackGain(muted), 0);
   assert.equal(trackIsAudible(solo, true), true);
 });
+
+test("motion sampling is deterministic when the playhead seeks backward and forward", () => {
+  const path = {
+    type: "linear",
+    from: { x: -0.8, y: 0.2, z: 0 },
+    to: { x: 0.8, y: -0.2, z: 0.4 },
+    duration: 6,
+    loop: true
+  };
+  const atTwo = evaluateMotion(path, origin, 2);
+  const atFive = evaluateMotion(path, origin, 5);
+  const backToTwo = evaluateMotion(path, origin, 2);
+  assert.deepEqual(backToTwo, atTwo);
+  assert.notDeepEqual(atFive, atTwo);
+});
