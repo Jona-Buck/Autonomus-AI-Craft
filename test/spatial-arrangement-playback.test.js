@@ -91,3 +91,30 @@ test("failed scheduling stops partial instances and leaves playback inactive", a
   assert.equal(playback.playing, false);
   assert.equal(engine.stopped.length, 3);
 });
+
+test("failed scheduling waits for every pending start before cleaning up", async () => {
+  const engine = fakeEngine();
+  let releaseOther;
+  const otherPending = new Promise(resolve => { releaseOther = resolve; });
+  engine.active = new Set();
+  engine.startClip = async (trackId, clipId, options) => {
+    if (clipId === "other-lane") await otherPending;
+    if (clipId === "later") throw new Error("source scheduling failed");
+    engine.active.add(clipId);
+    engine.calls.push({ trackId, clipId, ...options });
+  };
+  engine.stopClip = (trackId, clipId) => {
+    engine.stopped.push({ trackId, clipId });
+    engine.active.delete(clipId);
+    return true;
+  };
+
+  const playback = new ArrangementPlayback(engine);
+  const pendingPlay = playback.play(clips, 0);
+  await Promise.resolve();
+  releaseOther();
+  await assert.rejects(pendingPlay, /source scheduling failed/);
+  assert.equal(playback.playing, false);
+  assert.equal(engine.active.size, 0);
+  assert.equal(engine.stopped.length, 3);
+});
