@@ -136,3 +136,67 @@ test("non-looping linear motion holds its exact endpoint after completion", () =
   assert.deepEqual(evaluateMotion(path, origin, 200), path.to);
 });
 
+
+
+test("sequence motion interpolates through multiple keyframes in 3D", () => {
+  const path = {
+    type: "sequence", duration: 10,
+    keyframes: [
+      { time: 0, position: { x: -1, y: 0, z: 0 } },
+      { time: 4, position: { x: 0, y: 1, z: 0 } },
+      { time: 10, position: { x: 1, y: 0, z: -1 } }
+    ]
+  };
+  assert.deepEqual(evaluateMotion(path, origin, 0), path.keyframes[0].position);
+  assert.deepEqual(evaluateMotion(path, origin, 4), path.keyframes[1].position);
+  assert.deepEqual(evaluateMotion(path, origin, 7), { x: 0.5, y: 0.5, z: -0.5 });
+  assert.deepEqual(evaluateMotion(path, origin, 10), path.keyframes[2].position);
+});
+
+test("sequence motion holds its last keyframe and loops at the exact duration", () => {
+  const path = {
+    type: "sequence", duration: 5, loop: true,
+    keyframes: [
+      { time: 0, position: { x: -1, y: 0, z: 0 } },
+      { time: 2, position: { x: 0, y: 1, z: 0 } },
+      { time: 5, position: { x: 1, y: 0, z: 0 } }
+    ]
+  };
+  assert.deepEqual(evaluateMotion(path, origin, 5), path.keyframes[0].position);
+  assert.deepEqual(evaluateMotion(path, origin, 10), path.keyframes[0].position);
+  assert.deepEqual(evaluateMotion({ ...path, loop: false }, origin, 50), path.keyframes[2].position);
+});
+
+test("sequence motion is deterministic for backward and forward timeline seeks", () => {
+  const path = {
+    type: "sequence", duration: 6,
+    keyframes: [
+      { time: 0, position: { x: -1, y: 0, z: 0 } },
+      { time: 3, position: { x: 1, y: 0, z: 0 } },
+      { time: 6, position: { x: 0, y: 1, z: 0 } }
+    ]
+  };
+  const atFive = evaluateMotion(path, origin, 5);
+  evaluateMotion(path, origin, 1);
+  assert.deepEqual(evaluateMotion(path, origin, 5), atFive);
+});
+
+test("sequence validation rejects malformed, unordered, and excessive keyframes", () => {
+  const valid = {
+    type: "sequence", duration: 2,
+    keyframes: [
+      { time: 0, position: origin },
+      { time: 2, position: { x: 1, y: 0, z: 0 } }
+    ]
+  };
+  assert.throws(() => validateMotion({ ...valid, keyframes: [] }), RangeError);
+  assert.throws(() => validateMotion({ ...valid, keyframes: [
+    { time: 0, position: origin }, { time: 1, position: origin }, { time: 1, position: origin }, { time: 2, position: origin }
+  ] }), RangeError);
+  assert.throws(() => validateMotion({ ...valid, keyframes: [
+    { time: 0, position: origin }, { time: 1, position: { x: 2, y: 0, z: 0 } }, { time: 2, position: origin }
+  ] }), RangeError);
+  assert.throws(() => validateMotion({ ...valid, keyframes: [
+    { time: 0, position: origin }, { time: 1, position: origin }
+  ] }), RangeError);
+});
