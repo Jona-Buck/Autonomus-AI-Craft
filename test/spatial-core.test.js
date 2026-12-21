@@ -67,7 +67,7 @@ test("motion validation rejects invalid types, ranges, and durations", () => {
 
 test("track factory validates and normalizes track state", () => {
   const track = createTrack({ id: "  source-1 ", name: "  Rain  ", gain: 1.5, muted: true });
-  assert.equal(track.id, "  source-1 ");
+  assert.equal(track.id, "source-1");
   assert.equal(track.name, "Rain");
   assert.equal(track.gain, 1.5);
   assert.equal(track.muted, true);
