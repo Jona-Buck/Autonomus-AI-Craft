@@ -68,12 +68,18 @@ test("real Chromium AudioContext decodes a local WAV and runs the spatial track 
       button.dataset.started = "true";
     });
     document.body.append(button);
-    return { duration: buffer.duration, channels: buffer.numberOfChannels, contextState: engine.context.state };
+    return {
+      duration: buffer.duration,
+      channels: buffer.numberOfChannels,
+      sourceCreated: Boolean(engine.tracks.get("fixture").source)
+    };
   });
 
   expect(decoded.duration).toBeGreaterThan(0.09);
   expect(decoded.channels).toBe(1);
-  expect(decoded.contextState).toBe("suspended");
+  // Chromium may start AudioContext immediately in headless CI; the portable
+  // autoplay invariant is that decoding/import alone must not create playback.
+  expect(decoded.sourceCreated).toBe(false);
 
   await page.getByRole("button", { name: "Start spatial fixture" }).click();
   await expect(page.locator("#start-spatial-fixture")).toHaveAttribute("data-started", "true");
