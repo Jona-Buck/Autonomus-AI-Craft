@@ -1,3 +1,47 @@
+# Current verified state — 2026-12-21 22:00 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.2 — playback-instance implementation committed; hosted verification pending.
+- Last completed: added independent clip playback instances to the spatial audio engine and a shared-clock arrangement playback coordinator.
+- Engine commit: `efff7489d9d405e375dee073115de7de33724cfb73d5c67bd370404f333fad85`; follow-up isolation fix: `045c904d0d7dd9b49aade0dc85418c5e7f387c66b5338d9d9f1007a219eccae2`.
+- Coordinator commit: `1c1b6f510ee831490ba43b011f121794c2f0cc7af7f4f2e36290ccbe1cc7656a`.
+- Playback test commit: `9028a9b35fc02e9d6587242adcf443c8bd9ce39f9fd60669ae61d9a1643980e9`; corrected timing expectations: `631160d327de38270b32f92a082cd0f8078f1967030c4a2d4489418b9ff198d5`.
+- Latest fresh workflow lookup for commit `631160d3` returned no runs at the time of inspection. No local Node execution is available; new M5.2 tests are **not yet verified**.
+- Previous verified baseline remains M5.1: 85/85 unit tests and 5/5 existing Chromium tests (runs 50876437434 and 50876437490). Those browser tests do not cover the new arrangement playback.
+- Expected unit suite size is 91 if all six new playback tests pass; this is an expectation, not a result.
+- Current task: obtain hosted unit CI for the new engine and arrangement playback changes, inspect raw TAP logs, and fix failures before claiming verification.
+- Next: after green unit CI, add a browser integration scenario that exercises actual multi-clip playback, overlap, pause/seek/resume, and stop. Do not claim browser coverage until that scenario runs.
+
+## M5.2 implementation
+- Added `clipSources` per track, separate from the legacy single `source` slot.
+- Added `preparePlayback()` and read-only `currentTime` access to expose the shared AudioContext clock to the coordinator.
+- Added `startClip(trackId, clipId, { when, offset, duration, gain })`: creates an independent AudioBufferSourceNode and per-clip gain node routed through the existing track PannerNode and track gain.
+- Added idempotent `stopClip()`; `stopTrack()`, `stopAll()`, track removal, and engine disposal also clean up clip instances.
+- Legacy `startTrack()` now replaces only its legacy source and does not accidentally stop independent clip instances.
+- Added `ArrangementPlayback`: validates the arrangement, schedules active and future clips against one common AudioContext time, maps playhead to source offsets, and reconstructs playback after pause/seek/resume.
+- Scheduling failure triggers cleanup of every pending clip instance; stop is idempotent.
+- Added six unit tests for common-clock scheduling, source offsets, same-lane overlap, pause, seek/resume, end-of-arrangement, and partial scheduling failure.
+- The adapter is not yet wired into the studio UI. Existing single-track transport remains the visible UI path.
+
+## Known limitations
+- No hosted CI result for the six new M5.2 tests yet.
+- No local Node or browser execution claimed.
+- Arrangement playback is not yet integrated into the UI.
+- No browser test currently exercises clip-instance playback.
+- Master metering, OfflineAudioContext HRTF validation, WAV export, cross-browser QA, and physical headphone listening remain open.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
+2. Inspect Actions for the latest branch push and obtain the unit workflow result for commit `045c904d` (or later documentation commit).
+3. Inspect raw TAP output; expected total is 91, but do not claim that count until confirmed.
+4. If unit tests fail, inspect the precise failure and fix it before UI work.
+5. After unit CI passes, add a real Chromium integration test and wire `ArrangementPlayback` into studio transport without regressing current source motion, pause, seek, or stop behavior.
+6. Keep the existing per-track panner and gain routing. Overlapping clip instances on the same lane must remain separate sources routed through the same track graph.
+
+---
+
 # Current verified state — 2026-12-21 21:00 Europe/Berlin
 
 ## Active project
