@@ -1,4 +1,41 @@
-# Current verified state — 2026-12-21 22:56 Europe/Berlin
+# Current verified state — 2026-12-21 latest hosted verification
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Phase: M5.2 — shared-clock multi-clip playback core and asynchronous cleanup hardening are implemented and unit-verified; UI integration and arrangement browser coverage remain open.
+- Latest test correction: commit `bf4f933230330c52263c4adc07de51bdda121fcfeaab7c347e788b994f248631`.
+- Cleanup race fix: commit `398df8e3d9fc3a964ccfbc5580e53c6d7650466284f699e8405cadca22e11768`.
+- Delayed-start cleanup regression test: commit `e87698a5523fa3d56270d739e00e6aeb2511db9136ff1d31e968ce1d81c466f9`.
+- Final seek-duration correction: at playhead 6, the later clip's timeline interval [5,10) has 4 seconds remaining. Corrected the test expectation from 3 to 4.
+- Hosted unit workflow [50909679459](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909679459), job `157150832842`: **92 passed, 0 failed, 0 skipped**. Raw TAP log inspected; it explicitly includes the six arrangement playback tests and the delayed-start cleanup regression.
+- Hosted Chromium workflow [50909679540](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909679540), job `157150833062`: **5 passed**. Raw Playwright log inspected. These are existing spatial studio regression scenarios; they do not exercise ArrangementPlayback or multi-clip UI.
+- Previous failed attempts are historical; the final unit result above is the latest verified result.
+- Current task: proceed with a browser integration scenario that exercises actual independent clip instances, overlapping playback, pause/seek/resume, and stop. Then wire the coordinator into the studio UI without regressing existing single-track transport.
+- Do not claim arrangement browser coverage until that scenario is present in Playwright and passes.
+
+## M5.2 implementation and verification
+- Each clip uses an independent AudioBufferSourceNode and per-clip GainNode routed through its track's existing PannerNode and track GainNode.
+- ArrangementPlayback schedules active and future clips against one shared AudioContext clock and maps the playhead to source-buffer offsets.
+- Replaced early-rejecting `Promise.all` with `Promise.allSettled` for start attempts. Cleanup now waits for all asynchronous start attempts to settle before stopping every pending clip ID, preventing late-created source nodes from escaping cleanup.
+- Added a delayed-start failure regression test.
+- Unit suite is hosted-CI verified at 92/92. Existing Chromium suite is 5/5 but is not arrangement playback coverage.
+- No local Node execution or physical headphone test is claimed.
+
+## Known limitations
+- ArrangementPlayback is not wired into the studio UI.
+- No browser test currently exercises overlapping arrangement clip playback, pause/seek/resume, or arrangement stop.
+- Master metering, OfflineAudioContext HRTF validation, WAV export, cross-browser QA, and physical headphone listening remain open.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; do not modify `main`, governance, or historical branches.
+2. Keep the 92/92 unit result and its raw TAP log as the current verified baseline.
+3. Build a Playwright integration scenario that imports/uses real AudioBuffers, schedules multiple clip instances including overlap on one track, verifies pause/seek/resume and stop, and inspects the actual Web Audio nodes.
+4. Only after the browser scenario passes, integrate ArrangementPlayback into the visible studio transport and add the multi-lane clip UI.
+5. Preserve existing per-track panner/gain routing and legacy single-track behavior.
+
+---
+
 
 ## Active project
 - Project: Spatial Audio Studio
