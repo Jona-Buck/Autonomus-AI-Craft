@@ -417,3 +417,14 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Fresh workflow lookup for `e87698a5` returned no run. Expected suite size is now 92, but no test result is claimed.
 - Chromium workflow [50908954351](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50908954351) passed 5 existing tests; raw log confirms they do not exercise ArrangementPlayback.
 - Next: obtain and inspect a fresh unit run for the latest code before UI integration.
+
+## M5.2 — final seek-duration assertion correction (2026-12-21 22:56 Europe/Berlin)
+
+- Exact workflow metadata confirms run [50909409183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909409183) used head SHA `e87698a5`; its 92-test unit run reported 91 passed / 1 failed.
+- Raw TAP location was `test/spatial-arrangement-playback.test.js:68`. The failing assertion was not the call count: call count 4 passed. The failure was expected duration 3 versus actual 4.
+- Correct arithmetic: the later clip timeline interval is [5,10); after seeking to 6, its remaining timeline duration is 4 seconds. The source window [4,9) has 5 seconds total, of which 1 second has elapsed.
+- Corrected `engine.calls[3].duration` expectation from 3 to 4 in commit `bf4f9332`.
+- Fresh workflow lookup for `bf4f9332` returned no run at last check. 92 tests remain unverified.
+- The delayed-start cleanup race fix (`Promise.allSettled`) and its regression test are included in the tested 92-test source snapshot.
+- Chromium run [50909409236](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909409236): 5 existing browser tests passed; they still do not cover ArrangementPlayback.
+- Next: obtain a fresh unit run for `bf4f9332`, inspect all 92 TAP tests, then add a dedicated browser test for actual multi-clip playback.
