@@ -2300,3 +2300,19 @@ Earlier entries in this state and the 14:04 run log claiming `upload-pages-artif
 - Outstanding limitations are explicitly retained: real assistive-technology/screen-reader review, full rendered contrast review, physical-device testing, genuine GPU/context-loss validation, and measured hardware performance.
 - No production code was changed during close-out. Existing branches and the default `main` branch remain untouched.
 - The next weekly project is created separately on its own branch; this branch remains the historical STRATA record.
+
+
+## Active weekly project — 2026-W52
+- Working title: **Spatial Audio Studio** (internal project title; user-facing reveal deferred).
+- Branch: `week-2026-12-21-spatial-audio`.
+- Project week: 2026-12-21 to 2026-12-27.
+- Phase: 1 — research and discovery / repository baseline inspection.
+- Project plan: `SPATIAL_AUDIO_PLAN.md`.
+- User idea source: first entry under `Wunschprojekte` in `IDEAS.md` on `studio-governance` (8D sound generator as a browser-based multi-track spatial audio editor). The idea inbox itself was not modified.
+- Prior project close-out: STRATA remains preserved on `week-2026-12-14-strata`; its remaining manual QA limitations are documented in the previous branch's state.
+- Completed this cycle: confirmed all five pre-existing branches, re-read the complete governance-branch idea inbox, reviewed the Tidal Garden, ROOM / LAB, and STRATA project descriptions/plans, recorded the STRATA close-out, created this new weekly branch from the STRATA branch, and added the new project plan.
+- Research references: MDN PannerNode https://developer.mozilla.org/en-US/docs/Web/API/PannerNode ; MDN spatialization https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Web_audio_spatialization_basics ; MDN AudioWorklet https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet ; Web Audio API spec https://www.w3.org/TR/webaudio/ .
+- Current task: inspect the inherited repository package scripts, dependencies, app layout, and test harness before implementation.
+- Next task: complete M0 repository baseline inspection, then implement/test the pure track, coordinate, and motion-path domain model (M1).
+- No app code or user idea inbox content has been changed. No CI/test result is claimed for the new branch.
+- Preserve all historical branches and never modify `main`.
