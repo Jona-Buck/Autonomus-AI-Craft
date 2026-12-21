@@ -280,3 +280,11 @@ Inspect workflow 50725179518 and its raw job log. If green, proceed to the spati
 - Fresh Chromium run [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`, was still installing Chromium at last inspection. The fixture correction is not yet browser-verified.
 - The keyframe model is not yet exposed in the studio UI. Next: finish Chromium verification, then build the editor without duplicating core interpolation.
 
+
+## M4 — Hosted verification complete — 2026-12-21 16:08 Europe/Berlin
+
+- Unit workflow [50829534886](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829534886), job `156872867275`: **79 passed, 0 failed, 0 skipped**; raw TAP log inspected.
+- Corrected Chromium workflow [50829535039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50829535039), job `156872867452`: **4 passed, 0 failed**; raw Playwright log inspected.
+- The first Chromium attempt failed because the audio fixture was only 0.1 seconds and the source naturally ended before the assertion. Extending the fixture to 3 seconds stabilized the test; the later run confirms the correction.
+- The keyframe sequence capability remains a pure model feature, not yet exposed in the UI.
+- Next: build an accessible selected-track keyframe editor and preview, with tests for add/remove/edit, validation, and playhead synchronization.
