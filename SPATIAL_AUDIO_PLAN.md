@@ -113,3 +113,17 @@ First inspect the new branch and inherited repository files. Read package.json, 
 - Architecture decision: isolate the product under `spatial-audio/`, with independent HTML/CSS/ES modules. Add pure domain modules under `spatial-audio/core/` and tests under `test/spatial-*.test.js`. Do not modify ROOM / LAB root files or the existing STRATA app.
 - The first implementation milestone will establish a normalized listener-relative coordinate model and deterministic motion-path functions before wiring browser audio nodes. This makes the visual and audible positions share one tested source of truth.
 - No application implementation has been added in M0. No new test result is claimed.
+
+
+## M1 — Core domain model implemented (2026-12-21 01:58 Europe/Berlin)
+- Added `spatial-audio/core/coordinates.js`: normalized stage coordinates in [-1, 1], validation/clamping, pointer-to-stage mapping (screen Y inverted), conversion to Web Audio world units, and 3D distance.
+- Added `spatial-audio/core/motion.js`: validated stationary, linear, and circular-orbit motion; deterministic evaluation for arbitrary non-negative timeline time; loop/hold behavior; XY/XZ/YZ orbit planes; phase and direction; normalized output bounds.
+- Added `spatial-audio/core/track.js`: validated track factory with normalized identifiers/names, gain/mute/solo/start/duration state, and effective gain calculation for solo/mute behavior.
+- Added `test/spatial-core.test.js` with 10 Node built-in tests covering coordinate validation/mapping, distance, stationary/linear/orbit paths, edge cases, and track gain rules.
+- Follow-up refinement: normalize orbit phase modulo 2π so exact full-cycle boundaries are deterministic; trim track IDs at creation.
+- Added dedicated `.github/workflows/spatial-audio.yml` to run the repository-wide Node test suite on pushes and pull requests to this branch. Existing workflows and applications are unchanged.
+- Hosted CI was triggered by workflow commit `e9eeac4f2a645a9ed25d17a1235e7f8245af1166d4fb26659f96ddf1cb886861`; run `50704508621` was queued at the last status check. Do not mark tests as passing until the job result/log is inspected.
+- Local execution was not available in this automation environment; no local test result is claimed.
+
+## Next milestone
+M2 — implement the browser audio engine after M1 hosted tests pass. Start with lifecycle-safe AudioContext activation, local file decoding, per-track source/gain/PannerNode graph, listener configuration, and deterministic cleanup. Add browser integration tests for suspended/resume/stop/remove and decode failures. Do not implement offline export until HRTF behavior is verified.
