@@ -76,7 +76,12 @@ function renderStage() {
       if (event.button !== 0) return;
       dragPointer = { id: item.id, pointerId: event.pointerId };
       marker.setPointerCapture(event.pointerId);
-      selectTrack(item.id);
+      selectedId = item.id;
+      elements.layer.querySelectorAll(".source-marker").forEach(node => {
+        node.setAttribute("aria-pressed", String(node.dataset.trackId === selectedId));
+      });
+      renderList();
+      syncInspector();
     });
     marker.addEventListener("pointermove", (event) => {
       if (!dragPointer || dragPointer.id !== item.id || dragPointer.pointerId !== event.pointerId) return;
