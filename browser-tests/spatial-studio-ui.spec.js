@@ -65,6 +65,8 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
 
   await page.locator("#motion-type").selectOption("linear");
+  await expect(page.locator("#motion-type")).toHaveValue("linear");
+  await expect(page.locator("#motion-targets")).toBeVisible();
   await page.locator("#motion-duration").fill("1");
   await page.locator("#motion-target-x").fill("-0.8");
   await page.locator("#motion-target-y").fill("0.36");
