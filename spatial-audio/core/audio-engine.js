@@ -200,7 +200,13 @@ export class SpatialAudioEngine {
     if (offset < 0 || offset >= entry.buffer.duration) {
       throw new RangeError("offset must be within the audio buffer duration");
     }
-    if (entry.source) this.stopTrack(id);
+    if (entry.source) {
+      const previous = entry.source;
+      entry.source = null;
+      previous.onended = null;
+      try { previous.stop(); } catch {}
+      try { previous.disconnect(); } catch {}
+    }
     const source = context.createBufferSource();
     source.buffer = entry.buffer;
     source.connect(entry.panner);
