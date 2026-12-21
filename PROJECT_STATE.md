@@ -1,21 +1,32 @@
-# Current verified state — 2026-12-21 20:03 Europe/Berlin
+# Current verified state — 2026-12-21 20:04 Europe/Berlin
 
 ## Active project
 - Project: Spatial Audio Studio
 - Branch: `week-2026-12-21-spatial-audio`
-- Phase: M5.1 — clip arrangement domain model; correcting and verifying regression tests.
-- Last completed: pure clip/arrangement model and six new arrangement tests were committed. The initial hosted unit workflow exposed one incorrect test expectation.
-- Root cause: in the overlap test, the second clip starts at 3s and uses source window [1s, 6s), so its duration is 5s and its timeline end is 8s. The test incorrectly expected arrangement duration 7s.
-- Corrective change: assertion corrected from 7 to 8 in `test/spatial-core.test.js`.
+- Phase: M5.1 — clip arrangement domain model verified by hosted unit CI.
+- Last completed: pure clip/arrangement model plus six arrangement unit tests.
+- Initial failure cause: the overlap test expected 7 seconds, but the second clip starts at 3 seconds and spans source interval [1s, 6s), giving a 5-second clip and timeline end of 8 seconds.
+- Correction: changed the expected arrangement duration from 7 to 8 in `test/spatial-core.test.js`.
 - Correction commit: `573b73bf4c8c96937b68e4ad08dbb33bc4c2f450c783d4b3380273bb283877cd`.
-- Hosted unit workflow [50876205924](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876205924): unit test step completed successfully; workflow conclusion was success at last poll. Exact TAP count/raw log not exposed by the connected job-summary endpoint.
-- Hosted Chromium workflow [50876206036](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876206036): still in progress at last poll; dependencies installed and Chromium installation running; browser tests have not started. Do not claim browser verification yet.
-- Current task: wait for Chromium workflow completion and inspect its job steps. Then confirm the arrangement-specific browser test coverage if present; if none exists, add focused browser coverage only after unit tests remain green.
-- Next task: after CI verification, integrate arrangement playback with the existing audio engine without regressing single-track transport.
+- Hosted unit workflow [50876205924](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876205924): **success**; the unit test step completed successfully. Exact TAP count was not exposed by the connected job-summary endpoint.
+- Hosted Chromium workflow [50876206036](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50876206036): **success**; Chromium installation and the real-browser integration test step completed successfully. The browser suite verifies existing spatial studio behavior; it does not yet exercise arrangement UI because that UI is not integrated.
+- No local Node execution or raw TAP-log inspection is claimed.
+- Current task: proceed with a separately designed arrangement playback adapter, preserving existing single-track transport behavior.
+- Next task: implement and unit-test scheduling of multiple clip sources against one shared AudioContext clock; define pause, resume, seek, overlap mixing, and cleanup behavior before UI integration.
+
+## Completed arrangement model
+- Clip IDs and track references are validated.
+- Source windows and timeline start offsets are independent.
+- Clip duration and timeline end are derived.
+- Timeline intervals are half-open: [start, end).
+- Source-buffer offset maps from the shared playhead.
+- Arrangement duration is the maximum clip timeline end.
+- Overlapping clips are permitted; playback mixing policy remains in the audio layer.
+- Duplicate track IDs, duplicate clip IDs, unknown track references, invalid gains, invalid ranges, and timeline overflow are rejected.
 
 ## Preservation
 - Six branches confirmed: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
-- All code changes targeted only `week-2026-12-21-spatial-audio`; `main` and historical branches were not modified.
+- All code and documentation changes targeted only `week-2026-12-21-spatial-audio`; `main` and historical branches were not modified.
 - `IDEAS.md` was re-read from `studio-governance`; both user ideas remain unchanged.
 
 ---
