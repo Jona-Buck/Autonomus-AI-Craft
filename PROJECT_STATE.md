@@ -1,5 +1,30 @@
 # Current verified state — 2026-12-21 11:58 Europe/Berlin
 
+## Latest correction — motion mode selector bug fixed; hosted re-verification pending
+
+- The first motion-enabled Chromium run [50785969751](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50785969751) failed: the existing audio-engine browser test passed, but the studio UI test timed out while waiting for the linear source to move.
+- Root cause found by code inspection: the motion-mode `change` handler called `syncMotionControls()`, which reloaded the current track's previous mode (stationary) and immediately overwrote the user's newly selected mode. Consequently the Apply button kept a stationary motion.
+- Fixed by separating control visibility updates from model-to-control synchronization. Changing the mode now only toggles the relevant fields; the selected mode is preserved until the user applies it.
+- Added browser assertions that the linear mode remains selected and its destination controls become visible before applying the path.
+- The hosted unit workflow for the preceding motion implementation passed **72/72** (run [50785969741](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50785969741), job `156724015937`; raw TAP output confirms 72 passed, 0 failed, 0 skipped).
+- The corrected browser-test commit is `f8298164c56e71e0b90c58bb55dab04a346e6b5287f8b068a46c662854b2ea96`. A fresh workflow lookup for this exact commit returned no run yet. Therefore the correction is **not yet hosted-CI verified**.
+- A previous browser run for the same feature is still in progress (run [50785845650](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50785845650)); it is testing the pre-fix source and must not be used as evidence for the correction.
+- No local Node/Chromium run is claimed; the execution container could not resolve github.com when attempting a shallow clone.
+
+## Current task
+Obtain a fresh Chromium workflow for the corrected commit and inspect both browser specs. Then obtain a fresh unit run for the final source state. Fix any actual failure before adding further motion features.
+
+## Exact resume instructions
+1. Continue on `week-2026-12-21-spatial-audio`; do not modify `main` or historical branches.
+2. Check Actions for commit `f8298164c56e71e0b90c58bb55dab04a346e6b5287f8b068a46c662854b2ea96` and later pushes.
+3. Verify both `browser-tests/spatial-audio.spec.js` and `browser-tests/spatial-studio-ui.spec.js` execute and pass; unit suite should remain 72/72.
+4. Only after green CI, test orbit boundary behavior, loop endpoints, pause/scrub near path completion, and track removal during motion.
+5. Keep WAV export deferred until offline HRTF behavior is independently validated.
+
+---
+
+# Current verified state — 2026-12-21 11:58 Europe/Berlin
+
 ## Latest execution — deterministic motion-path playback implemented; CI pending
 
 - Active branch: `week-2026-12-21-spatial-audio`; six branches were present at the start of this run. No operation targeted `main`.
