@@ -1,6 +1,6 @@
 # Active Project State — 2026-12-21
 
-## Current verified state — 07:56 Europe/Berlin
+## Current verified state — 2026-12-21 08:58 Europe/Berlin
 
 - Active branch: `week-2026-12-21-spatial-audio`; exactly six repository branches remain. `main` and all historical project branches are untouched.
 - Engine Chromium run [50731902183](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50731902183): **1 passed, 0 failed**.
@@ -13,11 +13,11 @@
 
 ## Active project
 - **Project:** Spatial Audio Studio
-- **Phase:** M3 — first integrated UI implemented and hosted Chromium-verified.
+- **Phase:** M4 — synchronized transport foundation implemented; hosted verification pending.
 - **Plan:** `SPATIAL_AUDIO_PLAN.md`
 - **UI entry:** `spatial-audio/index.html`
-- **Current task:** improve synchronized transport, then integrate deterministic motion paths and timeline controls.
-- **Next task:** add pause/resume and synchronized multi-track scheduling using one AudioContext timebase; add tests before moving to motion UI.
+- **Current task:** obtain and inspect a fresh Chromium run for pause/resume/scrubbing.
+- **Next task:** after green CI, add deterministic motion-path playback and synchronize visual source movement to the AudioContext playhead.
 - **Deferred:** offline HRTF export until browser behavior is independently validated.
 
 ---
