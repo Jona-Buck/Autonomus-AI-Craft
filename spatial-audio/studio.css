@@ -8,3 +8,6 @@
 /* Synchronized timeline transport */
 .timeline-control{display:flex;align-items:center;gap:8px;min-width:min(42vw,420px);margin-top:5px;font:9px 'DM Mono',monospace;color:var(--muted)}.timeline-control input{flex:1;min-width:80px;accent-color:var(--accent);cursor:pointer}.timeline-control output{min-width:28px;text-align:center}.transport-buttons button:disabled{opacity:.35;cursor:not-allowed}.transport-play:focus-visible,.transport-stop:focus-visible,.timeline-control input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:680px){.timeline-control{min-width:0;width:100%}.transport-copy{min-width:0;flex:1}.transport{gap:10px}}
+
+/* Deterministic per-track motion editor */
+.motion-editor{display:grid;gap:11px;margin:2px 0 8px}.motion-field{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:600}.motion-field input,.motion-field select{width:100%;padding:9px 8px;background:#0b141d;border:1px solid var(--line);border-radius:5px;color:var(--text);font:11px "DM Mono",monospace}.motion-targets{display:grid;gap:8px}.motion-caption{color:#9eafbd;font:9px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase}.motion-apply{width:100%;margin-top:2px}.motion-editor [hidden]{display:none!important}
