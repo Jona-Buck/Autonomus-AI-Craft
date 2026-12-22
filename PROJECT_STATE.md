@@ -1,3 +1,37 @@
+# Execution update — 2026-12-22 06:05 Europe/Berlin (viewport diagnosis continued)
+
+## Current branch and commits
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Production code is unchanged; no pointer-handler fix is justified by current evidence.
+- Test correction commit `42d2b08e3e58629577cf424c28bac831ef702369aa8c2a1ac875d00212e53a81` attempted `scrollIntoViewIfNeeded()`, but the Studio test still failed its hit-test assertion.
+- Latest geometry-diagnostic test commit: `154f24dbd5e1e742656835480ae56534a8cacee9fa0dcafa2c1541b82888b73a`.
+- Project status remains M5.4 — direct drag not yet verified.
+
+## Evidence from exact-head test commit 42d2b08
+- Unit workflow `50978178386`: success.
+- Dedicated arrangement workflow `50978178459`: success (1/1).
+- Studio Chromium workflow `50978178516`: failure (six tests passed, drag test failed).
+- The hit-test assertion still returned `null` after `scrollIntoViewIfNeeded()`; pointer events still did not reach the clip. This means the first test-only scroll adjustment was insufficient. Do not call this fixed.
+
+## Latest diagnostic refinement
+- Commit `154f24dbd5e1e742656835480ae56534a8cacee9fa0dcafa2c1541b82888b73a`.
+- Test now explicitly scrolls the document to its bottom, then calls `scrollIntoView({ block: "center", inline: "center", behavior: "instant" })` on the clip.
+- It records the actual clip rect, viewport dimensions, scrollY, and elementFromPoint target before pointer input.
+- This remains test-only instrumentation. No production changes were made.
+
+## CI for commit 154f24d
+- Studio Chromium workflow `50978359096`: in progress at last inspection (Chromium installation).
+- Arrangement Chromium workflow `50978359188`: in progress at last inspection (Chromium installation).
+- Unit workflow `50978359177`: queued at last inspection.
+- No results claimed for these three runs.
+
+## Next action
+1. Inspect the Studio log for `50978359096` after completion; use geometry output to determine why the clip remains outside the hit-test viewport.
+2. Inspect arrangement and unit workflow results for the same commit.
+3. Only after a real hit target is confirmed should the drag gesture be tested again.
+4. Keep production code untouched unless the browser trace demonstrates a production event-handling defect.
+5. M5.4 remains incomplete.
+
 # Execution update — 2026-12-22 06:05 Europe/Berlin (root cause isolated)
 
 ## Active project
