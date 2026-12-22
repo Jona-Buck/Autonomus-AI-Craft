@@ -1,3 +1,37 @@
+# Execution update — 2026-12-23 00:02 Europe/Berlin (exact-head CI audit)
+
+## Repository state
+- Active branch: `week-2026-12-21-spatial-audio`; inspected branch head: `2bdd18657b9c73fb4ebf139fb70268d321930d203f46f7afe3209fb0ec787cd8`.
+- Repository branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator idea remains the inspiration for Spatial Audio Studio; Miniature World remains untouched.
+- No application files were changed in this audit. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Exact-head workflow verification
+All four push workflows returned by GitHub for exact head `2bdd1865` completed with conclusion `success`; all six jobs and their relevant test steps succeeded. Raw job logs were fetched and inspected:
+- Cross-browser run [51181839870](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181839870):
+  - Chromium: **14 passed, 2 skipped, 0 failed**.
+  - Playwright WebKit: **14 passed, 2 skipped, 0 failed**.
+  - Firefox: **16 passed, 0 skipped, 0 failed**. Firefox virtual audio output setup succeeded.
+- Unit run [51181839611](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181839611): **102/102 passed**, 0 failed, 0 skipped.
+- Studio Chromium run [51181839863](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181839863): **12 passed, 2 skipped, 0 failed**.
+- Arrangement Chromium run [51181839718](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181839718): **2/2 passed**, 0 failed.
+- Raw logs include harmless `/favicon.ico` 404 requests from the test server; these did not affect test outcomes.
+- The two skipped Chromium/WebKit cases are browser-specific diagnostics; they are not failures.
+
+## Current assessment
+- Automated regression and browser matrix are green on the exact inspected branch head.
+- Automated accessibility assertion confirms the listener marker's accessible image name. This is not a screen-reader test and does not establish WCAG conformance.
+- The manual QA procedure remains **prepared, not executed**. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver screen-reader validation remain unverified.
+- No release approval is granted. No production audio behavior was changed in this audit.
+
+## Next focused action
+1. Continue code-level QA of keyboard focus order, dynamic status/error announcements, empty states, and responsive overflow by inspecting the actual UI implementation and adding narrow automated assertions only where meaningful.
+2. Keep the manual Safari, headphone, and screen-reader checklist clearly marked as not performed until tested on real devices/assistive technology.
+3. Re-run the exact-head workflows after any code change; inspect raw logs before recording pass status.
+4. Preserve `main`, `studio-governance`, and every historical weekly branch.
+
+---
+
 # Verification update — 2026-12-22 23:05 Europe/Berlin (accessibility matrix complete)
 
 - Cross-browser workflow [51181398423](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398423) completed successfully on test commit `6ec0d6a7`: Chromium **14 passed, 2 skipped**; WebKit **14 passed, 2 skipped**; Firefox **16 passed**; 0 failures. The new accessible listener-name assertion passed in all three engines.
