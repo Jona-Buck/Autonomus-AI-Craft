@@ -47,3 +47,15 @@ test("waveform ignores non-finite samples and clamps malformed peaks to full sca
   assert.equal(peaks[4], 1);
   assert.ok(Math.abs(peaks[6] - 0.4) < 1e-6);
 });
+
+
+test("waveform cache bounds per-buffer windows and evicts the least recently used entry", () => {
+  const audio = buffer([Float32Array.from({ length: 200 }, (_, index) => Math.sin(index))], 100);
+  const first = waveformPeaks(audio, { sourceIn: 0, sourceOut: 0.5, buckets: 8 });
+  for (let index = 1; index <= 64; index++) {
+    const start = index / 100;
+    waveformPeaks(audio, { sourceIn: start, sourceOut: start + 0.5, buckets: 8 });
+  }
+  const recomputed = waveformPeaks(audio, { sourceIn: 0, sourceOut: 0.5, buckets: 8 });
+  assert.notEqual(first, recomputed);
+});
