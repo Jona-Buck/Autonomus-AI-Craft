@@ -1,3 +1,47 @@
+# Current execution state — 2026-12-22 03:02 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Current phase: **M5.4 — direct clip manipulation implemented; studio browser regression investigation active.**
+- Current branch head: `e80b608022db06efd12fe6be0399d2ea343dada3f38cffb56a7448db75ba1855`.
+- Branch inventory checked: six branches remain; `main`, `studio-governance`, and all historical weekly branches are untouched.
+- `IDEAS.md` was fetched directly from `studio-governance`; the two user entries remain unchanged.
+
+## Latest exact-head CI findings
+- Unit workflow [50950362367](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50950362367), job `157287949291`, exact head `e80b6080`: **92 passed, 0 failed, 0 skipped**. Raw TAP tail inspected.
+- Dedicated arrangement Chromium workflow [50950362423](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50950362423), job `157287949372`: **success**. It exercises ArrangementPlayback, not the complete studio UI.
+- Studio Chromium workflow [50950362330](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50950362330), job `157287948851`: still in progress at the last check; Chromium installation had not completed. No result claimed.
+- Previous exact-head studio Chromium workflow [50940532943](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50940532943), job `157255217693`: **failed, 1 passed / 6 failed**. The first spatial engine-only test passed; six studio UI tests failed after audio file upload because no source/track/arrangement appeared. Raw logs show track count remained `00`, no `.arrangement-lane` or `.clip-card` was created, and the clip-manipulation test could not find its card. The failing tests share the same import symptom; this is not yet proven to be a production-code defect.
+- Diagnostic test assertion added in commit `e80b6080`: the first UI test now explicitly expects `#announcer` to contain “wurde importiert” after upload. The new exact-head studio workflow should expose the caught import error if import fails. Do not treat this diagnostic commit as a fix.
+- The standalone arrangement workflow passed and the unit suite passed; neither proves M5.4 UI interactions work.
+
+## M5.4 implementation retained
+- Pointer drag-to-move for clip blocks.
+- Left/right trim grips; keyboard alternatives remain available.
+- Left trim adjusts timeline start and source-in together.
+- Right trim respects source duration and minimum clip length.
+- Numeric controls remain available.
+
+## Current task
+Inspect the diagnostic assertion result from workflow `50950362330`. If it fails, read the received `#announcer` text and trace the exact import failure. Fix the root cause, not the symptom. Then rerun the full studio Chromium suite and inspect raw Playwright output.
+
+## Remaining work
+- Browser coverage for cross-track overlap and structural edits during playback.
+- Left-trim boundary tests at source/timeline zero.
+- Waveform rendering.
+- Master metering and WAV export.
+- Cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; never modify `main`, `studio-governance`, or historical branches.
+2. Check workflow `50950362330` for the diagnostic assertion and inspect raw logs.
+3. Diagnose why the UI file-import path leaves track count at zero, even though the direct AudioContext decode integration test passes.
+4. Preserve shared-clock ArrangementPlayback, per-track panner/gain routing, and the legacy engine API.
+5. Do not declare M5.4 verified until the studio Chromium suite passes on the exact latest source snapshot.
+
+---
+
 # Current verified state — 2026-12-22 01:59 Europe/Berlin
 
 ## Active project
