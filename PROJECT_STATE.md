@@ -1,3 +1,42 @@
+# Current execution state — 2026-12-22 14:00 Europe/Berlin (cross-browser matrix partially verified)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- Latest code/config commit before this state update: `b67983dbf9fd527496b8054d3bb7ac0b4f07cf07ea09c8169b6cb8eed6eb8cdd`.
+- Current phase: **cross-browser release QA**.
+- Read `IDEAS.md` from `studio-governance`: the 8D sound-generator idea remains selected; Miniature World remains untouched.
+- Six branches remain. `main` and `studio-governance` were not modified.
+
+## Cross-browser test infrastructure added
+- Added `playwright.spatial-audio.config.js` with isolated test selection for the Spatial Audio suites and Playwright projects for Chromium, Firefox, and WebKit.
+- Added `.github/workflows/spatial-audio-cross-browser.yml` to install and execute each engine in a separate matrix job.
+- The root `playwright.config.js` remains unchanged for STRATA; the Spatial Audio matrix uses its own config.
+- No production audio code or new package dependency changed.
+
+## Exact-head regression on `b67983db`
+- Unit [51064185939](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51064185939): **102/102 passed**, raw TAP inspected.
+- Studio Chromium [51064186016](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51064186016): **11/11 passed**, raw log inspected.
+- Arrangement Chromium [51064185866](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51064185866): **2/2 passed**, raw log inspected.
+- Cross-browser matrix [51064185801](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51064185801):
+  - Chromium: **13/13 passed**, raw log inspected.
+  - WebKit: **13/13 passed**, raw log inspected.
+  - Firefox: still running when this state was recorded; no result claimed.
+- Initial workflow attempt on `2904d32d` failed before tests because GitHub Actions matrix expressions were malformed. Corrected and verified in `b67983db`; this was workflow YAML/expression setup, not an application test failure.
+
+## Remaining QA / blockers
+- Firefox result is pending: job `157667910619` in run `51064185801`.
+- Playwright WebKit is not branded macOS Safari; physical Safari remains untested.
+- Physical headphone listening remains unperformed.
+- Manual accessibility/assistive-technology review remains open.
+
+## Exact resume instructions
+1. Inspect run `51064185801` and Firefox job `157667910619`; retrieve raw job logs after completion.
+2. Record the actual Firefox test count and any failing test. Do not infer success from Chromium/WebKit.
+3. If all three engines pass, perform final regression on the final branch head and update the release QA checklist.
+4. Keep `main`, `studio-governance`, and all historical weekly branches untouched.
+
+---
 # Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 verified in Chromium)
 
 ## Active project
