@@ -11,6 +11,18 @@
 - Expected suite counts (not verified): 96 unit, 9 Studio browser, 2 Arrangement browser.
 - Remaining QA: silent and stereo fixtures, resize behavior, long-buffer cost, cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export.
 
+
+## M5.6 — Waveform previews and master monitoring (implementation; CI correction pending)
+- Added cached per-buffer/source-window waveform peaks and Canvas previews inside arrangement clips.
+- Cache key uses decoded AudioBuffer identity, source sample window, and requested resolution; repeated renders reuse the cached Float32Array.
+- Peak extraction aggregates absolute values across channels to retain transients from mono/stereo sources.
+- Added a master AnalyserNode after the master gain and before destination. It observes the final signal without applying additional processing or changing the gain.
+- Added an accessible live master peak meter in dBFS, sampled during transport playback and reset on pause/stop.
+- Added 3 waveform unit tests, 1 master analyser graph/cleanup unit test, and 1 Studio Chromium integration test.
+- On exact head `f490c493`: Studio Chromium **9/9 passed**, Arrangement Chromium **2/2 passed**; Unit **94/96 passed** because two assertions used strict decimal equality against Float32 values.
+- Corrected those assertions to use a 1e-6 tolerance in commit `8f6110465a0a`. Fresh exact-head CI is not yet visible; no unit pass is claimed.
+- Remaining QA: silent/stereo fixtures, resize behavior, long-buffer cost, cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, WAV export.
+
 ## M5.4 — Direct clip manipulation (verified 2026-12-22 07:03 Europe/Berlin)
 
 **Status: COMPLETE for the defined Chromium milestone.**
