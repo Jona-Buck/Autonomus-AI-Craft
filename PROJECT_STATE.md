@@ -1,3 +1,38 @@
+# Execution update — 2026-12-22 07:03 Europe/Berlin (M5.4 browser verification)
+
+## Verified repository state
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Branch head before this documentation update: `f69bfd18d99bd3adff10ea3cd49a8476090f85570155c92362881eccc61222a8`.
+- Branch inventory checked: six branches — `main`, `studio-governance`, and four weekly project branches. No branch was deleted or changed except this active branch's documentation.
+- `main` head remains `10c0718b`; `studio-governance` head remains `b564262c`.
+- Active project remains Spatial Audio Studio, milestone M5.4.
+
+## Exact-head CI results
+All three relevant workflows completed successfully on documentation head `f69bfd18`, which contains the same production and test code as the viewport-diagnostic commit `154f24db`:
+- Unit workflow [50978454079](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454079): **92/92 passed**, 0 failed, 0 skipped. Raw TAP tail inspected.
+- Studio Chromium workflow [50978454001](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454001): **7/7 passed**. Raw Playwright job log inspected. This includes the previously failing scenario: “studio supports pointer clip moves, trim handles, and keyboard trim controls”.
+- Dedicated Arrangement Chromium workflow [50978453958](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978453958): **1/1 passed**. Raw Playwright job log inspected.
+
+## Diagnosis and resolution
+- The remaining pointer-drag failure was caused by the browser test reading clip coordinates while the arrangement was below the viewport, then sending mouse input to off-viewport coordinates.
+- The diagnostic test now scrolls the document and the clip into the viewport before measuring geometry and performing hit testing and pointer input.
+- The full Studio suite now passes, including direct clip move, pointer trim handles, and keyboard trim.
+- This is a browser-test setup correction. No speculative production pointer-handler change was made.
+- The previous diagnosis of a production pointer-handler defect is superseded by this verified evidence.
+
+## Current status
+- M5.4 direct clip manipulation is now verified in Chromium.
+- The Studio UI regression suite and dedicated real-Web-Audio arrangement suite both pass.
+- Unit suite remains 92/92.
+- Do not claim cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, or WAV export; those remain outside this milestone's completed scope.
+
+## Next action
+1. Mark M5.4 as verified in the milestone checklist and preserve the successful exact-head CI links.
+2. Continue with the next planned milestone only after reviewing the remaining scope in `SPATIAL_AUDIO_PLAN.md`.
+3. Prioritize cross-track overlap and structural edits during playback before optional visual enhancements.
+4. Keep `main`, `studio-governance`, and historical weekly branches untouched.
+
+---
 # Execution update — 2026-12-22 06:05 Europe/Berlin (viewport diagnosis continued)
 
 ## Current branch and commits
