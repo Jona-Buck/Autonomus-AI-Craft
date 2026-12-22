@@ -1,3 +1,45 @@
+# Current execution state — 2026-12-22 05:00 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Current branch head: `786221cc5fc361c00a3f1db9cf773cd46d4c22eb2ef974c90bd7aa1e3ef5fb80`.
+- Current phase: **M5.4 — direct clip manipulation implemented; pointer-drag browser regression under investigation.**
+- Branch inventory verified: six branches remain. `main`, `studio-governance`, and all historical weekly branches are unchanged.
+- `IDEAS.md` remains in `studio-governance`; no user idea entries were edited.
+
+## Latest exact-head CI findings
+- Unit workflow [50968221897](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221897), exact head `786221cc`: **in progress** at 05:00. Do not claim a result yet.
+- Studio Chromium workflow [50968221904](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221904), exact head `786221cc`: **in progress** at 05:00.
+- Dedicated arrangement Chromium workflow [50968221901](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221901), exact head `786221cc`: **in progress** at 05:00.
+- Previous exact-head studio workflow [50959756554](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959756554), head `c9608791`: **failed 6/7**. The first six scenarios passed, including local audio import, track lifecycle, transport, keyframes, and arrangement playback. The final direct-manipulation scenario failed: after a pointer drag, `[data-field="timelineStart"]` remained `0`.
+- Previous exact-head unit workflow [50959756424](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959756424): success.
+- Previous exact-head arrangement workflow [50959756536](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959756536): success.
+- Earlier failure on `f22be0e1` was the same pointer-drag assertion; the syntax error was already repaired. Audio import itself passed in the later full studio suite, so do not continue treating import as the current blocker.
+
+## Latest implementation
+- Commit `786221cc` — moved clip pointer move/up/cancel handling to window capture-phase listeners instead of attaching these listeners to each clip block. Pointer-down still begins on the clip block and sets pointer capture. This is a targeted robustness change; it is **not yet verified**.
+- The previous exact-head failure confirms import, clip creation, trim controls not yet reached in the failing scenario, and other six browser scenarios work. Current unresolved behavior is pointer drag not committing a new timeline start.
+
+## Current task
+Inspect the three exact-head CI runs for `786221cc`. If studio Chromium still fails, inspect the trace/error context and correct the actual pointer interaction. Do not claim M5.4 complete until the full studio Chromium suite passes on the latest source.
+
+## Remaining work
+- Verify direct clip move, keyboard trim, and pointer trim.
+- Add browser coverage for cross-track overlap and structural edits during playback.
+- Left-trim boundary tests at source/timeline zero.
+- Waveform rendering, master metering, and WAV export.
+- Cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening.
+
+## Exact resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`; never modify `main`, `studio-governance`, or historical branches.
+2. Check workflows 50968221897, 50968221904, and 50968221901 for completion and inspect raw logs.
+3. Treat the prior 6/7 Studio Chromium run as evidence that import works but pointer dragging does not.
+4. If the latest pointer-drag test still fails, use the Playwright trace and DOM event observations to diagnose the exact event sequence. Preserve keyboard trim and numeric controls.
+5. Update this state with exact test results; do not claim unrun tests.
+
+---
+
 # Current execution state — 2026-12-22 03:02 Europe/Berlin
 
 ## Active project
