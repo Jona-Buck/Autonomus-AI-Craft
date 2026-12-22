@@ -307,13 +307,16 @@ test("studio supports pointer clip moves, trim handles, and keyboard trim contro
   const pointerTrace = await page.evaluate(() => window.__clipPointerTrace);
   const movedStart = Number(await page.locator(".clip-card").first().locator('[data-field="timelineStart"]').inputValue());
   expect(
-    { movedStart, dragStarted, previewLeft, pointerSetup, pointerTrace },
-    "Pointer interaction diagnostics"
-  ).toMatchObject({
-    movedStart: expect.any(Number),
-    dragStarted: true
-  });
-  expect(movedStart, JSON.stringify({ dragStarted, previewLeft, pointerSetup, pointerTrace })).toBeGreaterThan(0.1);
+    dragStarted,
+    JSON.stringify({
+      movedStart, dragStarted, previewLeft, pointerSetup, pointerTrace,
+      hitTarget: await page.evaluate(({ x, y }) => {
+        const node = document.elementFromPoint(x, y);
+        return node ? { tag: node.tagName, className: node.className } : null;
+      }, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+    })
+  ).toBe(true);
+  expect(movedStart, JSON.stringify({ previewLeft, pointerSetup, pointerTrace })).toBeGreaterThan(0.1);
 
   const sourceOut = card.locator('[data-field="sourceOut"]');
   const beforeTrim = Number(await sourceOut.inputValue());
