@@ -119,3 +119,75 @@ test("real Web Audio AudioContext decodes a local WAV and runs the spatial track
 
   await page.evaluate(async () => window.__spatialAudioTest.engine.dispose());
 });
+
+
+test("Firefox diagnostic: trusted click settles AudioContext.resume for a pre-created context", async ({ page, browserName }) => {
+  test.skip(browserName !== "firefox", "Focused diagnostic for the Firefox playback startup issue.");
+  await page.goto("/strata.html");
+  await page.evaluate(() => {
+    const context = new AudioContext();
+    const button = document.createElement("button");
+    button.id = "resume-diagnostic";
+    button.textContent = "Resume audio context";
+    button.addEventListener("click", () => {
+      const activation = navigator.userActivation;
+      const snapshot = {
+        stateBefore: context.state,
+        activationSupported: Boolean(activation),
+        activationActive: activation?.isActive ?? null,
+        activationHasBeenActive: activation?.hasBeenActive ?? null
+      };
+      button.dataset.snapshot = JSON.stringify(snapshot);
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (!settled) {
+          button.dataset.outcome = JSON.stringify({
+            ...snapshot,
+            stateAfter: context.state,
+            resume: "pending-after-1000ms"
+          });
+        }
+      }, 1000);
+      try {
+        const promise = context.resume();
+        Promise.resolve(promise).then(() => {
+          settled = true;
+          clearTimeout(timeout);
+          button.dataset.outcome = JSON.stringify({
+            ...snapshot,
+            stateAfter: context.state,
+            resume: "resolved"
+          });
+        }, error => {
+          settled = true;
+          clearTimeout(timeout);
+          button.dataset.outcome = JSON.stringify({
+            ...snapshot,
+            stateAfter: context.state,
+            resume: "rejected",
+            error: String(error?.name || error)
+          });
+        });
+      } catch (error) {
+        settled = true;
+        clearTimeout(timeout);
+        button.dataset.outcome = JSON.stringify({
+          ...snapshot,
+          stateAfter: context.state,
+          resume: "threw",
+          error: String(error?.name || error)
+        });
+      }
+    });
+    document.body.append(button);
+    window.__resumeDiagnosticContext = context;
+  });
+  await page.getByRole("button", { name: "Resume audio context" }).click();
+  await expect(page.locator("#resume-diagnostic")).toHaveAttribute("data-outcome", /.+/, { timeout: 2500 });
+  const result = await page.locator("#resume-diagnostic").getAttribute("data-outcome");
+  console.log("FIREFOX_AUDIO_CONTEXT_RESUME_DIAGNOSTIC", result);
+  await page.evaluate(async () => {
+    const context = window.__resumeDiagnosticContext;
+    if (context.state !== "closed") await context.close();
+  });
+});
