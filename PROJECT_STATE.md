@@ -1,3 +1,56 @@
+# Current execution state — 2026-12-22 15:01 Europe/Berlin (Firefox diagnostic instrumentation; matrix pending)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- Latest code/test head: `ecb19a41a9a9d27913a29e09c8729bee9541fee2f45606d61a816ee448c73192`.
+- Current phase: **cross-browser release QA — Firefox AudioContext startup diagnosis**.
+- `IDEAS.md` was read from `studio-governance`: the 8D sound-generator idea remains selected; Miniature World remains untouched.
+- Six branches remain. `main` and `studio-governance` were not modified.
+
+## Verified cross-browser result on earlier head
+Run [51064614062](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51064614062), head `b0249680`:
+- Chromium: **13/13 passed**.
+- WebKit: **13/13 passed**.
+- Firefox: **3 passed / 10 failed**.
+- Raw Firefox log was inspected. The recurring symptom was that playback did not transition to `Wiedergabe läuft`; the UI remained in a ready/configured state. A separate keyframe test expected the numeric string `0.20` but Firefox serialized the number input as `0.2`.
+
+## Diagnostic changes committed — no production audio changes
+- `e08c1ebd`: added playback assertion diagnostics in Studio tests; changed numeric keyframe comparisons to parsed numeric values with tolerance; renamed a misleading Chromium-specific test title.
+- `8387a7e1`: arrangement test harness now reports `data-error` when `ArrangementPlayback.play()` rejects.
+- `ecb19a41`: spatial-audio test harness catches and reports `startTrack()` errors; corrected the browser-neutral test title.
+- These changes are test instrumentation and browser-portability fixes only. No production audio-engine behavior was changed without a confirmed root cause.
+
+## Current exact-head CI
+- Run [51077288730](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077288730), exact head `ecb19a41`, was in progress at last inspection.
+- Firefox, Chromium, and WebKit jobs had been created; Firefox and WebKit were still installing browser/system dependencies while Chromium had entered the test step.
+- Older runs [51076830892](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51076830892), [51077205405](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077205405), [51077221329](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077221329), and [51077289463](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077289463) were also still in progress/queued at last inspection. They are superseded by the latest exact-head run for final verification.
+- Do not claim Firefox passes or infer the underlying error until raw logs for the latest exact-head run are inspected.
+
+## Completed features retained
+- Spatial source positioning and motion.
+- Multi-track clip arrangement and editing.
+- Waveform previews and master peak metering.
+- Local stereo PCM16 WAV export with offline spatial rendering.
+
+## Known limitations / blockers
+- Firefox playback startup root cause remains undiagnosed.
+- Playwright WebKit is not branded macOS Safari.
+- Physical headphone listening remains unperformed.
+- No release approval until Firefox is resolved and manual QA is completed.
+
+## Exact resume instructions
+1. Inspect run 51077288730 after all three browser jobs finish.
+2. Fetch raw logs for the Firefox, Chromium, and WebKit jobs.
+3. Read the surfaced playback error detail and test-harness `data-error`; determine whether `AudioContext.resume()` remains pending, rejects, or the test never reaches the play handler.
+4. Only then choose a targeted application or test-environment correction.
+5. Rerun the full matrix on the exact new head and inspect raw logs.
+6. Preserve `main`, `studio-governance`, and all historical weekly branches.
+
+Detailed record: `RUN_LOGS/2026-12-22-1501-firefox-diagnostics.md`.
+
+---
+
 # Current execution state — 2026-12-22 15:01 Europe/Berlin (Firefox cross-browser diagnosis pending)
 
 ## Active project
