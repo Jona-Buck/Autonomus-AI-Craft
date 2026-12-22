@@ -276,13 +276,44 @@ test("studio supports pointer clip moves, trim handles, and keyboard trim contro
   const timeline = await block.locator("..").boundingBox();
   expect(box).not.toBeNull();
   expect(timeline).not.toBeNull();
+  const pointerSetup = await block.evaluate(element => {
+    const trace = [];
+    window.__clipPointerTrace = trace;
+    const record = event => trace.push({
+      type: event.type,
+      target: typeof event.target?.className === "string" ? event.target.className : event.target?.tagName,
+      pointerId: event.pointerId,
+      buttons: event.buttons,
+      clientX: event.clientX,
+      captured: element.hasPointerCapture?.(event.pointerId) ?? false
+    });
+    for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) {
+      window.addEventListener(type, record, true);
+    }
+    for (const type of ["gotpointercapture", "lostpointercapture"]) {
+      element.addEventListener(type, record);
+    }
+    return {
+      touchAction: getComputedStyle(element).touchAction,
+      pointerEvents: getComputedStyle(element).pointerEvents
+    };
+  });
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
+  const dragStarted = await block.evaluate(element => element.classList.contains("is-dragging"));
   await page.mouse.move(box.x + box.width / 2 + timeline.width * 0.12, box.y + box.height / 2, { steps: 5 });
+  const previewLeft = await block.evaluate(element => element.style.left);
   await page.mouse.up();
-  await expect(card.locator('[data-field="timelineStart"]')).not.toHaveValue("0");
-  const movedStart = Number(await card.locator('[data-field="timelineStart"]').inputValue());
-  expect(movedStart).toBeGreaterThan(0.1);
+  const pointerTrace = await page.evaluate(() => window.__clipPointerTrace);
+  const movedStart = Number(await page.locator(".clip-card").first().locator('[data-field="timelineStart"]').inputValue());
+  expect(
+    { movedStart, dragStarted, previewLeft, pointerSetup, pointerTrace },
+    "Pointer interaction diagnostics"
+  ).toMatchObject({
+    movedStart: expect.any(Number),
+    dragStarted: true
+  });
+  expect(movedStart, JSON.stringify({ dragStarted, previewLeft, pointerSetup, pointerTrace })).toBeGreaterThan(0.1);
 
   const sourceOut = card.locator('[data-field="sourceOut"]');
   const beforeTrim = Number(await sourceOut.inputValue());
