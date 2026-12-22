@@ -1,3 +1,16 @@
+
+## M5.6 — Waveform previews and master monitoring (implementation in CI verification)
+- Added cached waveform peak extraction in `spatial-audio/core/waveform.js`. Cache key is decoded AudioBuffer identity + source sample window + bucket count; repeated UI renders reuse the same Float32Array instead of scanning PCM again.
+- Waveform peaks aggregate absolute maxima across every channel, preserving positive and negative transients and supporting mono/stereo buffers.
+- Each arrangement clip now renders a small canvas waveform for its own sourceIn/sourceOut range. The canvas is decorative; clip controls and accessible labels remain DOM elements.
+- Added a master AnalyserNode after the master gain and before the audio destination. The analyser is not a processing effect; it observes the master output without changing the signal.
+- Added a live peak readout in dBFS. It samples the analyser only while transport playback is active and resets to silence on pause/stop.
+- Tests added: 3 waveform unit tests, 1 master analyser graph/cleanup unit test, and 1 Studio Chromium test for visible waveform pixels and live meter/reset behavior.
+- Exact code/test head: `f490c493b2b925c138516e5de9398176b4529a83deb0e0e9ca51e0cfad7996e1`.
+- Exact-head CI is pending/in progress: Unit [51018290152](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290152), Studio Chromium [51018290180](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290180), Arrangement Chromium [51018290255](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290255). No pass result claimed yet.
+- Expected suite counts (not verified): 96 unit, 9 Studio browser, 2 Arrangement browser.
+- Remaining QA: silent and stereo fixtures, resize behavior, long-buffer cost, cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export.
+
 ## M5.4 — Direct clip manipulation (verified 2026-12-22 07:03 Europe/Berlin)
 
 **Status: COMPLETE for the defined Chromium milestone.**
