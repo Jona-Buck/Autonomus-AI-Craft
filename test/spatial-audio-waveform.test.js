@@ -17,15 +17,15 @@ test("waveform peaks capture positive and negative transients across all channel
   ]);
   const peaks = waveformPeaks(audio, { buckets: 8 });
   assert.equal(peaks.length, 8);
-  assert.equal(peaks[3], 0.8);
-  assert.equal(peaks[5], 0.95);
+  assert.ok(Math.abs(peaks[3] - 0.8) < 1e-6);
+  assert.ok(Math.abs(peaks[5] - 0.95) < 1e-6);
 });
 
 test("waveform windows respect clip source-in/source-out", () => {
   const audio = buffer([Float32Array.from([0.9, 0.1, 0.2, 0.3, 0.8, 0.4, 0.1, 0.7])]);
   const peaks = waveformPeaks(audio, { sourceIn: 0.25, sourceOut: 0.75, buckets: 8 });
   assert.equal(peaks.length, 8);
-  assert.equal(Math.max(...peaks), 0.8);
+  assert.ok(Math.abs(Math.max(...peaks) - 0.8) < 1e-6);
   assert.throws(() => waveformPeaks(audio, { sourceIn: -1 }), /outside the buffer/);
 });
 
