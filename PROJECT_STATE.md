@@ -3894,3 +3894,30 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Current task: wait for all three exact-head CI workflows; inspect the Arrangement Chromium job log and test summary.
 - Next: if green, record exact-head results and extend coverage to Studio-level clip add/remove behavior during transport. If red, inspect the raw failing assertion/log and make one targeted correction.
 - Keep waveform, metering, export, cross-browser QA, OfflineAudioContext HRTF validation, and physical listening out of scope until the reliability work is stable.
+
+
+---
+
+# Execution update — 2026-12-22 08:04 Europe/Berlin (M5.5 cross-track and UI structural coverage)
+
+## Verified work
+- Active branch: `week-2026-12-21-spatial-audio`; six branches preserved. `main` and `studio-governance` unchanged.
+- `IDEAS.md` was read from `studio-governance`; the 8D sound-generator idea remains the selected source for this weekly project. The Miniature World entry remains untouched.
+- Cross-track Chromium scenario added to `browser-tests/arrangement-playback.spec.js`: two lanes, four overlapping clips, independent source instances, removal of one lane while playback is active, cleanup of remaining lane, and rebuilding/restarting with a replacement lane.
+- Cross-track test passed in real Chromium: Arrangement workflow [50996542910](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996542910), **2/2 passed**. Raw job log inspected; the new scenario passed.
+- Unit workflow [50996543104](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996543104): **92/92 passed**; raw TAP summary inspected.
+- Studio workflow [50996543056](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996543056): **7/7 passed**; raw Playwright log inspected. This was the existing Studio regression baseline on code commit `8d38f6160769`.
+
+## New UI-level structural-edit test
+- Added a Studio browser scenario in `browser-tests/spatial-studio-ui.spec.js` for adding a clip during playback, confirming transport cleanup, removing that clip during a later playback session, and confirming the revised arrangement can play again.
+- Test commit: `ff30e47207fc8d184c45c3d057ea61eac29204d7e08cfc9d9c8dc2a27ca5e80b`.
+- Unit workflow on this commit [50996752699](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996752699): **92/92 passed**.
+- Studio workflow [50996752780](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996752780) completed successfully but reported only 7 discovered tests, not the expected 8 including the new scenario. Therefore this run does **not** verify the new UI-level test; exact-head rerun is required.
+- Arrangement workflow [50996752796](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996752796) was still in progress at last inspection. Do not claim its result.
+
+## Current phase / next action
+- Phase: M5.5 — cross-track overlap and structural-edit reliability.
+- Confirmed: cross-track engine-level overlap and active-track removal/rebuild test passes (2/2); 92 unit tests pass.
+- Pending: rerun the Studio browser workflow against a fresh branch snapshot and confirm the new eighth UI test is discovered and passes; inspect the exact Arrangement workflow result for the latest test head.
+- Do not add optional waveform/metering features until the UI-level test is verified.
+- No production code was changed in this execution; changes are test coverage and project documentation only.
