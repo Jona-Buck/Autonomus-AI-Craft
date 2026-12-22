@@ -1,3 +1,32 @@
+# Execution update — 2026-12-22 17:04 Europe/Berlin (Firefox resume diagnostic added; exact-head run pending)
+
+## Repository inspection
+- Active branch: `week-2026-12-21-spatial-audio`; current diagnostic commit: `1ffe02504e1c2cf2f967e92fe4335644377c34070a082ade9614f9171dff1270`.
+- Read this branch's `PROJECT_STATE.md` and `README.md`; read `IDEAS.md` specifically from `studio-governance`.
+- User's 8D sound-generator idea remains the source of the active Spatial Audio Studio project. Miniature World remains untouched.
+- Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches. No branch was created/deleted; `main` and `studio-governance` were not modified.
+
+## Work completed
+- Inspected exact-head cross-browser run [51077588992](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077588992): Chromium **13/13 passed**, WebKit **13/13 passed**, Firefox **3 passed / 10 failed**. Firefox job log [157713968658](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077588992) was fetched and inspected.
+- Firefox failures still cluster around real-time playback remaining in a ready/configured state; this run's log did not expose a settled `resume()` rejection or a definitive root cause. No production audio behavior was changed.
+- Added a Firefox-only browser diagnostic test to `browser-tests/spatial-audio.spec.js`. It records AudioContext state before the trusted click, User Activation API flags, and whether `AudioContext.resume()` resolves, rejects, throws, or remains pending after 1 second. It logs the structured result and closes the context.
+- Diagnostic test commit: `1ffe02504e1c2cf2f967e92fe4335644377c34070a082ade9614f9171dff1270`.
+- Workflow file confirms cross-browser QA is configured on pushes to this branch, but the GitHub connector returned no associated workflow runs for the new commit at inspection time. Therefore the new diagnostic has **not yet been verified**.
+
+## Current phase / blocker
+- Phase: cross-browser release QA — Firefox AudioContext activation diagnosis.
+- Firefox root cause remains unproven. Do not change production code or claim release readiness until diagnostic output is available and the full exact-head matrix is rerun.
+- Playwright WebKit is not branded macOS Safari; physical Safari and headphone listening remain untested.
+
+## Exact resume instructions
+1. Inspect Actions for commit `1ffe02504e1c2cf2f967e92fe4335644377c34070a082ade9614f9171dff1270`; fetch all three cross-browser job logs once available.
+2. In Firefox log, locate `FIREFOX_AUDIO_CONTEXT_RESUME_DIAGNOSTIC` and record `stateBefore`, activation flags, `resume` outcome, and `stateAfter`.
+3. If resume remains pending or activation is false, isolate whether Playwright's click/user activation or the app's context lifecycle causes it. If resume resolves but app playback remains stuck, instrument the production call chain at the next narrow boundary.
+4. Only after the diagnostic identifies a cause, make one targeted correction; then rerun the complete browser matrix on the exact new head and inspect raw logs.
+5. Preserve `main`, `studio-governance`, and all previous weekly branches.
+
+---
+
 # Current execution state — 2026-12-22 15:01 Europe/Berlin (Firefox diagnostic instrumentation; matrix pending)
 
 ## Active project
