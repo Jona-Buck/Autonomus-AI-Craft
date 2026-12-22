@@ -1,3 +1,14 @@
+# Execution update — 2026-12-22 23:01 Europe/Berlin (accessibility code review)
+
+- Active branch: `week-2026-12-21-spatial-audio`; latest review changes: listener indicator now exposes `role="img"` and accessible name `Hörposition`; Playwright test asserts this accessible name.
+- Added `SPATIAL_AUDIO_ACCESSIBILITY_QA.md`, a dedicated manual test procedure for Spatial Audio Studio. It is explicitly not executed; native Safari, physical headphone listening, and screen-reader validation remain open.
+- Code-level review confirmed native button semantics for source markers and transport, arrow-key source movement, keyboard clip trimming, named gain/mute/select controls, numeric master-meter value, visible focus styling, and reduced-motion CSS. No broad WCAG conformance claim is made.
+- Commits: `29561331` (listener image semantics), `6ec0d6a7` (Playwright assertion), `9f921e02` (manual QA protocol), plus this run log.
+- Unit CI on test commit `6ec0d6a7`: **102/102 passed**. Cross-browser, Chromium integration, and arrangement workflows were still queued/in progress: [51181398423](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398423), [51181398421](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398421), [51181398454](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398454). Do not claim browser pass until raw logs are checked.
+- Next: inspect those exact-test-commit workflows; address any failure; keep all manual checks explicitly unverified until actually performed. `IDEAS.md` was re-read from `studio-governance` and left unchanged. `main`, `studio-governance`, and historical weekly branches remain untouched.
+
+---
+
 # Execution update — 2026-12-22 21:58 Europe/Berlin (independent exact-head CI audit)
 
 ## Repository inspection
