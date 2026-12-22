@@ -23,6 +23,22 @@
 - Corrected those assertions to use a 1e-6 tolerance in commit `8f6110465a0a`. Fresh exact-head CI is not yet visible; no unit pass is claimed.
 - Remaining QA: silent/stereo fixtures, resize behavior, long-buffer cost, cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, WAV export.
 
+
+## M5.6 — Waveform previews and master monitoring (verified 2026-12-22 10:04 Europe/Berlin)
+
+**Status: COMPLETE for the defined Chromium waveform/monitoring scope.**
+
+- Per-clip Canvas waveform previews use cached peak data derived from each decoded AudioBuffer and clip source window.
+- Peaks aggregate absolute amplitude across channels, ignore non-finite values, and clamp malformed values to full scale.
+- Per-buffer waveform cache uses LRU eviction and is capped at 64 source-window/resolution entries.
+- Master AnalyserNode sits after master gain and before destination; it observes the master output without altering gain or spatialization.
+- Accessible master peak meter reports dBFS during playback and resets to silence on pause/stop.
+- Exact-head Unit [51018977856](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018977856): **98/98 passed**.
+- Exact-head Studio Chromium [51018979412](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018979412): **10/10 passed**.
+- Exact-head Arrangement Chromium [51018977935](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018977935): **2/2 passed**.
+- Raw TAP and Playwright logs were inspected. All three workflows were run against the same code/test head `6d16a43f65f5f39db5378c6942145ee45a46c2006bf8051801a32c78f3149975`.
+- Chromium scope only. Cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export remain open.
+
 ## M5.4 — Direct clip manipulation (verified 2026-12-22 07:03 Europe/Berlin)
 
 **Status: COMPLETE for the defined Chromium milestone.**
