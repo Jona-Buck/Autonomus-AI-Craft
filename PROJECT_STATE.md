@@ -4385,3 +4385,16 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 - Next action: inspect the new cross-browser workflow, verify `pactl info`, then inspect Firefox diagnostic output and full playback suite. If the null-sink experiment fails, compare creating AudioContext inside the trusted click before considering any production-code change.
 - Detailed record: `RUN_LOGS/2026-12-22-1755-firefox-audio-backend-experiment.md`.
 - Current blockers: Firefox playback, genuine macOS Safari, and physical headphone listening. No release approval.
+
+
+---
+
+# Execution update — 2026-12-22 17:55 Europe/Berlin (Firefox create-inside-gesture diagnostic)
+
+- Added a Firefox-only diagnostic that creates AudioContext and calls `resume()` synchronously inside a trusted click, recording state transitions, sample/base/output latency, and audio-output device presence.
+- The earlier diagnostic established `navigator.userActivation.isActive=true` during the click while a pre-created context remained suspended and `resume()` remained pending after 1000 ms. This does not yet identify whether the remaining cause is context lifecycle, Firefox headless audio backend, or another runner limitation.
+- The cross-browser workflow now has a Firefox-only PulseAudio null-sink setup experiment. The purpose is to give Firefox a deterministic virtual output device; the result must be verified from the next job log.
+- Test commit: `9b56308ae314f672b958c8e7f3a8e5ff5494a146d665cbb1de51c00db1b4e814`.
+- Run log: `RUN_LOGS/2026-12-22-1755-firefox-create-context-diagnostic.md`.
+- Next: inspect exact-head CI; verify PulseAudio starts, inspect both Firefox diagnostic markers, and only then decide whether any production audio-engine adjustment is justified.
+- No production code changed. No release approval. Six branches preserved; main and studio-governance untouched. IDEAS.md remains unchanged.
