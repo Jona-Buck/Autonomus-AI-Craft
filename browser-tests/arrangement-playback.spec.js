@@ -169,7 +169,7 @@ test("ArrangementPlayback keeps cross-track overlaps independent and cleans up s
   });
   expect(afterRemoval.playing).toBe(true);
   expect(afterRemoval.removedLaneExists).toBe(false);
-  expect(afterRemoval.remainingLaneExists).toBe(true);
+  expect(afterRemoval.remainingLaneStillPresent).toBe(true);
   expect(afterRemoval.remainingLaneSources).toBe(2);
 
   await page.evaluate(() => window.__crossTrackTest.playback.stop());
