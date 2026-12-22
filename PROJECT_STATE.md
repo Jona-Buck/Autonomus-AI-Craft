@@ -3861,3 +3861,36 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - M5.4 remains pending until Studio Chromium passes on this exact source.
 - Detailed run log: `RUN_LOGS/2026-12-22-0403.md`.
 - Resume: inspect runs 50959646843 and 50959646977, then inspect raw logs; fix any remaining browser failure before declaring M5.4 verified.
+
+
+---
+
+# Execution update — 2026-12-22 08:04 Europe/Berlin (M5.5 cross-track reliability)
+
+## Repository inspection
+- Active branch: `week-2026-12-21-spatial-audio`; branch head at start of this run was `426ab1be47c9`.
+- `PROJECT_STATE.md` and `SPATIAL_AUDIO_PLAN.md` were read from the active branch.
+- `IDEAS.md` was read specifically from `studio-governance`; both user entries remain unchanged. The Spatial Audio Studio continues the selected 8D-sound-generator idea; the Miniature World idea remains untouched.
+- Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches. No branch deleted or modified outside the active weekly branch.
+- Latest completed M5.4 exact-head workflows were independently rechecked: 92/92 unit tests, 7/7 Studio Chromium tests, and 1/1 dedicated Arrangement Chromium test passed on the verified documentation head.
+
+## Work completed this run
+- Added a dedicated real-Chromium integration scenario in `browser-tests/arrangement-playback.spec.js`.
+- The scenario creates two independent audio tracks with four overlapping clips across both tracks, verifies two live clip sources per lane, removes one track while playback is active, verifies the other lane remains active, stops playback and verifies cleanup, then rebuilds the arrangement with a replacement track and starts a fresh session.
+- Test commit: `a6ffed64cff8cb27c3a8fe162eb52ed300d0c166edb848a231894c463b6f39ae`.
+- Corrected an assertion property name before final verification; final test commit: `8d38f6160769ca0d16b349dee2b8418e213ed532f8aae82f81b3f4fe565ab60e`.
+- No production code was changed. The new scenario exercises existing engine/playback lifecycle behavior without adding speculative runtime changes.
+
+## CI status on final test commit `8d38f6160769`
+- Unit workflow [50996543104](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996543104): in progress at the end of this run.
+- Studio Chromium workflow [50996543056](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996543056): in progress at the end of this run.
+- Arrangement Chromium workflow [50996542910](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50996542910): in progress at the end of this run.
+- An earlier unit run on the immediately preceding test commit `a6ffed64cff8` completed successfully; final commit includes only the corrected assertion name, so it still requires its own exact-head workflow result.
+- Do not claim the new cross-track scenario passes until the Arrangement Chromium workflow finishes and its job log is inspected.
+
+## Current phase and next action
+- Phase: M5.5 — cross-track overlap and structural lifecycle reliability.
+- Last completed task: authored the real-browser cross-track/structural-edit scenario and corrected its assertion.
+- Current task: wait for all three exact-head CI workflows; inspect the Arrangement Chromium job log and test summary.
+- Next: if green, record exact-head results and extend coverage to Studio-level clip add/remove behavior during transport. If red, inspect the raw failing assertion/log and make one targeted correction.
+- Keep waveform, metering, export, cross-browser QA, OfflineAudioContext HRTF validation, and physical listening out of scope until the reliability work is stable.
