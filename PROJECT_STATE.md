@@ -4088,3 +4088,46 @@ Inspect decoded AudioBuffer lifecycle and the master audio graph. Scope and impl
 
 ## Run record
 - Detailed report: `RUN_LOGS/2026-12-22-0855.md`.
+
+---
+
+# Current execution state — 2026-12-22 11:02 Europe/Berlin (offline stereo export implementation; CI pending)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- User inspiration remains the 8D sound-generator entry from `IDEAS.md` on `studio-governance`; the Miniature World entry remains untouched.
+- Current phase: **M5.7 — offline spatial stereo export implementation and verification**.
+- Previous M5.6 waveform/monitoring milestone remains complete for its defined Chromium scope.
+
+## Implemented in this execution
+- Added `spatial-audio/core/offline-render.js`: creates a two-channel OfflineAudioContext, builds a track-level PannerNode/gain graph, schedules each validated arrangement clip with its source window and timeline offset, and automates moving sources from the shared motion model at 30 Hz.
+- HRTF is passed through as the selected panning model. Offline render errors are surfaced; the renderer does not silently substitute equal-power panning.
+- Added a bounded export duration of 180 seconds and a sample-rate validation range of 8–96 kHz; default output is 48 kHz stereo.
+- Added `spatial-audio/core/wav.js`: interleaved stereo PCM16 RIFF/WAVE encoder with finite-sample validation, channel-length validation, clipping, and RIFF size bounds.
+- Added an accessible Stereo-WAV export control. It renders locally in the browser, downloads `orbit-spatial-mix.wav`, and reports format/model details or a visible error.
+- Added unit coverage for stereo WAV metadata/sample ordering, invalid input handling, offline clip scheduling, selected HRTF model, and export safety bounds.
+- Added a Chromium browser test for local stereo WAV download.
+- No backend, paid API, new dependency, or upload path was introduced.
+
+## Verification status
+- New code/test head: `6ff70be36b6775dc8206dda3dd25129fcd4d6039b889d74957eea8301eee6257`.
+- Exact-head CI workflows were triggered and are still running at the time of this update:
+  - Unit workflow: 51029437827.
+  - Studio Chromium workflow: 51029437918.
+  - Arrangement Chromium workflow: 51029437969.
+- Do not claim the new export tests pass until all exact-head workflows finish and raw logs are inspected.
+- Offline HRTF support is not yet verified outside the Chromium integration attempt.
+- Physical headphone listening and non-Chromium browser QA remain unperformed.
+
+## Known limitations / next work
+- Verify whether Chromium OfflineAudioContext supports the selected HRTF path and whether the downloaded file has the expected stereo PCM16 header and duration.
+- If HRTF offline rendering is unsupported, keep that failure explicit and investigate a user-visible, explicit fallback rather than silently changing the selected model.
+- Review motion automation event volume, export memory limits, and long-duration behavior.
+- Continue cross-browser QA after the Chromium path is stable; physical headphone listening remains a manual task and must not be claimed without actually being performed.
+
+## Exact resume instruction
+1. Inspect Actions runs 51029437827, 51029437918, and 51029437969 and their raw job logs for exact head `6ff70be3`.
+2. Diagnose any unit or browser failures before adding features.
+3. If all green, review the exported WAV metadata and test HRTF plus equal-power behavior explicitly.
+4. Preserve `main`, `studio-governance`, and every historical weekly branch.
