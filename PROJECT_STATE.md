@@ -3426,3 +3426,12 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - New hosted CI is pending for the combined code/test commit. Do not claim the new UI or browser test is verified until raw workflow logs confirm it.
 - Known limitation: clip editing is currently numeric (timeline start/source-in/source-out) with a visual lane overview; direct pointer dragging and visual trim handles are not yet implemented. No physical listening or cross-browser QA is claimed.
 - Exact next action: inspect fresh unit and Chromium workflow runs for the new commit, read raw job logs, fix failures, and only then consider drag-to-move/trim interactions and broader multi-lane polish.
+
+
+## 2026-12-22 execution — transport lifecycle review
+- Reviewed the first UI integration commit bd1be120 and the triggered hosted workflows. The unit workflow for the exact commit completed successfully; raw TAP confirms **92 passed, 0 failed, 0 skipped**.
+- A lifecycle review identified two state transitions worth hardening before accepting the UI milestone: removing a track during active playback should resume the remaining arrangement at the captured playhead (preserving the pre-existing studio behavior), and adding a clip while playback is active must stop/rebuild the schedule rather than leave the coordinator playing a stale arrangement.
+- Updated track removal to resume the remaining clips from the captured playhead when playback was active, preserve the paused playhead when paused, and stop cleanly when no clips remain. Adding a clip during active/paused playback now stops the old arrangement before changing its structure. Importing audio also stops an existing arrangement before adding new source/clip state.
+- Updated the scrubber disabled condition to follow actual clip availability.
+- These lifecycle refinements are committed separately so the next CI run tests the exact final source snapshot. Browser verification for the first UI integration commit remains in progress at the time of this note; do not infer a result from a queued/running job.
+- Next: inspect the latest Chromium logs for both the existing studio regression suite and dedicated arrangement suite, then inspect fresh runs for this follow-up commit. Only declare the visible arrangement UI verified after the new UI scenario and active-track-removal regression both pass.

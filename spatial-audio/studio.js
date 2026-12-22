@@ -284,6 +284,7 @@ function removeClip(clipId) {
 function addClipForTrack(trackId) {
   const track = tracks.get(trackId);
   if (!track) return;
+  if (playing || paused) stopAll();
   const existing = [...clips.values()].filter(clip => clip.trackId === trackId);
   const last = existing.sort((a, b) => a.timelineEnd - b.timelineEnd).at(-1);
   const id = `clip-${++clipSequence}`;
@@ -358,7 +359,7 @@ function render() {
   elements.pause.textContent = "Ⅱ";
   elements.pause.setAttribute("aria-label", "Wiedergabe pausieren");
   elements.stop.disabled = !playing && !paused;
-  elements.scrub.disabled = tracks.size === 0;
+  elements.scrub.disabled = clips.size === 0;
   elements.scrub.max = String(Math.max(0, playbackDuration));
   updateTimelineDisplay();
 }
@@ -367,6 +368,7 @@ function setStatus(message) { elements.status.textContent = message.toUpperCase(
 async function importFiles(files) {
   const incoming = [...files].filter(file => file.type.startsWith("audio/") || /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(file.name));
   if (!incoming.length) { announce("Keine unterstützte Audiodatei ausgewählt."); return; }
+  if (playing || paused) stopAll();
   for (const file of incoming) {
     try {
       setStatus("Audio wird dekodiert");
@@ -636,8 +638,10 @@ for (const input of [elements.x, elements.y, elements.z]) input.addEventListener
 elements.remove.addEventListener("click", () => {
   const item = current();
   if (!item) return;
+  const wasPlaying = playing;
+  const wasPaused = paused;
   const playhead = getPlayhead();
-  if (playing || paused) stopAll();
+  if (wasPlaying || wasPaused) stopAll();
   engine.removeTrack(item.id);
   tracks.delete(item.id);
   for (const [clipId, clip] of clips) if (clip.trackId === item.id) clips.delete(clipId);
@@ -648,7 +652,16 @@ elements.remove.addEventListener("click", () => {
   } else {
     updateArrangementDuration();
     if (playhead >= playbackDuration) stopAll();
-    else { if (!playing) playbackOffset = playhead; render(); }
+    else {
+      playbackOffset = playhead;
+      if (wasPlaying) {
+        paused = true;
+        void playAll();
+      } else {
+        paused = wasPaused;
+        render();
+      }
+    }
   }
   announce(`${item.name} entfernt.`);
 });
