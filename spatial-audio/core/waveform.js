@@ -1,4 +1,5 @@
 const cache = new WeakMap();
+const MAX_CACHED_WINDOWS_PER_BUFFER = 64;
 
 /**
  * Return cached absolute-peak samples for a decoded AudioBuffer window.
@@ -21,7 +22,12 @@ export function waveformPeaks(buffer, { sourceIn = 0, sourceOut = buffer?.durati
   const start = Math.min(buffer.length ?? Math.ceil(buffer.duration * buffer.sampleRate), Math.floor(sourceIn * buffer.sampleRate));
   const end = Math.min(buffer.length ?? Math.ceil(buffer.duration * buffer.sampleRate), Math.ceil(sourceOut * buffer.sampleRate));
   const key = `${start}:${end}:${buckets}`;
-  if (windows.has(key)) return windows.get(key);
+  if (windows.has(key)) {
+    const cached = windows.get(key);
+    windows.delete(key);
+    windows.set(key, cached);
+    return cached;
+  }
 
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
   const peaks = new Float32Array(buckets);
@@ -39,6 +45,9 @@ export function waveformPeaks(buffer, { sourceIn = 0, sourceOut = buffer?.durati
     peaks[bucket] = peak;
   }
   windows.set(key, peaks);
+  while (windows.size > MAX_CACHED_WINDOWS_PER_BUFFER) {
+    windows.delete(windows.keys().next().value);
+  }
   return peaks;
 }
 
