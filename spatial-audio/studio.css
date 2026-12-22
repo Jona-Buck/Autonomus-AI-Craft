@@ -65,3 +65,13 @@
 .clip-trim-left{left:0;border-radius:3px 0 0 3px}
 .clip-trim-right{right:0;border-radius:0 3px 3px 0}
 .clip-trim-handle:hover,.clip-trim-handle:focus-visible{opacity:1;background:#fff;outline:2px solid var(--accent-2);outline-offset:1px}
+/* Waveform previews and master output meter */
+.clip-waveform{position:absolute;inset:0;width:100%;height:100%;opacity:.58;pointer-events:none}
+.clip-label{position:relative;z-index:1;text-shadow:0 1px 2px #17372e}
+.clip-trim-handle{z-index:2}
+.master-meter-wrap{display:grid;grid-template-columns:auto minmax(70px,150px) auto;align-items:center;gap:8px;margin-left:auto}
+.master-meter-label{color:#8193a3;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.master-meter{height:8px;overflow:hidden;border:1px solid #354454;border-radius:99px;background:#101923}
+.master-meter-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#65c8a4 0%,#b5d77b 72%,#e6a56d 100%);transition:width 70ms linear}
+#master-meter-value{min-width:52px;color:var(--accent);font:9px 'DM Mono',monospace;text-align:right}
+@media(max-width:680px){.master-meter-wrap{grid-template-columns:auto minmax(60px,1fr) auto;order:3;width:100%;margin:8px 0 0}.transport{flex-wrap:wrap}}
