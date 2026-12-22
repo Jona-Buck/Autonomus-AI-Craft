@@ -3522,3 +3522,38 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Updated the scrubber disabled condition to follow actual clip availability.
 - These lifecycle refinements are committed separately so the next CI run tests the exact final source snapshot. Browser verification for the first UI integration commit remains in progress at the time of this note; do not infer a result from a queued/running job.
 - Next: inspect the latest Chromium logs for both the existing studio regression suite and dedicated arrangement suite, then inspect fresh runs for this follow-up commit. Only declare the visible arrangement UI verified after the new UI scenario and active-track-removal regression both pass.
+
+
+---
+
+# Execution update — 2026-12-22 04:03 Europe/Berlin
+
+## Root cause identified and corrected
+- Inspected completed Studio Chromium workflow 50950362330 and raw job log 157287948851.
+- Browser console reported: `Uncaught SyntaxError: Missing } in template expression` in `spatial-audio/studio.js:343`.
+- Root cause was two malformed template literals in `moveClipPointer()`: an extra quote appeared inside each interpolation before the closing `}%`.
+- Corrected both expressions:
+  - `left = \`\u0024{candidate.timelineStart / scale * 100}%\``
+  - `width = \`\u0024{Math.max(1.5, candidate.duration / scale * 100)}%\``
+- Fix committed as `f22be0e16cf3aa7b618a415c56cb0aa0157cb1cfbb6b263f58b7332459acb9af`.
+- Fetched the committed file again and confirmed both corrected expressions are present.
+
+## Exact test evidence before fix
+- Studio Chromium run 50950362330 failed: 1 passed / 6 failed.
+- All six studio UI failures shared a page-load/import failure. The browser console syntax error prevented `studio.js` from parsing, so file-import handlers and UI setup never ran; track count stayed at 00. This explains the earlier import symptom.
+- Unit workflow 50950362367 passed on e80b6080.
+- Dedicated Arrangement Chromium workflow 50950362423 passed on e80b6080.
+- Documentation-only workflow 50950539901 passed on d45a7c1c; it does not verify the studio browser fix.
+
+## Current state
+- Branch: `week-2026-12-21-spatial-audio`.
+- Latest code fix: `f22be0e16cf3aa7b618a415c56cb0aa0157cb1cfbb6b263f58b7332459acb9af`.
+- Branch inventory remains six branches. `main`, `studio-governance`, and historical weekly branches remain unchanged.
+- `IDEAS.md` was fetched directly from `studio-governance`; both entries remain unchanged.
+- M5.4 remains unverified until the full Studio Chromium workflow passes on the exact latest source snapshot.
+
+## Next action
+1. Inspect Actions runs for exact head `f22be0e1`.
+2. Verify unit, Studio Chromium, and dedicated Arrangement Chromium workflows; inspect raw Playwright output.
+3. If Studio Chromium passes, report the import regression as fixed and continue with edge cases for drag/trim. If it fails, inspect the new raw browser log before changing production code.
+4. Do not claim physical listening or cross-browser QA.
