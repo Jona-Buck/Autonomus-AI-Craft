@@ -505,3 +505,22 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Added Studio UI coverage for clip add/remove requests during playback and restart after structural changes.
 - The Studio workflow for `ff30e47207fc` returned success but discovered only 7 tests instead of the expected 8; the new UI scenario is therefore not verified yet. Rerun against a fresh branch snapshot before treating it as covered.
 - No production playback code changed in this test-only slice.
+
+
+## M5.5 — Arrangement reliability (verified 2026-12-22 08:55 Europe/Berlin)
+
+**Status: COMPLETE for the defined Chromium reliability scope.**
+
+All three workflows passed on the same exact branch head `d47d98b80529ea527608ca120387dc9ff674d4e7faaf3dbde23b330b387c18ab`; raw job logs were inspected:
+- Unit [50997122931](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997122931): **92/92 passed**, 0 failed, 0 skipped.
+- Studio Chromium [50997123251](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997123251): **8/8 passed**, including the UI-level test for adding/removing clips during playback.
+- Arrangement Chromium [50997122962](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997122962): **2/2 passed**, including cross-track overlaps, lane removal during playback, surviving-lane cleanup, rebuild, and restart.
+
+No production playback changes were required in this reliability slice; this milestone adds verified coverage of existing behavior. Chromium-only scope: cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export remain unverified.
+
+### Next milestone — waveform preview and master monitoring
+1. Inspect decoded AudioBuffer ownership/lifetime and track/clip rendering before changing the audio graph.
+2. Derive compact per-clip waveform peaks from decoded buffer channel data; cache/reuse the derived representation and avoid rescanning samples on every animation frame.
+3. Add a non-intrusive master AnalyserNode for live output monitoring; keep it in the master signal path without changing audible gain or spatialization.
+4. Test empty/silent buffers, mono/stereo sources, long buffers, resize, playback, pause, and cleanup.
+5. Keep WAV export and OfflineAudioContext HRTF validation as separate, explicitly verified work.
