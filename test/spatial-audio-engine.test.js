@@ -19,6 +19,10 @@ class FakePanner extends FakeNode {
   }
 }
 class FakeGain extends FakeNode { constructor() { super(); this.gain = new FakeParam(1); } }
+class FakeAnalyser extends FakeNode {
+  constructor() { super(); this.fftSize = 2048; }
+  getFloatTimeDomainData(target) { target.fill(0); }
+}
 class FakeSource extends FakeNode {
   start(...args) { this.startArgs = args; }
   stop() { this.stopped = true; this.onended?.(); }
@@ -34,6 +38,7 @@ class FakeContext {
     this.sources = []; this.panners = []; this.gains = []; this.resumeCount = 0; this.closeCount = 0;
   }
   createGain() { const node = new FakeGain(); this.gains.push(node); return node; }
+  createAnalyser() { this.analyser = new FakeAnalyser(); return this.analyser; }
   createPanner() { const node = new FakePanner(); this.panners.push(node); return node; }
   createBufferSource() { const node = new FakeSource(); this.sources.push(node); return node; }
   async resume() { this.resumeCount += 1; this.state = "running"; }
@@ -75,6 +80,9 @@ test("creates a per-track panner and gain graph and maps normalized position", (
   assert.equal(context.panners[0].positionY.value, -2);
   assert.equal(context.panners[0].connections[0], context.gains[1]);
   assert.equal(context.gains[1].connections[0], context.gains[0]);
+  assert.equal(context.gains[0].connections[0], context.analyser);
+  assert.equal(context.analyser.connections[0], context.destination);
+  assert.equal(engine.getMasterAnalyser(), context.analyser);
 });
 
 test("updates position, gain, mute and panning model safely", () => {
@@ -102,6 +110,18 @@ test("configures listener position and orientation", () => {
   assert.equal(context.listener.positionZ.value, -2);
   assert.equal(context.listener.forwardZ.value, -1);
   assert.throws(() => engine.setListener({ forward: { x: 0, y: 0, z: 0 } }), /non-zero/);
+});
+
+test("master analyser observes the output without bypassing the destination", () => {
+  const context = new FakeContext("running");
+  const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
+  engine.addTrack(track(), buffer);
+  const analyser = engine.getMasterAnalyser();
+  assert.equal(analyser.fftSize, 1024);
+  assert.equal(context.gains[0].connections[0], analyser);
+  assert.equal(analyser.connections[0], context.destination);
+  engine.dispose();
+  assert.equal(analyser.disconnected, true);
 });
 
 test("restarting a track stops and disconnects the previous one", async () => {
