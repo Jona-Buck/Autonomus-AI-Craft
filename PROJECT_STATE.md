@@ -4326,3 +4326,18 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 - No Firefox/WebKit test, physical headphone listening, or code change was performed in this run.
 - Next focused task: add an explicit Playwright project/CI matrix for Chromium, Firefox, and WebKit, install matching browser binaries in CI, then test OfflineAudioContext HRTF and equal-power export behavior separately. Keep manual headphone listening marked unperformed until actually completed.
 - Detailed run record: `RUN_LOGS/2026-12-22-1304.md`.
+
+
+---
+
+# Execution update — 2026-12-22 15:56 Europe/Berlin (exact-head Firefox matrix inspected)
+
+- Inspected branch head `0e63be094442e1d2a56e7d9ee455c1bc9b0936b3c8ca6bacf0b8034438a15859`, recent commits, active `PROJECT_STATE.md`, and `IDEAS.md` from `studio-governance`.
+- Branch inventory remains six branches. `main` and `studio-governance` were not modified; no historical branch was deleted.
+- Exact-head cross-browser run [51077588992](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077588992): Chromium **13/13 passed**, WebKit **13/13 passed**, Firefox **3 passed / 10 failed**. Firefox job `157713968658` raw log was inspected.
+- Exact-head regression workflows also succeeded: [Studio Chromium 51077598870](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077598870), [Unit CI 51077589324](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077589324), and [Arrangement Chromium 51077589172](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51077589172).
+- Firefox failures are concentrated in real-time playback. UI tests remain at `Bewegung konfiguriert` or `Bereit zum Abspielen` and do not reach the running state. The visible evidence is consistent with an unsettled `AudioContext.resume()` activation path, but the exact cause is not yet proven. Three tests pass: pointer clip editing, waveform cache bounds, and offline WAV export.
+- No production-code change was made because the logs do not yet establish a definitive root cause.
+- Next action: add an isolated Firefox diagnostic capturing AudioContext state, userActivation flags, and resume-promise settlement around a trusted click; keep default autoplay settings for the first diagnostic. Only adjust CI autoplay prefs if evidence proves the test profile is the cause, and preserve a separate user-gesture test.
+- Known limitations remain: Playwright WebKit is not branded Safari; physical Safari and headphone listening are untested; no release approval.
+- Detailed run record: `RUN_LOGS/2026-12-22-1556-firefox-resume-pending.md`.
