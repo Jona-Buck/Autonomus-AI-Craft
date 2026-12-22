@@ -497,3 +497,11 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Test commit: `8d38f6160769ca0d16b349dee2b8418e213ed532f8aae82f81b3f4fe565ab60e`.
 - Exact-head Unit, Studio Chromium, and Arrangement Chromium workflows were queued/in progress at the time of this update; no new test result is claimed yet.
 - Next: inspect exact-head CI, then add UI-level coverage for clip add/remove while transport is active. No production playback behavior changed in this slice.
+
+
+## M5.5 verification update — 2026-12-22
+- Real Chromium cross-track test now covers two lanes and four overlapping clips, lane removal while playback is active, surviving-lane cleanup, and arrangement rebuild. Arrangement workflow passed **2/2** on test commit `8d38f6160769`.
+- Unit workflow passed **92/92** on the subsequent UI-test commit `ff30e47207fc`.
+- Added Studio UI coverage for clip add/remove requests during playback and restart after structural changes.
+- The Studio workflow for `ff30e47207fc` returned success but discovered only 7 tests instead of the expected 8; the new UI scenario is therefore not verified yet. Rerun against a fresh branch snapshot before treating it as covered.
+- No production playback code changed in this test-only slice.
