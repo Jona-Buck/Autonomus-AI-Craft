@@ -487,3 +487,13 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Commits: 3a674f8e (studio logic), 32f2da89 (styles), 51622744 (browser test).
 - Exact-head workflow lookup for 51622744 returned no runs and combined status had no checks. No local test runner is available. M5.4 remains unverified.
 - Next: obtain CI for the exact branch head, inspect raw logs, then add coverage for cross-track overlaps and structural edits during playback.
+
+
+---
+
+## M5.5 progress — 2026-12-22
+- Added a Chromium integration scenario for cross-track overlap and structural engine changes during active playback.
+- Scenario coverage: two lanes, four overlapping clips, independent source counts, removing one lane while the other continues, stop/cleanup, then rebuilding and restarting with a replacement lane.
+- Test commit: `8d38f6160769ca0d16b349dee2b8418e213ed532f8aae82f81b3f4fe565ab60e`.
+- Exact-head Unit, Studio Chromium, and Arrangement Chromium workflows were queued/in progress at the time of this update; no new test result is claimed yet.
+- Next: inspect exact-head CI, then add UI-level coverage for clip add/remove while transport is active. No production playback behavior changed in this slice.
