@@ -1,3 +1,45 @@
+# Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 implementation; unit precision correction pending verification)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- Latest code/test commit: `8f6110465a0aa4a5c71798b95c3f0a40178ccc57ce016168e58f058aa98d4799`.
+- Current phase: **M5.6 — waveform previews and master output monitoring**.
+- M5.4 and M5.5 remain complete for their defined Chromium scope.
+- `IDEAS.md` was read from `studio-governance`; the 8D sound-generator idea remains selected; Miniature World remains untouched.
+- Six branches remain. `main` and `studio-governance` were not modified.
+
+## Implemented
+- Cached per-buffer/per-source-window waveform peak extraction and Canvas clip previews.
+- Three waveform unit tests: stereo peaks, source-window boundaries, cache reuse.
+- Master AnalyserNode between master gain and destination; no gain/spatialization changes.
+- Engine unit test for analyser routing and cleanup.
+- Accessible live peak meter in dBFS, sampled only during playback and reset on pause/stop.
+- Studio Chromium test verifies waveform pixels, live meter response, pause/stop reset.
+- No new dependencies or paid services.
+
+## Exact-head CI and diagnosis
+First implementation/test head `f490c493b2b925c138516e5de9398176b4529a83deb0e0e9ca51e0cfad7996e1`:
+- Unit [51018290152](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290152): **94/96 passed**. Two failures were strict equality assertions comparing Float32Array samples to decimal JS literals (e.g. 0.8 vs 0.800000011920929). This is test precision, not evidence of incorrect peak extraction.
+- Studio Chromium [51018290180](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290180): **9/9 passed**, including the new waveform and live meter test. Raw log inspected.
+- Arrangement Chromium [51018290255](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290255): **2/2 passed**. Raw log inspected.
+- Corrected the three float comparisons to use a 1e-6 tolerance in commit `8f611046`.
+- Exact-head workflows for `8f611046` have not yet appeared in the connector lookup; combined status is empty. Do not claim unit suite is green until fresh exact-head results exist.
+
+## Known limitations
+- Cross-browser QA beyond Chromium remains open.
+- Physical headphone listening remains unperformed.
+- OfflineAudioContext HRTF rendering and WAV export remain unverified/incomplete.
+- One-time waveform extraction scans each requested source window; long-buffer performance needs additional review.
+
+## Next action
+1. Obtain fresh CI for exact head `8f611046`; inspect unit, Studio, and Arrangement runs and raw logs.
+2. If the workflows do not trigger, inspect workflow path filters and use a supported CI trigger; do not infer success from the previous head.
+3. After unit green, test silent/stereo/long-buffer/resize behavior before declaring M5.6 complete.
+4. Preserve `main`, `studio-governance`, and historical weekly branches.
+
+---
+
 # Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 implementation; CI pending)
 
 ## Active project
