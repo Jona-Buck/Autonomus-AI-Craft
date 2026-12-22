@@ -191,3 +191,78 @@ test("Firefox diagnostic: trusted click settles AudioContext.resume for a pre-cr
     if (context.state !== "closed") await context.close();
   });
 });
+
+
+test("Firefox diagnostic: creating and resuming AudioContext inside the trusted click", async ({ page, browserName }) => {
+  test.skip(browserName !== "firefox", "Focused diagnostic for Firefox audio output initialization.");
+  await page.goto("/strata.html");
+  await page.evaluate(() => {
+    const button = document.createElement("button");
+    button.id = "create-resume-diagnostic";
+    button.textContent = "Create and resume audio context";
+    button.addEventListener("click", () => {
+      const activation = navigator.userActivation;
+      const context = new AudioContext();
+      const snapshot = {
+        stateAtCreation: context.state,
+        activationActive: activation?.isActive ?? null,
+        activationHasBeenActive: activation?.hasBeenActive ?? null,
+        sampleRate: context.sampleRate,
+        baseLatency: Number.isFinite(context.baseLatency) ? context.baseLatency : null,
+        outputLatency: Number.isFinite(context.outputLatency) ? context.outputLatency : null
+      };
+      const states = [];
+      context.addEventListener("statechange", () => states.push(context.state));
+      button.dataset.snapshot = JSON.stringify(snapshot);
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (!settled) button.dataset.outcome = JSON.stringify({
+          ...snapshot, stateAfter: context.state, states,
+          resume: "pending-after-1500ms"
+        });
+      }, 1500);
+      try {
+        Promise.resolve(context.resume()).then(() => {
+          settled = true;
+          clearTimeout(timeout);
+          button.dataset.outcome = JSON.stringify({
+            ...snapshot, stateAfter: context.state, states, resume: "resolved"
+          });
+        }, error => {
+          settled = true;
+          clearTimeout(timeout);
+          button.dataset.outcome = JSON.stringify({
+            ...snapshot, stateAfter: context.state, states,
+            resume: "rejected", error: String(error?.name || error)
+          });
+        });
+      } catch (error) {
+        settled = true;
+        clearTimeout(timeout);
+        button.dataset.outcome = JSON.stringify({
+          ...snapshot, stateAfter: context.state, states,
+          resume: "threw", error: String(error?.name || error)
+        });
+      }
+      window.__createResumeDiagnosticContext = context;
+    });
+    document.body.append(button);
+  });
+  await page.getByRole("button", { name: "Create and resume audio context" }).click();
+  await expect(page.locator("#create-resume-diagnostic")).toHaveAttribute("data-outcome", /.+/, { timeout: 3000 });
+  const result = await page.locator("#create-resume-diagnostic").getAttribute("data-outcome");
+  let outputs = [];
+  try {
+    outputs = await page.evaluate(async () => (await navigator.mediaDevices.enumerateDevices())
+      .filter(device => device.kind === "audiooutput")
+      .map(device => ({ kind: device.kind, labelPresent: Boolean(device.label) })));
+  } catch (error) {
+    outputs = [{ error: String(error?.name || error) }];
+  }
+  console.log("FIREFOX_AUDIO_CONTEXT_CREATE_RESUME_DIAGNOSTIC", result);
+  console.log("FIREFOX_AUDIO_OUTPUT_DEVICES", JSON.stringify(outputs));
+  await page.evaluate(async () => {
+    const context = window.__createResumeDiagnosticContext;
+    if (context && context.state !== "closed") await context.close();
+  });
+});
