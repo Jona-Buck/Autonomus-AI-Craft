@@ -1,3 +1,37 @@
+# Execution update — 2026-12-22 06:05 Europe/Berlin (diagnostic follow-up)
+
+## Current head and branch
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Diagnostic test commit 1: `2269ac56089fab0d36c37ef03e12a1c414b3fa0e0a6576fba39e874552758d4d`.
+- Diagnostic test commit 2: `c32b98ab1d64f01a4a4b19356e0ec5e7273e1c553b32d9c46803b3a96d53808d`.
+- Documentation update follows in a separate commit.
+- No changes to `main`, `studio-governance`, or historical branches.
+
+## New diagnostic result on commit 2269ac5
+- Unit workflow `50977888800`: **92/92 passed**.
+- Studio Chromium workflow `50977888870`: **6 passed / 1 failed**.
+- Dedicated arrangement Chromium workflow `50977888860`: **1/1 passed**.
+- Raw Studio job log for job `157378679393` inspected.
+- The new assertion confirms `dragStarted === false` immediately after mouse down. Therefore `beginClipPointer` did not leave the `is-dragging` class active. This narrows the failure to pointerdown delivery/targeting or an early return in `beginClipPointer`; it is not a failure of preview commit or the Audio engine.
+- The first diagnostic run did not print the complete pointer trace because an earlier diagnostic assertion failed first.
+
+## Diagnostic refinement on commit c32b98a
+- Updated the assertion to print the full trace even when drag start fails.
+- Trace now includes window-capture pointerdown/move/up/cancel events, event targets, pointer IDs, buttons, X coordinates, capture state, got/lost capture, CSS touch-action/pointer-events, drag class, preview style, and hit-test target.
+- This remains test-only instrumentation; no production fix is claimed.
+
+## Exact-head CI for c32b98a
+- Unit workflow `50978022464`: completed successfully; 92-test TAP output inspected.
+- Studio Chromium workflow `50978022412`: still in progress at the last inspection (Chromium/browser job).
+- Arrangement Chromium workflow `50978022484`: still in progress at the last inspection (Chromium/browser job).
+- Do not claim results for the two in-progress workflows.
+
+## Current task
+- Retrieve the Studio Chromium log for run `50978022412` when complete and inspect the full diagnostic trace.
+- Determine whether the hit-test target is the clip block or an overlay/child, whether pointerdown reaches the block listener, and whether `beginClipPointer` returns early.
+- Then make one targeted production correction, and rerun Unit, Studio Chromium, and Arrangement Chromium on the exact new code head.
+- M5.4 remains incomplete until direct drag, pointer trim, keyboard trim, and the full Studio suite pass.
+
 # Current execution update — 2026-12-22 06:05 Europe/Berlin
 
 ## Active project
