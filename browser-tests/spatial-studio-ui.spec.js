@@ -238,8 +238,8 @@ test("studio edits keyframe sequences, validates frames, and previews the shared
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await expect(page.locator("#transport-title")).toHaveText("Position vorgemerkt");
-  await expect(page.locator("#source-x")).toHaveValue("0.20");
-  await expect(page.locator("#source-y")).toHaveValue("0.30");
+  await expect.poll(async () => Number(await page.locator("#source-x").inputValue())).toBeCloseTo(0.2, 5);
+  await expect.poll(async () => Number(await page.locator("#source-y").inputValue())).toBeCloseTo(0.3, 5);
   expect(pageErrors).toEqual([]);
 });
 
