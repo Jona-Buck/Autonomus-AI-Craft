@@ -1,3 +1,44 @@
+# Execution update — 2026-12-22 06:05 Europe/Berlin (root cause isolated)
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Production code head remains `786221cc5fc361c00a3f1db9cf773cd46d4c22eb2ef974c90bd7aa1e3ef5fb80`; no production change made in this run.
+- Diagnostic test commits: `2269ac56089fab0d36c37ef03e12a1c414b3fa0e0a6576fba39e874552758d4d`, `c32b98ab1d64f01a4a4b19356e0ec5e7273e1c553b32d9c46803b3a96d53808d`.
+- Test harness correction commit: `42d2b08e3e58629577cf424c28bac831ef702369aa8c2a1ac875d00212e53a81`.
+- Current phase: M5.4 — root cause isolated; corrected browser test awaits exact-head verification.
+- Six branches preserved; no changes to `main`, `studio-governance`, or historical branches.
+
+## Verified CI on diagnostic commit c32b98a
+- Unit workflow `50978022464`: **92/92 passed**.
+- Dedicated arrangement Chromium workflow `50978022484`: **1/1 passed**.
+- Studio Chromium workflow `50978022412`: **6 passed / 1 failed**.
+- Raw Studio job log for job `157379106055` inspected.
+
+## Root cause established
+- Diagnostic trace showed pointerdown/move/up events had no element class target, pointer capture stayed false, `is-dragging` remained false, and `document.elementFromPoint()` returned null for the tested coordinates.
+- The arrangement is below the initial browser viewport. The test read `boundingBox()` without first scrolling the clip into view, then sent mouse input at coordinates outside the viewport. The clip never received pointerdown.
+- This is a Playwright test setup defect, not evidence of a production pointer handler defect. Do not modify production pointer handling based on this failure.
+
+## Targeted correction
+- Commit `42d2b08e3e58629577cf424c28bac831ef702369aa8c2a1ac875d00212e53a81`.
+- Updated `browser-tests/spatial-studio-ui.spec.js` to call `scrollIntoViewIfNeeded()` before measuring clip coordinates.
+- Added a hit-test assertion to verify the drag starts over the actual clip element.
+- The test now verifies `is-dragging` immediately after pointerdown, then checks the updated timeline start.
+- This is a test-only correction; it does not change application behavior.
+
+## Exact-head CI for commit 42d2b08
+- Unit workflow `50978178386`: completed successfully (unit suite).
+- Studio Chromium workflow `50978178516`: still in progress at the last inspection; Chromium installation step running.
+- Dedicated arrangement Chromium workflow `50978178459`: still in progress at the last inspection; Chromium installation step running.
+- Do not claim browser results until the two workflows complete and logs are inspected.
+
+## Next action
+1. Inspect runs `50978178516` and `50978178459` after completion.
+2. Confirm the direct clip move, pointer trim, and keyboard trim test passes with the corrected in-viewport gesture.
+3. If any failure remains, inspect its exact assertion and trace; do not make speculative production changes.
+4. Update this state with exact final test results. M5.4 remains open until the full Studio Chromium suite and dedicated arrangement suite pass on the same verified code/test head.
+
 # Execution update — 2026-12-22 06:05 Europe/Berlin (diagnostic follow-up)
 
 ## Current head and branch
