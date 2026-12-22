@@ -322,3 +322,40 @@ test("studio supports pointer clip moves, trim handles, and keyboard trim contro
   expect(draggedOut).toBeLessThan(oldOut);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("studio safely applies clip additions and removals requested during playback", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles([
+    { name: "structure-a.wav", mimeType: "audio/wav", buffer: makeWav() },
+    { name: "structure-b.wav", mimeType: "audio/wav", buffer: makeWav() }
+  ]);
+  await expect(page.locator("#track-count")).toHaveText("02");
+  await expect(page.locator(".arrangement-lane")).toHaveCount(2);
+  await expect(page.locator(".clip-card")).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+
+  // The editor deliberately stops and cleans up transport before changing
+  // the clip graph, rather than mutating a live scheduled arrangement.
+  await page.locator("#add-clip").click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  await expect(page.locator(".clip-card")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "clip-3 entfernen" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.getByRole("button", { name: "clip-3 entfernen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  await expect(page.locator(".clip-card")).toHaveCount(2);
+
+  // The arrangement remains playable after both structural edits.
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  expect(pageErrors).toEqual([]);
+});
