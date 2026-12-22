@@ -460,3 +460,13 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Visual source trim handles.
 - Browser tests for cross-track overlap and editing during playback.
 - Master metering, WAV export, cross-browser QA, and physical headphone listening.
+
+
+## M5.4 — Direct clip manipulation (2026-12-22)
+- Added pointer drag-to-move on clip bodies.
+- Added left/right trim grips. Left trim shifts timeline start and source-in by the same delta; right trim adjusts source-out.
+- Added keyboard trim operation with 50 ms default and 250 ms Shift step; numeric fields remain available.
+- Added Playwright coverage for moving a clip, keyboard trimming, pointer trimming, and page-error detection.
+- Commits: 3a674f8e (studio logic), 32f2da89 (styles), 51622744 (browser test).
+- Exact-head workflow lookup for 51622744 returned no runs and combined status had no checks. No local test runner is available. M5.4 remains unverified.
+- Next: obtain CI for the exact branch head, inspect raw logs, then add coverage for cross-track overlaps and structural edits during playback.
