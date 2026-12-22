@@ -359,3 +359,32 @@ test("studio safely applies clip additions and removals requested during playbac
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
   expect(pageErrors).toEqual([]);
 });
+
+test("studio renders cached clip waveforms and a live master peak meter", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await expect(page.locator("#master-meter")).toHaveAttribute("aria-valuenow", "-60");
+  await page.locator("#audio-files").setInputFiles({
+    name: "meter-waveform-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  const waveform = page.locator(".clip-waveform");
+  await expect(waveform).toHaveCount(1);
+  const renderedPixels = await waveform.evaluate(canvas => {
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let visible = 0;
+    for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 0) visible += 1;
+    return visible;
+  });
+  expect(renderedPixels).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expect.poll(async () => Number(await page.locator("#master-meter").getAttribute("aria-valuenow"))).toBeGreaterThan(-60);
+  await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
+  await expect(page.locator("#master-meter")).toHaveAttribute("aria-valuenow", "-60");
+  await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
+  await expect.poll(async () => Number(await page.locator("#master-meter").getAttribute("aria-valuenow"))).toBeGreaterThan(-60);
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#master-meter")).toHaveAttribute("aria-valuenow", "-60");
+  expect(pageErrors).toEqual([]);
+});
