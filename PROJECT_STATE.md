@@ -1,3 +1,37 @@
+# Execution update — 2026-12-22 21:58 Europe/Berlin (independent exact-head CI audit)
+
+## Repository inspection
+- Repository metadata confirms the public repository is writable by the connected Jona-Buck account; default branch is `main`.
+- Active weekly branch: `week-2026-12-21-spatial-audio`; its current head is `036bcc74204b7e1b31279d9aa7a44cc89267f72c2cabb0c01802f3f7f8505b21` (`docs: record green Firefox cross-browser matrix`, 2026-12-22 19:01:20 UTC).
+- Branch inventory: six branches — `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator idea remains the inspiration for Spatial Audio Studio; Miniature World remains untouched. The file was not modified.
+- `main` and `studio-governance` were not modified.
+
+## Exact-head workflow audit
+All workflows below target the exact current branch head `036bcc74204b7e1b31279d9aa7a44cc89267f72c2cabb0c01802f3f7f8505b21` and completed successfully:
+- Cross-browser run [51143360038](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51143360038):
+  - Firefox job 157944594271: **15 passed, 0 failed**. Raw log inspected; both AudioContext diagnostics resolved, with final state `running`.
+  - Chromium job 157944594888: **13 passed, 2 skipped, 0 failed**.
+  - WebKit job 157944594970: **13 passed, 2 skipped, 0 failed**.
+- Unit run [51143359967](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51143359967): **102/102 passed**, 0 failed, 0 skipped. Raw TAP summary inspected.
+- Studio Chromium run [51143359847](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51143359847): **11 passed, 2 skipped, 0 failed**. Raw Playwright summary inspected.
+- Arrangement Chromium run [51143360167](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51143360167): **2/2 passed**, 0 failed. Raw Playwright summary inspected.
+- All six corresponding GitHub Actions jobs report `completed/success`; job steps include successful dependency installation and test execution.
+- The two skipped browser cases in Chromium and WebKit are the Firefox-specific diagnostics, not test failures.
+
+## Current assessment
+- Automated regression baseline is green on the exact branch head. No production code change was necessary during this audit.
+- This audit is verification/documentation only; no new application feature or code fix is claimed.
+- Native macOS Safari remains unverified (Playwright WebKit is not branded Safari).
+- Physical headphone listening and manual accessibility/assistive-technology review remain unperformed.
+- No release approval is granted until the remaining manual QA is completed.
+
+## Next focused action
+1. Keep the current cross-browser and regression workflows as the automated baseline.
+2. Continue a code-level QA pass for keyboard operation, accessible names/focus visibility, and error/empty states without claiming manual assistive-technology verification.
+3. Keep native Safari and physical listening explicitly marked as hardware/manual blockers until tested on actual devices.
+4. Preserve `main`, `studio-governance`, and all previous weekly branches.
+
 # Execution update — 2026-12-22 18:57 Europe/Berlin (Firefox CI findings and test reliability fixes)
 
 ## Repository and idea inbox
