@@ -226,9 +226,6 @@ function renderArrangement() {
         if (event.target.closest(".clip-trim-handle")) return;
         beginClipPointer(event, clip, "move");
       });
-      block.addEventListener("pointermove", moveClipPointer);
-      block.addEventListener("pointerup", finishClipPointer);
-      block.addEventListener("pointercancel", cancelClipPointer);
       timeline.append(block);
     }
     lane.append(heading, timeline);
@@ -367,6 +364,12 @@ function cancelClipPointer(event) {
   drag.block.classList.remove("is-dragging");
   renderArrangement();
 }
+
+// Listen at the window in capture phase so pointer capture remains reliable
+// even if a drag crosses clip/lane boundaries or the original target changes.
+window.addEventListener("pointermove", moveClipPointer, true);
+window.addEventListener("pointerup", finishClipPointer, true);
+window.addEventListener("pointercancel", cancelClipPointer, true);
 
 function commitClipEdit(clipId, card) {
   const clip = clips.get(clipId);
