@@ -57,3 +57,11 @@
   .clip-fields{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))}
   .clip-actions{grid-column:2;grid-row:1;justify-self:end}
 }
+
+/* Direct clip manipulation: the body moves a clip, edge grips trim its source window. */
+.clip-block{cursor:grab;touch-action:pan-y;user-select:none}
+.clip-block.is-dragging{cursor:grabbing;z-index:3;filter:brightness(1.12);box-shadow:0 0 0 2px #b7a5ff66}
+.clip-trim-handle{position:absolute;top:0;bottom:0;width:9px;padding:0;border:0;border-radius:0;background:#d7fff1;opacity:.82;cursor:ew-resize;touch-action:none}
+.clip-trim-left{left:0;border-radius:3px 0 0 3px}
+.clip-trim-right{right:0;border-radius:0 3px 3px 0}
+.clip-trim-handle:hover,.clip-trim-handle:focus-visible{opacity:1;background:#fff;outline:2px solid var(--accent-2);outline-offset:1px}
