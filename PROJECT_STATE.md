@@ -3557,3 +3557,14 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 2. Verify unit, Studio Chromium, and dedicated Arrangement Chromium workflows; inspect raw Playwright output.
 3. If Studio Chromium passes, report the import regression as fixed and continue with edge cases for drag/trim. If it fails, inspect the new raw browser log before changing production code.
 4. Do not claim physical listening or cross-browser QA.
+
+
+## Execution update — 2026-12-22 04:04 Europe/Berlin
+- Diagnostic Studio Chromium run 50950362330 is now completed and raw logs were inspected. The root cause was a JavaScript parse error in `spatial-audio/studio.js:343-344`: malformed template literals in the drag-preview `left` and `width` assignments. The parser error prevented the entire studio script from loading; the file-import symptom was downstream.
+- Fixed both template expressions in code commit `f22be0e16cf3aa7b618a415c56cb0aa0157cb1cfbb6b263f58b7332459acb9af`; fetched the file again and confirmed the corrections.
+- Exact-code unit workflow [50959646781](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959646781): **92/92 passed**; raw TAP tail inspected.
+- Exact-code Studio Chromium workflow [50959646843](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959646843): still running at 04:04; Chromium installation in progress. No browser pass/fail claim.
+- Exact-code dedicated Arrangement Chromium workflow [50959646977](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50959646977): queued at 04:04.
+- M5.4 remains pending until Studio Chromium passes on this exact source.
+- Detailed run log: `RUN_LOGS/2026-12-22-0403.md`.
+- Resume: inspect runs 50959646843 and 50959646977, then inspect raw logs; fix any remaining browser failure before declaring M5.4 verified.
