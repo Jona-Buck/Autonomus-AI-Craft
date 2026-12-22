@@ -4422,3 +4422,39 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 - Run log: `RUN_LOGS/2026-12-22-1755-firefox-create-context-diagnostic.md`.
 - Next: inspect exact-head CI; verify PulseAudio starts, inspect both Firefox diagnostic markers, and only then decide whether any production audio-engine adjustment is justified.
 - No production code changed. No release approval. Six branches preserved; main and studio-governance untouched. IDEAS.md remains unchanged.
+
+
+---
+
+# Execution update — 2026-12-22 20:00 Europe/Berlin (Firefox matrix verified green)
+
+## Repository state
+- Active branch: `week-2026-12-21-spatial-audio`.
+- The selected project remains Spatial Audio Studio, inspired by the 8D sound-generator entry in `IDEAS.md` on `studio-governance`; Miniature World remains untouched.
+- Branch inventory: six branches (`main`, `studio-governance`, and four weekly project branches). No branches were created or deleted.
+- `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Exact-head verification
+- Test-fix head: `ccf1a880e40f891bb2d86e54c98ef0452d8eca30c34c75d62f3c200f9fa86693`.
+- Cross-browser workflow [51129765855](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51129765855): completed successfully.
+  - Chromium: **13 passed, 2 skipped, 0 failed**.
+  - Firefox: **15 passed, 0 failed**. Both Firefox AudioContext diagnostics resolved: pre-created context `resume()` resolved with state `running`; context created inside trusted click transitioned from `suspended` to `running`, and `resume()` resolved. Audio output device enumeration returned an empty list in this headless run; virtual PulseAudio setup succeeded.
+  - WebKit: **13 passed, 2 skipped, 0 failed**.
+- Unit workflow [51129766161](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51129766161): **102/102 passed**, 0 failed, 0 skipped.
+- Studio Chromium integration [51129765812](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51129765812): **11 passed, 2 skipped, 0 failed**.
+- Arrangement Chromium integration [51129766484](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51129766484): **2/2 passed**.
+- Raw logs inspected for all three browser jobs and all regression jobs. The earlier Firefox test failures were test-fixture lifetime and numeric-string serialization issues; test-only fixes resolved them. No production audio-engine change was required.
+
+## Current phase / remaining QA
+- Automated Chromium, Firefox, and Playwright-WebKit matrix is green on the exact test-fix head.
+- This is not a blanket claim of native Safari compatibility: Playwright WebKit is not branded macOS Safari.
+- Physical headphone listening, native macOS Safari verification, and manual accessibility review remain unperformed.
+- Do not claim physical audio quality or native Safari verification without those checks.
+- Release remains pending the remaining manual QA and a final exact branch-head check.
+
+## Exact resume instructions
+1. Inspect the active branch head and ensure it contains the test-fix commits above plus this state update.
+2. Keep the cross-browser workflow as the automated regression baseline.
+3. Do not change production audio code solely to address the now-resolved test failures.
+4. Keep native Safari and physical listening clearly marked as manual, unverified items.
+5. Preserve `main`, `studio-governance`, and all previous weekly branches.
