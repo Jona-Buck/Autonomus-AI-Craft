@@ -1,3 +1,27 @@
+# Execution update — 2026-12-22 18:57 Europe/Berlin (Firefox CI findings and test reliability fixes)
+
+## Repository and idea inbox
+- Active branch: `week-2026-12-21-spatial-audio`; repository branch search returned six branches: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- Read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator idea remains the selected inspiration; Miniature World remains untouched. No idea file was modified.
+- `main` and `studio-governance` were not modified.
+
+## New evidence from exact-head CI
+- Cross-browser run [51116254786](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51116254786) completed: Chromium job success, WebKit job success, Firefox job failure. The Firefox PulseAudio setup step itself succeeded; `pactl info` reported PulseAudio 17.0 and a stereo 44.1 kHz default sample spec.
+- Firefox diagnostic output: pre-created context was already `running` at click and `resume()` resolved. A context created inside the trusted click began `suspended`, then reached `running` and `resume()` resolved. Thus the previous hypothesis of a general Firefox `resume()` hang is not supported under the PulseAudio-enabled CI run. `enumerateDevices()` returned no exposed output devices, despite the configured null sink.
+- Firefox suite result: **13 passed, 2 failed**. Failure 1: the lifecycle test's 0.1-second WAV fixture naturally ended before the delayed assertion inspected `entry.source`, which is cleared by `onended`; this is a test-fixture lifetime problem, not evidence that source creation failed. Failure 2: the keyframe test compared number-input serialization to fixed strings `0.20`/`0.30`; Firefox returns canonical numeric strings such as `0.2`.
+- Unit run [51116254849](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51116254849): **102/102 passed**. Studio Chromium [51116255352](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51116255352): successful. Arrangement Chromium [51116254698](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51116254698): successful.
+
+## Test-only corrections committed
+- `7f5bb3f13f1b8195936e8de9505e0659a801f0fe064f663e3b59a16e79ad7fc6`: increased the isolated lifecycle test WAV fixture from 0.1 s to 2 s so source presence is inspected before natural playback completion.
+- `ccf1a880e40f891bb2d86e54c98ef0452d8eca30c34c75d62f3c200f9fa86693`: changed the two keyframe position assertions to numeric comparisons with tolerance, matching the actual semantics of number inputs.
+- No production audio-engine code changed.
+
+## Current status / next action
+- Phase: cross-browser QA; the new test-only fixes require fresh exact-head CI before any new pass claim.
+- Inspect workflows associated with the second test commit; verify Firefox, Chromium, and WebKit logs. If Firefox now passes, record the exact test count and keep manual macOS Safari and physical headphone listening as unverified.
+- Do not infer the null sink was the sole cause; it made the standalone diagnostics resolve but did not make the entire prior Firefox suite green.
+- Release remains unapproved pending exact-head matrix and remaining manual QA.
+
 # Execution update — 2026-12-22 17:04 Europe/Berlin (Firefox resume diagnostic added; exact-head run pending)
 
 ## Repository inspection
