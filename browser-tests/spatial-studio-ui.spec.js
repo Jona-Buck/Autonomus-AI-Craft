@@ -409,3 +409,24 @@ test("waveform module bounds its per-buffer cache in Chromium", async ({ page })
   expect(result.evicted).toBe(true);
   expect(result.peak).toBeGreaterThan(0);
 });
+
+
+test("studio exports the current spatial arrangement as a local stereo PCM16 WAV", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await expect(page.locator("#export-mix")).toBeDisabled();
+  await page.locator("#audio-files").setInputFiles({
+    name: "export-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  const button = page.locator("#export-mix");
+  await expect(button).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await button.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("orbit-spatial-mix.wav");
+  expect(await download.failure()).toBeNull();
+  await expect(page.locator("#transport-title")).toHaveText("Stereo-WAV exportiert");
+  await expect(page.locator("#transport-detail")).toContainText("48000 Hz · PCM 16 Bit · HRTF");
+  expect(pageErrors).toEqual([]);
+});
