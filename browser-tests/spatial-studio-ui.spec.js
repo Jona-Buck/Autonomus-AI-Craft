@@ -388,3 +388,24 @@ test("studio renders cached clip waveforms and a live master peak meter", async 
   await expect(page.locator("#master-meter")).toHaveAttribute("aria-valuenow", "-60");
   expect(pageErrors).toEqual([]);
 });
+
+test("waveform module bounds its per-buffer cache in Chromium", async ({ page }) => {
+  await page.goto("/spatial-audio/index.html");
+  const result = await page.evaluate(async () => {
+    const { waveformPeaks } = await import("/spatial-audio/core/waveform.js");
+    const samples = Float32Array.from({ length: 200 }, (_, index) => Math.sin(index));
+    const buffer = {
+      duration: 2, length: 200, sampleRate: 100, numberOfChannels: 1,
+      getChannelData() { return samples; }
+    };
+    const first = waveformPeaks(buffer, { sourceIn: 0, sourceOut: 0.5, buckets: 8 });
+    for (let index = 1; index <= 64; index++) {
+      const start = index / 100;
+      waveformPeaks(buffer, { sourceIn: start, sourceOut: start + 0.5, buckets: 8 });
+    }
+    const refreshed = waveformPeaks(buffer, { sourceIn: 0, sourceOut: 0.5, buckets: 8 });
+    return { evicted: first !== refreshed, peak: Math.max(...refreshed) };
+  });
+  expect(result.evicted).toBe(true);
+  expect(result.peak).toBeGreaterThan(0);
+});
