@@ -3415,3 +3415,14 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Current phase: M5.2 core playback is unit-verified and has one passing real-browser integration scenario. The arrangement coordinator is **still not wired into the visible studio UI**; do not describe the multi-clip timeline as user-facing or complete.
 - Next task: integrate ArrangementPlayback into the studio transport while preserving legacy single-track playback, then expose editable clip lanes and add browser tests through the visible UI.
 - Remaining: multi-clip UI, master metering, WAV export, cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening.
+
+
+## 2026-12-22 execution — visible multi-clip arrangement UI integrated
+- Inspected actual branch head, project state, and IDEAS.md on studio-governance before editing. Active branch remains week-2026-12-21-spatial-audio; six repository branches remain. No changes to main, governance, or historical branches.
+- Verified previous state: M5.2 coordinator has a passing dedicated Chromium integration test and 92 passing unit tests (recorded in the preceding section).
+- Integrated ArrangementPlayback into the visible studio transport. The transport now schedules clips against the shared AudioContext clock; pause, stop, scrub/seek, completion, and source removal use arrangement playback while the legacy engine startTrack API remains available for compatibility.
+- Every imported audio source now creates a default clip at timeline zero. Added visible per-track arrangement lanes with clip blocks, editable timeline start/source-in/source-out, duplicate and remove actions, and a global add-clip action. Clips on the same lane may overlap and are mixed by independent clip instances.
+- Added a Playwright UI scenario for importing audio, creating a second clip on the same lane, editing its timeline start, playing/pausing/resuming/stopping the arrangement, and removing a clip.
+- New hosted CI is pending for the combined code/test commit. Do not claim the new UI or browser test is verified until raw workflow logs confirm it.
+- Known limitation: clip editing is currently numeric (timeline start/source-in/source-out) with a visual lane overview; direct pointer dragging and visual trim handles are not yet implemented. No physical listening or cross-browser QA is claimed.
+- Exact next action: inspect fresh unit and Chromium workflow runs for the new commit, read raw job logs, fix failures, and only then consider drag-to-move/trim interactions and broader multi-lane polish.

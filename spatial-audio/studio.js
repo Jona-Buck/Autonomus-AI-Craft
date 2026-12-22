@@ -1,11 +1,16 @@
 import { SpatialAudioEngine } from "./core/audio-engine.js";
 import { createTrack } from "./core/track.js";
+import { createClip, arrangementDuration } from "./core/arrangement.js";
+import { ArrangementPlayback } from "./core/arrangement-playback.js";
 import { pointerToScene } from "./core/coordinates.js";
 import { evaluateMotion, validateMotion } from "./core/motion.js";
 
 const $ = (id) => document.getElementById(id);
 const engine = new SpatialAudioEngine({ radius: 8, panningModel: "HRTF" });
+const arrangementPlayback = new ArrangementPlayback(engine);
 const tracks = new Map();
+const clips = new Map();
+let clipSequence = 0;
 let selectedId = null;
 let sequence = 0;
 let playing = false;
@@ -19,6 +24,7 @@ let dragPointer = null;
 const elements = {
   files: $("audio-files"), import: $("import-button"), emptyImport: $("empty-import"),
   stage: $("spatial-stage"), layer: $("source-layer"), list: $("track-list"),
+  arrangement: $("arrangement-lanes"), addClip: $("add-clip"),
   count: $("track-count"), empty: $("empty-state"), inspector: $("source-inspector"),
   selected: $("selected-name"), position: $("position-readout"), gain: $("source-gain"),
   gainValue: $("gain-value"), muted: $("source-muted"), x: $("source-x"), y: $("source-y"), z: $("source-z"),
@@ -153,6 +159,145 @@ function renderList() {
   }
 }
 
+function getArrangement() { return { trackIds: [...tracks.keys()], clips: [...clips.values()] }; }
+function updateArrangementDuration() { playbackDuration = arrangementDuration([...clips.values()]); }
+function renderArrangement() {
+  elements.arrangement.replaceChildren();
+  updateArrangementDuration();
+  elements.addClip.disabled = tracks.size === 0;
+  if (!tracks.size) {
+    const empty = document.createElement("div");
+    empty.className = "track-placeholder";
+    empty.textContent = "Importiere eine Audiodatei, um den ersten Clip anzulegen.";
+    elements.arrangement.append(empty);
+    return;
+  }
+  const scale = Math.max(1, playbackDuration);
+  for (const track of tracks.values()) {
+    const lane = document.createElement("section");
+    lane.className = "arrangement-lane";
+    lane.dataset.trackId = track.id;
+    const heading = document.createElement("div");
+    heading.className = "arrangement-lane-heading";
+    const name = document.createElement("strong");
+    name.textContent = track.name;
+    const meta = document.createElement("span");
+    const laneClips = [...clips.values()].filter(clip => clip.trackId === track.id);
+    meta.textContent = `${laneClips.length} Clip(s) · ${formatTime(playbackDuration)}`;
+    heading.append(name, meta);
+    const timeline = document.createElement("div");
+    timeline.className = "clip-timeline";
+    timeline.setAttribute("aria-label", `Timeline ${track.name}`);
+    for (const clip of laneClips) {
+      const block = document.createElement("div");
+      block.className = "clip-block";
+      block.dataset.clipId = clip.id;
+      block.style.left = `${clip.timelineStart / scale * 100}%`;
+      block.style.width = `${Math.max(1.5, clip.duration / scale * 100)}%`;
+      block.textContent = clip.id;
+      block.title = `${formatTime(clip.timelineStart)} – ${formatTime(clip.timelineEnd)}`;
+      timeline.append(block);
+    }
+    lane.append(heading, timeline);
+    const editor = document.createElement("div");
+    editor.className = "clip-editor-list";
+    for (const clip of laneClips) {
+      const card = document.createElement("div");
+      card.className = "clip-card";
+      card.dataset.clipId = clip.id;
+      const title = document.createElement("strong");
+      title.textContent = clip.id;
+      const fields = document.createElement("div");
+      fields.className = "clip-fields";
+      for (const [field, value, label, max] of [
+        ["timelineStart", clip.timelineStart, "Start (s)", 86400],
+        ["sourceIn", clip.sourceIn, "Quelle ab (s)", clip.sourceDuration],
+        ["sourceOut", clip.sourceOut, "Quelle bis (s)", clip.sourceDuration]
+      ]) {
+        const wrapper = document.createElement("label");
+        wrapper.textContent = label;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = String(max);
+        input.step = "0.05";
+        input.value = String(value);
+        input.dataset.field = field;
+        input.setAttribute("aria-label", `${clip.id} ${label}`);
+        input.addEventListener("change", () => commitClipEdit(clip.id, card));
+        wrapper.append(input);
+        fields.append(wrapper);
+      }
+      const actions = document.createElement("div");
+      actions.className = "clip-actions";
+      const duplicate = document.createElement("button");
+      duplicate.type = "button";
+      duplicate.className = "track-action";
+      duplicate.textContent = "＋";
+      duplicate.setAttribute("aria-label", `${clip.id} duplizieren`);
+      duplicate.addEventListener("click", () => duplicateClip(clip.id));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "track-action";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `${clip.id} entfernen`);
+      remove.addEventListener("click", () => removeClip(clip.id));
+      actions.append(duplicate, remove);
+      card.append(title, fields, actions);
+      editor.append(card);
+    }
+    lane.append(editor);
+    elements.arrangement.append(lane);
+  }
+}
+function commitClipEdit(clipId, card) {
+  const clip = clips.get(clipId);
+  if (!clip) return;
+  try {
+    const value = field => Number(card.querySelector(`[data-field="${field}"]`).value);
+    const updated = createClip({ ...clip, timelineStart: value("timelineStart"), sourceIn: value("sourceIn"), sourceOut: value("sourceOut") });
+    if (playing || paused) stopAll();
+    clips.set(clipId, updated);
+    render();
+    announce(`${clipId} aktualisiert.`);
+  } catch (error) {
+    announce(`Clip ungültig: ${error.message}`);
+    renderArrangement();
+  }
+}
+function duplicateClip(clipId) {
+  const clip = clips.get(clipId);
+  if (!clip) return;
+  if (playing || paused) stopAll();
+  const id = `clip-${++clipSequence}`;
+  clips.set(id, createClip({ ...clip, id, timelineStart: clip.timelineEnd + 0.25 }));
+  render();
+  announce(`${clipId} wurde als ${id} dupliziert.`);
+}
+function removeClip(clipId) {
+  if (!clips.has(clipId)) return;
+  if (playing || paused) stopAll();
+  clips.delete(clipId);
+  render();
+  announce(`${clipId} entfernt.`);
+}
+function addClipForTrack(trackId) {
+  const track = tracks.get(trackId);
+  if (!track) return;
+  const existing = [...clips.values()].filter(clip => clip.trackId === trackId);
+  const last = existing.sort((a, b) => a.timelineEnd - b.timelineEnd).at(-1);
+  const id = `clip-${++clipSequence}`;
+  clips.set(id, createClip({
+    id, trackId, sourceDuration: track.buffer.duration,
+    timelineStart: last ? last.timelineEnd + 0.25 : 0,
+    sourceIn: last?.sourceIn ?? 0,
+    sourceOut: last?.sourceOut ?? track.buffer.duration,
+    gain: last?.gain ?? 1
+  }));
+  render();
+  announce(`Neuer Clip auf ${track.name} angelegt.`);
+}
+
 function syncInspector() {
   const item = current();
   elements.empty.hidden = Boolean(item);
@@ -203,9 +348,9 @@ function updateMotionControlVisibility() {
 }
 
 function render() {
-  renderStage(); renderList(); syncInspector(); syncMotionControls();
+  renderStage(); renderList(); renderArrangement(); syncInspector(); syncMotionControls();
   elements.count.textContent = String(tracks.size).padStart(2, "0");
-  elements.play.disabled = tracks.size === 0;
+  elements.play.disabled = clips.size === 0;
   elements.applyMotion.disabled = !current();
   elements.play.textContent = paused ? "▶" : "▶";
   elements.play.setAttribute("aria-label", paused ? "Wiedergabe fortsetzen" : "Alle Spuren abspielen");
@@ -230,6 +375,8 @@ async function importFiles(files) {
       const model = createTrack({ id, name: file.name.replace(/\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
       engine.addTrack(model, buffer);
       tracks.set(id, { ...model, buffer, motionBasePosition: { ...model.position } });
+      const clipId = `clip-${++clipSequence}`;
+      clips.set(clipId, createClip({ id: clipId, trackId: id, sourceDuration: buffer.duration, timelineStart: 0, sourceIn: 0, sourceOut: buffer.duration, gain: 1 }));
       selectedId = id;
       announce(`${file.name} wurde importiert.`);
     } catch (error) {
@@ -386,7 +533,7 @@ function formatClock(seconds) {
   return `${Math.floor(safe / 60)}:${String(Math.floor(safe % 60)).padStart(2, "0")}`;
 }
 function getPlayhead() {
-  if (playing && engine.context) return Math.min(playbackDuration, playbackOffset + Math.max(0, engine.context.currentTime - playbackStartAt));
+  if (playing) return Math.min(playbackDuration, arrangementPlayback.currentTime);
   return Math.min(playbackDuration, playbackOffset);
 }
 function updateTimelineDisplay() {
@@ -409,28 +556,23 @@ function tickTimeline() {
   animationFrame = requestAnimationFrame(tickTimeline);
 }
 async function playAll() {
-  if (!tracks.size || playing) return;
+  if (!clips.size || playing) return;
   try {
-    playbackDuration = Math.max(...[...tracks.values()].map(item => item.buffer.duration));
+    updateArrangementDuration();
     if (!paused) playbackOffset = 0;
     if (playbackOffset >= playbackDuration) playbackOffset = 0;
     updateMotionPositions(playbackOffset);
-    const context = engine.context;
-    const scheduledAt = (context?.currentTime ?? 0) + 0.08;
-    const starts = [...tracks.values()]
-      .filter(item => playbackOffset < item.buffer.duration)
-      .map(item => engine.startTrack(item.id, { when: scheduledAt, offset: playbackOffset }));
-    await Promise.all(starts);
-    playbackStartAt = scheduledAt;
-    playing = true;
+    const result = await arrangementPlayback.play(getArrangement(), playbackOffset);
+    playing = arrangementPlayback.playing;
     paused = false;
     setStatus("Wiedergabe");
     elements.title.textContent = "Wiedergabe läuft";
-    elements.detail.textContent = `${tracks.size} Quelle(n) · synchroner Transport · ${elements.model.value}`;
+    elements.detail.textContent = `${result.scheduled} Clip(s) · synchroner Transport · ${elements.model.value}`;
     render();
     cancelAnimationFrame(animationFrame);
     animationFrame = requestAnimationFrame(tickTimeline);
   } catch (error) {
+    arrangementPlayback.stop();
     engine.stopAll(); playing = false; paused = false; playbackOffset = 0;
     setStatus("Audiofehler");
     elements.title.textContent = "Wiedergabe nicht möglich";
@@ -440,7 +582,7 @@ async function playAll() {
 }
 function pauseAll() {
   if (!playing || !engine.context) return;
-  playbackOffset = getPlayhead();
+  playbackOffset = arrangementPlayback.pause();
   updateMotionPositions(playbackOffset);
   engine.stopAll();
   playing = false;
@@ -452,6 +594,7 @@ function pauseAll() {
   render();
 }
 function stopAll() {
+  arrangementPlayback.stop();
   engine.stopAll();
   playing = false;
   paused = false;
@@ -465,13 +608,7 @@ function stopAll() {
 }
 function scrubTo(value) {
   const next = Math.max(0, Math.min(playbackDuration, Number(value)));
-  if (playing) {
-    playbackOffset = getPlayhead();
-    engine.stopAll();
-    playing = false;
-    paused = true;
-    cancelAnimationFrame(animationFrame);
-  }
+  if (playing) pauseAll();
   playbackOffset = next;
   updateMotionPositions(next);
   paused = next < playbackDuration;
@@ -500,23 +637,22 @@ elements.remove.addEventListener("click", () => {
   const item = current();
   if (!item) return;
   const playhead = getPlayhead();
+  if (playing || paused) stopAll();
   engine.removeTrack(item.id);
   tracks.delete(item.id);
+  for (const [clipId, clip] of clips) if (clip.trackId === item.id) clips.delete(clipId);
   selectedId = tracks.keys().next().value ?? null;
 
-  if (!tracks.size) {
+  if (!tracks.size || !clips.size) {
     stopAll();
   } else {
-    playbackDuration = Math.max(...[...tracks.values()].map(track => track.buffer.duration));
-    if (playhead >= playbackDuration) {
-      stopAll();
-    } else {
-      if (!playing) playbackOffset = playhead;
-      render();
-    }
+    updateArrangementDuration();
+    if (playhead >= playbackDuration) stopAll();
+    else { if (!playing) playbackOffset = playhead; render(); }
   }
   announce(`${item.name} entfernt.`);
 });
+elements.addClip.addEventListener("click", () => addClipForTrack(selectedId ?? tracks.keys().next().value));
 elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);

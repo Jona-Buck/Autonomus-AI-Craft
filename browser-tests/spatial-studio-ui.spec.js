@@ -224,3 +224,36 @@ test("studio edits keyframe sequences, validates frames, and previews the shared
   await expect(page.locator("#source-y")).toHaveValue("0.30");
   expect(pageErrors).toEqual([]);
 });
+
+
+test("studio arranges multiple clips on one spatial track and plays the shared arrangement", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "arrangement-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await expect(page.locator(".arrangement-lane")).toHaveCount(1);
+  await expect(page.locator(".clip-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Clip hinzufügen" }).click();
+  await expect(page.locator(".clip-card")).toHaveCount(2);
+  await expect(page.locator(".clip-block")).toHaveCount(2);
+  const second = page.locator(".clip-card").nth(1);
+  await expect(second.locator('[data-field="timelineStart"]')).toHaveValue("3.25");
+  await second.locator('[data-field="timelineStart"]').fill("1.5");
+  await second.locator('[data-field="timelineStart"]').dispatchEvent("change");
+  const leftPercent = await page.locator(".clip-block").nth(1).evaluate(node => Number.parseFloat(node.style.left));
+  expect(leftPercent).toBeCloseTo(33.333, 2);
+  await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expect(page.locator("#transport-detail")).toContainText("2 Clip(s)");
+  await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe pausiert");
+  await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
+  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
+  await page.getByRole("button", { name: "clip-2 entfernen" }).click();
+  await expect(page.locator(".clip-card")).toHaveCount(1);
+  expect(pageErrors).toEqual([]);
+});
