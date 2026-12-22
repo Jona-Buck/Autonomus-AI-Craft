@@ -436,3 +436,27 @@ Implemented the first arrangement-domain slice without touching the current audi
 - Chromium workflow [50909679540](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50909679540), job `157150833062`: **5 passed**. Raw Playwright log inspected; the five tests cover existing audio lifecycle, studio import/transport, track removal, near-end seek, and keyframe editing. They do not cover ArrangementPlayback.
 - The coordinator's partial-failure path now uses `Promise.allSettled`, ensuring all asynchronous clip starts settle before cleanup. This closes a real race where a late-created source could escape a cleanup triggered by an early `Promise.all` rejection.
 - Next: add a real Chromium integration scenario for multi-clip playback, overlap, pause/seek/resume, and stop before wiring the coordinator into the visible studio UI.
+
+
+## M5.3 — Visible multi-clip arrangement (completed 2026-12-22)
+**Outcome:** The studio UI now exposes the shared-clock ArrangementPlayback engine through per-track clip lanes and the existing transport.
+
+### Delivered
+- Importing a source creates a default clip at timeline zero.
+- Per-track lane overview renders clip blocks proportionally to arrangement duration.
+- Users can add, duplicate, remove, and edit clips.
+- Clip timing controls expose timeline start, source-in, and source-out values.
+- Transport play/pause/stop/scrub now uses ArrangementPlayback.
+- Existing track spatialization, track gain/mute, and legacy startTrack engine API remain available.
+- Track removal during playback resumes remaining clips at the captured playhead; clip insertion/import during playback safely stops the old schedule before changing arrangement structure.
+
+### Verification
+- Unit CI: 92/92 passed — [run 50931245584](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50931245584).
+- Studio Chromium UI/regression: 6/6 passed — [run 50931245111](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50931245111).
+- Dedicated real Web Audio arrangement Chromium scenario: 1/1 passed — [run 50931245399](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50931245399).
+
+### Remaining quality work
+- Direct pointer dragging of clip blocks.
+- Visual source trim handles.
+- Browser tests for cross-track overlap and editing during playback.
+- Master metering, WAV export, cross-browser QA, and physical headphone listening.
