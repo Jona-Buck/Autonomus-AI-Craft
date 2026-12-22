@@ -1,3 +1,43 @@
+# Current execution update — 2026-12-22 06:05 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Current code-under-test head before this diagnostic-only test commit: `786221cc5fc361c00a3f1db9cf773cd46d4c22eb2ef974c90bd7aa1e3ef5fb80`.
+- Latest diagnostic test commit: `2269ac56089fab0d36c37ef03e12a1c414b3fa0e0a6576fba39e874552758d4d`.
+- Current phase: M5.4 — direct clip pointer drag remains unresolved; instrumentation added, not yet executed.
+- Branch inventory: six branches; preserve `main`, `studio-governance`, and historical branches. No user idea entries changed.
+
+## Verified CI findings
+- On code head `786221cc`, Unit workflow `50968221897`: 92/92 passed.
+- On code head `786221cc`, dedicated arrangement Chromium workflow `50968221901`: 1/1 passed.
+- On code head `786221cc`, Studio Chromium workflow `50968221904`: 6/7 passed. The one failure is pointer-drag: after mouse down/move/up, `[data-field="timelineStart"]` remains `0`.
+- Raw Studio job log was inspected in this execution. Audio import and six other Studio scenarios pass; only direct clip move fails.
+- The previous diagnosis of an audio-import regression was outdated; current failure is specifically the clip pointer drag interaction.
+
+## Current implementation findings
+- `beginClipPointer` stores pointerId, startX, timeline width/scale, original clip, draft clip, and block; it calls `block.setPointerCapture(event.pointerId)`.
+- `moveClipPointer` only updates the draft and preview style after matching pointerId.
+- `finishClipPointer` commits the draft only if it differs from the original.
+- Window capture-phase listeners handle pointermove/up/cancel.
+- The prior listener-centralization change did not resolve the failure.
+
+## New diagnostic change
+- Commit: `2269ac56089fab0d36c37ef03e12a1c414b3fa0e0a6576fba39e874552758d4d`.
+- File: `browser-tests/spatial-studio-ui.spec.js`.
+- Added test-only instrumentation to record pointerdown/move/up/cancel, got/lost pointer capture, event targets, pointer IDs, buttons, coordinates, capture state, CSS touch-action/pointer-events, whether drag class is applied, and preview left style.
+- This is diagnostic instrumentation only, not a production fix.
+- Workflow lookup for this exact commit returned no run yet. Do not claim a new test result.
+
+## Next action
+1. Inspect Actions runs for diagnostic commit `2269ac5` after CI has had time to start.
+2. Read the new pointer trace and determine whether pointerdown is missing, capture fails, pointermove is not delivered, pointerId mismatches, candidate preview is not updated, or commit/render fails.
+3. Only then change production code.
+4. Run Unit, Studio Chromium, and Arrangement Chromium on the exact new code head.
+5. M5.4 remains incomplete until direct drag, pointer trim, keyboard trim, and the full Studio suite pass.
+
+---
+
 # Current execution state — 2026-12-22 05:00 Europe/Berlin (final)
 
 ## Active project
