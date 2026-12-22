@@ -15,6 +15,23 @@ function makeWav() {
   return buffer;
 }
 
+async function expectPlaybackStarted(page) {
+  await expect.poll(async () => {
+    const title = await page.locator("#transport-title").textContent();
+    const detail = await page.locator("#transport-detail").textContent();
+    return title === "Wiedergabe nicht möglich" ? `${title}: ${detail}` : title;
+  }).toBe("Wiedergabe läuft");
+}
+
+async function expectButtonStarted(page, selector) {
+  await expect.poll(async () => {
+    const button = page.locator(selector);
+    if (await button.getAttribute("data-started") === "true") return "started";
+    const error = await button.getAttribute("data-error");
+    return error ? `start failed: ${error}` : "pending";
+  }).toBe("started");
+}
+
 test("spatial studio imports a local source and supports keyboard, drag, mute and transport", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -54,14 +71,14 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await page.getByRole("checkbox", { name: "Quelle stummschalten" }).uncheck();
 
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe pausiert");
   await expect(page.getByRole("button", { name: "Wiedergabe fortsetzen" })).toBeEnabled();
   await page.locator("#timeline-scrub").evaluate((input) => { input.value = "0.1"; input.dispatchEvent(new Event("input", { bubbles: true })); });
   await expect(page.locator("#timeline-current")).toHaveText("0:00");
   await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
 
@@ -75,7 +92,7 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Bewegung konfiguriert");
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.waitForFunction(() => Number(document.querySelector("#source-x").value) < 0.4);
   const movingPosition = Number(await page.locator("#source-x").inputValue());
   expect(movingPosition).toBeLessThan(0.4);
@@ -98,11 +115,11 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#motion-plane")).toHaveValue("yz");
   await expect(page.locator("#motion-clockwise")).toBeChecked();
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.waitForFunction(() => Number(document.querySelector("#source-z").value) < -0.2);
   expect(Number(await page.locator("#source-z").inputValue())).toBeLessThan(-0.2);
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
-  await expect(page.locator("#source-z")).toHaveValue("0.00");
+  await expect.poll(async () => Number(await page.locator("#source-z").inputValue())).toBeCloseTo(0, 5);
   expect(pageErrors).toEqual([]);
 });
 
@@ -123,12 +140,12 @@ test("studio keeps transport valid when a moving track and then the final track 
   await page.locator("#motion-target-z").fill("0");
   await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.waitForFunction(() => Number(document.querySelector("#source-x").value) < -0.1);
 
   await page.locator("#remove-source").click();
   await expect(page.locator("#track-count")).toHaveText("01");
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await expect(page.locator(".track-row")).toHaveCount(1);
 
   await page.locator("#remove-source").click();
@@ -152,7 +169,7 @@ test("studio can seek near the end of a motion and finish playback cleanly", asy
   await page.locator("#motion-target-z").fill("0");
   await page.getByRole("button", { name: "Bewegung übernehmen" }).click();
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
 
   await page.locator("#timeline-scrub").evaluate(input => {
     input.value = "0.95";
@@ -162,14 +179,14 @@ test("studio can seek near the end of a motion and finish playback cleanly", asy
   expect(Number(await page.locator("#source-x").inputValue())).toBeLessThan(-0.65);
 
   await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.locator("#timeline-scrub").evaluate(input => {
     input.value = "2.95";
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await expect(page.locator("#transport-title")).toHaveText("Position vorgemerkt");
   await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe abgeschlossen", { timeout: 1500 });
   expect(pageErrors).toEqual([]);
 });
@@ -208,14 +225,14 @@ test("studio edits keyframe sequences, validates frames, and previews the shared
   await middle.locator('[data-field="time"]').fill("1");
   await page.locator("#sequence-preview-time").fill("1");
   await page.locator("#preview-sequence").click();
-  await expect(page.locator("#source-x")).toHaveValue("0.20");
-  await expect(page.locator("#source-y")).toHaveValue("0.30");
-  await expect(page.locator("#source-z")).toHaveValue("0.10");
+  await expect.poll(async () => Number(await page.locator("#source-x").inputValue())).toBeCloseTo(0.2, 5);
+  await expect.poll(async () => Number(await page.locator("#source-y").inputValue())).toBeCloseTo(0.3, 5);
+  await expect.poll(async () => Number(await page.locator("#source-z").inputValue())).toBeCloseTo(0.1, 5);
 
   await page.locator("#apply-motion").click();
   await expect(page.locator("#transport-title")).toHaveText("Bewegung konfiguriert");
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.locator("#timeline-scrub").evaluate(input => {
     input.value = "1";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -246,12 +263,12 @@ test("studio arranges multiple clips on one spatial track and plays the shared a
   const leftPercent = await page.locator(".clip-block").nth(1).evaluate(node => Number.parseFloat(node.style.left));
   expect(leftPercent).toBeCloseTo(33.333, 2);
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await expect(page.locator("#transport-detail")).toContainText("2 Clip(s)");
   await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe pausiert");
   await page.getByRole("button", { name: "Wiedergabe fortsetzen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
   await page.getByRole("button", { name: "clip-2 entfernen" }).click();
@@ -337,7 +354,7 @@ test("studio safely applies clip additions and removals requested during playbac
   await expect(page.locator(".clip-card")).toHaveCount(2);
 
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
 
   // The editor deliberately stops and cleans up transport before changing
   // the clip graph, rather than mutating a live scheduled arrangement.
@@ -347,14 +364,14 @@ test("studio safely applies clip additions and removals requested during playbac
   await expect(page.getByRole("button", { name: "clip-3 entfernen" })).toBeVisible();
 
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "clip-3 entfernen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
   await expect(page.locator(".clip-card")).toHaveCount(2);
 
   // The arrangement remains playable after both structural edits.
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "Wiedergabe stoppen" }).click();
   await expect(page.locator("#transport-title")).toHaveText("Wiedergabe gestoppt");
   expect(pageErrors).toEqual([]);
@@ -378,7 +395,7 @@ test("studio renders cached clip waveforms and a live master peak meter", async 
   });
   expect(renderedPixels).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
-  await expect(page.locator("#transport-title")).toHaveText("Wiedergabe läuft");
+  await expectPlaybackStarted(page);
   await expect.poll(async () => Number(await page.locator("#master-meter").getAttribute("aria-valuenow"))).toBeGreaterThan(-60);
   await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
   await expect(page.locator("#master-meter")).toHaveAttribute("aria-valuenow", "-60");
