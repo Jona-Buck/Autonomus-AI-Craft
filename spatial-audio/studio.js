@@ -2,6 +2,7 @@ import { SpatialAudioEngine } from "./core/audio-engine.js";
 import { createTrack } from "./core/track.js";
 import { createClip, arrangementDuration } from "./core/arrangement.js";
 import { ArrangementPlayback } from "./core/arrangement-playback.js";
+import { drawWaveform } from "./core/waveform.js";
 import { pointerToScene } from "./core/coordinates.js";
 import { evaluateMotion, validateMotion } from "./core/motion.js";
 
@@ -21,6 +22,8 @@ let playbackDuration = 0;
 let animationFrame = 0;
 let dragPointer = null;
 let clipPointer = null;
+let meterSamples = null;
+let meterAnalyserRef = null;
 
 const elements = {
   files: $("audio-files"), import: $("import-button"), emptyImport: $("empty-import"),
@@ -32,6 +35,7 @@ const elements = {
   remove: $("remove-source"), play: $("play-button"), pause: $("pause-button"), stop: $("stop-button"), scrub: $("timeline-scrub"), currentTime: $("timeline-current"), duration: $("timeline-duration"),
   model: $("panning-model"), status: $("engine-status"), title: $("transport-title"),
   detail: $("transport-detail"), announcer: $("announcer"),
+  meter: $("master-meter"), meterFill: $("master-meter-fill"), meterValue: $("master-meter-value"),
   motionType: $("motion-type"), motionDuration: $("motion-duration"),
   motionTargetX: $("motion-target-x"), motionTargetY: $("motion-target-y"), motionTargetZ: $("motion-target-z"),
   motionTargets: $("motion-targets"), motionRadius: $("motion-radius"), motionRadiusWrap: $("motion-radius-wrap"),
@@ -195,7 +199,16 @@ function renderArrangement() {
       block.dataset.clipId = clip.id;
       block.style.left = `${clip.timelineStart / scale * 100}%`;
       block.style.width = `${Math.max(1.5, clip.duration / scale * 100)}%`;
-      block.textContent = clip.id;
+      const waveform = document.createElement("canvas");
+      waveform.className = "clip-waveform";
+      waveform.width = 240;
+      waveform.height = 36;
+      waveform.setAttribute("aria-hidden", "true");
+      drawWaveform(waveform, track.buffer, clip.sourceIn, clip.sourceOut);
+      const clipLabel = document.createElement("span");
+      clipLabel.className = "clip-label";
+      clipLabel.textContent = clip.id;
+      block.append(waveform, clipLabel);
       block.title = `${formatTime(clip.timelineStart)} – ${formatTime(clip.timelineEnd)}`;
       block.setAttribute("role", "group");
       block.setAttribute("aria-label", `${clip.id}, Start ${clip.timelineStart.toFixed(2)} Sekunden, Dauer ${clip.duration.toFixed(2)} Sekunden`);
@@ -665,8 +678,30 @@ function updateTimelineDisplay() {
   elements.currentTime.textContent = formatClock(position);
   elements.duration.textContent = formatClock(playbackDuration);
 }
+function updateMasterMeter() {
+  const analyser = engine.getMasterAnalyser();
+  if (!playing || !analyser) {
+    elements.meterFill.style.width = "0%";
+    elements.meterValue.textContent = "−∞ dBFS";
+    elements.meter.setAttribute("aria-valuenow", "-60");
+    return;
+  }
+  if (meterAnalyserRef !== analyser || !meterSamples || meterSamples.length !== analyser.fftSize) {
+    meterAnalyserRef = analyser;
+    meterSamples = new Float32Array(analyser.fftSize);
+  }
+  analyser.getFloatTimeDomainData(meterSamples);
+  let peak = 0;
+  for (let index = 0; index < meterSamples.length; index++) peak = Math.max(peak, Math.abs(meterSamples[index]));
+  const db = peak > 0 ? 20 * Math.log10(peak) : -60;
+  const bounded = Math.max(-60, Math.min(0, db));
+  elements.meterFill.style.width = (((bounded + 60) / 60) * 100) + "%";
+  elements.meterValue.textContent = peak > 0 ? db.toFixed(1) + " dBFS" : "−∞ dBFS";
+  elements.meter.setAttribute("aria-valuenow", bounded.toFixed(1));
+}
 function tickTimeline() {
   if (!playing) return;
+  updateMasterMeter();
   const position = getPlayhead();
   updateTimelineDisplay();
   updateMotionPositions(position);
@@ -711,6 +746,7 @@ function pauseAll() {
   playing = false;
   paused = playbackOffset < playbackDuration;
   cancelAnimationFrame(animationFrame);
+  updateMasterMeter();
   setStatus("Pausiert");
   elements.title.textContent = "Wiedergabe pausiert";
   elements.detail.textContent = "Play setzt alle Spuren synchron an dieser Position fort.";
@@ -724,6 +760,7 @@ function stopAll() {
   playbackOffset = 0;
   updateMotionPositions(0);
   cancelAnimationFrame(animationFrame);
+  updateMasterMeter();
   setStatus("Engine bereit");
   elements.title.textContent = "Wiedergabe gestoppt";
   elements.detail.textContent = "Alle aktiven Quellen wurden angehalten.";
