@@ -1,3 +1,14 @@
+# Verification update — 2026-12-22 23:05 Europe/Berlin (accessibility matrix complete)
+
+- Cross-browser workflow [51181398423](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398423) completed successfully on test commit `6ec0d6a7`: Chromium **14 passed, 2 skipped**; WebKit **14 passed, 2 skipped**; Firefox **16 passed**; 0 failures. The new accessible listener-name assertion passed in all three engines.
+- Unit suite [51181398488](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398488): **102/102 passed**. Studio Chromium [51181398421]: **14 passed, 2 skipped**. Arrangement [51181398454]: success.
+- Firefox diagnostic nuance: the standalone pre-created AudioContext stayed suspended with resume pending after 1000 ms, while a context created synchronously inside the trusted click reached running and resume resolved. The application engine lazily creates its context on import/add and calls resume on play; the actual Firefox integration suite passed 16/16. Preserve this distinction; do not infer an application playback defect from the standalone diagnostic alone.
+- The listener marker now has `role="img"` and accessible name `Hörposition`; automated assertions passed on Chromium, Firefox, and WebKit.
+- Manual native Safari, physical headphone listening, and real screen-reader checks remain unperformed. Dedicated procedure: `SPATIAL_AUDIO_ACCESSIBILITY_QA.md`.
+- Detailed record: `RUN_LOGS/2026-12-22-2305-firefox-accessibility-matrix-green.md`.
+
+---
+
 # Verification update — 2026-12-22 23:04 Europe/Berlin
 
 - Accessibility semantic correction and browser assertion are committed. Unit CI: **102/102 passed**; Studio Chromium: **14 passed, 2 skipped**; Arrangement Chromium: success.
