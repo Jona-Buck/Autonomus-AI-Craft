@@ -1,3 +1,20 @@
+## M5.4 — Direct clip manipulation (verified 2026-12-22 07:03 Europe/Berlin)
+
+**Status: COMPLETE for the defined Chromium milestone.**
+
+- Direct pointer clip move, left/right pointer trim handles, and keyboard trim controls passed in the full Studio Chromium suite.
+- Exact-head Unit workflow [50978454079](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454079): **92/92 passed**.
+- Exact-head Studio Chromium workflow [50978454001](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454001): **7/7 passed**. The final scenario explicitly covers pointer clip move, trim handles, and keyboard trim.
+- Exact-head dedicated Arrangement Chromium workflow [50978453958](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978453958): **1/1 passed**.
+- Raw logs for all three jobs were fetched and inspected.
+- Root cause of the earlier pointer failure was test setup: the clip was below the viewport when the test measured its bounding box. The browser test now scrolls the clip into view before hit testing and pointer input. No speculative production pointer-handler change was needed.
+- Scope limitation: this verifies Chromium only. Cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export remain open.
+
+### Next milestone
+M5.5 — broaden reliability coverage for cross-track overlap and structural arrangement edits during playback, then review waveform rendering and master metering priorities.
+
+---
+
 ## M4 motion playback correction — 2026-12-21 11:58 Europe/Berlin
 
 - First hosted motion UI test timed out because the mode selector's change handler called the full model-to-controls synchronization routine. That routine reset the just-selected linear mode back to the track's stationary model state.
