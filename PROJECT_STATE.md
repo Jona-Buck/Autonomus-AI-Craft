@@ -4139,3 +4139,27 @@ Inspect decoded AudioBuffer lifecycle and the master audio graph. Scope and impl
 - Unit workflow 51029437827 on exact code/test head `6ff70be36b6775dc8206dda3dd25129fcd4d6039b889d74957eea8301eee6257`: **102/102 passed**, 0 failed, 0 skipped. Raw TAP log inspected.
 - Studio Chromium workflow 51029437918 and Arrangement Chromium workflow 51029437969 had reached their Playwright test steps and remained in progress.
 - The new browser export test is not yet verified. Continue by inspecting both workflow results and raw logs; do not mark HRTF OfflineAudioContext support complete until the real Chromium result is green.
+
+## Final verification — M5.7 offline stereo export (2026-12-22 11:02 Europe/Berlin)
+
+**Status: COMPLETE for the defined Chromium export scope.**
+
+All three hosted workflows completed successfully against the exact code/test head `6ff70be36b6775dc8206dda3dd25129fcd4d6039b889d74957eea8301eee6257`. Raw TAP and Playwright job logs were inspected.
+
+- Unit workflow [51029437827](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51029437827): **102/102 passed**, 0 failed, 0 skipped.
+- Studio Chromium workflow [51029437918](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51029437918): **11/11 passed**. The new local stereo PCM16 WAV download test passed with the default HRTF selection; the UI reported 48 kHz, PCM 16-bit, HRTF.
+- Arrangement Chromium workflow [51029437969](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51029437969): **2/2 passed**.
+
+This verifies OfflineAudioContext HRTF export in the hosted Chromium environment. It does not establish support in Safari, Firefox, or every device/browser combination.
+
+### Remaining QA
+- Cross-browser offline HRTF behavior remains open.
+- Physical headphone listening remains unperformed.
+- Export is deliberately capped at 180 seconds; 48 kHz stereo PCM16 is the default.
+- Motion automation is sampled at 30 Hz during offline rendering; very large arrangements need performance review.
+
+### Next focused action
+1. Add targeted cross-browser checks for OfflineAudioContext HRTF and the explicit equal-power alternative.
+2. Review render cost and memory behavior for multiple tracks and long clips.
+3. Keep physical listening marked as unperformed until a real headphone test is carried out.
+4. Preserve `main`, `studio-governance`, and all previous weekly branches.
