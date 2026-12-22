@@ -447,3 +447,9 @@ test("studio exports the current spatial arrangement as a local stereo PCM16 WAV
   await expect(page.locator("#transport-detail")).toContainText("48000 Hz · PCM 16 Bit · HRTF");
   expect(pageErrors).toEqual([]);
 });
+
+
+test("spatial listener indicator exposes its accessible image name", async ({ page }) => {
+  await page.goto("/spatial-audio/index.html");
+  await expect(page.getByRole("img", { name: "Hörposition" })).toBeVisible();
+});
