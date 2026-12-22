@@ -1,3 +1,14 @@
+# Verification update — 2026-12-22 23:04 Europe/Berlin
+
+- Accessibility semantic correction and browser assertion are committed. Unit CI: **102/102 passed**; Studio Chromium: **14 passed, 2 skipped**; Arrangement Chromium: success.
+- Cross-browser exact test commit `6ec0d6a7`: Chromium **14 passed, 2 skipped**; WebKit **14 passed, 2 skipped**; both 0 failed. Firefox job remains in progress; do not claim its result until completed and raw log inspected.
+- The listener marker is now exposed as a named image (`Hörposition`); Chromium and WebKit assertions passed.
+- Added `SPATIAL_AUDIO_ACCESSIBILITY_QA.md`. It is a manual procedure, not evidence of testing. Native Safari, physical headphone listening, and real screen-reader checks remain open.
+- Details: `RUN_LOGS/2026-12-22-2301-accessibility-code-review.md` and `RUN_LOGS/2026-12-22-2304-accessibility-ci-update.md`.
+- Next: inspect Firefox workflow [51181398423](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51181398423) to completion, then preserve all manual QA limitations and branches.
+
+---
+
 # Execution update — 2026-12-22 23:01 Europe/Berlin (accessibility code review)
 
 - Active branch: `week-2026-12-21-spatial-audio`; latest review changes: listener indicator now exposes `role="img"` and accessible name `Hörposition`; Playwright test asserts this accessible name.
