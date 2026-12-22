@@ -20,6 +20,7 @@ let playbackOffset = 0;
 let playbackDuration = 0;
 let animationFrame = 0;
 let dragPointer = null;
+let clipPointer = null;
 
 const elements = {
   files: $("audio-files"), import: $("import-button"), emptyImport: $("empty-import"),
@@ -196,6 +197,38 @@ function renderArrangement() {
       block.style.width = `${Math.max(1.5, clip.duration / scale * 100)}%`;
       block.textContent = clip.id;
       block.title = `${formatTime(clip.timelineStart)} – ${formatTime(clip.timelineEnd)}`;
+      block.setAttribute("role", "group");
+      block.setAttribute("aria-label", `${clip.id}, Start ${clip.timelineStart.toFixed(2)} Sekunden, Dauer ${clip.duration.toFixed(2)} Sekunden`);
+      const leftHandle = document.createElement("button");
+      leftHandle.type = "button";
+      leftHandle.className = "clip-trim-handle clip-trim-left";
+      leftHandle.dataset.edge = "left";
+      leftHandle.setAttribute("aria-label", `${clip.id} Anfang trimmen`);
+      leftHandle.title = "Anfang trimmen";
+      const rightHandle = document.createElement("button");
+      rightHandle.type = "button";
+      rightHandle.className = "clip-trim-handle clip-trim-right";
+      rightHandle.dataset.edge = "right";
+      rightHandle.setAttribute("aria-label", `${clip.id} Ende trimmen`);
+      rightHandle.title = "Ende trimmen";
+      for (const handle of [leftHandle, rightHandle]) {
+        handle.addEventListener("pointerdown", event => beginClipPointer(event, clip, handle.dataset.edge));
+        handle.addEventListener("keydown", event => {
+          if (![ "ArrowLeft", "ArrowRight" ].includes(event.key)) return;
+          event.preventDefault();
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const amount = event.shiftKey ? 0.25 : 0.05;
+          adjustClip(clip.id, handle.dataset.edge === "left" ? "trim-left" : "trim-right", direction * amount);
+        });
+      }
+      block.append(leftHandle, rightHandle);
+      block.addEventListener("pointerdown", event => {
+        if (event.target.closest(".clip-trim-handle")) return;
+        beginClipPointer(event, clip, "move");
+      });
+      block.addEventListener("pointermove", moveClipPointer);
+      block.addEventListener("pointerup", finishClipPointer);
+      block.addEventListener("pointercancel", cancelClipPointer);
       timeline.append(block);
     }
     lane.append(heading, timeline);
@@ -250,6 +283,91 @@ function renderArrangement() {
     elements.arrangement.append(lane);
   }
 }
+const MIN_CLIP_SECONDS = 0.05;
+
+function clipCandidate(clip, mode, delta) {
+  const next = { ...clip };
+  if (mode === "move") {
+    next.timelineStart = Math.max(0, clip.timelineStart + delta);
+  } else if (mode === "trim-left") {
+    const minDelta = -clip.sourceIn;
+    const maxDelta = Math.min(clip.timelineStart, clip.sourceOut - clip.sourceIn - MIN_CLIP_SECONDS);
+    const applied = Math.max(minDelta, Math.min(maxDelta, delta));
+    next.timelineStart = clip.timelineStart + applied;
+    next.sourceIn = clip.sourceIn + applied;
+  } else if (mode === "trim-right") {
+    next.sourceOut = Math.max(clip.sourceIn + MIN_CLIP_SECONDS, Math.min(clip.sourceDuration, clip.sourceOut + delta));
+  }
+  return createClip(next);
+}
+
+function adjustClip(clipId, mode, delta) {
+  const clip = clips.get(clipId);
+  if (!clip) return;
+  try {
+    if (playing || paused) stopAll();
+    clips.set(clipId, clipCandidate(clip, mode, delta));
+    render();
+    announce(`${clipId} aktualisiert.`);
+  } catch (error) {
+    announce(`Clip konnte nicht angepasst werden: ${error.message}`);
+  }
+}
+
+function beginClipPointer(event, clip, edge) {
+  if (event.button !== 0 || clipPointer) return;
+  event.preventDefault();
+  if (playing || paused) stopAll();
+  const block = event.currentTarget.closest(".clip-block");
+  const timeline = block?.closest(".clip-timeline");
+  if (!block || !timeline) return;
+  const rect = timeline.getBoundingClientRect();
+  const mode = edge === "left" ? "trim-left" : edge === "right" ? "trim-right" : "move";
+  clipPointer = {
+    clipId: clip.id, mode, pointerId: event.pointerId, startX: event.clientX,
+    width: Math.max(1, rect.width), scale: Math.max(1, playbackDuration),
+    original: clip, draft: clip, block
+  };
+  block.setPointerCapture(event.pointerId);
+  block.classList.add("is-dragging");
+}
+
+function moveClipPointer(event) {
+  const drag = clipPointer;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const delta = (event.clientX - drag.startX) / drag.width * drag.scale;
+  try {
+    const candidate = clipCandidate(drag.original, drag.mode, delta);
+    drag.draft = candidate;
+    const scale = Math.max(1, playbackDuration);
+    drag.block.style.left = `${candidate.timelineStart / scale * 100"}%`;
+    drag.block.style.width = `${Math.max(1.5, candidate.duration / scale * 100)"}%`;
+    drag.block.title = `${formatTime(candidate.timelineStart)} – ${formatTime(candidate.timelineEnd)}`;
+  } catch {
+    // Keep the last valid preview while the pointer is outside legal trim bounds.
+  }
+}
+
+function finishClipPointer(event) {
+  const drag = clipPointer;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  clipPointer = null;
+  drag.block.classList.remove("is-dragging");
+  if (drag.draft !== drag.original) {
+    clips.set(drag.clipId, drag.draft);
+    render();
+    announce(`${drag.clipId} aktualisiert.`);
+  }
+}
+
+function cancelClipPointer(event) {
+  const drag = clipPointer;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  clipPointer = null;
+  drag.block.classList.remove("is-dragging");
+  renderArrangement();
+}
+
 function commitClipEdit(clipId, card) {
   const clip = clips.get(clipId);
   if (!clip) return;
