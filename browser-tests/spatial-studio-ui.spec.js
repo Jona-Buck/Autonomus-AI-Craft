@@ -47,6 +47,9 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator("#announcer")).toContainText("wurde importiert");
   const marker = page.getByRole("button", { name: /orbit-fixture, Position/ });
   await expect(marker).toBeVisible();
+  await marker.focus();
+  await page.keyboard.press("Enter");
+  await expect(marker).toBeFocused();
   await expect(page.locator(".track-row")).toHaveCount(1);
   await expect(page.locator("#track-count")).toHaveText("01");
 
