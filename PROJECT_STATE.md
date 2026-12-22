@@ -1,3 +1,25 @@
+# Current execution state — 2026-12-22 07:03 Europe/Berlin (M5.4 verified)
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Current phase: **M5.5 — arrangement reliability and broader integration coverage**.
+- M5.4 direct clip manipulation is verified in Chromium.
+- Exact-head CI: Unit **92/92**, Studio Chromium **7/7**, dedicated Arrangement Chromium **1/1**. Raw logs inspected: [unit](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454079), [studio](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978454001), [arrangement](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50978453958).
+- The earlier pointer drag issue was a Playwright viewport-coordinate defect. The test now scrolls the clip into view before measuring and interacting; no production pointer-handler patch was required.
+- Six branches remain. `main` and `studio-governance` are unchanged. No historical branch was deleted.
+
+## Next focused objective
+1. Inspect `SPATIAL_AUDIO_PLAN.md` and the current arrangement tests.
+2. Add/verify cross-track overlap behavior and structural edits during playback.
+3. Preserve the existing 92 unit, 7 Studio Chromium, and 1 Arrangement Chromium regression baseline.
+4. Do not start optional waveform or metering work until arrangement reliability tests are complete.
+
+## Known scope limits
+Cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export remain unverified/incomplete.
+
+---
+
 # Execution update — 2026-12-22 07:03 Europe/Berlin (M5.4 browser verification)
 
 ## Verified repository state
