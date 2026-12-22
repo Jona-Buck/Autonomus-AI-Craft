@@ -28,7 +28,7 @@ function makeWavDataUrl() {
   return bytes;
 }
 
-test("real Chromium AudioContext decodes a local WAV and runs the spatial track lifecycle", async ({ page }) => {
+test("real Web Audio AudioContext decodes a local WAV and runs the spatial track lifecycle", async ({ page }) => {
   await page.goto("/strata.html");
   await page.evaluate(async () => {
     const { SpatialAudioEngine } = await import("/spatial-audio/core/audio-engine.js");
@@ -64,8 +64,12 @@ test("real Chromium AudioContext decodes a local WAV and runs the spatial track 
     button.textContent = "Start spatial fixture";
     button.id = "start-spatial-fixture";
     button.addEventListener("click", async () => {
-      await engine.startTrack("fixture");
-      button.dataset.started = "true";
+      try {
+        await engine.startTrack("fixture");
+        button.dataset.started = "true";
+      } catch (error) {
+        button.dataset.error = error.message;
+      }
     });
     document.body.append(button);
     return {
@@ -82,7 +86,12 @@ test("real Chromium AudioContext decodes a local WAV and runs the spatial track 
   expect(decoded.sourceCreated).toBe(false);
 
   await page.getByRole("button", { name: "Start spatial fixture" }).click();
-  await expect(page.locator("#start-spatial-fixture")).toHaveAttribute("data-started", "true");
+  await expect.poll(async () => {
+    const button = page.locator("#start-spatial-fixture");
+    if (await button.getAttribute("data-started") === "true") return "started";
+    const error = await button.getAttribute("data-error");
+    return error ? `start failed: ${error}` : "pending";
+  }).toBe("started");
   const running = await page.evaluate(() => {
     const { engine } = window.__spatialAudioTest;
     const entry = engine.tracks.get("fixture");
