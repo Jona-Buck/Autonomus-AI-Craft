@@ -37,3 +37,13 @@ test("waveform computation is cached per decoded buffer window and resolution", 
   assert.equal(first, second);
   assert.notEqual(first, otherWindow);
 });
+
+
+test("waveform ignores non-finite samples and clamps malformed peaks to full scale", () => {
+  const audio = buffer([Float32Array.from([Number.NaN, Number.POSITIVE_INFINITY, 2, -0.4])]);
+  const peaks = waveformPeaks(audio, { buckets: 8 });
+  assert.equal(peaks[0], 0);
+  assert.equal(peaks[1], 0);
+  assert.equal(peaks[4], 1);
+  assert.ok(Math.abs(peaks[6] - 0.4) < 1e-6);
+});
