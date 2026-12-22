@@ -257,3 +257,49 @@ test("studio arranges multiple clips on one spatial track and plays the shared a
   await expect(page.locator(".clip-card")).toHaveCount(1);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("studio supports pointer clip moves, trim handles, and keyboard trim controls", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "direct-edit-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  const card = page.locator(".clip-card").first();
+  const start = card.locator('[data-field="timelineStart"]');
+  await expect(start).toHaveValue("0");
+
+  const block = page.locator(".clip-block").first();
+  const box = await block.boundingBox();
+  const timeline = await block.locator("..").boundingBox();
+  expect(box).not.toBeNull();
+  expect(timeline).not.toBeNull();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + timeline.width * 0.12, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(card.locator('[data-field="timelineStart"]')).not.toHaveValue("0");
+  const movedStart = Number(await card.locator('[data-field="timelineStart"]').inputValue());
+  expect(movedStart).toBeGreaterThan(0.1);
+
+  const sourceOut = card.locator('[data-field="sourceOut"]');
+  const beforeTrim = Number(await sourceOut.inputValue());
+  const rightHandle = page.getByRole("button", { name: "clip-1 Ende trimmen" });
+  await rightHandle.focus();
+  await page.keyboard.press("ArrowLeft");
+  const afterKeyboardTrim = Number(await card.locator('[data-field="sourceOut"]').inputValue());
+  expect(afterKeyboardTrim).toBeLessThan(beforeTrim);
+
+  const freshRightHandle = page.getByRole("button", { name: "clip-1 Ende trimmen" });
+  const handleBox = await freshRightHandle.boundingBox();
+  const laneBox = await page.locator(".clip-timeline").first().boundingBox();
+  const oldOut = Number(await card.locator('[data-field="sourceOut"]').inputValue());
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x + handleBox.width / 2 - laneBox.width * 0.05, handleBox.y + handleBox.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const draggedOut = Number(await page.locator(".clip-card").first().locator('[data-field="sourceOut"]').inputValue());
+  expect(draggedOut).toBeLessThan(oldOut);
+  expect(pageErrors).toEqual([]);
+});
