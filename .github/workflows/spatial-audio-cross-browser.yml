@@ -1,0 +1,46 @@
+name: Spatial Audio Studio — cross-browser QA
+
+on:
+  push:
+    branches:
+      - week-2026-12-21-spatial-audio
+  pull_request:
+    branches:
+      - week-2026-12-21-spatial-audio
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Spatial audio on ${ matrix.browser }
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Download exact commit snapshot
+        env:
+          GH_TOKEN: ${ github.token }
+          GH_REPOSITORY: ${ github.repository }
+          GH_SHA: ${ github.sha }
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPOSITORY/tarball/$GH_SHA" \
+            | tar -xz --strip-components=1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm install
+      - name: Install browser and system dependencies
+        run: npx playwright install --with-deps ${ matrix.browser }
+      - name: Run spatial audio integration suite
+        run: npx playwright test --config=playwright.spatial-audio.config.js --project=${ matrix.browser }
