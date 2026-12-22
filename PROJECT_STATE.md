@@ -1,3 +1,42 @@
+# Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 verified in Chromium)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- Verified code/test head: `6d16a43f65f5f39db5378c6942145ee45a46c2006bf8051801a32c78f3149975`.
+- Current phase: **M5.6 complete for the defined Chromium waveform/monitoring scope**.
+- M5.4 direct clip manipulation and M5.5 arrangement reliability remain complete for their defined Chromium scope.
+- `IDEAS.md` was read specifically from `studio-governance`; the 8D sound-generator idea remains selected. Miniature World remains untouched.
+- Branch inventory: six branches — `main`, `studio-governance`, and four weekly project branches. No branch deleted. `main` and `studio-governance` were not modified.
+
+## M5.6 delivered
+- Added `spatial-audio/core/waveform.js`: waveform peak extraction across channels, source-window support, cached per decoded buffer, and Canvas rendering.
+- Added a 64-entry per-buffer LRU cap so repeated clip trimming cannot grow the waveform cache without bound.
+- Added waveform safeguards: ignore non-finite samples and clamp out-of-range values to full scale.
+- Added a master `AnalyserNode` after the master gain and before destination. It observes the output without changing the audible signal path.
+- Added an accessible master peak meter in dBFS, sampled during playback and reset on pause/stop.
+- Added unit and Chromium integration coverage for waveform peaks, source windows, caching/eviction, analyser routing/cleanup, rendered waveform pixels, and live meter response.
+
+## Exact-head CI — all green on `6d16a43f`
+- Unit [51018977856](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018977856): **98/98 passed**, 0 failed. Raw TAP log inspected.
+- Studio Chromium [51018979412](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018979412): **10/10 passed**, including waveform rendering, live master peak response, play/pause/resume/stop reset, and cache eviction. Raw Playwright log inspected.
+- Arrangement Chromium [51018977935](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018977935): **2/2 passed**. Raw Playwright log inspected.
+- All three workflows were triggered from the same exact code/test head `6d16a43f`.
+- An earlier unit attempt on `f490c493` had 2 strict Float32 equality assertion failures (94/96); comparisons were corrected to a 1e-6 tolerance. The final exact-head run passed all 98 tests.
+
+## Remaining scope limitations
+- Cross-browser QA beyond Chromium remains open.
+- Physical headphone listening remains unperformed.
+- OfflineAudioContext HRTF rendering and WAV export remain unverified/incomplete.
+- Long-buffer waveform computation has a one-time scan per new source window; cache memory is bounded, but device-specific performance should still be assessed.
+
+## Next focused action
+1. Keep the verified waveform/meter implementation stable.
+2. Continue with the remaining release scope: WAV export and OfflineAudioContext/HRTF validation, then cross-browser and physical listening QA.
+3. Preserve `main`, `studio-governance`, and all historical weekly branches.
+
+---
+
 # Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 implementation; unit precision correction pending verification)
 
 ## Active project
