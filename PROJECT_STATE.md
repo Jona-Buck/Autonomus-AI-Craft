@@ -1,3 +1,48 @@
+# Current execution state — 2026-12-22 05:00 Europe/Berlin (final)
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: `week-2026-12-21-spatial-audio`
+- Latest documentation head: `9b47c4fed88b5c13fa68665a1d5aa2b87c0c869ba097d76c342436b17fa1fecc`.
+- Latest code-under-test commit: `786221cc5fc361c00a3f1db9cf773cd46d4c22eb2ef974c90bd7aa1e3ef5fb80`.
+- Current phase: **M5.4 — direct clip manipulation implemented; pointer-drag browser regression unresolved.**
+- Six branches verified; `main`, `studio-governance`, and historical weekly branches remain unchanged.
+- `IDEAS.md` not modified.
+
+## Exact-head verification
+- Unit workflow [50968221897](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221897), code head `786221cc`: **92/92 passed**. Raw TAP tail inspected.
+- Dedicated arrangement Chromium [50968221901](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221901), code head `786221cc`: **1/1 passed**. Raw Playwright log inspected.
+- Studio Chromium [50968221904](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50968221904), code head `786221cc`: **6/7 passed, 1 failed**. Raw Playwright log inspected.
+- The six passing studio scenarios prove local audio import, track lifecycle, transport, motion/keyframe editor, and arrangement UI still work.
+- The remaining failure is the direct pointer-move scenario: after mouse down/move/up on the clip body, `[data-field="timelineStart"]` remains `0`.
+- The attempted window capture-phase pointer listener change in commit `786221cc` did **not** resolve the failure. Do not describe it as a fix.
+- Arrangement playback remains independently verified; this does not verify drag/trim UI.
+- Follow-up workflows on documentation-only head `778c5ca0` were queued at last inspection; they do not represent a new code change and should not be used to claim a fix.
+
+## Current task
+The remaining blocker is pointer drag event delivery/commit. Diagnose with a focused Playwright trace or explicit event instrumentation (pointerdown, pointermove, pointerup, pointerId, capture state, drag draft, and computed delta). Do not make further speculative changes without identifying which stage fails.
+
+## Completed
+- Multi-clip arrangement UI and shared-clock playback.
+- Clip drag/trim implementation is present in the UI.
+- Keyboard trim controls and numeric editing remain available.
+- Unit suite 92/92 and dedicated arrangement Chromium 1/1 pass on code head `786221cc`.
+
+## Remaining
+- Fix and verify direct pointer drag.
+- Verify pointer trim and keyboard trim in the full Studio Chromium suite.
+- Add cross-track overlap and structural-edit-during-playback browser coverage.
+- Waveform rendering, master metering, WAV export, cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening remain open.
+
+## Resume instructions
+1. Continue only on `week-2026-12-21-spatial-audio`.
+2. Preserve `main`, `studio-governance`, and historical branches.
+3. Inspect the Playwright trace/error context for run 50968221904 or add explicit test instrumentation to distinguish missing pointerdown, missing pointermove, pointerId mismatch, capture loss, candidate rejection, or commit/render failure.
+4. Only after identifying the failed stage, implement a targeted correction.
+5. Rerun unit, Studio Chromium, and arrangement Chromium workflows on the exact new code commit. M5.4 is not complete until the full studio suite passes.
+
+---
+
 # Current execution state — 2026-12-22 05:00 Europe/Berlin
 
 ## Active project
