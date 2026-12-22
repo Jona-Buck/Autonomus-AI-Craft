@@ -5,6 +5,8 @@ import { ArrangementPlayback } from "./core/arrangement-playback.js";
 import { drawWaveform } from "./core/waveform.js";
 import { pointerToScene } from "./core/coordinates.js";
 import { evaluateMotion, validateMotion } from "./core/motion.js";
+import { renderSpatialArrangement, MAX_OFFLINE_EXPORT_SECONDS } from "./core/offline-render.js";
+import { encodeStereoPcm16Wav } from "./core/wav.js";
 
 const $ = (id) => document.getElementById(id);
 const engine = new SpatialAudioEngine({ radius: 8, panningModel: "HRTF" });
@@ -24,11 +26,12 @@ let dragPointer = null;
 let clipPointer = null;
 let meterSamples = null;
 let meterAnalyserRef = null;
+let exporting = false;
 
 const elements = {
   files: $("audio-files"), import: $("import-button"), emptyImport: $("empty-import"),
   stage: $("spatial-stage"), layer: $("source-layer"), list: $("track-list"),
-  arrangement: $("arrangement-lanes"), addClip: $("add-clip"),
+  arrangement: $("arrangement-lanes"), addClip: $("add-clip"), exportMix: $("export-mix"),
   count: $("track-count"), empty: $("empty-state"), inspector: $("source-inspector"),
   selected: $("selected-name"), position: $("position-readout"), gain: $("source-gain"),
   gainValue: $("gain-value"), muted: $("source-muted"), x: $("source-x"), y: $("source-y"), z: $("source-z"),
@@ -486,6 +489,7 @@ function render() {
   renderStage(); renderList(); renderArrangement(); syncInspector(); syncMotionControls();
   elements.count.textContent = String(tracks.size).padStart(2, "0");
   elements.play.disabled = clips.size === 0;
+  elements.exportMix.disabled = clips.size === 0 || exporting;
   elements.applyMotion.disabled = !current();
   elements.play.textContent = paused ? "▶" : "▶";
   elements.play.setAttribute("aria-label", paused ? "Wiedergabe fortsetzen" : "Alle Spuren abspielen");
@@ -738,6 +742,56 @@ async function playAll() {
     render();
   }
 }
+
+async function exportStereoMix() {
+  if (!clips.size || exporting) return;
+  updateArrangementDuration();
+  if (playbackDuration > MAX_OFFLINE_EXPORT_SECONDS) {
+    announce(`Der Mix ist länger als das Exportlimit von ${MAX_OFFLINE_EXPORT_SECONDS} Sekunden.`);
+    return;
+  }
+  exporting = true;
+  elements.exportMix.disabled = true;
+  elements.exportMix.textContent = "Wird gerendert …";
+  setStatus("Stereo-Mix wird offline gerendert");
+  try {
+    const rendered = await renderSpatialArrangement({
+      tracks,
+      clips: [...clips.values()],
+      duration: playbackDuration,
+      panningModel: elements.model.value,
+      radius: 8
+    });
+    if (!rendered || rendered.numberOfChannels < 2) throw new Error("Offline renderer did not return stereo audio.");
+    const wav = encodeStereoPcm16Wav(
+      rendered.getChannelData(0),
+      rendered.getChannelData(1),
+      rendered.sampleRate
+    );
+    const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "orbit-spatial-mix.wav";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setStatus("Export abgeschlossen");
+    elements.title.textContent = "Stereo-WAV exportiert";
+    elements.detail.textContent = `${formatTime(rendered.duration)} · ${rendered.sampleRate} Hz · PCM 16 Bit · ${elements.model.value}`;
+    announce("Der räumliche Stereo-Mix wurde lokal als WAV exportiert.");
+  } catch (error) {
+    setStatus("Export fehlgeschlagen");
+    elements.title.textContent = "Export nicht möglich";
+    elements.detail.textContent = error.message;
+    announce(`Stereo-Export fehlgeschlagen: ${error.message}`);
+  } finally {
+    exporting = false;
+    elements.exportMix.textContent = "↓ Stereo-WAV exportieren";
+    render();
+  }
+}
+
 function pauseAll() {
   if (!playing || !engine.context) return;
   playbackOffset = arrangementPlayback.pause();
@@ -824,6 +878,7 @@ elements.remove.addEventListener("click", () => {
   announce(`${item.name} entfernt.`);
 });
 elements.addClip.addEventListener("click", () => addClipForTrack(selectedId ?? tracks.keys().next().value));
+elements.exportMix.addEventListener("click", exportStereoMix);
 elements.play.addEventListener("click", playAll);
 elements.pause.addEventListener("click", pauseAll);
 elements.stop.addEventListener("click", stopAll);
