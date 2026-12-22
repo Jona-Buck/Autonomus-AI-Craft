@@ -1,3 +1,48 @@
+# Current verified state — 2026-12-22 01:59 Europe/Berlin
+
+## Active project
+- Project: Spatial Audio Studio
+- Branch: week-2026-12-21-spatial-audio
+- Current phase: **M5.4 — direct clip manipulation implemented; hosted verification pending.**
+- Last verified baseline: M5.3 unit 92/92, studio Chromium 6/6, dedicated arrangement Chromium 1/1. Runs: 50931245584, 50931245111, 50931245399.
+- Latest implementation commits:
+  - 3a674f8e — pointer drag-to-move and trim-grip behavior.
+  - 32f2da89 — clip manipulation styling and focus affordances.
+  - 51622744 — Playwright coverage for move, keyboard trim, and pointer trim.
+- Latest test commit full SHA: 516227441cb9ae752aa8ec1f4c156a7c8af5bc84502c2fb90d88a62915003ed5.
+- Hosted workflow lookup for that exact commit returned no runs; combined status returned no checks. No local Node/Playwright runner is available. The new implementation is **not yet test-verified**.
+- IDEAS.md was re-read directly from studio-governance; both user entries remain unchanged.
+- Branch inventory remains six branches: main, studio-governance, and four weekly project branches. No changes were made to main, governance, or historical branches.
+
+## M5.4 implementation
+- Clip body supports pointer drag-to-move on its timeline lane.
+- Left and right trim grips are separate buttons with accessible labels.
+- Left trim moves timeline start and source-in together, preserving the original clip end.
+- Right trim adjusts source-out while respecting source duration and a 50 ms minimum window.
+- Keyboard alternatives: ArrowLeft/ArrowRight adjust trim by 50 ms; Shift modifies the step to 250 ms.
+- Invalid trim previews are rejected without committing; successful gestures update the same clip model used by numeric controls.
+- Existing numeric start/source-in/source-out inputs remain available.
+- Added a browser test for pointer move, keyboard trim, pointer trim, and page-error absence.
+
+## Current task
+Obtain hosted CI for the exact latest branch source and inspect raw logs. Do not treat absence of workflow runs/statuses as a pass.
+
+## Remaining work
+- Browser coverage for cross-track overlap and structural edits during playback.
+- Additional edge-case coverage for left trim at source/timeline zero.
+- Waveform rendering.
+- Master metering and WAV export.
+- Cross-browser QA, OfflineAudioContext HRTF validation, and physical headphone listening.
+
+## Exact resume instructions
+1. Continue only on week-2026-12-21-spatial-audio; never modify main, studio-governance, or historical branches.
+2. Obtain hosted unit and Chromium workflows for the latest source; inspect raw TAP and Playwright logs.
+3. Fix any pointer event, geometry, keyboard focus, or trim-boundary regression before expanding scope.
+4. Preserve numeric controls and shared-clock ArrangementPlayback.
+5. Do not claim cross-browser or physical listening validation unless performed.
+
+---
+
 # Current verified state — 2026-12-22 latest hosted verification
 
 ## Active project
