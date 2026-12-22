@@ -4370,3 +4370,18 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 - Next action: add an isolated Firefox diagnostic capturing AudioContext state, userActivation flags, and resume-promise settlement around a trusted click; keep default autoplay settings for the first diagnostic. Only adjust CI autoplay prefs if evidence proves the test profile is the cause, and preserve a separate user-gesture test.
 - Known limitations remain: Playwright WebKit is not branded Safari; physical Safari and headphone listening are untested; no release approval.
 - Detailed run record: `RUN_LOGS/2026-12-22-1556-firefox-resume-pending.md`.
+
+
+---
+
+# Execution update — 2026-12-22 17:55 Europe/Berlin (Firefox audio backend experiment)
+
+- Inspected exact-head workflow runs for diagnostic commit `1ffe02504e1c2cf2f967e92fe4335644377c34070a082ade9614f9171dff1270` and fetched all relevant job logs.
+- Firefox diagnostic showed trusted activation active (`isActive=true`, `hasBeenActive=true`) but the pre-created AudioContext remained `suspended` and `resume()` remained pending after 1000 ms. This rules against a missing Playwright click as the simple explanation; it does not yet prove the underlying browser/runner cause.
+- Exact-head cross-browser run [51104467421](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51104467421): Chromium 13 passed; WebKit 13 passed; Firefox 4 passed / 10 failed (including the new diagnostic passing, with one browser-specific skip).
+- Exact-head regression runs: Unit [51104467253](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51104467253) 102/102 passed; Studio Chromium [51104467352](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51104467352) 11/11 passed; Arrangement Chromium [51104467296](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51104467296) 2/2 passed.
+- Added a Firefox-only GitHub Actions setup step to install/start PulseAudio and configure a named null sink as the default audio output. This is a controlled CI-environment experiment to test whether an unavailable headless audio output backend explains the pending resume; root cause remains unconfirmed until a new run passes.
+- No production audio-engine changes. User ideas remain unchanged. Six branches preserved; `main` and `studio-governance` untouched.
+- Next action: inspect the new cross-browser workflow, verify `pactl info`, then inspect Firefox diagnostic output and full playback suite. If the null-sink experiment fails, compare creating AudioContext inside the trusted click before considering any production-code change.
+- Detailed record: `RUN_LOGS/2026-12-22-1755-firefox-audio-backend-experiment.md`.
+- Current blockers: Firefox playback, genuine macOS Safari, and physical headphone listening. No release approval.
