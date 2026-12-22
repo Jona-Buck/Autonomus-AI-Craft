@@ -55,8 +55,15 @@ function current() { return selectedId ? tracks.get(selectedId) : null; }
 
 function selectTrack(id) {
   if (!tracks.has(id)) return;
+  const activeMarker = document.activeElement?.closest?.(".source-marker");
+  const restoreMarkerFocus = activeMarker?.dataset.trackId === id;
   selectedId = id;
   render();
+  if (restoreMarkerFocus) {
+    const nextMarker = [...elements.layer.querySelectorAll(".source-marker")]
+      .find(node => node.dataset.trackId === id);
+    nextMarker?.focus();
+  }
 }
 
 function renderPosition(id, position) {
