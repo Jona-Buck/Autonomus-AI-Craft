@@ -4131,3 +4131,11 @@ Inspect decoded AudioBuffer lifecycle and the master audio graph. Scope and impl
 2. Diagnose any unit or browser failures before adding features.
 3. If all green, review the exported WAV metadata and test HRTF plus equal-power behavior explicitly.
 4. Preserve `main`, `studio-governance`, and every historical weekly branch.
+
+
+---
+
+# Verification update — 2026-12-22 11:02 Europe/Berlin
+- Unit workflow 51029437827 on exact code/test head `6ff70be36b6775dc8206dda3dd25129fcd4d6039b889d74957eea8301eee6257`: **102/102 passed**, 0 failed, 0 skipped. Raw TAP log inspected.
+- Studio Chromium workflow 51029437918 and Arrangement Chromium workflow 51029437969 had reached their Playwright test steps and remained in progress.
+- The new browser export test is not yet verified. Continue by inspecting both workflow results and raw logs; do not mark HRTF OfflineAudioContext support complete until the real Chromium result is green.
