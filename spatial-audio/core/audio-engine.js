@@ -39,6 +39,7 @@ export class SpatialAudioEngine {
     this.panningModel = panningModel;
     this.context = null;
     this.masterGain = null;
+    this.masterAnalyser = null;
     this.tracks = new Map();
     this.disposed = false;
   }
@@ -57,7 +58,14 @@ export class SpatialAudioEngine {
       }
       this.masterGain = this.context.createGain();
       this.masterGain.gain.value = 1;
-      this.masterGain.connect(this.context.destination);
+      if (typeof this.context.createAnalyser === "function") {
+        this.masterAnalyser = this.context.createAnalyser();
+        this.masterAnalyser.fftSize = 1024;
+        this.masterGain.connect(this.masterAnalyser);
+        this.masterAnalyser.connect(this.context.destination);
+      } else {
+        this.masterGain.connect(this.context.destination);
+      }
     }
     if (this.context.state === "closed") throw new Error("AudioContext is closed");
     return this.context;
@@ -138,6 +146,10 @@ export class SpatialAudioEngine {
 
   get currentTime() {
     return this.context?.currentTime ?? 0;
+  }
+
+  getMasterAnalyser() {
+    return this.masterAnalyser;
   }
 
   async startClip(trackId, clipId, { when, offset = 0, duration, gain = 1 } = {}) {
@@ -341,6 +353,7 @@ export class SpatialAudioEngine {
       try { entry.gainNode.disconnect(); } catch {}
     }
     this.tracks.clear();
+    try { this.masterAnalyser?.disconnect(); } catch {}
     try { this.masterGain?.disconnect(); } catch {}
     const context = this.context;
     this.disposed = true;
