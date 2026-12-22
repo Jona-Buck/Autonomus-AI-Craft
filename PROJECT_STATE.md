@@ -1,3 +1,54 @@
+# Current execution state — 2026-12-22 10:04 Europe/Berlin (M5.6 implementation; CI pending)
+
+## Active project
+- Project: Spatial Audio Studio.
+- Branch: `week-2026-12-21-spatial-audio`.
+- Latest code/test commit: `f490c493b2b925c138516e5de9398176b4529a83deb0e0e9ca51e0cfad7996e1`.
+- Current phase: **M5.6 — waveform previews and master output monitoring**.
+- M5.4 and M5.5 are complete for their defined Chromium test scope; M5.5 exact-head CI was 92/92 unit, 8/8 Studio Chromium, and 2/2 Arrangement Chromium.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound generator remains the selected weekly project inspiration; Miniature World remains an untouched user idea.
+- Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches. No branch deleted. No changes to `main` or `studio-governance`.
+
+## Work completed in this execution
+- Added `spatial-audio/core/waveform.js`: cached per-buffer/per-source-window peak extraction and Canvas waveform rendering. Cache prevents sample rescans on every UI frame/render.
+- Added three deterministic waveform tests in `test/spatial-audio-waveform.test.js`: stereo peak capture, source-window boundaries, and cache reuse.
+- Added a master `AnalyserNode` after the master gain and before destination. The signal remains connected through the analyser; the analyser is observational and does not change gain/spatialization.
+- Added engine unit coverage for the analyser signal path and cleanup.
+- Added an accessible master peak meter UI showing dBFS, updated from the existing transport animation frame while playback runs and reset on pause/stop.
+- Added browser test coverage for rendered waveform pixels and non-zero live master meter readings, including reset behavior on pause/stop.
+- No paid service or new dependency introduced.
+
+## Commits in this execution
+- `3a085cdd` waveform peak utility.
+- `f6f209bf` waveform unit tests.
+- `b310c87a` master analyser signal path.
+- `5a3979e8` analyser unit test.
+- `cace8210` master meter markup.
+- `1f7ff8b7` waveform/meter styling.
+- `0b324694` studio waveform and meter integration.
+- `f490c493` browser integration test.
+
+## CI state on exact head `f490c493`
+- Unit workflow [51018290152](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290152): queued when last inspected.
+- Studio Chromium [51018290180](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290180): in progress at dependency installation; browser tests not yet run.
+- Arrangement Chromium [51018290255](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51018290255): in progress at dependency installation; browser tests not yet run.
+- Do not claim M5.6 verified until all three exact-head workflows finish and raw logs are inspected.
+- Expected test count is 96 unit tests (92 existing + 3 waveform + 1 analyser), 9 Studio browser tests (8 existing + 1 waveform/meter), and 2 Arrangement browser tests; these counts are expectations, not yet verified results.
+
+## Known limitations
+- Cross-browser QA beyond Chromium remains open.
+- Physical headphone listening remains unperformed.
+- OfflineAudioContext HRTF rendering and WAV export remain unverified/incomplete.
+- Waveform generation currently scans the selected source window once when first rendered; very long buffers may still incur a one-time CPU cost.
+
+## Next focused action
+1. Inspect all three exact-head workflow runs for `f490c493`; fetch raw job logs and confirm actual test counts.
+2. If a failure occurs, diagnose the exact assertion and fix only that issue.
+3. If all pass, record M5.6 as Chromium-verified; then inspect waveform responsiveness and meter behavior on empty/silent, mono/stereo, resize, and long-buffer cases before adding optional polish.
+4. Keep `main`, `studio-governance`, and historical weekly branches untouched.
+
+---
+
 # Current execution state — 2026-12-22 07:03 Europe/Berlin (M5.4 verified)
 
 ## Active project
