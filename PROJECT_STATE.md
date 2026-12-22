@@ -3921,3 +3921,38 @@ Continue M4 with motion-path editing quality and lifecycle QA. Before implementi
 - Pending: rerun the Studio browser workflow against a fresh branch snapshot and confirm the new eighth UI test is discovered and passes; inspect the exact Arrangement workflow result for the latest test head.
 - Do not add optional waveform/metering features until the UI-level test is verified.
 - No production code was changed in this execution; changes are test coverage and project documentation only.
+
+
+---
+
+# Execution update — 2026-12-22 08:55 Europe/Berlin (M5.5 verified)
+
+## Verified repository state
+- Active project: Spatial Audio Studio.
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Code/test head verified by all CI workflows: `d47d98b80529ea527608ca120387dc9ff674d4e7faaf3dbde23b330b387c18ab`.
+- Six branches preserved. `main` remains at `10c0718b`; `studio-governance` remains at `b564262c`.
+- `IDEAS.md` was checked on `studio-governance`; both entries remain unchanged.
+
+## M5.5 — arrangement reliability complete for Chromium scope
+All three workflows completed successfully on the same exact head; raw logs were fetched and inspected:
+- Unit [50997122931](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997122931): **92/92 passed**, 0 failed, 0 skipped.
+- Studio Chromium [50997123251](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997123251): **8/8 passed**. The eighth scenario verifies UI-level clip addition/removal during playback and subsequent transport restart.
+- Arrangement Chromium [50997122962](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/50997122962): **2/2 passed**. Cross-track overlap, active-lane removal, surviving-lane continuity, cleanup, rebuild, and restart are covered.
+
+## Completed scope
+- M5.4 direct clip manipulation remains verified in Chromium.
+- M5.5 cross-track overlap and structural edits during playback are now verified in Chromium.
+- No production playback code was changed in this reliability test slice.
+
+## Remaining limitations
+- Cross-browser QA not performed.
+- Physical headphone listening not performed.
+- OfflineAudioContext HRTF rendering not verified.
+- WAV export not implemented/verified in this milestone.
+
+## Next focused task
+Inspect decoded AudioBuffer lifecycle and the master audio graph. Scope and implement per-clip waveform previews using precomputed/cached samples and a non-intrusive master AnalyserNode meter. Avoid per-frame full-buffer scans. Keep export and offline HRTF work separate.
+
+## Run record
+- Detailed report: `RUN_LOGS/2026-12-22-0855.md`.
