@@ -340,8 +340,8 @@ function moveClipPointer(event) {
     const candidate = clipCandidate(drag.original, drag.mode, delta);
     drag.draft = candidate;
     const scale = Math.max(1, playbackDuration);
-    drag.block.style.left = `${candidate.timelineStart / scale * 100"}%`;
-    drag.block.style.width = `${Math.max(1.5, candidate.duration / scale * 100)"}%`;
+    drag.block.style.left = `${candidate.timelineStart / scale * 100}%`;
+    drag.block.style.width = `${Math.max(1.5, candidate.duration / scale * 100)}%`;
     drag.block.title = `${formatTime(candidate.timelineStart)} – ${formatTime(candidate.timelineEnd)}`;
   } catch {
     // Keep the last valid preview while the pointer is outside legal trim bounds.
