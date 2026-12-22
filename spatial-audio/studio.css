@@ -75,3 +75,4 @@
 .master-meter-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#65c8a4 0%,#b5d77b 72%,#e6a56d 100%);transition:width 70ms linear}
 #master-meter-value{min-width:52px;color:var(--accent);font:9px 'DM Mono',monospace;text-align:right}
 @media(max-width:680px){.master-meter-wrap{grid-template-columns:auto minmax(60px,1fr) auto;order:3;width:100%;margin:8px 0 0}.transport{flex-wrap:wrap}}
+.arrangement-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.arrangement-actions .button{white-space:nowrap}@media(max-width:680px){.arrangement-actions{justify-content:flex-end;gap:6px}.arrangement-actions .button{padding:9px 10px;font-size:10px}}
