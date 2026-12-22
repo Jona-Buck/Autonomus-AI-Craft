@@ -27,6 +27,7 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
     mimeType: "audio/wav",
     buffer: makeWav()
   });
+  await expect(page.locator("#announcer")).toContainText("wurde importiert");
   const marker = page.getByRole("button", { name: /orbit-fixture, Position/ });
   await expect(marker).toBeVisible();
   await expect(page.locator(".track-row")).toHaveCount(1);
