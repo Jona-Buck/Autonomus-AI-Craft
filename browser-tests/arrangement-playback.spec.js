@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 
+async function expectButtonStarted(page, selector) {
+  await expect.poll(async () => {
+    const button = page.locator(selector);
+    if (await button.getAttribute("data-started") === "true") return "started";
+    const error = await button.getAttribute("data-error");
+    return error ? `start failed: ${error}` : "pending";
+  }).toBe("started");
+}
+
 test("ArrangementPlayback schedules overlapping real Web Audio clip instances and supports pause, seek, resume, and stop", async ({ page }) => {
   await page.goto("/strata.html");
   await page.evaluate(async () => {
@@ -35,7 +44,7 @@ test("ArrangementPlayback schedules overlapping real Web Audio clip instances an
   });
 
   await page.getByRole("button", { name: "Start arrangement" }).click();
-  await expect(page.locator("#start-arrangement")).toHaveAttribute("data-started", "true");
+  await expectButtonStarted(page, "#start-arrangement");
   const started = await page.evaluate(() => {
     const { context, engine, playback } = window.__arrangementPlaybackTest;
     const entry = engine.tracks.get("lane-a");
@@ -139,7 +148,7 @@ test("ArrangementPlayback keeps cross-track overlaps independent and cleans up s
   });
 
   await page.getByRole("button", { name: "Start cross-track arrangement" }).click();
-  await expect(page.locator("#start-cross-track")).toHaveAttribute("data-started", "true");
+  await expectButtonStarted(page, "#start-cross-track");
   const initial = await page.evaluate(() => {
     const { engine, playback } = window.__crossTrackTest;
     return {
