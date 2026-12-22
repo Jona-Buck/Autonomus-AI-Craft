@@ -272,20 +272,27 @@ test("studio supports pointer clip moves, trim handles, and keyboard trim contro
   await expect(start).toHaveValue("0");
 
   const block = page.locator(".clip-block").first();
-  // The arrangement sits below the initial viewport. Scroll it into view before
-  // measuring coordinates; otherwise Playwright sends mouse input outside the
-  // viewport and the clip never receives pointerdown.
-  await block.scrollIntoViewIfNeeded();
+  // Ensure the document and then the clip are scrolled into the visible viewport
+  // before using Playwright's viewport-relative mouse coordinates.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await block.evaluate(element => element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
   const box = await block.boundingBox();
   const timeline = await block.locator("..").boundingBox();
   expect(box).not.toBeNull();
   expect(timeline).not.toBeNull();
-  const hitTest = await page.evaluate(({ x, y }) => {
+  const geometry = await block.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
     const target = document.elementFromPoint(x, y);
-    const clip = target?.closest(".clip-block");
-    return { inViewport: Boolean(target), hitsClip: Boolean(clip) };
-  }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-  expect(hitTest).toEqual({ inViewport: true, hitsClip: true });
+    return {
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      viewport: { width: innerWidth, height: innerHeight, scrollY },
+      target: target ? { tag: target.tagName, className: typeof target.className === "string" ? target.className : String(target.className) } : null,
+      hitsClip: Boolean(target?.closest(".clip-block"))
+    };
+  });
+  expect(geometry.hitsClip, JSON.stringify(geometry)).toBe(true);
 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
