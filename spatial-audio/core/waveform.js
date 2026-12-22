@@ -33,7 +33,7 @@ export function waveformPeaks(buffer, { sourceIn = 0, sourceOut = buffer?.durati
     for (let frame = from; frame < Math.min(to, end); frame++) {
       for (const channel of channels) {
         const sample = Math.abs(channel[frame] ?? 0);
-        if (sample > peak) peak = sample;
+        if (Number.isFinite(sample) && sample > peak) peak = Math.min(1, sample);
       }
     }
     peaks[bucket] = peak;
