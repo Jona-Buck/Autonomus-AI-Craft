@@ -490,11 +490,13 @@ test("studio stage heading remains usable without horizontal overflow on narrow 
         titleRight: titleRect.right,
         modeLeft: modeRect.left,
         modeRight: modeRect.right,
+        titleBottom: titleRect.bottom,
+        modeRectTop: modeRect.top,
         overflow
       };
     });
     expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
-    expect(layout.modeLeft, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.titleRight);
+    expect(layout.modeRectTop, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.titleBottom);
     expect(layout.modeRight, JSON.stringify(layout)).toBeLessThanOrEqual(layout.headingRight);
   }
 });
