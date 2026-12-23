@@ -168,6 +168,30 @@ test("studio keeps transport valid when a moving track and then the final track 
   expect(pageErrors).toEqual([]);
 });
 
+test("removing arrangement clips preserves keyboard focus", async ({ page }) => {
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "clip-focus-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await expect(page.locator(".clip-card")).toHaveCount(1);
+  await page.locator("#add-clip").click();
+  await expect(page.locator(".clip-card")).toHaveCount(2);
+
+  const firstRemove = page.locator(".clip-card").first().getByRole("button", { name: /entfernen/ });
+  await firstRemove.focus();
+  await firstRemove.click();
+  await expect(page.locator(".clip-card")).toHaveCount(1);
+  await expect(page.locator(".clip-card").first().getByRole("button", { name: /entfernen/ })).toBeFocused();
+  await expect(page.locator("#announcer")).toContainText("entfernt.");
+
+  const lastRemove = page.locator(".clip-card").first().getByRole("button", { name: /entfernen/ });
+  await lastRemove.focus();
+  await lastRemove.click();
+  await expect(page.locator(".clip-card")).toHaveCount(0);
+  await expect(page.locator("#add-clip")).toBeFocused();
+  await expect(page.locator("#announcer")).toContainText("entfernt.");
+});
+
 test("studio can seek near the end of a motion and finish playback cleanly", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
