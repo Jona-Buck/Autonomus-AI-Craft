@@ -467,6 +467,19 @@ test("spatial listener indicator exposes its accessible image name", async ({ pa
   await expect(page.getByRole("img", { name: "Hörposition" })).toBeVisible();
 });
 
+test("keyboard source movement updates its accessible name without a live coordinate stream", async ({ page }) => {
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "keyboard-position-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  const marker = page.locator(".source-marker");
+  await expect(marker).toBeVisible();
+  await expect(page.locator("#position-readout")).toHaveAttribute("aria-live", "off");
+  await marker.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(marker).toHaveAttribute("aria-label", /Position X 0\\.03, Y 0\\.00/);
+});
+
 
 test("studio stage heading remains usable without horizontal overflow on narrow phones", async ({ page }) => {
   for (const width of [320, 360, 375, 414]) {
