@@ -166,8 +166,18 @@ function renderList() {
     nameWrap.addEventListener("click", () => selectTrack(item.id));
     const gain = document.createElement("input"); gain.className = "track-gain"; gain.type = "range"; gain.min = "0"; gain.max = "200"; gain.value = String(Math.round(item.gain * 100)); gain.setAttribute("aria-label", `Lautstärke ${item.name}`);
     gain.addEventListener("input", () => { item.gain = Number(gain.value) / 100; engine.setTrackGain(item.id, item.gain); if (selectedId === item.id) syncInspector(); });
-    const mute = document.createElement("button"); mute.type = "button"; mute.className = "track-action"; mute.textContent = item.muted ? "M" : "◖"; mute.setAttribute("aria-label", item.muted ? `${item.name} Stummschaltung aufheben` : `${item.name} stummschalten`); mute.setAttribute("aria-pressed", String(item.muted));
-    mute.addEventListener("click", () => { item.muted = !item.muted; engine.setTrackMuted(item.id, item.muted); render(); });
+    const mute = document.createElement("button"); mute.type = "button"; mute.className = "track-action"; mute.dataset.action = "mute"; mute.dataset.trackId = item.id; mute.textContent = item.muted ? "M" : "◖"; mute.setAttribute("aria-label", item.muted ? `${item.name} Stummschaltung aufheben` : `${item.name} stummschalten`); mute.setAttribute("aria-pressed", String(item.muted));
+    mute.addEventListener("click", () => {
+      const restoreFocus = document.activeElement === mute;
+      item.muted = !item.muted;
+      engine.setTrackMuted(item.id, item.muted);
+      render();
+      if (restoreFocus) {
+        const nextMute = [...elements.list.querySelectorAll('button[data-action="mute"]')]
+          .find(node => node.dataset.trackId === item.id);
+        nextMute?.focus();
+      }
+    });
     const choose = document.createElement("button"); choose.type = "button"; choose.className = "track-action"; choose.textContent = "↗"; choose.setAttribute("aria-label", `${item.name} auswählen`); choose.addEventListener("click", () => selectTrack(item.id));
     row.append(number, nameWrap, gain, mute, choose);
     elements.list.append(row);
