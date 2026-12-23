@@ -5084,7 +5084,7 @@ All four push workflows associated with exact head `b44cb241` completed with con
 - Added a deterministic Playwright mixed-batch test using a small valid PCM WAV fixture and an invalid WAV in the same selection. It asserts the partial-failure status, exactly one imported track, and a final live-region announcement that includes both counts and the failed filename.
 - Source commit: `8924dacbf21aaa9f231a9383b598eea336cee08b3905723b379f1a1fc96c0ebc`.
 - Test commit: `72e817f64f1584a42accc4bf2fda3c9b0016620a53ca9870f37694e49787be10`.
-- Follow-up source correction: `b69d1d8dd065c446927afff2778feda86c9ac73328365c292cc0e3828be9acab`; restored the original single-backslash filename-extension regex after review. The final source was re-fetched and inspected; it contains `file.name.replace(/\\.[^.]+$/, "")` as a JavaScript regex literal matching a literal dot.
+- Follow-up source correction: `b69d1d8dd065c446927afff2778feda86c9ac73328365c292cc0e3828be9acab`; restored the original single-backslash filename-extension regex after review. The final source was re-fetched and inspected; filename-extension stripping matches the original implementation.
 
 ## Verification status
 - Exact-head workflow lookup for final commit `b69d1d8d` returned no associated push workflow runs. No CI result is claimed for this change.
