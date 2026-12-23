@@ -5038,3 +5038,31 @@ All four push workflows associated with exact head `b44cb241` completed with con
 2. Verify the new failed-import test in Chromium and cross-browser jobs; inspect job logs, not just workflow conclusion.
 3. If any test fails, diagnose without weakening the assertion.
 4. Continue only after the new exact-head matrix is understood; preserve all branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 22:55 Europe/Berlin (failed-import exact-head CI recheck)
+
+## Repository and governance
+- Re-inspected the active project state and branch inventory. Active branch remains `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` from `studio-governance`: the 8D sound-generator idea remains the inspiration for Spatial Audio Studio; Miniature World remains untouched.
+- No changes to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Exact-head verification
+- Test commit: `0eaefcb26446b08d92bb86c52cbdbbfc9e2b5404540351f5b85c09be060211ce`.
+- All four push workflows associated with this exact test commit completed successfully; all six jobs completed successfully. Raw job logs were fetched and inspected.
+- Cross-browser run [51425947092](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51425947092): Chromium **17 passed, 2 expected skips**; Playwright WebKit **17 passed, 2 expected skips**; Firefox **19 passed**; zero failures.
+- Unit CI [51425947417](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51425947417): **102/102 passed**, zero skipped or failed.
+- Studio Chromium integration [51425947346](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51425947346): **15 passed, 2 expected skips**, zero failures.
+- Arrangement Chromium [51425947200](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51425947200): **2/2 passed**.
+- The invalid-WAV regression is included in the Studio Chromium and cross-browser suites. It verifies the failure status, accessible announcement, and absence of an added track.
+
+## Assessment and remaining work
+- Failed-import status correction is verified by the exact-head automated browser matrix.
+- The import summary distinguishes all-success, all-failed, and mixed batches; mixed-batch behavior is not yet independently covered by a dedicated regression test.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari; automated assertions do not establish WCAG conformance.
+- No release approval.
+
+## Resume instructions
+1. Review mixed-batch import behavior and export failure recovery; add deterministic tests only if a concrete gap is established.
+2. Keep manual Safari, headphone, and screen-reader checks marked unperformed until executed on real devices/assistive technology.
+3. Preserve all branches and the governance inbox.
