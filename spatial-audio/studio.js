@@ -909,6 +909,9 @@ elements.keyframeList.addEventListener("click", event => {
   const button = event.target.closest(".keyframe-remove");
   if (!button || button.disabled) return;
   const row = button.closest(".keyframe-row");
+  const rows = [...elements.keyframeList.querySelectorAll(".keyframe-row")];
+  const removedIndex = rows.indexOf(row);
+  const focusRow = rows[removedIndex + 1] ?? rows[removedIndex - 1] ?? null;
   row.remove();
   [...elements.keyframeList.querySelectorAll(".keyframe-row")].forEach((node, index) => {
     node.dataset.index = String(index);
@@ -918,6 +921,9 @@ elements.keyframeList.addEventListener("click", event => {
     remove.setAttribute("aria-label", `Keyframe ${index + 1} entfernen`);
     node.querySelectorAll("[data-field]").forEach(input => input.setAttribute("aria-label", `Keyframe ${index + 1} ${input.dataset.field.toUpperCase()}`));
   });
+  elements.sequenceError.textContent = "";
+  focusRow?.querySelector('[data-field="time"]')?.focus();
+  announce(`Keyframe ${removedIndex + 1} entfernt.`);
 });
 elements.previewSequence.addEventListener("click", previewSequencePosition);
 elements.applyMotion.addEventListener("click", applySelectedMotion);
