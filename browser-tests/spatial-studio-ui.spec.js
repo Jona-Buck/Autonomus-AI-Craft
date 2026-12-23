@@ -73,6 +73,16 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   await expect(page.locator(".track-action[aria-pressed=true]")).toHaveCount(1);
   await page.getByRole("checkbox", { name: "Quelle stummschalten" }).uncheck();
 
+  // Toggling the track-list mute button rebuilds its row; keyboard focus must
+  // move to the replacement button so repeated Space presses remain usable.
+  const trackMute = page.getByRole("button", { name: "orbit-fixture stummschalten" });
+  await trackMute.focus();
+  await page.keyboard.press("Space");
+  const unmute = page.getByRole("button", { name: "orbit-fixture Stummschaltung aufheben" });
+  await expect(unmute).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "orbit-fixture stummschalten" })).toBeFocused();
+
   await page.getByRole("button", { name: "Alle Spuren abspielen" }).click();
   await expectPlaybackStarted(page);
   await page.getByRole("button", { name: "Wiedergabe pausieren" }).click();
