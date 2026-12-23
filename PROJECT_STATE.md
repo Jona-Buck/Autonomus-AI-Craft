@@ -4711,3 +4711,19 @@ GitHub returned four completed successful push workflows for the test commit `41
 1. Continue code-level accessibility QA on focus order, dynamic announcements, empty/error states, and responsive overflow.
 2. Keep manual native Safari, headphone, and assistive-technology checks marked unperformed until real-device checks occur.
 3. Preserve `main`, `studio-governance`, the user idea inbox, and all historical weekly branches.
+
+
+---
+
+# Execution update — 2026-12-23 05:59 Europe/Berlin (narrow-phone responsive QA)
+
+- Active branch: `week-2026-12-21-spatial-audio`; latest authored changes before this state update: responsive regression test `d31e562d`, CSS correction `c1c723c2`, and QA log `46ca7675`.
+- Re-read `IDEAS.md` from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched.
+- Rechecked six-branch inventory. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+- Code-level review covered focus handling, dynamic announcements, import/export errors, empty states, and mobile layout rules. The existing polite announcement regions and empty-state action are present.
+- Found a narrow-phone layout risk: the Spatial field heading's title and Spatializer control could remain in a single non-wrapping row. Added Playwright coverage at 320, 360, and 375 CSS pixels for document overflow and heading geometry; added a narrow-screen wrapping rule.
+- Commits: `d31e562d` (responsive regression test), `c1c723c2` (CSS fix), `46ca7675` (run log).
+- Workflows triggered for test commit `d31e562d` were queued/in progress at inspection. No workflows were returned yet for CSS commit `c1c723c2` or run-log commit `46ca7675`. The new responsive behavior is therefore **not yet CI-verified**.
+- Previous exact-head baseline `41e2a648` remains green: cross-browser Chromium 14 passed / 2 skipped, Firefox 16 passed, WebKit 14 passed / 2 skipped; Unit 102/102; Studio 12 passed / 2 skipped; Arrangement 2/2.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation remain unperformed. No release approval.
+- Next: inspect workflows for the final state-update head; fetch cross-browser logs and verify the responsive test at each viewport. If it fails, diagnose captured geometry rather than weakening assertions. Continue preserving all six branches and the governance branch.
