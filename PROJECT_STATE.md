@@ -4642,3 +4642,38 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
 - Exact resume action: inspect workflows triggered by these documentation updates, then continue manual-QA coverage without changing production audio code absent a reproducible defect.
 - Detailed run record: `RUN_LOGS/2026-12-23-0303-wav-export-retry.md`.
+
+
+---
+
+# Execution update — 2026-12-23 03:56 Europe/Berlin (track mute keyboard-focus QA)
+
+## Repository and current head
+- Active branch: `week-2026-12-21-spatial-audio`.
+- New code commit: `95173488d65a91a8bf24778b6b975e89dd9227901f23b461ff7d9c1e6c6fb825`.
+- New regression-test commit / current intended head: `41e2a648b5019b0db35841d16b01a0df53e4053249df1e1580e61df87ce19e16`.
+- Branch inventory inspected: six branches; `main`, `studio-governance`, and all previous weekly branches preserved.
+- `IDEAS.md` re-read from `studio-governance`: the 8D sound-generator remains the active project's inspiration; Miniature World remains untouched. No changes to the idea inbox.
+
+## Exact-head verification carried forward
+- For prior head `77768540c1f57ceb6e9ca0663a73f5561dea9458bf131c2cf882ca34624f6ade`, all four push workflows succeeded: cross-browser, Unit CI, Studio Chromium, Arrangement Chromium; GitHub Pages deployment also succeeded.
+- Cross-browser raw logs inspected: Chromium 14 passed / 2 skipped; Playwright WebKit 14 passed / 2 skipped; Firefox 16 passed. WAV export passed in all three browser jobs (Chromium 777 ms, WebKit 1.5 s, Firefox 620 ms). The prior single 45-second Chromium download timeout remains classified as non-reproduced/transient; no export timeout was weakened.
+- Unit suite 102/102 passed; Studio 12 passed / 2 skipped; Arrangement 2/2 passed.
+
+## New code-level accessibility finding and correction
+- Review found the track-list mute button was recreated by `render()` after toggling, which discarded keyboard focus even though the source-marker selection path already restored focus.
+- Updated the mute control with stable `data-action` / `data-track-id` identifiers and restored focus to the replacement mute button after rendering when activation originated from that button.
+- Added a Playwright regression path that focuses the mute button, activates it with Space, verifies focus on the new unmute button, then toggles back and verifies focus again.
+- Commits: `95173488` (targeted implementation), `41e2a648` (regression test).
+- No audio-engine behavior changed.
+
+## Current verification status / blocker
+- Queried GitHub workflow runs for exact test head `41e2a648`; the connector currently returns no associated push runs. Therefore the new focus-retention assertion is **not yet CI-verified**. Do not claim it passes until Actions runs appear and raw Chromium/Firefox/WebKit logs are inspected.
+- Current phase: accessibility QA / exact-head CI verification.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
+
+## Exact resume instructions
+1. Re-query push workflow runs for `41e2a648b5019b0db35841d16b01a0df53e4053249df1e1580e61df87ce19e16`.
+2. Once available, inspect all cross-browser jobs and the focused mute-control test result; also inspect Unit, Studio, and Arrangement workflows if triggered.
+3. If the test fails, diagnose focus restoration and do not weaken the assertion.
+4. Preserve all six branches; do not modify `main`, `studio-governance`, or `IDEAS.md`.
