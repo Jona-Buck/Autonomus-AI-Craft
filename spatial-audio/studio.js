@@ -443,7 +443,7 @@ function removeClip(clipId) {
   if (restoreFocus) {
     const nextCard = nextClip && [...elements.arrangement.querySelectorAll(".clip-card")]
       .find(card => card.dataset.clipId === nextClip.id);
-    (nextCard?.querySelector(".clip-actions button") ?? elements.addClip).focus();
+    (nextCard?.querySelector('.clip-actions button[aria-label$="entfernen"]') ?? elements.addClip).focus();
   }
   announce(`${clipId} entfernt.`);
 }
