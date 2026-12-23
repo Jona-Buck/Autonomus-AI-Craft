@@ -4598,3 +4598,33 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 2. If the assertion fails, diagnose focus restoration without weakening the assertion.
 3. Re-check the current branch head before documenting results; do not assume the previous SHA is still the head.
 4. Preserve all six branches and keep `main`, `studio-governance`, and `IDEAS.md` unchanged.
+
+
+---
+
+# Execution update — 2026-12-23 02:01 Europe/Berlin (keyboard-focus regression CI audit)
+
+## Repository and idea inbox
+- Active branch: `week-2026-12-21-spatial-audio`; inspected code/test commit: `1c3b45bea368cb74de1954d57b673fecaa0813ad82caf534fea03370392d0eb0`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator idea remains the inspiration for Spatial Audio Studio; Miniature World remains untouched.
+- No changes to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Exact-head CI result for keyboard-focus regression
+- Cross-browser run [51202997256](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997256) on commit `1c3b45be` initially completed with overall failure.
+- Firefox: **16 passed, 0 failed**. Raw job log inspected; new keyboard-focus assertion passed as part of the suite.
+- Playwright WebKit: **14 passed, 2 skipped, 0 failed**. Raw job log inspected; new focus assertion passed.
+- Chromium: **13 passed, 2 skipped, 1 failed**. The failing export test `studio exports the current spatial arrangement as a local stereo PCM16 WAV` timed out after 45 seconds waiting for the browser download event. The run did not show a settled export error in the extracted failure excerpt; it is not yet established whether this is resource contention/flakiness or a repeatable export-path issue.
+- Separate Chromium Studio integration run [51202997324](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997324) succeeded; Arrangement run [51202997286](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997286) succeeded; Spatial Audio CI M1 run [51202997407](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997407) succeeded.
+
+## Retry status
+- Requested GitHub's failed-jobs-only rerun for cross-browser run `51202997256`.
+- Firefox and WebKit retry jobs completed successfully again; the Chromium retry job was still installing browser/system dependencies at the time of this update. No result is claimed for that retry until the job finishes and its raw log is inspected.
+- No application code was changed in this audit. Do not weaken the download assertion or raise its timeout without identifying the cause.
+
+## Current phase / next action
+1. Inspect retry Chromium job `158188253174` in run `51202997256`; once complete, inspect its raw log and determine whether the export download test passes on retry.
+2. If the retry passes, record the initial timeout as a transient/flaky CI event and consider a targeted stability improvement only if repeated evidence supports it.
+3. If it fails again, inspect the Playwright trace/error context and export status/error announcement to isolate why `renderSpatialArrangement()` does not emit a download.
+4. Re-run the exact-head matrix after any code change; keep manual native Safari, physical headphone listening, and real screen-reader QA marked unperformed.
+5. Preserve all six branches and do not modify `main` or `studio-governance`.
