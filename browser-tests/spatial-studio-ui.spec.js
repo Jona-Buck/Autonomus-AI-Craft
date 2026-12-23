@@ -224,6 +224,8 @@ test("studio edits keyframe sequences, validates frames, and previews the shared
   await expect(page.locator(".keyframe-row")).toHaveCount(4);
   await page.getByRole("button", { name: "Keyframe 3 entfernen" }).click();
   await expect(page.locator(".keyframe-row")).toHaveCount(3);
+  await expect(page.locator(".keyframe-row").nth(2).locator('[data-field="time"]')).toBeFocused();
+  await expect(page.locator("#announcer")).toHaveText("Keyframe 3 entfernt.");
 
   const middle = page.locator(".keyframe-row").nth(1);
   await middle.locator('[data-field="time"]').fill("1");
