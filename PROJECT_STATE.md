@@ -4778,3 +4778,16 @@ GitHub returned four completed successful push workflows for the test commit `41
 - Responsive correction and test expectation are now verified on exact test commit `06fa12b5`. Playwright WebKit is not native macOS Safari. Native Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed; no release approval.
 - Detailed evidence: `RUN_LOGS/2026-12-23-0901-responsive-layout-exact-head-green.md`.
 - Next: continue focused code-level accessibility and UI QA; keep manual hardware/assistive-technology limitations explicit; run exact-head workflows after any code change.
+
+
+# Execution update — 2026-12-23 10:00 Europe/Berlin (position-readout live-region QA)
+
+- Repository inspected at start of run. Active branch: `week-2026-12-21-spatial-audio`; repository has six branches: `main`, `studio-governance`, and four weekly project branches. The 8D sound-generator remains the selected inspiration in `IDEAS.md` on `studio-governance`; Miniature World remains untouched. No branch was created or deleted; no changes to `main`, `studio-governance`, or `IDEAS.md`.
+- Reviewed the current Spatial Audio Studio markup, controller, and browser tests. The visual XYZ position readout was marked `aria-live="polite"`, while the motion renderer updates it on every animation frame. This could cause a noisy stream of screen-reader announcements during animated playback or continuous source movement.
+- Targeted correction: changed only the position readout to `aria-live="off"`. The focused source marker continues to expose its current X/Y coordinates through its accessible name, updated by `renderPosition()`.
+- Added a browser regression test that imports a local fixture, focuses the source marker, moves it with ArrowRight, asserts the readout is not a live region, and checks that the marker's accessible name reflects the updated coordinates.
+- Commits: HTML correction `eb032624d4114d2652247d713d386c470c07f2edc61fdb8a40378223f65a0b7f`; regression test `2d7fd906a6df5129553869820db643549d931219f8eafe48d00e091e44d4d18d` (current branch head at time of this update).
+- Exact-head GitHub Actions for `2d7fd906` were started. Unit job completed successfully; cross-browser (Chromium/Firefox/WebKit), Studio Chromium integration, and Arrangement Chromium jobs were still running at the end of this execution. Do not claim the new browser assertion passes until raw logs are inspected.
+- Prior exact-head responsive verification remains valid on `06fa12b5`: Chromium 15 passed / 2 skipped, WebKit 15 passed / 2 skipped, Firefox 17 passed; responsive checks passed at 320/360/375/414 CSS px. That result does not verify the new live-region change.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval.
+- Next: inspect the exact-head runs for `2d7fd906` (cross-browser run `51292951259`, Studio `51292951159`, Unit `51292951222`, Arrangement `51292951226`); fetch raw job logs and verify the keyboard coordinate assertion in Chromium, Firefox, and WebKit. If it passes, record results. If it fails, diagnose the actual accessible-name/keyboard path rather than weakening the assertion. Preserve all existing branches and the governance inbox.
