@@ -4802,3 +4802,16 @@ GitHub returned four completed successful push workflows for the test commit `41
 - Current branch head before this state update: f06e4ec5482e21d8fa536e45a5763cf6454b54448a634f0234b07c9d4639d911. main, studio-governance, all other weekly branches, and IDEAS.md remain untouched.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval.
 - Next: inspect the exact-head browser jobs for f06e4ec5, especially the new keyboard position assertion; verify Chromium, Firefox, and WebKit raw logs. Record precise results and continue targeted accessibility review only after this test is green.
+
+
+# Execution update — 2026-12-23 11:04 Europe/Berlin (position-readout exact-head CI verified)
+
+- Re-inspected the active branch state and re-read `IDEAS.md` specifically from `studio-governance`. The 8D sound-generator remains the inspiration for Spatial Audio Studio; Miniature World remains untouched. No branch or idea-inbox changes were made.
+- Verified exact test commit `f06e4ec5482e21d8fa536e45a5763cf6454b54448a634f0234b07c9d4639d911`. All four push workflows completed with conclusion `success`; all six jobs completed successfully. Raw job logs were fetched and inspected.
+- Cross-browser run [51293147145](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51293147145): Chromium **16 passed, 2 skipped**; Firefox **18 passed, 0 skipped**; Playwright WebKit **16 passed, 2 skipped**. The new keyboard-source-movement/accessibility-name assertion passed in all three engines. No failures.
+- Unit CI [51293147193](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51293147193): **102/102 passed**, 0 failed, 0 skipped.
+- Arrangement Chromium [51293147159](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51293147159): **2/2 passed**.
+- Studio Chromium integration [51293147187](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51293147187): **14 passed, 2 skipped**, 0 failed.
+- The WAV export, accessible listener name, keyboard position update without a live coordinate stream, and narrow-phone layout tests passed in the corresponding browser suites. Harmless test-server favicon 404s remain visible in logs and did not fail jobs.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. Playwright WebKit is not native Safari. No release approval is granted.
+- Next: continue focused code-level QA of keyboard focus order, status/error announcements, and empty states. Keep hardware and assistive-technology checks marked unverified until performed on actual devices. Re-run exact-head workflows after any code change; preserve `main`, `studio-governance`, and all historical weekly branches.
