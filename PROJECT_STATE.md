@@ -4919,3 +4919,33 @@ All four required push workflows for exact head `6db45f3c` completed with conclu
 - Native macOS Safari is not verified by Playwright WebKit. Physical headphone listening and actual NVDA/VoiceOver screen-reader sessions remain unperformed. The manual procedure is prepared but not executed. No broad WCAG-conformance claim or final release approval.
 - Next: continue focused code-level review of status/error and empty-state accessibility; run exact-head workflows after any code change. Keep hardware/assistive-technology checks marked unverified until performed on actual devices.
 - Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 16:56 Europe/Berlin (exact-head audit and accessibility code review)
+
+## Repository and continuity
+- Active branch: `week-2026-12-21-spatial-audio`; exact inspected head: `c6d952b1f6dedbb1b1f752f2104155d12eecd22dcc3957a37e097d281c4834c6`.
+- Branch inventory verified: six branches — `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched. No changes to the inbox, `main`, or `studio-governance`.
+
+## Exact-head CI verification
+All five current push workflows targeting exact head `c6d952b1` completed successfully:
+- Cross-browser QA [51363778145](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51363778145): Chromium **16 passed, 2 skipped**; Firefox **18 passed**; Playwright WebKit **16 passed, 2 skipped**; 0 failures. Raw logs inspected.
+- Unit CI [51363778123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51363778123): job and test step completed successfully. Raw TAP log inspected; no failures or skipped tests.
+- Studio Chromium integration [51363778343](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51363778343): **14 passed, 2 skipped**, 0 failures. Raw log inspected.
+- Arrangement Chromium [51363778247](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51363778247): **2/2 passed**, 0 failures. Raw log inspected.
+- GitHub Pages build/deploy [51363776376](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51363776376): build, deploy, and status-report jobs all succeeded.
+- The stereo PCM16 WAV download assertion passed in Chromium, Firefox, and Playwright WebKit. The prior timeout was not reproduced; its root cause remains unknown.
+
+## Focused code-level QA findings
+- Reviewed `spatial-audio/studio.js`, `spatial-audio/index.html`, `spatial-audio/studio.css`, `browser-tests/spatial-studio-ui.spec.js`, and the manual QA procedure.
+- Import success/failure, playback failure, motion validation, clip edits, source removal, and export completion/failure use the existing polite announcer in relevant paths. Empty inspector/track/arrangement states have explicit instructional text; import/removal operations announce the corresponding change.
+- The existing browser tests cover empty initial state, import announcement, source removal and final-track cleanup, transport states, export success, and narrow-phone overflow. No additional DOM mutation was justified by this review; avoid adding redundant live regions that could duplicate announcements.
+- No application code or test assertions were changed in this audit.
+
+## Current limitations and next action
+- Automated matrix is green on the exact inspected head.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver screen-reader sessions remain unperformed. Playwright WebKit is not branded Safari; automated accessibility assertions do not establish WCAG conformance.
+- Next focused task: continue a code-level review of import/decode failure handling, export failure recovery, and focus restoration after source/clip deletion. Add a narrow deterministic regression only if a real gap is found.
+- Keep manual QA marked unexecuted until real devices/assistive technology are used. No release approval.
+- Preserve all six branches and the governance inbox.
