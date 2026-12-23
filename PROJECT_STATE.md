@@ -4767,3 +4767,14 @@ GitHub returned four completed successful push workflows for the test commit `41
 - The corrected assertion has not yet been CI-verified. Query exact-head workflows for the new commit and inspect raw Chromium, Firefox, and WebKit logs before recording success. If it fails, inspect the captured vertical geometry; do not weaken the no-overflow assertion.
 - Arrangement and M1 workflows passed on the preceding CSS commit, but this does not verify the new test commit. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
 - Preserve `main`, `studio-governance`, the idea inbox, and all historical weekly branches.
+
+
+# Execution update — 2026-12-23 09:01 Europe/Berlin (responsive layout exact-head verification)
+
+- Verified exact test commit `06fa12b5d9ec4ff374ec517a49d68eb21959878d806e8738f60aec0fe83fc74a`. All four push workflows succeeded; all six jobs succeeded.
+- Cross-browser run [51271823484](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51271823484): Chromium 15 passed / 2 skipped; Playwright WebKit 15 passed / 2 skipped; Firefox 17 passed; zero failures. Raw logs confirm the narrow-phone responsive test passed at 320, 360, 375, and 414 CSS px, including document-width and intended vertical-wrap assertions.
+- Studio Chromium [51271823553] succeeded (13 passed); Unit CI [51271823439] succeeded (zero skipped, no failures); Arrangement [51271823433] succeeded (2/2).
+- Re-read `IDEAS.md` from `studio-governance`: 8D sound-generator remains the inspiration; Miniature World remains untouched. Six branches preserved; no change to `main`, `studio-governance`, or `IDEAS.md`.
+- Responsive correction and test expectation are now verified on exact test commit `06fa12b5`. Playwright WebKit is not native macOS Safari. Native Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed; no release approval.
+- Detailed evidence: `RUN_LOGS/2026-12-23-0901-responsive-layout-exact-head-green.md`.
+- Next: continue focused code-level accessibility and UI QA; keep manual hardware/assistive-technology limitations explicit; run exact-head workflows after any code change.
