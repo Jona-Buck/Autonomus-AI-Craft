@@ -4854,3 +4854,12 @@ Workflows for `c975d201` were created and were still running at the end of this 
 - Studio Chromium integration completed successfully: **14 passed**. Cross-browser Chromium completed successfully: **16 passed**.
 - Firefox and Playwright WebKit jobs in cross-browser run [51315248189](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248189) were still running at the last status check. Do not mark the new keyframe-removal focus regression fully verified until both complete and their raw logs are inspected.
 - Studio Chromium run: [51315248204](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248204); Unit: [51315248360](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248360); Arrangement: [51315248312](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248312).
+
+
+## Final exact-head CI result — keyframe removal focus
+- All four workflows for test commit `c975d20150947fb202735ae8213aa4a8d161fcd5864e45773b489899c336333c` completed successfully; all six jobs succeeded.
+- Cross-browser run [51315248189](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248189): Chromium **16 passed**, Firefox **18 passed**, Playwright WebKit **16 passed**; 0 failures. Raw logs confirm the keyframe editor regression test passed in all three engines (the test is included in the keyframe-sequence editor scenario).
+- Unit CI [51315248360](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248360): **102/102 passed**.
+- Studio Chromium integration [51315248204](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248204): **14 passed**; Arrangement Chromium [51315248312](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248312): **2/2 passed**.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
+- Next focused code-level review: verify transport failure/status details are communicated accessibly and that empty-state transitions remain discoverable, without making broad WCAG-conformance claims.
