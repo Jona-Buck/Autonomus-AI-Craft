@@ -76,3 +76,10 @@
 #master-meter-value{min-width:52px;color:var(--accent);font:9px 'DM Mono',monospace;text-align:right}
 @media(max-width:680px){.master-meter-wrap{grid-template-columns:auto minmax(60px,1fr) auto;order:3;width:100%;margin:8px 0 0}.transport{flex-wrap:wrap}}
 .arrangement-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.arrangement-actions .button{white-space:nowrap}@media(max-width:680px){.arrangement-actions{justify-content:flex-end;gap:6px}.arrangement-actions .button{padding:9px 10px;font-size:10px}}
+
+
+/* Keep the spatial-stage title and spatializer control on separate rows when narrow. */
+@media(max-width:680px){
+  .stage-panel > .panel-heading{align-items:flex-start;flex-wrap:wrap}
+  .stage-panel > .panel-heading .mode-control{margin-left:auto;flex-wrap:wrap}
+}
