@@ -4874,3 +4874,10 @@ Workflows for `c975d201` were created and were still running at the end of this 
 - Production change commit: `714596231a02b092ead31be99fdfae6bbd5264bcc829a7d1b5c854836bc29c87`. No audio-engine behavior changed.
 - Exact-head CI for this change has not yet been observed in this execution. Next: inspect Actions for the new commit, verify the existing integration suites, and add/execute a focused failure-path regression if the test harness can inject a deterministic playback rejection without exposing production-only test hooks.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+## CI status addendum — 2026-12-23 13:02 Europe/Berlin
+- Production change `714596231a02b092ead31be99fdfae6bbd5264bcc829a7d1b5c854836bc29c87` adds a detailed polite announcement in the `playAll()` failure path; documentation commit: `e6fad09761ec8c8044973e046e258332a18c50b48bee19097dd4130ba2c904ca`.
+- Exact-head push workflows: Unit CI run `51326977386` completed successfully. Cross-browser `51326977411`, Studio Chromium `51326977392`, and Arrangement `51326977778` were still in progress at last inspection. Their results are not yet verified. An early attempt to fetch logs returned GitHub's temporary-redirect BlobNotFound while jobs were still running; retry after completion.
+- Branch inventory checked: exactly six branches remain (`main`, `studio-governance`, and four weekly project branches). `IDEAS.md` was re-read from `studio-governance`; no change to the inbox.
+- Resume: poll the three running workflow IDs, fetch completed job logs, record exact counts and confirm whether the playback-failure announcement change introduced any regression. Do not mark the change verified before this is done.
