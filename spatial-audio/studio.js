@@ -536,6 +536,8 @@ async function importFiles(files) {
   const incoming = [...files].filter(file => file.type.startsWith("audio/") || /\.(wav|mp3|ogg|flac|m4a|aac)$/i.test(file.name));
   if (!incoming.length) { announce("Keine unterstützte Audiodatei ausgewählt."); return; }
   if (playing || paused) stopAll();
+  let imported = 0;
+  let failed = 0;
   for (const file of incoming) {
     try {
       setStatus("Audio wird dekodiert");
@@ -547,12 +549,16 @@ async function importFiles(files) {
       const clipId = `clip-${++clipSequence}`;
       clips.set(clipId, createClip({ id: clipId, trackId: id, sourceDuration: buffer.duration, timelineStart: 0, sourceIn: 0, sourceOut: buffer.duration, gain: 1 }));
       selectedId = id;
+      imported += 1;
       announce(`${file.name} wurde importiert.`);
     } catch (error) {
+      failed += 1;
       announce(`${file.name} konnte nicht importiert werden: ${error.message}`);
     }
   }
-  setStatus("Engine bereit");
+  if (failed === 0) setStatus("Engine bereit");
+  else if (imported === 0) setStatus("Import fehlgeschlagen");
+  else setStatus("Import teilweise fehlgeschlagen");
   render();
 }
 function renderKeyframeEditor(keyframes) {
