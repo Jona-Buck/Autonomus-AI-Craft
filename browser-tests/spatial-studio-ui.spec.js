@@ -479,13 +479,18 @@ test("studio stage heading remains usable without horizontal overflow on narrow 
       const headingRect = heading.getBoundingClientRect();
       const titleRect = title.getBoundingClientRect();
       const modeRect = mode.getBoundingClientRect();
+      const overflow = [...document.querySelectorAll("body *")].map(element => {
+        const rect = element.getBoundingClientRect();
+        return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", id: element.id, right: rect.right };
+      }).filter(item => item.right > document.documentElement.clientWidth + 1).slice(0, 8);
       return {
         viewportWidth: document.documentElement.clientWidth,
         documentWidth: document.documentElement.scrollWidth,
         headingRight: headingRect.right,
         titleRight: titleRect.right,
         modeLeft: modeRect.left,
-        modeRight: modeRect.right
+        modeRight: modeRect.right,
+        overflow
       };
     });
     expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
