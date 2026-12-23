@@ -4979,3 +4979,30 @@ All five current push workflows targeting exact head `c6d952b1` completed succes
 3. Continue code-level review of import/decode failure handling and export failure recovery.
 4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks marked unperformed until real-device/manual sessions occur. No release approval.
 5. Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 18:59 Europe/Berlin (clip-removal focus regression verified)
+
+## Repository and continuity
+- Active branch: `week-2026-12-21-spatial-audio`; exact code/test head audited: `b44cb241bfee835fa4b1cc5f03f3cc4931d2a1c0eca3310e5a7a3c8f522558c0`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched. No idea inbox changes.
+- The current project remains Spatial Audio Studio. No new weekly project was selected because this execution remains within the same calendar week.
+
+## Exact-head workflow results
+All four push workflows associated with exact head `b44cb241` completed with conclusion `success`; all six jobs and their test steps succeeded:
+- Unit CI run [51388869628](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51388869628): **102 tests, 0 skipped**, successful.
+- Arrangement Chromium run [51388869658](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51388869658): **2/2 passed**.
+- Studio Chromium integration run [51388869834](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51388869834): **15 passed, 2 skipped, 0 failed**. The new clip-removal focus regression passed; the WAV export test passed.
+- Cross-browser run [51388869669](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51388869669): Firefox **19/19 passed**; Chromium **17 passed, 2 skipped**; Playwright WebKit **17 passed, 2 skipped**. The new clip-removal focus regression passed in all three engines; WAV export passed in all three.
+- Raw logs for all six jobs were fetched and inspected. All jobs completed successfully. The two skipped tests in Chromium/WebKit are the Firefox-only AudioContext diagnostics and are expected skips.
+
+## Current assessment
+- The focus restoration fix for clip deletion is verified by the exact-head regression in Chromium, Firefox, and Playwright WebKit.
+- Unit, arrangement, studio integration, and cross-browser CI are green on exact head `b44cb241`.
+- This verifies browser automation only. Playwright WebKit is not native macOS Safari; physical headphone listening and actual NVDA/VoiceOver screen-reader sessions remain unperformed.
+- No broad WCAG-conformance claim and no final release approval.
+
+## Next focused action
+1. Continue targeted code review of import/decode failure handling and export failure recovery; add a deterministic regression only if a concrete gap is found.
+2. Keep native Safari, physical headphone, and real screen-reader checks marked unperformed until executed on actual devices/assistive technology.
+3. Preserve `main`, `studio-governance`, all historical weekly branches, and the user's idea inbox.
