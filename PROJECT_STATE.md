@@ -4892,3 +4892,30 @@ Workflows for `c975d201` were created and were still running at the end of this 
 - Triggered a retry of the failed Studio Chromium job only (job `158564613059`, workflow run `51327096365`). GitHub accepted the retry; at the last poll it was queued. No result is claimed yet.
 - Next: poll run `51327096365`, inspect the retry job and raw logs. If it passes, record the original timeout as a flaky/isolated run with successful retry evidence, while keeping an eye on reproducibility. If it fails again, inspect trace/error context and repair the export path or test determinism rather than weakening the assertion. Re-run exact-head CI after any code change.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval. Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 16:03 Europe/Berlin (exact-head CI audit after WAV retry)
+
+## Repository and continuity
+- Inspected branch inventory: exactly six branches remain — `main`, `studio-governance`, and four weekly project branches. Active branch remains `week-2026-12-21-spatial-audio`, exact head `6db45f3c57e81456842ed97c0bc773a207ee3aea4e2cb545619a34fad9ba295b`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched. No changes to the inbox, `main`, or `studio-governance`.
+- Recent commit is `6db45f3c` (documentation of successful WAV export retry). The branch head matches the latest inspected commit.
+
+## Exact-head workflow results
+All four required push workflows for exact head `6db45f3c` completed with conclusion `success`; all six jobs succeeded. Raw logs were fetched and inspected:
+- Cross-browser QA [51349504129](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51349504129): Chromium **16 passed, 2 skipped**; Firefox **18 passed, 0 skipped**; Playwright WebKit **16 passed, 2 skipped**. The stereo PCM16 WAV download assertion passed in all three browser engines.
+- Unit CI [51349504112](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51349504112): job completed successfully; raw TAP log inspected, no failing tests and zero skipped tests.
+- Studio Chromium integration [51349504211](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51349504211): **14 passed, 2 skipped**, zero failures. Stereo PCM16 WAV download assertion passed.
+- Arrangement Chromium [51349504046](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51349504046): **2/2 passed**.
+- GitHub Pages deployment [51349502049](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51349502049): completed successfully.
+- All six jobs across the four test workflows reported `completed/success`. The two skipped Chromium/WebKit cases are documented browser-specific skips, not failures.
+
+## WAV retry assessment
+- The prior Studio Chromium WAV-export timeout was not reproduced. The retry run [51327096365](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51327096365) completed successfully; its 14 executed tests passed (2 skipped), and the WAV download event arrived in 740 ms.
+- The exact current branch head also independently passes the WAV export assertion in Chromium, Firefox, and Playwright WebKit. The original timeout remains a non-reproduced test-run anomaly; root cause is not established.
+- No production code was changed in this audit. No test assertion was weakened.
+
+## Current limitations and next action
+- Native macOS Safari is not verified by Playwright WebKit. Physical headphone listening and actual NVDA/VoiceOver screen-reader sessions remain unperformed. The manual procedure is prepared but not executed. No broad WCAG-conformance claim or final release approval.
+- Next: continue focused code-level review of status/error and empty-state accessibility; run exact-head workflows after any code change. Keep hardware/assistive-technology checks marked unverified until performed on actual devices.
+- Preserve all six branches and the governance inbox.
