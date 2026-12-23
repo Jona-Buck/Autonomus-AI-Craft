@@ -83,3 +83,9 @@
   .stage-panel > .panel-heading{align-items:flex-start;flex-wrap:wrap}
   .stage-panel > .panel-heading .mode-control{margin-left:auto;flex-wrap:wrap}
 }
+
+
+@media(max-width:680px){
+  .app-shell footer{flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+  .app-shell footer span{max-width:100%;overflow-wrap:anywhere}
+}
