@@ -4628,3 +4628,17 @@ This verifies OfflineAudioContext HRTF export in the hosted Chromium environment
 3. If it fails again, inspect the Playwright trace/error context and export status/error announcement to isolate why `renderSpatialArrangement()` does not emit a download.
 4. Re-run the exact-head matrix after any code change; keep manual native Safari, physical headphone listening, and real screen-reader QA marked unperformed.
 5. Preserve all six branches and do not modify `main` or `studio-governance`.
+
+
+---
+
+# Execution update — 2026-12-23 03:03 Europe/Berlin (WAV export retry verified)
+
+- The earlier Chromium timeout on the stereo PCM16 WAV download was retried using GitHub's failed-jobs-only rerun. Retry job [158188253174](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997256/job/158188253174) completed successfully: **14 passed, 2 skipped, 0 failed**. The previously timed-out export test passed in 716 ms.
+- Firefox retry: **16 passed, 0 failed**. Playwright WebKit retry: **14 passed, 2 skipped, 0 failed**. Parent cross-browser workflow [51202997256](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51202997256) is now successful.
+- Latest branch-head workflows for `77768540c1f57ceb6e9ca0663a73f5561dea9458bf131c2cf882ca34624f6ade` were also inspected: cross-browser [51214360159] green (Chromium 14 + 2 skipped; Firefox 16; WebKit 14 + 2 skipped), Studio Chromium [51214360138] green (12 passed, 2 skipped), Unit CI [51214360145] green (102/102), Arrangement [51214360240] green (2/2), Pages deployment [51214357799] green.
+- Interpretation: the one-off 45-second download timeout is currently a transient CI event, not a reproduced product defect. No code change was needed; the assertion and timeout were left intact.
+- Re-read `IDEAS.md` from `studio-governance`: 8D sound-generator remains the inspiration; Miniature World remains untouched. Six branches preserved; no changes to `main`, `studio-governance`, or `IDEAS.md`.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
+- Exact resume action: inspect workflows triggered by these documentation updates, then continue manual-QA coverage without changing production audio code absent a reproducible defect.
+- Detailed run record: `RUN_LOGS/2026-12-23-0303-wav-export-retry.md`.
