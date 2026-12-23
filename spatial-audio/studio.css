@@ -89,3 +89,6 @@
   .app-shell footer{flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
   .app-shell footer span{max-width:100%;overflow-wrap:anywhere}
 }
+
+/* Keep timeline time labels inside the transport on compact phone widths. */
+@media(max-width:680px){.timeline-control output{min-width:26px;flex:0 1 auto}}
