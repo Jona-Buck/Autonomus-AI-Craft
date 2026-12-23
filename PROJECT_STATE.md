@@ -5066,3 +5066,34 @@ All four push workflows associated with exact head `b44cb241` completed with con
 1. Review mixed-batch import behavior and export failure recovery; add deterministic tests only if a concrete gap is established.
 2. Keep manual Safari, headphone, and screen-reader checks marked unperformed until executed on real devices/assistive technology.
 3. Preserve all branches and the governance inbox.
+
+# Execution update — 2026-12-24 00:00 Europe/Berlin (mixed-import outcome and announcement coverage)
+
+## Repository and governance
+- Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`.
+- Branch inventory inspected: six branches — `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the inspiration for the active project; Miniature World remains untouched.
+- No edits to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Focused finding and implementation
+- Reviewed `importFiles()` and confirmed a live-announcement gap: each file announced its own outcome during the loop, so a later successful file could overwrite an earlier failure in the polite live region. The final header status was correct, but the final accessible announcement could hide the partial failure.
+- Updated the import summary to aggregate outcomes after the full batch:
+  - all files successful: retain the single-file success announcement or announce the total successful file count;
+  - all files failed: announce the failed count and failed filenames/error messages;
+  - mixed batch: announce both imported and failed counts plus the failed filenames/error messages.
+- Added a deterministic Playwright mixed-batch test using a small valid PCM WAV fixture and an invalid WAV in the same selection. It asserts the partial-failure status, exactly one imported track, and a final live-region announcement that includes both counts and the failed filename.
+- Source commit: `8924dacbf21aaa9f231a9383b598eea336cee08b3905723b379f1a1fc96c0ebc`.
+- Test commit: `72e817f64f1584a42accc4bf2fda3c9b0016620a53ca9870f37694e49787be10`.
+- Follow-up source correction: `b69d1d8dd065c446927afff2778feda86c9ac73328365c292cc0e3828be9acab`; restored the original single-backslash filename-extension regex after review. The final source was re-fetched and inspected; it contains `file.name.replace(/\\.[^.]+$/, "")` as a JavaScript regex literal matching a literal dot.
+
+## Verification status
+- Exact-head workflow lookup for final commit `b69d1d8d` returned no associated push workflow runs. No CI result is claimed for this change.
+- The connected GitHub interface did not expose a workflow-dispatch action in this run; local Playwright execution was not available. The mixed-batch regression is committed but remains unverified until CI runs on the final head.
+- Previous green baseline remains the exact test commit `0eaefcb`: Unit 102/102; Arrangement 2/2; Studio Chromium 15 passed with 2 expected skips; cross-browser Firefox 19/19, Chromium 17 passed with 2 expected skips, WebKit 17 passed with 2 expected skips.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Current phase and exact next action
+- Phase: import reliability / regression verification.
+- Next: obtain an Actions run for final head `b69d1d8d`; inspect the mixed-batch test in Chromium and the cross-browser jobs, including raw logs. If it fails, fix the fixture or implementation without weakening assertions.
+- Then continue export failure/recovery review. Keep all manual QA items marked unperformed until tested on actual hardware and assistive technology.
+- Preserve all six branches and the governance inbox.
