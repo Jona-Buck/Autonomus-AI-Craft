@@ -469,7 +469,7 @@ test("spatial listener indicator exposes its accessible image name", async ({ pa
 
 
 test("studio stage heading remains usable without horizontal overflow on narrow phones", async ({ page }) => {
-  for (const width of [320, 360, 375]) {
+  for (const width of [320, 360, 375, 414]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/spatial-audio/index.html");
     const layout = await page.evaluate(() => {
