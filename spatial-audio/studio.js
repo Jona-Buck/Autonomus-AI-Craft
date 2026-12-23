@@ -429,10 +429,22 @@ function duplicateClip(clipId) {
   announce(`${clipId} wurde als ${id} dupliziert.`);
 }
 function removeClip(clipId) {
-  if (!clips.has(clipId)) return;
+  const removed = clips.get(clipId);
+  if (!removed) return;
+  const activeCard = document.activeElement?.closest?.(".clip-card");
+  const restoreFocus = activeCard?.dataset.clipId === clipId;
   if (playing || paused) stopAll();
   clips.delete(clipId);
+  const sameTrack = [...clips.values()]
+    .filter(clip => clip.trackId === removed.trackId)
+    .sort((a, b) => a.timelineStart - b.timelineStart);
+  const nextClip = sameTrack.find(clip => clip.timelineStart >= removed.timelineStart) ?? sameTrack.at(-1);
   render();
+  if (restoreFocus) {
+    const nextCard = nextClip && [...elements.arrangement.querySelectorAll(".clip-card")]
+      .find(card => card.dataset.clipId === nextClip.id);
+    (nextCard?.querySelector(".clip-actions button") ?? elements.addClip).focus();
+  }
   announce(`${clipId} entfernt.`);
 }
 function addClipForTrack(trackId) {
