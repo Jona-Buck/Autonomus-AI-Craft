@@ -537,28 +537,39 @@ async function importFiles(files) {
   if (!incoming.length) { announce("Keine unterstützte Audiodatei ausgewählt."); return; }
   if (playing || paused) stopAll();
   let imported = 0;
-  let failed = 0;
+  const failures = [];
   for (const file of incoming) {
     try {
       setStatus("Audio wird dekodiert");
       const buffer = await engine.decodeFile(file);
       const id = `source-${++sequence}`;
-      const model = createTrack({ id, name: file.name.replace(/\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
+      const model = createTrack({ id, name: file.name.replace(/\\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
       engine.addTrack(model, buffer);
       tracks.set(id, { ...model, buffer, motionBasePosition: { ...model.position } });
       const clipId = `clip-${++clipSequence}`;
       clips.set(clipId, createClip({ id: clipId, trackId: id, sourceDuration: buffer.duration, timelineStart: 0, sourceIn: 0, sourceOut: buffer.duration, gain: 1 }));
       selectedId = id;
       imported += 1;
-      announce(`${file.name} wurde importiert.`);
     } catch (error) {
-      failed += 1;
-      announce(`${file.name} konnte nicht importiert werden: ${error.message}`);
+      failures.push({ name: file.name, message: error.message });
     }
   }
-  if (failed === 0) setStatus("Engine bereit");
-  else if (imported === 0) setStatus("Import fehlgeschlagen");
-  else setStatus("Import teilweise fehlgeschlagen");
+  const failed = failures.length;
+  if (failed === 0) {
+    setStatus("Engine bereit");
+    announce(incoming.length === 1
+      ? `${incoming[0].name} wurde importiert.`
+      : `${imported} Audiodateien importiert.`);
+  } else {
+    const details = failures.map(({ name, message }) => `${name}: ${message}`).join("; ");
+    if (imported === 0) {
+      setStatus("Import fehlgeschlagen");
+      announce(`Import fehlgeschlagen: ${failed} Datei(en) konnten nicht importiert werden. ${details}`);
+    } else {
+      setStatus("Import teilweise fehlgeschlagen");
+      announce(`Import teilweise fehlgeschlagen: ${imported} importiert, ${failed} fehlgeschlagen. ${details}`);
+    }
+  }
   render();
 }
 function renderKeyframeEditor(keyframes) {
