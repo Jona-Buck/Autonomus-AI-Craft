@@ -477,7 +477,7 @@ test("keyboard source movement updates its accessible name without a live coordi
   await expect(page.locator("#position-readout")).toHaveAttribute("aria-live", "off");
   await marker.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(marker).toHaveAttribute("aria-label", /Position X 0\\.03, Y 0\\.00/);
+  await expect.poll(() => marker.getAttribute("aria-label")).toContain("Position X 0.03, Y 0.00");
 });
 
 
