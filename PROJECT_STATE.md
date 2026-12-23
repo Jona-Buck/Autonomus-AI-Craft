@@ -4727,3 +4727,18 @@ GitHub returned four completed successful push workflows for the test commit `41
 - Previous exact-head baseline `41e2a648` remains green: cross-browser Chromium 14 passed / 2 skipped, Firefox 16 passed, WebKit 14 passed / 2 skipped; Unit 102/102; Studio 12 passed / 2 skipped; Arrangement 2/2.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation remain unperformed. No release approval.
 - Next: inspect workflows for the final state-update head; fetch cross-browser logs and verify the responsive test at each viewport. If it fails, diagnose captured geometry rather than weakening assertions. Continue preserving all six branches and the governance branch.
+
+
+---
+
+# Execution update — 2026-12-23 05:59 Europe/Berlin (responsive overflow regression)
+
+- Active branch: `week-2026-12-21-spatial-audio`; latest authored changes before this state update: responsive regression coverage `6d3f2f90`, mobile footer wrap `876fb89c`, and QA log `ae5746dd`.
+- Re-read `IDEAS.md` from `studio-governance`: 8D sound-generator remains the active project's inspiration; Miniature World remains untouched. Six branches preserved; no change to `main`, `studio-governance`, or `IDEAS.md`.
+- Responsive test added for 320, 360, 375, and 414 CSS-pixel viewports. First run on `d31e562d` failed at 320 px in Chromium, Firefox, and WebKit: document widths were 322 px (Chromium/Firefox) and 345 px (WebKit). The stage title and Spatializer were separated by the intervening stage-heading CSS fix, but a separate horizontal overflow remained.
+- Added mobile footer wrapping and `overflow-wrap:anywhere`; extended the responsive test to report overflowing elements and added 414 px coverage. The failing run predates the footer-wrap correction, so it does not prove the latest CSS still fails.
+- Commits: `d31e562d` test; `c1c723c2` stage-heading wrap; `876fb89c` footer wrap; `cdb60cb5` diagnostic details; `6d3f2f90` additional viewport; `ae5746dd` run log.
+- GitHub Actions for `d31e562d` completed with the responsive assertion failing in all three engines; all earlier tests in those jobs passed. The newer test head `6d3f2f90` returned no associated push workflows at inspection. Current footer-wrap correction is **not yet CI-verified**.
+- Previous green exact-head baseline `41e2a648` remains valid for the older code: Chromium 14 passed / 2 skipped, Firefox 16 passed, WebKit 14 passed / 2 skipped; Unit 102/102; Studio 12 passed / 2 skipped; Arrangement 2/2. Do not apply those counts to the newer responsive changes.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
+- Next: inspect workflows for the latest branch head after this state update; verify the responsive test at all four widths using raw logs. If it fails, use the test's overflow-element diagnostics to locate the exact offender. Preserve all six branches and do not modify `main`, `studio-governance`, or `IDEAS.md`.
