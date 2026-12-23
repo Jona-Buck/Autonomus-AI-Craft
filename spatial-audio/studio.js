@@ -756,6 +756,7 @@ async function playAll() {
     setStatus("Audiofehler");
     elements.title.textContent = "Wiedergabe nicht möglich";
     elements.detail.textContent = error.message;
+    announce(`Wiedergabe fehlgeschlagen: ${error.message}`);
     render();
   }
 }
