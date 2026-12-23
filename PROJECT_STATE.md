@@ -5006,3 +5006,35 @@ All four push workflows associated with exact head `b44cb241` completed with con
 1. Continue targeted code review of import/decode failure handling and export failure recovery; add a deterministic regression only if a concrete gap is found.
 2. Keep native Safari, physical headphone, and real screen-reader checks marked unperformed until executed on actual devices/assistive technology.
 3. Preserve `main`, `studio-governance`, all historical weekly branches, and the user's idea inbox.
+
+
+# Execution update — 2026-12-23 21:01 Europe/Berlin (failed-import status consistency)
+
+## Repository inspection
+- Active branch: `week-2026-12-21-spatial-audio`; the current change is confined to this branch.
+- Re-read `IDEAS.md` from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched.
+- Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches.
+- No changes to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Focused code-review finding and correction
+- Reviewed `spatial-audio/studio.js` and `spatial-audio/core/audio-engine.js`.
+- `SpatialAudioEngine.decodeFile()` correctly uses the Promise-returning `decodeAudioData()` path and converts decode failures into a user-facing error.
+- Found a status inconsistency in `importFiles()`: after every batch, including a batch where every file failed to decode, the header status was unconditionally set to `Engine bereit`.
+- Corrected the import summary:
+  - all files successful → `Engine bereit`;
+  - all files failed → `Import fehlgeschlagen`;
+  - mixed batch → `Import teilweise fehlgeschlagen`.
+- Added Playwright regression `browser-tests/import-status.spec.js`, which supplies an invalid local WAV, verifies the failure status and announcement, and confirms that no track was added.
+- Implementation commit: `c690359d3f60a486e11bfb168fd3f93e3c0bb42340e5bf96afebb35eb051ecee`.
+- Regression-test commit: `0eaefcb26446b08d92bb86c52cbdbbfc9e2b5404540351f5b85c09be060211ce`.
+
+## Test status
+- The new exact-head GitHub Actions run must be inspected before claiming the regression passes.
+- The previous exact-head baseline `b44cb241` remains green: Unit 102/102; Arrangement 2/2; Studio Chromium 15 passed, 2 expected skips; Cross-browser Firefox 19/19, Chromium 17 passed/2 expected skips, WebKit 17 passed/2 expected skips.
+- Manual native Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval.
+
+## Resume instructions
+1. Inspect push workflows for exact test commit `0eaefcb26446b08d92bb86c52cbdbbfc9e2b5404540351f5b85c09be060211ce`.
+2. Verify the new failed-import test in Chromium and cross-browser jobs; inspect job logs, not just workflow conclusion.
+3. If any test fails, diagnose without weakening the assertion.
+4. Continue only after the new exact-head matrix is understood; preserve all branches and the governance inbox.
