@@ -4847,3 +4847,10 @@ Workflows for `c975d201` were created and were still running at the end of this 
 3. Continue code-level review of status/error announcements and empty states after this focused regression is green.
 4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing marked unperformed until real-device sessions occur. No release approval.
 5. Preserve `main`, `studio-governance`, all historical weekly branches, and the idea inbox.
+
+
+## CI progress addendum — 2026-12-23 11:57 Europe/Berlin
+- On test commit `c975d201`, Unit CI completed successfully: **102/102 passed**; Arrangement Chromium completed successfully: **2/2 passed**.
+- Studio Chromium integration completed successfully: **14 passed**. Cross-browser Chromium completed successfully: **16 passed**.
+- Firefox and Playwright WebKit jobs in cross-browser run [51315248189](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248189) were still running at the last status check. Do not mark the new keyframe-removal focus regression fully verified until both complete and their raw logs are inspected.
+- Studio Chromium run: [51315248204](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248204); Unit: [51315248360](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248360); Arrangement: [51315248312](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248312).
