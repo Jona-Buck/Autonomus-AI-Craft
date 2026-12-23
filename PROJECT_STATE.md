@@ -4791,3 +4791,14 @@ GitHub returned four completed successful push workflows for the test commit `41
 - Prior exact-head responsive verification remains valid on `06fa12b5`: Chromium 15 passed / 2 skipped, WebKit 15 passed / 2 skipped, Firefox 17 passed; responsive checks passed at 320/360/375/414 CSS px. That result does not verify the new live-region change.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval.
 - Next: inspect the exact-head runs for `2d7fd906` (cross-browser run `51292951259`, Studio `51292951159`, Unit `51292951222`, Arrangement `51292951226`); fetch raw job logs and verify the keyboard coordinate assertion in Chromium, Firefox, and WebKit. If it passes, record results. If it fails, diagnose the actual accessible-name/keyboard path rather than weakening the assertion. Preserve all existing branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 10:04 Europe/Berlin (position-readout assertion correction)
+
+- Follow-up to the position-readout accessibility review: the first Studio Chromium run on test commit 2d7fd906 failed only because the new test used an over-escaped regular expression. The raw log showed the actual accessible name had updated correctly to keyboard-position-fixture, Position X 0.03, Y 0.00; the assertion pattern expected a literal backslash. This is a test assertion defect, not an application behavior failure.
+- Corrected the assertion to compare the accessible-name string with toContain("Position X 0.03, Y 0.00"). New test commit: f06e4ec5482e21d8fa536e45a5763cf6454b54448a634f0234b07c9d4639d911.
+- Exact-head workflows for f06e4ec5: Unit/M1 completed successfully; Cross-browser QA, Studio Chromium integration, and Arrangement Chromium were still in progress at the end of this execution. Relevant runs: cross-browser 51293147145, Studio Chromium 51293147187, Arrangement 51293147159, Unit 51293147193. Do not claim the new keyboard/live-region test passes until the browser job logs are inspected.
+- The product correction remains limited to spatial-audio/index.html: the continuously changing XYZ position readout now uses aria-live=off; the focused source marker continues to expose updated coordinates through its accessible name. No audio-engine behavior changed.
+- Current branch head before this state update: f06e4ec5482e21d8fa536e45a5763cf6454b54448a634f0234b07c9d4639d911. main, studio-governance, all other weekly branches, and IDEAS.md remain untouched.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval.
+- Next: inspect the exact-head browser jobs for f06e4ec5, especially the new keyboard position assertion; verify Chromium, Firefox, and WebKit raw logs. Record precise results and continue targeted accessibility review only after this test is green.
