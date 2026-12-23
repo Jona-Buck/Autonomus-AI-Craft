@@ -466,3 +466,30 @@ test("spatial listener indicator exposes its accessible image name", async ({ pa
   await page.goto("/spatial-audio/index.html");
   await expect(page.getByRole("img", { name: "Hörposition" })).toBeVisible();
 });
+
+
+test("studio stage heading remains usable without horizontal overflow on narrow phones", async ({ page }) => {
+  for (const width of [320, 360, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/spatial-audio/index.html");
+    const layout = await page.evaluate(() => {
+      const heading = document.querySelector(".stage-panel > .panel-heading");
+      const title = heading.querySelector("h1");
+      const mode = heading.querySelector(".mode-control");
+      const headingRect = heading.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const modeRect = mode.getBoundingClientRect();
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        headingRight: headingRect.right,
+        titleRight: titleRect.right,
+        modeLeft: modeRect.left,
+        modeRight: modeRect.right
+      };
+    });
+    expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.modeLeft, JSON.stringify(layout)).toBeGreaterThanOrEqual(layout.titleRight);
+    expect(layout.modeRight, JSON.stringify(layout)).toBeLessThanOrEqual(layout.headingRight);
+  }
+});
