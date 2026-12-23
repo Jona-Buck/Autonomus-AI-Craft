@@ -4863,3 +4863,14 @@ Workflows for `c975d201` were created and were still running at the end of this 
 - Studio Chromium integration [51315248204](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248204): **14 passed**; Arrangement Chromium [51315248312](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51315248312): **2/2 passed**.
 - Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed. No release approval.
 - Next focused code-level review: verify transport failure/status details are communicated accessibly and that empty-state transitions remain discoverable, without making broad WCAG-conformance claims.
+
+
+# Execution update — 2026-12-23 13:00 Europe/Berlin (transport failure announcement)
+
+- Inspected active branch `week-2026-12-21-spatial-audio`; branch head before this change was `d1f54a2b9bd468aeda2cc6ce16b84d5563e0fa74bbfb40d9c40176597587a7ee`. Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the selected inspiration; Miniature World remains untouched.
+- Re-verified the previous keyframe-focus exact-head workflows and raw logs: Cross-browser on commit `c975d201` — Chromium 16 passed / 2 skipped, Firefox 18 passed, Playwright WebKit 16 passed / 2 skipped; Unit 102/102; Studio Chromium 14 passed; Arrangement 2/2. All jobs completed successfully.
+- Continued code-level review of transport errors and empty states. Found that the playback-start failure path updated the visual status and detail text but did not send the detailed failure through the dedicated polite announcer. The generic engine status could be announced, but the actionable error text was not reliably exposed as a single announcement.
+- Targeted correction: the `playAll()` catch path now sends `Wiedergabe fehlgeschlagen: <error>` through the existing polite announcer. Export failures already use that announcer; empty-state transitions are accompanied by import/removal announcements, so no additional empty-state mutation was justified in this pass.
+- Production change commit: `714596231a02b092ead31be99fdfae6bbd5264bcc829a7d1b5c854836bc29c87`. No audio-engine behavior changed.
+- Exact-head CI for this change has not yet been observed in this execution. Next: inspect Actions for the new commit, verify the existing integration suites, and add/execute a focused failure-path regression if the test harness can inject a deterministic playback rejection without exposing production-only test hooks.
+- Manual native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks remain unperformed. No release approval. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
