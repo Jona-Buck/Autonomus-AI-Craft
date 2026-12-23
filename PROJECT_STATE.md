@@ -4949,3 +4949,33 @@ All five current push workflows targeting exact head `c6d952b1` completed succes
 - Next focused task: continue a code-level review of import/decode failure handling, export failure recovery, and focus restoration after source/clip deletion. Add a narrow deterministic regression only if a real gap is found.
 - Keep manual QA marked unexecuted until real devices/assistive technology are used. No release approval.
 - Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-23 18:00 Europe/Berlin (clip deletion focus recovery)
+
+## Repository and continuity
+- Inspected repository metadata, branch inventory, recent commit, active project state, and `IDEAS.md` specifically from `studio-governance`.
+- Active branch: `week-2026-12-21-spatial-audio`; current code/test head: `b44cb241bfee835fa4b1cc5f03f3cc4931d2a1c0eca3310e5a7a3c8f522558c0`.
+- Six branches remain: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- The 8D sound-generator remains the selected inspiration; Miniature World remains untouched. No changes to the idea inbox, `main`, or `studio-governance`.
+
+## Focused code-level QA finding and correction
+- Reviewed clip deletion in `spatial-audio/studio.js`. Unlike the keyframe/source deletion paths, removing an arrangement clip rebuilt the arrangement DOM without restoring keyboard focus. A keyboard user could therefore lose their position after deleting a clip.
+- Fixed `removeClip()`: when the active control belongs to the deleted clip, focus now moves to the corresponding remove control on the next clip in the same track, or the previous remaining clip if there is no later one. If the track has no clips left, focus moves to the enabled `Add clip` control.
+- Added a Playwright regression test that creates two clips, deletes the first and verifies focus on the remaining clip's remove control, then deletes the final clip and verifies focus on `Add clip`.
+- Implementation commit: `43e919fd83f518c3203dcde7dee80378fb680c900421d4ce8375244c12c4eb9d`.
+- Test commit: `b1ceaa8f47dbd8dc4e208d570f6345664edd95525a5cfa7d091a7d0adfa5cf26`.
+- Follow-up selector correction commit: `b44cb241bfee835fa4b1cc5f03f3cc4931d2a1c0eca3310e5a7a3c8f522558c0`, ensuring focus lands specifically on the remaining clip's remove control rather than its duplicate control.
+
+## Verification status
+- GitHub Actions was triggered for the exact final code/test head `b44cb241`.
+- At 18:00 local time, the following exact-head workflows were queued: Unit CI `51388869628`, cross-browser QA `51388869669`, Studio Chromium `51388869834`, Arrangement Chromium `51388869658`, and Pages deployment `51388868459`.
+- No test result is claimed for this change until those workflows complete and the test logs are inspected.
+- Earlier head `07dc9dc4` has all five workflows completed successfully; that result predates this focus-restoration change and is not evidence for the new regression.
+
+## Remaining work / resume instructions
+1. Poll the five exact-head workflows above; inspect job summaries and raw logs, especially the new clip-removal focus regression in Studio Chromium and cross-browser QA.
+2. If the test fails, diagnose the focus target and adjust the implementation or test without weakening the assertion.
+3. Continue code-level review of import/decode failure handling and export failure recovery.
+4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver checks marked unperformed until real-device/manual sessions occur. No release approval.
+5. Preserve all six branches and the governance inbox.
