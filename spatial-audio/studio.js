@@ -543,7 +543,7 @@ async function importFiles(files) {
       setStatus("Audio wird dekodiert");
       const buffer = await engine.decodeFile(file);
       const id = `source-${++sequence}`;
-      const model = createTrack({ id, name: file.name.replace(/\\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
+      const model = createTrack({ id, name: file.name.replace(/\.[^.]+$/, "") || file.name, position: { x: 0, y: 0, z: 0 } });
       engine.addTrack(model, buffer);
       tracks.set(id, { ...model, buffer, motionBasePosition: { ...model.position } });
       const clipId = `clip-${++clipSequence}`;
