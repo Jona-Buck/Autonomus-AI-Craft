@@ -5702,3 +5702,11 @@ All four push workflows associated with exact code commit `fc742b99` completed w
   - Cross-browser QA [51619886076]: Chromium, Firefox, and WebKit jobs still in progress at the last poll.
 - The byte-rate guard and boundary tests are present on the active branch. Browser verification of the new encoder guard is still pending.
 - Continue polling exact-head workflows and inspect raw browser logs when available. Do not mark the browser matrix green yet.
+
+
+## CI progress — 2026-12-24 16:56 Europe/Berlin (browser integration completed)
+- Chromium integration [51619886137] is now completed/success. Its raw log was inspected: **18 passed, 2 skipped, 0 failed**. The normal WAV export, consecutive-export regression, render-recovery test, and failed-download cleanup test all passed.
+- Arrangement Chromium [51619885996] is completed/success; its raw log was retrieved on this poll and confirms **2 passed**.
+- Unit CI [51619885862] remains completed/success with **104/104 passed**.
+- Cross-browser QA [51619886076] is still in progress. Firefox is executing the browser suite; Chromium and WebKit have not yet started their test step at the latest poll. No cross-browser pass claim for the new byte-rate guard yet.
+- Next: continue polling only the outstanding cross-browser run and inspect all three browser logs after completion.
