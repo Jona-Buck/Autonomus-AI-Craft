@@ -467,7 +467,22 @@ test("waveform module bounds its per-buffer cache in Chromium", async ({ page })
 });
 
 
-test("studio exports the current spatial arrangement as a local stereo PCM16 WAV", async ({ page }) => {
+test("studio exports the current spatial arrangement as a local stereo PCM16 WAV and revokes its download URL", async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateObjectURL = URL.createObjectURL.bind(URL);
+    const nativeRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+    window.__successfulDownloadAudit = { created: [], revoked: [] };
+    URL.createObjectURL = blob => {
+      const url = nativeCreateObjectURL(blob);
+      window.__successfulDownloadAudit.created.push(url);
+      return url;
+    };
+    URL.revokeObjectURL = url => {
+      window.__successfulDownloadAudit.revoked.push(url);
+      nativeRevokeObjectURL(url);
+    };
+  });
+
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/spatial-audio/index.html");
@@ -484,6 +499,11 @@ test("studio exports the current spatial arrangement as a local stereo PCM16 WAV
   expect(await download.failure()).toBeNull();
   await expect(page.locator("#transport-title")).toHaveText("Stereo-WAV exportiert");
   await expect(page.locator("#transport-detail")).toContainText("48000 Hz · PCM 16 Bit · HRTF");
+  await expect.poll(async () => page.evaluate(() => window.__successfulDownloadAudit.revoked.length)).toBe(1);
+  const audit = await page.evaluate(() => window.__successfulDownloadAudit);
+  expect(audit.created).toHaveLength(1);
+  expect(audit.revoked).toEqual(audit.created);
+  await expect(page.locator('a[download="orbit-spatial-mix.wav"]')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
 
