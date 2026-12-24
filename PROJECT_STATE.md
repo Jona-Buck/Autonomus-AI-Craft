@@ -5456,3 +5456,13 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 4. Continue checking repeated exports and Blob/encoder failure cases only where concrete gaps are demonstrated.
 5. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
 6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+## CI follow-up — 2026-12-24 11:05 Europe/Berlin
+- Push workflows have now appeared for test commit `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5`:
+  - Cross-browser QA [51561972682](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51561972682): Chromium, Firefox, and WebKit jobs are running; test step has started in Chromium. No final browser result yet.
+  - Chromium integration [51561972776](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51561972776): running; test step not yet confirmed complete.
+  - Arrangement Chromium [51561972696](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51561972696): completed successfully.
+  - Unit CI [51561972650](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51561972650): completed successfully.
+- The new successful-download URL revocation assertion remains pending until cross-browser raw logs explicitly show it passing. Do not mark the matrix green yet.
+- Exact branch head now includes documentation commit `db5cbbb2`, which records the test commit and pending status; no application files were changed by that documentation update.
