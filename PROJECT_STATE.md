@@ -5530,3 +5530,46 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - [x] PROJECT_STATE.md updated with the corrected finding
 - [x] No application code changed without a demonstrated defect
 - [x] No branch or protected governance file modified
+
+
+---
+
+# Execution update — 2026-12-24 15:02 Europe/Berlin (consecutive export lifecycle coverage)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Re-read `PROJECT_STATE.md` from the active branch and `IDEAS.md` from `studio-governance` before continuing.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- Current weekly project remains Spatial Audio Studio, inspired by the 8D sound-generator entry in `IDEAS.md`. Miniature World remains untouched.
+- No changes to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Focused test addition
+- Source review confirmed that the successful export path removes its temporary anchor and schedules revocation of its own Object URL after 1500 ms; the existing regression covered only one successful export per page.
+- Added a Playwright regression: `studio supports consecutive exports and revokes each download URL independently`.
+- The test performs two successful exports in sequence, checks both download names and failure states, confirms two distinct Object URLs were created, waits for both revocations, asserts the revoked URL list matches the created list, and confirms no temporary download anchor remains.
+- Test-only commit: `0a0058831039da2012ac622eedcdd94445dfa471bf4fdeead216a6b6df185c9f`.
+- No production code or dependencies changed.
+
+## Verification status
+- The updated spec was fetched back from GitHub and the new test name was confirmed present.
+- Push workflow lookup for exact commit `0a0058831039da2012ac622eedcdd94445dfa471bf4fdeead216a6b6df185c9f` returned no workflow runs at the time of this update. The new test is **pending CI execution**, not verified.
+- Previous exact-test-head CI for `4ae02015` remains green, but does not cover this newly added repeated-export test.
+- No local browser test was run in this execution environment.
+
+## Next focused action
+1. Poll GitHub Actions for exact commit `0a0058831039da2012ac622eedcdd94445dfa471bf4fdeead216a6b6df185c9f`.
+2. Inspect raw logs and confirm the consecutive-export regression passes in Chromium, Firefox, and Playwright WebKit.
+3. If timing or revocation order fails, inspect the trace and fix the test or real lifecycle issue without weakening assertions.
+4. Continue Blob/encoder failure review only for concrete uncovered behavior.
+5. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Active weekly branch and six-branch inventory confirmed
+- [x] Current project phase identified (source-level QA / export lifecycle)
+- [x] Focused repeated-export regression added
+- [x] Updated test file fetched back and checked
+- [ ] New exact-head browser workflows completed and raw logs inspected
+- [x] `PROJECT_STATE.md` updated
+- [x] No protected branch, idea entry, or prior project overwritten
