@@ -18,6 +18,10 @@ export function encodeStereoPcm16Wav(left, right, sampleRate) {
   }
   const bytesPerSample = 2;
   const blockAlign = bytesPerSample * 2;
+  const byteRate = sampleRate * blockAlign;
+  if (byteRate > 0xffffffff) {
+    throw new RangeError("sampleRate produces a byte rate that exceeds RIFF/WAV limits");
+  }
   const dataBytes = left.length * blockAlign;
   if (!Number.isSafeInteger(dataBytes) || dataBytes > 0xffffffff - 36) {
     throw new RangeError("audio data is too large for a RIFF/WAV file");
@@ -32,7 +36,7 @@ export function encodeStereoPcm16Wav(left, right, sampleRate) {
   view.setUint16(20, 1, true);
   view.setUint16(22, 2, true);
   view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * blockAlign, true);
+  view.setUint32(28, byteRate, true);
   view.setUint16(32, blockAlign, true);
   view.setUint16(34, 16, true);
   writeAscii(view, 36, "data");
