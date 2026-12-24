@@ -1,3 +1,34 @@
+# Execution update — 2026-12-24 10:03 Europe/Berlin (Chromium download retry resolved)
+
+## Exact-head repository and governance audit
+- Active branch remains `week-2026-12-21-spatial-audio`; test head remains `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Re-read `PROJECT_STATE.md` from the active branch and `IDEAS.md` specifically from `studio-governance`. The two user ideas (8D sound generator and Miniature World) remain unchanged.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly branches. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Chromium retry result
+- The rerun of only failed Chromium job 159292093538 in cross-browser run [51531312890](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51531312890) completed successfully.
+- Raw log explicitly confirms:
+  - `studio exports the current spatial arrangement as a local stereo PCM16 WAV`: passed (517 ms).
+  - `studio cleans up a failed download anchor and revokes its object URL`: passed (584 ms).
+  - Chromium browser suite: **21 passed, 2 skipped, 0 failed**.
+- Firefox raw log: **23 passed, 0 failed**; the new cleanup regression passed (724 ms).
+- Playwright WebKit raw log: **21 passed, 2 skipped, 0 failed**; the new cleanup regression passed (1.7 s).
+- The cross-browser workflow now reports completed/success for all three browser jobs. The earlier Chromium timeout did not reproduce on the isolated rerun; record it as a transient/non-reproduced failure, not proof of a product defect.
+- Exact-head companion workflows also completed successfully: Chromium integration [51531312912], Arrangement [51531312809], Unit CI [51531312853]. Their jobs all report completed/success. Unit suite previously recorded as successful; this audit did not re-extract its detailed test count.
+
+## Current assessment
+- The previously failing standard stereo PCM16 WAV success-path test and the new failed-download anchor/Object-URL cleanup regression are now verified in Chromium, Firefox, and Playwright WebKit.
+- Cross-browser workflow and all three companion workflows are green for exact code head `ad12d5cc`.
+- This verifies the injected anchor-click failure cleanup path and normal WAV download in these automated browser runs. It does not cover every Blob/encoder failure mode.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not branded Safari. No release approval.
+
+## Next focused action
+1. Continue source-level review of successful-download URL revocation timing, repeated exports, and Blob/encoder edge cases; add tests only for concrete uncovered behavior.
+2. Keep manual Safari, headphone, and screen-reader checks marked unperformed until real-device sessions occur.
+3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+---
+
 # Execution update — 2026-12-24 07:56 Europe/Berlin (WAV download resource cleanup)
 
 ## Repository and continuity
