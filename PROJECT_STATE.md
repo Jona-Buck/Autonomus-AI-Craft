@@ -5591,3 +5591,36 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - Chromium integration [51600426143](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600426143) is still executing its browser suite.
 - Cross-browser QA [51600426085](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600426085): Chromium test suite is executing; Firefox and WebKit setup/test steps remain in progress. The repeated-export regression is not yet confirmed.
 - The previous CI queue status is superseded by this progress update. Do not mark the exact-head browser matrix green until the three browser jobs complete and their raw logs confirm the new test.
+
+
+---
+
+# Execution update — 2026-12-24 15:56 Europe/Berlin (consecutive-export CI diagnosis)
+
+## Exact-head CI audit
+- Re-read this state from the active branch and re-read `IDEAS.md` specifically from `studio-governance`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. The 8D sound-generator entry remains the inspiration for the active Spatial Audio Studio project; Miniature World remains untouched.
+- Test commit `0a0058831039da2012ac622eedcdd94445dfa471bf4fdeead216a6b6df185c9f` did not pass the browser matrix. Unit CI (102/102) and Arrangement Chromium (2/2) passed, but Chromium integration and all three cross-browser jobs failed.
+- Raw logs from Chromium, Firefox, and Playwright WebKit show the same failure in the pre-existing arrangement UI test at `browser-tests/spatial-studio-ui.spec.js:294`: it expected the accessible group name `Timeline arrangement-fixture.wav`, but import code intentionally strips the extension when creating the track name (`file.name.replace(/\\.[^.]+$/, "")`). The rendered timeline's accessible name is therefore `Timeline arrangement-fixture`.
+- This is a stale test expectation, not evidence that the timeline group role or label is missing. The timeline already has `role="group"` and `aria-label=`Timeline ${track.name}`.
+
+## Correction committed
+- Updated only the assertion in `browser-tests/spatial-studio-ui.spec.js` to expect `Timeline arrangement-fixture`, matching the application's documented imported-track naming behavior.
+- Commit: `52ba6fd9be2a4f440c9668cf6674e2aa00559aab21c05c3e1633a43cb0e3d932`.
+- Fetched the changed test lines back from GitHub and confirmed the corrected assertion.
+- No production code, dependencies, `main`, `studio-governance`, or `IDEAS.md` were changed.
+
+## Verification pending
+- Exact-head push workflows for `52ba6fd9be2a4f440c9668cf6674e2aa00559aab21c05c3e1633a43cb0e3d932` have been created and are queued:
+  - Cross-browser QA: [51609644057](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51609644057)
+  - Chromium integration: [51609644039](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51609644039)
+  - Arrangement Chromium: [51609644111](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51609644111)
+  - Unit CI: [51609644091](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51609644091)
+- The new consecutive-export regression itself has not yet been confirmed green; wait for these exact-head workflows and inspect raw browser logs.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Next focused action
+1. Poll the four exact-head workflows above.
+2. Confirm the corrected arrangement test and consecutive-export regression pass in Chromium, Firefox, and Playwright WebKit.
+3. If any browser still fails, inspect its job log and trace before changing implementation or assertions.
+4. Preserve all six branches and the governance inbox.
