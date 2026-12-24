@@ -560,15 +560,15 @@ async function importFiles(files) {
     setStatus("Engine bereit");
     announcement = incoming.length === 1
       ? `${incoming[0].name} wurde importiert.`
-      : `${imported} Audiodateien importiert.`);
+      : `${imported} Audiodateien importiert.`;
   } else {
     const details = failures.map(({ name, message }) => `${name}: ${message}`).join("; ");
     if (imported === 0) {
       setStatus("Import fehlgeschlagen");
-      announcement = `Import fehlgeschlagen: ${failed} Datei(en) konnten nicht importiert werden. ${details}`);
+      announcement = `Import fehlgeschlagen: ${failed} Datei(en) konnten nicht importiert werden. ${details}`;
     } else {
       setStatus("Import teilweise fehlgeschlagen");
-      announcement = `Import teilweise fehlgeschlagen: ${imported} importiert, ${failed} fehlgeschlagen. ${details}`);
+      announcement = `Import teilweise fehlgeschlagen: ${imported} importiert, ${failed} fehlgeschlagen. ${details}`;
     }
   }
   render();
