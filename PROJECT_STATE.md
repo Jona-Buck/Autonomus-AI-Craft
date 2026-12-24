@@ -5170,3 +5170,33 @@ All four push workflows associated with exact head `d7589fd7` completed successf
 3. If the test exposes a real issue, fix it without weakening assertions; otherwise record the verified counts.
 4. Continue export failure/recovery review only after import regression coverage is genuinely exercised.
 5. Preserve all branches, `main`, `studio-governance`, and the idea inbox.
+
+
+# Execution update — 2026-12-24 02:57 Europe/Berlin (import regression discovery enabled)
+
+## Repository and governance
+- Active branch remains `week-2026-12-21-spatial-audio`; repository default branch is `main`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World entries are unchanged. No edits to the inbox, `main`, or `studio-governance`.
+- Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches.
+
+## Exact-head review and finding
+- Latest source head inspected before this change: `d7589fd7c7234fd1186102cfe234e8e312aa30afdddccbfebd953644887d0e67`.
+- Exact-head push workflows for that commit completed successfully, but their configured Playwright selection did not include `browser-tests/import-status.spec.js`.
+- Confirmed the root cause in `playwright.spatial-audio.config.js`: its explicit `testMatch` list omitted the dedicated failed/mixed import regression file. This meant a green cross-browser matrix did not exercise those two tests.
+
+## Change made
+- Updated `playwright.spatial-audio.config.js` to include `import-status.spec.js` in the shared testMatch list. This enables the existing invalid-WAV and mixed valid/invalid batch tests wherever this config is used, including cross-browser QA.
+- Commit: `ffa7b5660fcb0068b66a1252b21ca8fddbefa2e758760ff0af82bf97b893d252`.
+- No production application code was changed.
+
+## Verification status
+- Immediate lookup for push workflow runs on exact commit `ffa7b566` returned no runs yet. The newly included tests are therefore **not yet verified**. Do not claim a green matrix for this commit until workflows appear and raw logs confirm both tests ran in Chromium, Firefox, and WebKit.
+- Previous green baseline on `d7589fd7` remains valid only for the test selection it actually ran; it did not cover `import-status.spec.js`.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Exact next action
+1. Inspect push workflows for exact head `ffa7b566` once they are created.
+2. Confirm `import-status.spec.js` appears in Playwright logs and both assertions execute in Chromium, Firefox, and WebKit.
+3. Diagnose any real failure without weakening assertions.
+4. Continue export failure/recovery review only after import regression coverage is verified.
+5. Preserve all branches and the governance inbox.
