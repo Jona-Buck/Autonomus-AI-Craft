@@ -5833,3 +5833,46 @@ The four push workflows completed successfully on exact source/documentation hea
 2. If the run is green, record the exact test counts and current branch head; if not, inspect the raw failure before changing code.
 3. Keep the manual Safari, headphone, and screen-reader checklist marked not performed until real-device sessions occur.
 4. Preserve `main`, `studio-governance`, `IDEAS.md`, and all historical weekly branches.
+
+
+---
+
+# Verification update — 2026-12-24 22:00 Europe/Berlin (transport status announcement CI)
+
+## Exact code-head verification
+- Code commit under test: `56c517a29db7a57488a141b6ecb8ebb87e9ba1197032d0076ffcfe34ae3d417a`.
+- GitHub Actions push workflows for this exact code commit all completed successfully:
+  - Unit CI [51649279534]: raw TAP log confirms **104/104 passed**, 0 failed, 0 skipped.
+  - Arrangement Chromium [51649279548]: raw Playwright log confirms **2 passed**.
+  - Chromium integration [51649279552]: raw Playwright log confirms **18 passed, 2 skipped**, 0 failed.
+  - Cross-browser QA [51649279560]: Chromium **22 passed, 2 skipped**; Firefox **24 passed**; Playwright WebKit **22 passed, 2 skipped**; all three jobs successful.
+- Raw logs explicitly confirm the new `#transport-title` `role="status"` assertion passed in Chromium, Firefox, and WebKit. The failed-download cleanup regression and keyboard source movement/accessibility assertions also passed.
+- All six jobs across the four workflows completed with conclusion `success`.
+- No new application-code changes were made in this verification cycle.
+
+## Repository and governance
+- Active branch remains `week-2026-12-21-spatial-audio`; comparing it with code commit `56c517a2` shows exactly one additional commit, modifying only `PROJECT_STATE.md`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World entries are unchanged. The current Spatial Audio Studio project remains inspired by the 8D sound-generator entry; Miniature World remains untouched.
+- `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Current assessment and remaining work
+- The automated transport-status role assertion passes in all three Playwright browser engines. This verifies the DOM accessibility semantics, not actual screen-reader announcement quality.
+- Native macOS Safari, physical stereo/headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari; automated ARIA assertions do not establish full screen-reader usability or WCAG conformance.
+- No release approval.
+
+## Next focused action
+1. Continue source-level review of focus order, live status announcement timing, and error/empty-state behavior; add narrow regression tests only for concrete uncovered behavior.
+2. Keep native Safari, physical headphone listening, and actual assistive-technology checks marked unperformed until real-device sessions occur.
+3. Preserve `main`, `studio-governance`, `IDEAS.md`, and all historical weekly branches.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Correct weekly branch confirmed
+- [x] Current phase identified as final QA / accessibility verification
+- [x] Exact-head workflows and raw logs inspected
+- [x] New transport status-role assertion passed in Chromium, Firefox, and WebKit
+- [x] Test results recorded accurately
+- [x] PROJECT_STATE.md updated
+- [x] Next task explicitly defined
+- [x] Protected branches, idea inbox, and historical branches preserved
