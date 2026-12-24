@@ -5660,3 +5660,35 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - [x] Unit and arrangement tests verified
 - [x] `PROJECT_STATE.md` updated
 - [x] Protected branches, idea inbox, and historical branches preserved
+
+
+---
+
+# Execution update — 2026-12-24 16:56 Europe/Berlin (RIFF/WAV byte-rate overflow guard)
+
+- Source review found a concrete defensive encoder defect in `spatial-audio/core/wav.js`: the stereo PCM16 encoder accepted a positive 32-bit sample rate even when `sampleRate * blockAlign` exceeded RIFF/WAVE's unsigned 32-bit byte-rate field. `DataView.setUint32` would silently truncate the header value.
+- Added an explicit byte-rate bound check and reused the validated `byteRate` for the header.
+- Added `test/spatial-audio-wav.test.js` with overflow rejection at `0x40000000` and boundary acceptance at `0x3fffffff`.
+- Production commit: `adcbd8a0ae01ec9c2849d982f9acb563741e8337998c145a837ed4489bab1048`.
+- Regression-test commit: `83c3d8dc4815ca44206f6e6d182d5efb8fb528800e1f74c6548292c8849b93e8`.
+- Unit CI for exact test commit [51619885862] ran the expanded suite: **104/104 passed**, including both new boundary tests. Raw job log inspected. The job was completing cleanup at the last poll.
+- Exact-head browser workflows were still in progress/queued at the last poll:
+  - Cross-browser QA [51619886076]
+  - Chromium integration [51619886137]
+  - Arrangement Chromium [51619885996]
+- No browser pass claim until those runs finish and raw logs are inspected. No local test execution occurred in this environment.
+- This is a defensive encoder API boundary fix; the interactive offline renderer separately constrains sample rate to 8–96 kHz.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Active project remains Spatial Audio Studio, inspired by the 8D-sound-generator entry in `studio-governance/IDEAS.md`. Six branches preserved; `main`, `studio-governance`, and `IDEAS.md` unchanged.
+- Detailed record: `RUN_LOGS/2026-12-24-1656-riff-byte-rate-overflow-guard.md`.
+- Next: poll exact-head browser workflows for `83c3d8dc`; inspect logs; continue source QA only for concrete issues.
+
+## Session checklist
+- [x] Repository and active branch inspected
+- [x] Governance inbox read from `studio-governance`
+- [x] RIFF byte-rate overflow corrected
+- [x] Boundary regression added
+- [x] Unit CI verified at 104/104
+- [ ] Exact-head browser workflows completed and inspected
+- [x] `PROJECT_STATE.md` updated
+- [x] Protected branches and governance files preserved
