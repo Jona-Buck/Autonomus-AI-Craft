@@ -526,6 +526,51 @@ test("studio recovers after offline rendering fails and allows a later export", 
 });
 
 
+test("studio cleans up a failed download anchor and revokes its object URL", async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateObjectURL = URL.createObjectURL.bind(URL);
+    const nativeRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    window.__downloadAudit = { created: [], revoked: [] };
+    URL.createObjectURL = blob => {
+      const url = nativeCreateObjectURL(blob);
+      window.__downloadAudit.created.push(url);
+      return url;
+    };
+    URL.revokeObjectURL = url => {
+      window.__downloadAudit.revoked.push(url);
+      nativeRevokeObjectURL(url);
+    };
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute("download")) throw new Error("Injected download click failure");
+    };
+    window.setTimeout = (callback, delay, ...args) => {
+      if (delay === 1500) {
+        callback(...args);
+        return 0;
+      }
+      return nativeSetTimeout(callback, delay, ...args);
+    };
+  });
+
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "download-cleanup-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+
+  const button = page.locator("#export-mix");
+  await button.click();
+  await expect(page.locator("#transport-title")).toHaveText("Export nicht möglich");
+  await expect(page.locator("#transport-detail")).toContainText("Injected download click failure");
+  await expect(button).toBeEnabled();
+  await expect(page.locator('a[download="orbit-spatial-mix.wav"]')).toHaveCount(0);
+
+  const audit = await page.evaluate(() => window.__downloadAudit);
+  expect(audit.created).toHaveLength(1);
+  expect(audit.revoked).toEqual(audit.created);
+});
+
+
 test("spatial listener indicator exposes its accessible image name", async ({ page }) => {
   await page.goto("/spatial-audio/index.html");
   await expect(page.getByRole("img", { name: "Hörposition" })).toBeVisible();
