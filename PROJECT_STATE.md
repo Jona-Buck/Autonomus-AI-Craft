@@ -5301,3 +5301,32 @@ All four push workflows associated with exact code commit `03d2b60c` completed w
 - Arrangement run [51514033607](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033607) is still installing Chromium; tests have not started.
 - Cross-browser run [51514033600](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033600): Firefox and WebKit are still installing dependencies; Chromium is queued. No browser test results are available yet.
 - The new export-recovery regression therefore remains pending. Do not mark the test as passed until its raw Playwright output is inspected.
+
+
+# CI verification update — 2026-12-24 07:00 Europe/Berlin (export failure/recovery exact-head matrix)
+
+## Repository and governance
+- Active branch remains `week-2026-12-21-spatial-audio`; export-recovery test commit: `fc742b990a0e4543c4915e2c54f9c4313c31985260db802211c728b43336df7d`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World ideas are unchanged. No edits to the inbox, `main`, or `studio-governance`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+
+## Exact-head workflow results
+All four push workflows associated with exact code commit `fc742b99` completed with conclusion `success`; all six jobs succeeded. Raw job logs were fetched and inspected:
+- Cross-browser QA [51514033600](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033600): Chromium **20 passed, 2 skipped, 0 failed**; Firefox **22 passed, 0 failed**; Playwright WebKit **20 passed, 2 skipped, 0 failed**.
+- The new test `studio recovers after offline rendering fails and allows a later export` is explicitly present and passed in Chromium, Firefox, and WebKit.
+- Existing successful stereo WAV export test also passed in all three engines.
+- Chromium integration [51514033559](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033559): **16 passed, 2 skipped, 0 failed**; raw log confirms the new export-recovery test passed.
+- Unit CI [51514033543](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033543): job and unit-test step completed successfully.
+- Arrangement Chromium [51514033607](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033607): **2/2 passed**.
+- All six GitHub Actions jobs report `completed/success`; raw browser logs show the new recovery regression actually executed, not merely a green workflow summary.
+
+## Assessment
+- Deterministic offline-render construction failure is surfaced; export control is restored; subsequent retry produces a successful WAV download in Chromium, Firefox, and Playwright WebKit.
+- No production audio-engine change was needed for this regression; the test uses a one-shot injected failure.
+- This verifies the tested OfflineAudioContext-construction failure path, not every possible encoding, Blob, object-URL, or browser download failure mode.
+- Playwright WebKit is not native macOS Safari. Physical headphone listening and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Next focused action
+1. Continue source-level review of WAV encoding, Blob/download creation, and object-URL lifecycle/cleanup; add tests only for concrete uncovered behavior.
+2. Keep manual native Safari, physical headphone listening, and actual screen-reader validation explicitly marked unperformed until real sessions occur.
+3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
