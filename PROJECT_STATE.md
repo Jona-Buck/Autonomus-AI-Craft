@@ -5632,3 +5632,31 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - Cross-browser QA [51609644057]: Chromium, Firefox, and Playwright WebKit jobs are in progress.
 - Chromium integration [51609644039] and Arrangement Chromium [51609644111] are in progress.
 - No browser result for the corrected accessible-name assertion or consecutive-export regression is available yet. Continue polling these exact runs and inspect raw logs before marking the browser matrix green.
+
+
+---
+
+# Execution update — 2026-12-24 16:56 Europe/Berlin (consecutive-export browser matrix green)
+
+- Exact-head push workflows for test commit `52ba6fd9be2a4f440c9668cf6674e2aa00559aab21c05c3e1633a43cb0e3d932` all completed successfully:
+  - Cross-browser QA [51609644057]: Firefox **24 passed**, Chromium **22 passed / 2 skipped**, Playwright WebKit **22 passed / 2 skipped**; 0 failures in all three engines.
+  - Chromium integration [51609644039]: **18 passed / 2 skipped**, 0 failures.
+  - Arrangement Chromium [51609644111]: **2/2 passed**.
+  - Unit CI [51609644091]: **102/102 passed**, 0 failed, 0 skipped.
+- Raw logs inspected. The consecutive-export regression, normal WAV export, failed-download cleanup, and corrected timeline accessible-name assertion all passed in Chromium, Firefox, and Playwright WebKit.
+- All six jobs across the four workflows report completed/success.
+- No production code changed in this verification cycle.
+- Playwright WebKit is not native macOS Safari. Native Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- The active project remains Spatial Audio Studio, inspired by the 8D sound-generator entry from `studio-governance/IDEAS.md`. Miniature World remains untouched. Six branches preserved; `main`, `studio-governance`, and `IDEAS.md` unchanged.
+- Detailed record: `RUN_LOGS/2026-12-24-1656-consecutive-export-ci-green.md`.
+- Next: continue source-level QA only for concrete Blob/encoder failure gaps or accessibility issues; keep manual hardware and assistive-technology checks explicitly unperformed.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Governance idea inbox read from `studio-governance`
+- [x] Corrected timeline assertion verified in all browser engines
+- [x] Consecutive-export regression verified in all browser engines
+- [x] Raw logs inspected for all four workflows
+- [x] Unit and arrangement tests verified
+- [x] `PROJECT_STATE.md` updated
+- [x] Protected branches, idea inbox, and historical branches preserved
