@@ -488,6 +488,44 @@ test("studio exports the current spatial arrangement as a local stereo PCM16 WAV
 });
 
 
+test("studio recovers after offline rendering fails and allows a later export", async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeOfflineAudioContext = window.OfflineAudioContext;
+    let failNextRender = true;
+    window.OfflineAudioContext = function (...args) {
+      if (failNextRender) {
+        failNextRender = false;
+        throw new Error("Injected offline renderer failure");
+      }
+      return new NativeOfflineAudioContext(...args);
+    };
+    window.OfflineAudioContext.prototype = NativeOfflineAudioContext.prototype;
+  });
+
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "export-recovery-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+
+  const button = page.locator("#export-mix");
+  await expect(button).toBeEnabled();
+  await button.click();
+
+  await expect(page.locator("#transport-title")).toHaveText("Export nicht möglich");
+  await expect(page.locator("#transport-detail")).toContainText("Injected offline renderer failure");
+  await expect(page.locator("#announcer")).toContainText("Stereo-Export fehlgeschlagen");
+  await expect(button).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await button.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("orbit-spatial-mix.wav");
+  expect(await download.failure()).toBeNull();
+  await expect(page.locator("#transport-title")).toHaveText("Stereo-WAV exportiert");
+  await expect(button).toBeEnabled();
+});
+
+
 test("spatial listener indicator exposes its accessible image name", async ({ page }) => {
   await page.goto("/spatial-audio/index.html");
   await expect(page.getByRole("img", { name: "Hörposition" })).toBeVisible();
