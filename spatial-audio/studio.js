@@ -803,6 +803,8 @@ async function exportStereoMix() {
   elements.exportMix.disabled = true;
   elements.exportMix.textContent = "Wird gerendert …";
   setStatus("Stereo-Mix wird offline gerendert");
+  let downloadUrl = null;
+  let downloadAnchor = null;
   try {
     const rendered = await renderSpatialArrangement({
       tracks,
@@ -817,14 +819,12 @@ async function exportStereoMix() {
       rendered.getChannelData(1),
       rendered.sampleRate
     );
-    const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "orbit-spatial-mix.wav";
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    downloadUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    downloadAnchor = document.createElement("a");
+    downloadAnchor.href = downloadUrl;
+    downloadAnchor.download = "orbit-spatial-mix.wav";
+    document.body.append(downloadAnchor);
+    downloadAnchor.click();
     setStatus("Export abgeschlossen");
     elements.title.textContent = "Stereo-WAV exportiert";
     elements.detail.textContent = `${formatTime(rendered.duration)} · ${rendered.sampleRate} Hz · PCM 16 Bit · ${elements.model.value}`;
@@ -835,6 +835,8 @@ async function exportStereoMix() {
     elements.detail.textContent = error.message;
     announce(`Stereo-Export fehlgeschlagen: ${error.message}`);
   } finally {
+    downloadAnchor?.remove();
+    if (downloadUrl) window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
     exporting = false;
     elements.exportMix.textContent = "↓ Stereo-WAV exportieren";
     render();
