@@ -5265,3 +5265,30 @@ All four push workflows associated with exact code commit `03d2b60c` completed w
 2. Add focused regression tests only for demonstrated gaps, then run the exact-head CI matrix and inspect raw logs.
 3. Keep native Safari, physical headphone listening, and actual screen-reader validation marked unperformed until real manual sessions occur.
 4. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+# Execution update — 2026-12-24 06:00 Europe/Berlin (export failure/recovery regression added)
+
+## Repository and continuity
+- Active branch: `week-2026-12-21-spatial-audio`; the immediately preceding verified import test commit is `03d2b60c1f2e2bc1f2e2bcf2f154aa0d18eb048e9b3632c0aa5952` as recorded in the prior verification log. The current documentation head before this update was `b612fb1a`.
+- Re-read `IDEAS.md` specifically from `studio-governance`; the 8D sound-generator and Miniature World ideas remain unchanged. No edits to `IDEAS.md`, `main`, or `studio-governance`.
+- The current phase remains export failure/recovery QA. No new project selected; the weekly cycle is unchanged.
+
+## Code-level export review
+- Inspected `spatial-audio/core/offline-render.js`, `spatial-audio/core/wav.js`, the `exportStereoMix()` path in `spatial-audio/studio.js`, and the existing WAV export browser test.
+- Confirmed current error handling catches offline-render/encoding/download-path exceptions, updates the visible title/detail and polite announcer, and restores the export button in `finally`.
+- Existing browser coverage proved successful download but did not exercise a failed render followed by a successful retry. No demonstrated production-code defect was found in this review; avoid speculative production changes.
+
+## New deterministic regression
+- Added `studio recovers after offline rendering fails and allows a later export` to `browser-tests/spatial-studio-ui.spec.js`.
+- The test injects one deterministic OfflineAudioContext construction failure, asserts visible error details and announcement, confirms the export button is re-enabled, then retries and requires a valid WAV download and success state.
+- Commit: `fc742b990a0e4543c4915e2c54f9c4313c31985260db802211c728b43336df7d`.
+- Exact source was re-fetched after commit; the new test is present.
+- GitHub's exact-head workflow lookup for this commit returned no runs at the time of this update. Therefore this new test is **not yet executed or verified**. Do not claim it passes.
+
+## Next exact actions
+1. Poll GitHub Actions for push workflows associated with exact commit `fc742b990a0e4543c4915e2c54f9c4313c31985260db802211c728b43336df7d`.
+2. Once available, inspect all relevant job summaries and raw logs; verify the new recovery test actually ran in Chromium and the established export/import suite remains green.
+3. If the injected-failure test fails, inspect the raw error and trace; do not weaken the assertion. If it passes, record exact counts and continue export resource-cleanup review.
+4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation explicitly unperformed until real manual sessions occur. No release approval.
+5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
