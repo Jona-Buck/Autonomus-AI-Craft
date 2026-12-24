@@ -9,7 +9,8 @@ test("a rejected audio decode reports an import failure instead of engine ready"
   });
 
   await expect(page.locator("#engine-status")).toHaveText("IMPORT FEHLGESCHLAGEN");
-  await expect(page.locator("#announcer")).toContainText("broken.wav konnte nicht importiert werden:");
+  await expect(page.locator("#announcer")).toContainText("broken.wav:");
+  await expect(page.locator("#announcer")).toContainText("Could not decode this audio file.");
   await expect(page.locator("#track-count")).toHaveText("00");
 });
 
