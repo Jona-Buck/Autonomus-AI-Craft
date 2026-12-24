@@ -36,6 +36,7 @@ test("spatial studio imports a local source and supports keyboard, drag, mute an
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/spatial-audio/index.html");
+  await expect(page.locator("#transport-title")).toHaveAttribute("role", "status");
   await expect(page.getByRole("heading", { name: "Spatial field" })).toBeVisible();
   await expect(page.getByText("Dein Raum ist noch leer.")).toBeVisible();
 
