@@ -5423,3 +5423,36 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - The failed-download cleanup test is verified green across all three browser engines. The overall cross-browser workflow is not green until the Chromium success-path export test is resolved.
 - Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
 - Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+---
+
+# Execution update — 2026-12-24 11:05 Europe/Berlin (successful-download URL lifecycle regression)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`; previous verified application/test head: `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World ideas remain unchanged. No new weekly project selected; current weekly cycle remains active.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branches created or deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+
+## Source review
+- Re-inspected `spatial-audio/studio.js`, `spatial-audio/core/wav.js`, `spatial-audio/core/offline-render.js`, and the export browser tests.
+- The WAV encoder validates channel types, equal lengths, finite samples, sample-rate bounds, and RIFF size limits. No concrete encoder defect was demonstrated; no production code changed.
+- The successful download path schedules object-URL revocation after 1500 ms. Existing tests covered successful WAV download and failed-anchor cleanup separately, but did not assert that a successful download's URL is eventually revoked.
+
+## New regression test
+- Extended `studio exports the current spatial arrangement as a local stereo PCM16 WAV` to audit created and revoked object URLs on the successful path.
+- The test still awaits Playwright's download event, checks filename/failure/export status, then polls for revocation, asserts the created/revoked URL arrays match, and confirms the temporary anchor is absent.
+- Commit: `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5`.
+- No new dependencies and no production-code changes.
+
+## CI status
+- Exact-head push workflow lookup for `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5` returned no workflow runs at the time of this update. The new successful-download cleanup assertion is therefore **pending execution**, not verified.
+- Prior exact-head CI on `ad12d5cc` remains green: cross-browser Chromium 21 passed/2 skipped, Firefox 23 passed, Playwright WebKit 21 passed/2 skipped; companion Chromium integration, Arrangement, and Unit CI workflows succeeded. This does not verify the new assertion.
+
+## Next focused action
+1. Poll push workflows for exact commit `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5`.
+2. Inspect raw Playwright logs and confirm successful-download URL revocation assertion executes in Chromium, Firefox, and WebKit.
+3. If timing is unstable, inspect the browser trace and preserve the real 1500 ms behavior; do not weaken the lifecycle assertion or force early revocation.
+4. Continue checking repeated exports and Blob/encoder failure cases only where concrete gaps are demonstrated.
+5. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
