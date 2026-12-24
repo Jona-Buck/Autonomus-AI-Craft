@@ -509,6 +509,48 @@ test("studio exports the current spatial arrangement as a local stereo PCM16 WAV
 });
 
 
+
+test("studio supports consecutive exports and revokes each download URL independently", async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeCreateObjectURL = URL.createObjectURL.bind(URL);
+    const nativeRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+    window.__repeatExportAudit = { created: [], revoked: [] };
+    URL.createObjectURL = blob => {
+      const url = nativeCreateObjectURL(blob);
+      window.__repeatExportAudit.created.push(url);
+      return url;
+    };
+    URL.revokeObjectURL = url => {
+      window.__repeatExportAudit.revoked.push(url);
+      nativeRevokeObjectURL(url);
+    };
+  });
+
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "repeat-export-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+
+  const button = page.locator("#export-mix");
+  for (let index = 0; index < 2; index += 1) {
+    await expect(button).toBeEnabled();
+    const downloadPromise = page.waitForEvent("download");
+    await button.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("orbit-spatial-mix.wav");
+    expect(await download.failure()).toBeNull();
+    await expect(page.locator("#transport-title")).toHaveText("Stereo-WAV exportiert");
+  }
+
+  await expect.poll(async () => page.evaluate(() => window.__repeatExportAudit.revoked.length)).toBe(2);
+  const audit = await page.evaluate(() => window.__repeatExportAudit);
+  expect(audit.created).toHaveLength(2);
+  expect(new Set(audit.created).size).toBe(2);
+  expect(audit.revoked).toEqual(audit.created);
+  await expect(page.locator('a[download="orbit-spatial-mix.wav"]')).toHaveCount(0);
+  await expect(button).toBeEnabled();
+});
+
 test("studio recovers after offline rendering fails and allows a later export", async ({ page }) => {
   await page.addInitScript(() => {
     const NativeOfflineAudioContext = window.OfflineAudioContext;
