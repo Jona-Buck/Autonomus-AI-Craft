@@ -5955,3 +5955,45 @@ The four push workflows completed successfully on exact source/documentation hea
 - [x] PROJECT_STATE.md updated
 - [x] Next task explicitly defined
 - [x] No existing work overwritten or lost
+
+
+---
+
+# Execution update — 2026-12-25 00:58 Europe/Berlin (WAV export lifecycle review)
+
+## Repository and governance
+- Re-read the active branch PROJECT_STATE.md and re-read IDEAS.md specifically from studio-governance.
+- Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; the 8D sound-generator idea remains its inspiration. Miniature World remains untouched; both idea entries are unchanged.
+- Branch search confirms six branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`. No branch was created or deleted.
+- No changes were made to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Fresh exact-code-head workflow check
+- Queried GitHub push workflows for application commit `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Unit CI run 51531312853, Arrangement run 51531312809, Chromium integration run 51531312912, and cross-browser QA run 51531312890 all report `completed/success`.
+- Detailed test counts and the successful Chromium retry are retained from the preceding 2026-12-24 state entry; this run rechecked workflow conclusions but did not re-download every raw log.
+
+## WAV export lifecycle review
+- Re-read `spatial-audio/studio.js`, `spatial-audio/core/wav.js`, `spatial-audio/core/offline-render.js`, `browser-tests/spatial-studio-ui.spec.js`, and `SPATIAL_AUDIO_ACCESSIBILITY_QA.md`.
+- Confirmed the export guard prevents concurrent exports; the button is disabled while rendering and restored in `finally`.
+- Confirmed Blob creation and WAV encoding are inside the guarded try/catch; failures before URL creation do not create an object-URL leak. Once a URL exists, the anchor is removed in `finally` and the URL is revoked after the existing 1500 ms browser-consumption grace period, including the injected anchor-click failure path.
+- The regression test explicitly checks failed-anchor removal, URL revocation, surfaced error, and re-enabled export control. The prior successful-path and consecutive-export browser checks remain recorded as passing in the 2026-12-24 logs.
+- The WAV encoder validates Float32 channels, equal channel lengths, finite samples, sample-rate and RIFF bounds. One potential performance improvement is to avoid allocating a temporary two-element array for every output frame in the interleaving loop. No benchmark or user-visible performance defect is currently available, so this was recorded as an optimization candidate only; no speculative production change was made.
+- Offline rendering is capped at 180 seconds and 48 kHz by the current UI path. The rendered stereo Float32 data and encoded WAV can still create meaningful peak memory pressure on low-memory devices near the limit; this remains a documented limitation rather than a reproduced failure.
+
+## Current assessment and next action
+- No concrete correctness defect was demonstrated in this source review; no application code or dependencies were changed.
+- Automated workflows remain green for the latest verified application code head.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Next focused task: if a local browser/runtime is available, measure export time and peak-memory behavior at representative durations (short, 60 s, and near the 180 s limit), then decide whether the WAV interleaving loop merits a measured optimization. Otherwise continue targeted review without inventing performance claims.
+- Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Six-branch inventory and governance inbox checked
+- [x] Current phase identified as final QA / export lifecycle review
+- [x] Exact-code-head workflow conclusions refreshed
+- [x] WAV encoder, renderer, export cleanup, and regression test reviewed
+- [x] No speculative application change made
+- [x] PROJECT_STATE.md updated
+- [x] Next task explicitly defined
+- [x] No existing work overwritten or lost
