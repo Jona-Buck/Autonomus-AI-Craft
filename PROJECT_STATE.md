@@ -5692,3 +5692,13 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - [ ] Exact-head browser workflows completed and inspected
 - [x] `PROJECT_STATE.md` updated
 - [x] Protected branches and governance files preserved
+
+
+## CI progress — 2026-12-24 16:56 Europe/Berlin
+- Follow-up poll for exact test commit `83c3d8dc4815ca44206f6e6d182d5efb8fb528800e1f74c6548292c8849b93e8`:
+  - Unit CI [51619885862]: completed/success; raw log confirms **104/104 passed**, including both new stereo byte-rate boundary tests.
+  - Arrangement Chromium [51619885996]: completed/success. The job summary is green; a subsequent attempt to retrieve its raw log returned a transient GitHub BlobNotFound response, so no additional numeric count is claimed in this poll.
+  - Chromium integration [51619886137]: still in progress.
+  - Cross-browser QA [51619886076]: Chromium, Firefox, and WebKit jobs still in progress at the last poll.
+- The byte-rate guard and boundary tests are present on the active branch. Browser verification of the new encoder guard is still pending.
+- Continue polling exact-head workflows and inspect raw browser logs when available. Do not mark the browser matrix green yet.
