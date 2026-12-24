@@ -5136,3 +5136,37 @@ All four push workflows associated with exact head `b44cb241` completed with con
 2. If the marker lookup still fails, inspect the browser trace/DOM snapshot and diagnose the actual accessible-name/DOM issue; do not weaken the assertion.
 3. Continue export failure/recovery review only after the current import regression state is understood.
 4. Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-24 02:04 Europe/Berlin (exact-head CI audit and test-discovery gap)
+
+## Repository and governance
+- Read the active `PROJECT_STATE.md` from `week-2026-12-21-spatial-audio` and inspected exact source commit `d7589fd7c7234fd1186102cfe234e8e312aa30afdddccbfebd953644887d0e67`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World entries are unchanged. No edits to the idea inbox, `main`, or `studio-governance`.
+- This remains the same weekly project; no new project or branch was started.
+
+## Exact-head workflow results
+All four push workflows associated with exact head `d7589fd7` completed successfully:
+- Chromium integration [51468796365](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51468796365): job success; raw log summary **15 passed, 2 skipped**.
+- Arrangement Chromium [51468796632](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51468796632): **2/2 passed**.
+- Unit CI [51468796448](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51468796448): job success; unit log reports **102 tests, 0 skipped**.
+- Cross-browser QA [51468796350](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51468796350): Chromium **17 passed, 2 skipped**; WebKit **17 passed, 2 skipped**; Firefox **19 passed**. All three browser jobs completed successfully. Raw logs were fetched and inspected.
+
+## Important test-discovery gap
+- The new file `browser-tests/import-status.spec.js` exists and contains both the invalid-WAV test and the mixed valid/invalid batch regression.
+- The Chromium integration workflow's actual logged command is `npx playwright test browser-tests/spatial-audio.spec.js browser-tests/spatial-studio-ui.spec.js`. It explicitly omits `browser-tests/import-status.spec.js`.
+- The reported **15 passed, 2 skipped** therefore does **not** verify the new failed-import or mixed-import tests. The cross-browser job likewise runs the spatial-audio and studio UI suites, not the import-status file. The green CI matrix verifies the pre-existing suites and the render-before-announcement correction, but not the dedicated import-status regression file.
+- `playwright.config.js` has `testDir: ./browser-tests`, but the workflow's explicit file arguments override discovery. The package script `test:browser` runs Playwright generally; CI currently invokes a narrower explicit list.
+- This is a CI coverage/configuration gap, not evidence that the import tests fail. Do not claim the mixed-import regression passed.
+
+## Current assessment
+- The previous marker-lookup integration failure is no longer present in the selected existing Chromium suite; the marker/import UI test passed on exact head `d7589fd7`.
+- The mixed-batch test remains unverified because CI does not select its test file. No production code change was made during this audit.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Exact next action
+1. Update the relevant workflow commands to include `browser-tests/import-status.spec.js` in Chromium integration and cross-browser QA, or use the complete Playwright suite where appropriate.
+2. Run the exact-head CI matrix and inspect raw logs for both failed-import and mixed-batch assertions in Chromium, Firefox, and WebKit.
+3. If the test exposes a real issue, fix it without weakening assertions; otherwise record the verified counts.
+4. Continue export failure/recovery review only after import regression coverage is genuinely exercised.
+5. Preserve all branches, `main`, `studio-governance`, and the idea inbox.
