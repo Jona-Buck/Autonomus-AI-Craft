@@ -5097,3 +5097,42 @@ All four push workflows associated with exact head `b44cb241` completed with con
 - Next: obtain an Actions run for final head `b69d1d8d`; inspect the mixed-batch test in Chromium and the cross-browser jobs, including raw logs. If it fails, fix the fixture or implementation without weakening assertions.
 - Then continue export failure/recovery review. Keep all manual QA items marked unperformed until tested on actual hardware and assistive technology.
 - Preserve all six branches and the governance inbox.
+
+
+# Execution update — 2026-12-24 00:59 Europe/Berlin (mixed-import CI failure review and announcement ordering)
+
+## Repository and governance
+- Active branch remains `week-2026-12-21-spatial-audio`; the source/test work is confined to this branch.
+- Rechecked the branch inventory: six branches remain (`main`, `studio-governance`, and four weekly project branches).
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator remains the inspiration for Spatial Audio Studio; Miniature World remains untouched.
+- No edits to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Exact-head CI finding
+- Final mixed-import test head before this run: `b69d1d8dd065c446927afff2778feda86c9ac73328365c292cc0e3828be9acab`.
+- GitHub Actions for that exact head returned:
+  - Spatial Audio Studio CI — M1: success.
+  - Arrangement Chromium: success.
+  - Cross-browser QA: success.
+  - Chromium integration: **failure**.
+  - Pages deployment: cancelled.
+- Failed job: `Real browser audio integration`, job `159019801714`, run `51459164607`.
+- Raw log inspected. Result: **14 passed, 2 skipped, 1 failed**. Failure was the existing UI test `spatial studio imports a local source and supports keyboard, drag, mute and transport` at line 49: expected button name matching `orbit-fixture, Position` was not found after the import announcement had appeared.
+- The dedicated mixed-import regression itself was not the reported failure in this job. The exact cause of the existing test failure is not yet proven; do not call it a confirmed product defect or a mere flake.
+
+## Corrective change
+- Reviewed `importFiles()`: the status/live announcement was updated before `render()` rebuilt the imported track marker. Reordered the operation so the final UI is rendered before the live-region announcement is emitted. This ensures an announcement does not precede the corresponding accessible control becoming available.
+- Source commit `6496bd1f` initially contained a syntax typo introduced during editing; it was immediately corrected in the next commit.
+- Current source commit: `d7589fd7c7234fd1186102cfe234e8e312aa30afdddccbfebd953644887d0e67`.
+- Re-fetched the exact committed source and inspected the full import block; the assignment syntax is now correct and the order is `render(); announce(announcement);`.
+
+## Verification status
+- No workflow runs are currently returned for the latest source commit `d7589fd7`. Therefore the corrective change is **not yet CI-verified**.
+- The prior baseline `0eaefcb` remains green, but it predates the mixed-import change and does not verify the current source.
+- Do not claim the mixed-import change or the render-before-announcement adjustment passes automated tests.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Exact next action
+1. Obtain a fresh CI run on `d7589fd7` (or a subsequent coherent commit) and inspect raw job logs, especially the failed marker lookup and mixed-import test.
+2. If the marker lookup still fails, inspect the browser trace/DOM snapshot and diagnose the actual accessible-name/DOM issue; do not weaken the assertion.
+3. Continue export failure/recovery review only after the current import regression state is understood.
+4. Preserve all six branches and the governance inbox.
