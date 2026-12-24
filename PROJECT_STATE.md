@@ -5292,3 +5292,12 @@ All four push workflows associated with exact code commit `03d2b60c` completed w
 3. If the injected-failure test fails, inspect the raw error and trace; do not weaken the assertion. If it passes, record exact counts and continue export resource-cleanup review.
 4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation explicitly unperformed until real manual sessions occur. No release approval.
 5. Preserve `main`, `studio-governance`, all historical branches, and the user's idea inbox.
+
+
+## CI poll — 2026-12-24 06:01 Europe/Berlin
+- Exact test commit: `fc742b990a0e4543c4915e2c54f9c4313c31985260db802211c728b43336df7d`.
+- Unit CI run [51514033543](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033543) completed successfully; job steps including repository unit tests completed with success.
+- Chromium integration run [51514033559](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033559) is still installing Chromium; browser tests have not started.
+- Arrangement run [51514033607](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033607) is still installing Chromium; tests have not started.
+- Cross-browser run [51514033600](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51514033600): Firefox and WebKit are still installing dependencies; Chromium is queued. No browser test results are available yet.
+- The new export-recovery regression therefore remains pending. Do not mark the test as passed until its raw Playwright output is inspected.
