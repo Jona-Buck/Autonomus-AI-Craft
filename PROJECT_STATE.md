@@ -5492,3 +5492,41 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 1. Continue source-level QA only where a concrete gap is identified: repeated exports, Blob creation/encoding failure paths, keyboard focus order, and dynamic status/error announcements.
 2. Keep native Safari, physical headphone, and real screen-reader checks marked unperformed until real-device sessions occur.
 3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+---
+
+# Execution update — 2026-12-24 14:02 Europe/Berlin (timeline semantics audit)
+
+## Repository and governance
+- Re-read this project state from `week-2026-12-21-spatial-audio` and re-read `IDEAS.md` specifically from `studio-governance`.
+- Branch inventory returned six branches: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- The 8D sound-generator idea remains the inspiration for the active Spatial Audio Studio project; Miniature World remains untouched. `IDEAS.md` was not modified.
+- No changes were made to `main` or `studio-governance`.
+
+## Verification of the previously reported timeline issue
+- Inspected `spatial-audio/studio.js`: each generated `.clip-timeline` already receives `role="group"` and the accessible name `Timeline <track name>`.
+- Inspected `browser-tests/spatial-studio-ui.spec.js`: the arrangement regression already asserts the named group with `getByRole("group", { name: "Timeline arrangement-fixture.wav" })`.
+- Inspected `spatial-audio/index.html`: the surrounding arrangement container has the accessible name `Mehrspur-Arrangement`.
+- Therefore the previously reported missing timeline group role is not a real gap in the current branch. No duplicate role or redundant test was added. The earlier warning that this correction was still required is superseded by this source audit.
+
+## Current exact-head CI evidence
+- Push workflow lookup for tested commit `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5` returned four completed successful workflows: cross-browser QA, Chromium integration, Arrangement Chromium, and Unit CI.
+- Previously inspected raw logs for that exact test commit record Chromium 21 passed / 2 skipped, Firefox 23 passed, Playwright WebKit 21 passed / 2 skipped; Chromium integration 17 passed / 2 skipped; Unit CI 102 passed; Arrangement 2 passed.
+- This confirms automated coverage only. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed.
+
+## Next focused action
+- Do not implement the already-present timeline group semantics again.
+- Continue source-level review only for a demonstrable accessibility or lifecycle gap; add a focused regression if a concrete issue is found.
+- Keep manual Safari, headphone, and screen-reader checks marked unperformed until real sessions occur.
+- Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Active weekly branch confirmed
+- [x] Project phase identified (source-level QA / accessibility review)
+- [x] Previous claimed timeline gap checked against implementation and regression test
+- [x] Current workflow status checked for exact tested commit
+- [x] PROJECT_STATE.md updated with the corrected finding
+- [x] No application code changed without a demonstrated defect
+- [x] No branch or protected governance file modified
