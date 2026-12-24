@@ -5,7 +5,8 @@ export default defineConfig({
   testMatch: [
     "spatial-audio.spec.js",
     "spatial-studio-ui.spec.js",
-    "arrangement-playback.spec.js"
+    "arrangement-playback.spec.js",
+    "import-status.spec.js"
   ],
   fullyParallel: false,
   reporter: "list",
