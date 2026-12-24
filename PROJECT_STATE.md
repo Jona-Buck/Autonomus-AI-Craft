@@ -5370,3 +5370,25 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 1. Continue source-level review of WAV encoding, Blob/download creation, and object-URL lifecycle/cleanup; add tests only for concrete uncovered behavior.
 2. Keep manual native Safari, physical headphone listening, and actual screen-reader validation explicitly marked unperformed until real sessions occur.
 3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+# CI poll — 2026-12-24 09:03 Europe/Berlin (download cleanup regression)
+
+## Exact-head workflow audit
+- Inspected branch state and the authoritative project state. Active branch remains `week-2026-12-21-spatial-audio`; exact test head is `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Re-read `IDEAS.md` specifically from `studio-governance`; the 8D sound-generator and Miniature World entries are unchanged. No edits to `IDEAS.md`, `main`, or `studio-governance`.
+- Exact-head push workflows: Chromium integration [51531312912] success; Arrangement [51531312809] success; Unit CI [51531312853] success; Cross-browser QA [51531312890] failure.
+- Cross-browser jobs: Firefox success (**23 passed**); WebKit success (**21 passed, 2 skipped**); Chromium failure (**20 passed, 1 failed, 2 skipped**).
+
+## Raw-log finding
+- The new regression `studio cleans up a failed download anchor and revokes its object URL` explicitly passed in Chromium, Firefox, and WebKit.
+- The existing success-path test `studio exports the current spatial arrangement as a local stereo PCM16 WAV` timed out in Chromium after 45 seconds while waiting for Playwright's `download` event. Its failure was at `page.waitForEvent("download")` before the click; the test never observed a download. The same test passed in Firefox and WebKit.
+- The new recovery test also passed in Chromium; therefore this is not evidence that all Chromium exports fail. The exact cause of the one Chromium timeout is not yet established (possible transient timing/renderer/download-event issue; do not assume).
+- Chromium integration workflow [51531312912] independently completed successfully, but the cross-browser Chromium project still has the failed success-path assertion above.
+
+## Retry and next action
+- Triggered a rerun of only the failed Chromium job (job 159258082769) in cross-browser run [51531312890] to distinguish a transient failure from a repeatable defect. Rerun was accepted; result is pending.
+- Next: poll the rerun and inspect its raw Chromium log. If it passes, record the initial timeout as non-reproducible but retain the test; if it fails again, inspect trace/error context and diagnose the successful-download path without weakening assertions.
+- The failed-download cleanup test is verified green across all three browser engines. The overall cross-browser workflow is not green until the Chromium success-path export test is resolved.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
