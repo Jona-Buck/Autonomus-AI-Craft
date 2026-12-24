@@ -291,6 +291,7 @@ test("studio arranges multiple clips on one spatial track and plays the shared a
     name: "arrangement-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
   });
   await expect(page.locator(".arrangement-lane")).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Timeline arrangement-fixture.wav" })).toBeVisible();
   await expect(page.locator(".clip-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Clip hinzufügen" }).click();
   await expect(page.locator(".clip-card")).toHaveCount(2);
