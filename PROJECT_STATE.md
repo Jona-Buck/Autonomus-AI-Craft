@@ -5227,3 +5227,9 @@ All four push workflows associated with exact head `d7589fd7` completed successf
 - If the corrected assertion passes, record exact counts and proceed to export failure/recovery review. If it fails, inspect the actual announcement without weakening the behavior checks.
 - Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
 - Preserve all branches, `main`, `studio-governance`, and `IDEAS.md`.
+
+
+## Follow-up — 2026-12-24 03:58 Europe/Berlin (CI queued after test-only correction)
+- Push workflows have now appeared for test commit `03d2b60c`: Unit run [51496172965](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172965), cross-browser run [51496172416](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172416), Arrangement run [51496172330](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172330), and Chromium integration run [51496172390](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172390).
+- At last poll, Unit was in progress; Firefox and WebKit were installing/running prerequisites; Chromium cross-browser job was queued; standalone Chromium integration and Arrangement jobs were installing Chromium. No final result is available yet.
+- Next trigger: inspect all four exact-head workflows, then fetch the Chromium/Firefox/WebKit logs and confirm both `import-status.spec.js` tests pass. Do not mark the correction verified until all relevant jobs finish successfully.
