@@ -212,6 +212,7 @@ function renderArrangement() {
     heading.append(name, meta);
     const timeline = document.createElement("div");
     timeline.className = "clip-timeline";
+    timeline.setAttribute("role", "group");
     timeline.setAttribute("aria-label", `Timeline ${track.name}`);
     for (const clip of laneClips) {
       const block = document.createElement("div");
