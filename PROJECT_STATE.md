@@ -5573,3 +5573,13 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - [ ] New exact-head browser workflows completed and raw logs inspected
 - [x] `PROJECT_STATE.md` updated
 - [x] No protected branch, idea entry, or prior project overwritten
+
+
+## CI queue update — 2026-12-24 15:03 Europe/Berlin
+- GitHub Actions runs have now appeared for test commit `0a0058831039da2012ac622eedcdd94445dfa471bf4fdeead216a6b6df185c9f`:
+  - Unit CI [51600426069](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600426069): queued.
+  - Chromium integration [51600426143](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600426143): in progress; browser installation step active.
+  - Cross-browser QA [51600426085](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600426085): Chromium, Firefox, and WebKit jobs in progress; browser/system dependency installation active.
+  - Arrangement Chromium [51600425985](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51600425985): in progress; Chromium installation step active.
+- No test result for the new consecutive-export regression is available yet. Do not mark it passed until exact-head raw logs confirm it.
+- The documentation update is current as of this poll; next action remains to inspect all four exact-head workflow conclusions and the three browser logs.
