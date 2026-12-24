@@ -5792,3 +5792,44 @@ All five relevant workflows completed successfully on the exact current head:
 1. Continue source-level review of keyboard focus order, live status/error announcements, empty states, and responsive overflow; add narrow tests only for concrete uncovered behavior.
 2. Keep native Safari, physical listening, and real assistive-technology checks marked unperformed until executed on the relevant devices.
 3. Preserve `main`, `studio-governance`, `IDEAS.md`, and all historical branches.
+
+
+# Execution update — 2026-12-24 20:02 Europe/Berlin (transport status accessibility)
+
+## Repository and governance audit
+- Inspected the repository, recent commits, branch inventory, and this state file before work.
+- Active branch: `week-2026-12-21-spatial-audio`; starting head for this session: `c6a7da2e78b0314b8abf627e80c252db21b580b9e35bb75848fa73bc16f07c29`.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World requests remain unchanged. No new weekly concept selected; the current weekly cycle is still active.
+- Six branches were present. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Exact-head verification before this session's change
+The four push workflows completed successfully on exact source/documentation head `c6a7da2e`:
+- Chromium integration [51639644957]: **18 passed, 2 skipped, 0 failed**.
+- Cross-browser QA [51639645000]: Chromium **22 passed, 2 skipped**; Firefox **24 passed**; Playwright WebKit **22 passed, 2 skipped**; all three jobs successful.
+- Unit CI [51639644937]: **104 passed, 0 failed, 0 skipped**.
+- Arrangement Chromium [51639644859]: **2 passed**.
+- The cross-browser raw logs explicitly show the consecutive-export test, normal WAV export, failed-download cleanup regression, keyboard source movement, and narrow-phone heading test passing in Chromium; Firefox and WebKit suites also completed successfully.
+
+## Focused accessibility source review
+- Inspected `spatial-audio/index.html`, `spatial-audio/studio.js`, `spatial-audio/studio.css`, `browser-tests/spatial-studio-ui.spec.js`, and `SPATIAL_AUDIO_ACCESSIBILITY_QA.md`.
+- Confirmed the source marker keyboard movement updates its accessible name without announcing every pointer/animation coordinate. Dynamic clip removal restores focus; clip trim handles support arrow-key adjustment.
+- The responsive browser test checks 320, 360, 375, and 414 CSS-pixel widths. This is viewport emulation, not physical-device validation.
+- Found a concrete accessibility gap: `#transport-title` changes for playback start, pause, stop, completion, export and errors, but it had no live-status semantics. The separate polite announcer covered only selected actions, so playback state changes were not consistently exposed as status updates.
+
+## Implemented correction
+- Added `role="status"` to `#transport-title`. This gives its dynamic status text the implicit polite live-region behavior of the status role without making the frequently changing timeline readout live.
+- Added a browser regression assertion for the status role to the main Spatial Audio UI test, which already exercises play, pause, resume, and stop transitions.
+- Commit: `56c517a29db7a57488a141b6ecb8ebb87e9ba1197032d0076ffcfe34ae3d417a` — [view commit](https://github.com/Jona-Buck/Autonomus-AI-Craft/commit/56c517a29db7a57488a141b6ecb8ebb87e9ba1197032d0076ffcfe34ae3d417a).
+- Re-read both changed files at the new head and confirmed the markup and test assertion are present. Branch head update succeeded using an expected-head check.
+- CI for commit `56c517a2` had not yet appeared in the commit-workflow lookup at the time of this state update; do not claim the new regression passed until exact-head workflow logs confirm it.
+
+## Current limitations and release assessment
+- The manual protocol remains **prepared, not executed**. Native macOS Safari, physical stereo/headphone listening, and real NVDA/VoiceOver sessions remain unperformed.
+- Playwright WebKit is not native Safari. Automated ARIA assertions do not establish full screen-reader usability or WCAG conformance.
+- No release approval.
+
+## Next focused action
+1. Poll push workflows for commit `56c517a2` and inspect exact-head raw logs, especially the new status-role assertion and playback transitions.
+2. If the run is green, record the exact test counts and current branch head; if not, inspect the raw failure before changing code.
+3. Keep the manual Safari, headphone, and screen-reader checklist marked not performed until real-device sessions occur.
+4. Preserve `main`, `studio-governance`, `IDEAS.md`, and all historical weekly branches.
