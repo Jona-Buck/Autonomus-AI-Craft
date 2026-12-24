@@ -5717,3 +5717,43 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - Firefox and Playwright WebKit are executing the spatial-audio browser suite; Chromium's test step is still pending.
 - No failure has been reported, but no browser result for the new RIFF byte-rate guard is available yet.
 - Next trigger: inspect all three browser jobs to completion and fetch raw logs before recording final browser status.
+
+
+---
+
+# Execution update — 2026-12-24 17:58 Europe/Berlin (RIFF byte-rate guard CI diagnosis)
+
+## Exact-head repository audit
+- Re-read this file from `week-2026-12-21-spatial-audio` and re-read `IDEAS.md` specifically from `studio-governance`.
+- Active project remains Spatial Audio Studio, inspired by the 8D sound-generator entry. Miniature World remains untouched.
+- Branch search confirms six branches: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Current test head under review: `83c3d8dc4815ca44206f6e6d182d5efb8fb528800e1f74c6548292c8849b93e8`.
+
+## Exact-head CI result
+- Unit CI [51619885862](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51619885862): completed/success; previously inspected raw log confirms **104/104 tests passed**, including both byte-rate boundary cases.
+- Chromium integration [51619886137]: completed/success; raw log confirms **18 passed, 2 skipped**.
+- Arrangement Chromium [51619885996]: completed/success; raw log confirms **2 passed**.
+- Cross-browser QA [51619886076]: failed because the Chromium job timed out waiting for the second download event in `studio supports consecutive exports and revokes each download URL independently` (spec line 537). The same test passed in Firefox (**24 passed**) and Playwright WebKit (**22 passed, 2 skipped**). Chromium had **21 passed, 2 skipped, 1 failed**. The first regular WAV export passed; the failed-download cleanup test and accessibility assertions also passed in Chromium.
+- This is a real test failure on Chromium, but the log alone does not establish whether the app or the test harness is at fault. Do not weaken the assertion or claim the matrix is green.
+
+## Retry
+- Triggered a retry of failed jobs only for cross-browser run [51619886076]. Retry attempt is now queued for Chromium job 159586003173. Firefox and WebKit jobs remain successful from the previous attempt.
+- No code changes were made in this execution cycle.
+
+## Next exact action
+1. Poll Chromium retry job 159586003173 and inspect its raw log.
+2. If the second-download timeout reproduces, inspect Playwright trace/error context and determine why the second click does not yield a download event. Distinguish application export-lock/state behavior from browser download-event handling.
+3. Add/fix only a concrete cause; rerun exact-head workflows after any code change.
+4. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions marked unperformed. No release approval.
+5. Preserve all branches and governance files.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] IDEAS.md read from studio-governance
+- [x] Six branches confirmed
+- [x] Exact-head CI outcomes inspected
+- [x] Failed Chromium job retried
+- [x] PROJECT_STATE.md updated
+- [x] No code or protected branch changed
+- [ ] Chromium retry log inspected
