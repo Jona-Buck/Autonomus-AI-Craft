@@ -5466,3 +5466,29 @@ All four push workflows associated with exact code commit `fc742b99` completed w
   - Unit CI [51561972650](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51561972650): completed successfully.
 - The new successful-download URL revocation assertion remains pending until cross-browser raw logs explicitly show it passing. Do not mark the matrix green yet.
 - Exact branch head now includes documentation commit `db5cbbb2`, which records the test commit and pending status; no application files were changed by that documentation update.
+
+
+---
+
+# Execution update — 2026-12-24 11:59 Europe/Berlin (successful-download URL lifecycle CI verified)
+
+## Exact-head verification
+- Test commit: `4ae02015b42205045b38cabbcf4bd3597e65ef82555d0458dfd957e43e576ad5`.
+- All four push workflows completed successfully; all six jobs succeeded.
+- Cross-browser QA [51561972682]: Chromium **21 passed, 2 skipped**; Firefox **23 passed**; Playwright WebKit **21 passed, 2 skipped**. All three jobs had zero failures.
+- Chromium integration [51561972776]: **17 passed, 2 skipped, 0 failed**.
+- Unit CI [51561972650]: **102/102 passed**, 0 failed, 0 skipped.
+- Arrangement Chromium [51561972696]: **2/2 passed**, 0 failed.
+- Raw logs were fetched and inspected. The successful stereo WAV export test explicitly passed in all three browser engines and asserted one created object URL was eventually revoked, the revoked URL matched the created URL, and the temporary download anchor was absent.
+- The failed-download anchor/Object-URL cleanup regression explicitly passed in Chromium, Firefox, and WebKit.
+
+## Assessment
+- Successful-download and failed-download resource cleanup are both covered by passing automated cross-browser regressions.
+- The previous Chromium download-event timeout did not recur on this exact test commit.
+- No production code change was made during this verification run.
+- Playwright WebKit is not native macOS Safari. Native Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Next focused action
+1. Continue source-level QA only where a concrete gap is identified: repeated exports, Blob creation/encoding failure paths, keyboard focus order, and dynamic status/error announcements.
+2. Keep native Safari, physical headphone, and real screen-reader checks marked unperformed until real-device sessions occur.
+3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
