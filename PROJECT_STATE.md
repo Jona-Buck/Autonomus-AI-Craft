@@ -5233,3 +5233,35 @@ All four push workflows associated with exact head `d7589fd7` completed successf
 - Push workflows have now appeared for test commit `03d2b60c`: Unit run [51496172965](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172965), cross-browser run [51496172416](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172416), Arrangement run [51496172330](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172330), and Chromium integration run [51496172390](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172390).
 - At last poll, Unit was in progress; Firefox and WebKit were installing/running prerequisites; Chromium cross-browser job was queued; standalone Chromium integration and Arrangement jobs were installing Chromium. No final result is available yet.
 - Next trigger: inspect all four exact-head workflows, then fetch the Chromium/Firefox/WebKit logs and confirm both `import-status.spec.js` tests pass. Do not mark the correction verified until all relevant jobs finish successfully.
+
+
+# Execution update — 2026-12-24 04:58 Europe/Berlin (exact-head import regression verification)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`; repository inventory still contains six branches: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World entries are unchanged. No edits to the inbox, `main`, or `studio-governance`.
+- Current branch head at start of this audit: `f01480994dc787241d4852c234afa8b3840ab526727e1e72a95dccf7ee9c847e`; this is a documentation-only commit after the test code commit `03d2b60c1f2e2bc3fab89fc4b86f50cbf2f154aa0d18eb048e9b3632c0aa5952`.
+
+## Exact-head CI verification for corrected import tests
+All four push workflows associated with exact code commit `03d2b60c` completed with conclusion `success`; all six jobs succeeded. Raw job logs were fetched and inspected:
+- Cross-browser QA [51496172416](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172416):
+  - Chromium: **19 passed, 2 skipped, 0 failed**.
+  - Firefox: **21 passed, 0 skipped, 0 failed**.
+  - WebKit: **19 passed, 2 skipped, 0 failed**.
+  - In all three logs, both `browser-tests/import-status.spec.js` tests are visibly executed and passed: rejected audio decode and mixed valid/invalid batch.
+- Chromium integration [51496172390](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172390): job and test step succeeded.
+- Unit CI [51496172965](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172965): job and test step succeeded.
+- Arrangement Chromium [51496172330](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51496172330): **2/2 passed**.
+- The six underlying GitHub Actions jobs report `completed/success`; raw logs confirm the two import regression tests were selected rather than merely relying on workflow-level green status.
+
+## Assessment
+- The test expectation correction in `03d2b60c` is verified by the exact-head CI matrix.
+- Both failed-import and mixed-import behavior assertions pass in Chromium, Firefox, and WebKit.
+- This is automated browser evidence only. Playwright WebKit is not native macOS Safari; physical headphone listening and actual NVDA/VoiceOver sessions remain unperformed.
+- Export failure/recovery review remains outstanding. No release approval.
+
+## Next focused action
+1. Begin code-level export failure/recovery review; inspect serialization, download creation, cleanup, and error reporting paths before changing code.
+2. Add focused regression tests only for demonstrated gaps, then run the exact-head CI matrix and inspect raw logs.
+3. Keep native Safari, physical headphone listening, and actual screen-reader validation marked unperformed until real manual sessions occur.
+4. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
