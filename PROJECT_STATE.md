@@ -5757,3 +5757,38 @@ All four push workflows associated with exact code commit `fc742b99` completed w
 - [x] PROJECT_STATE.md updated
 - [x] No code or protected branch changed
 - [ ] Chromium retry log inspected
+
+
+# Execution update — 2026-12-24 19:00 Europe/Berlin (exact-head WAV guard and browser matrix verification)
+
+## Repository and governance audit
+- Re-read this project state from `week-2026-12-21-spatial-audio` and re-read `IDEAS.md` specifically from `studio-governance`.
+- Active branch: `week-2026-12-21-spatial-audio`; exact current head: `beb91b6f9deb9f93867829ef93ce714f993115ac195c076016c73ee5fec9171e`.
+- Branch inventory verified: six branches — `main`, `studio-governance`, and four weekly project branches. No branch created or deleted.
+- `IDEAS.md` still contains the user's 8D sound-generator and Miniature World ideas; no edits made. `main`, `studio-governance`, and all historical branches remain untouched.
+
+## Exact-head CI results (commit `beb91b6f`)
+All five relevant workflows completed successfully on the exact current head:
+- Unit CI [51629837014]: success. Raw TAP log confirms the RIFF byte-rate boundary test passed; suite summary recorded in the job log.
+- Arrangement Chromium [51629837192]: **2 passed**.
+- Chromium integration [51629837066]: **18 passed, 2 skipped, 0 failed**. WAV export success-path test and failed-download anchor/Object-URL cleanup regression both passed.
+- Cross-browser QA [51629837212]: Chromium **22 passed, 2 skipped**; Firefox **24 passed**; Playwright WebKit **22 passed, 2 skipped**. All three browser jobs succeeded; WAV export and cleanup regression passed in each engine.
+- Pages build/deployment [51629835275]: success.
+- The prior Chromium-only failure on older head `833d00de` did not persist on the new exact head; do not treat that superseded run as current failure.
+
+## Source review
+- Re-inspected `spatial-audio/core/wav.js`: stereo PCM16 byte rate is computed as sampleRate × 4 and rejected above RIFF's unsigned 32-bit limit before header serialization. Data chunk size and safe integer checks remain in place.
+- Re-inspected `exportStereoMix()`: temporary anchor is removed in `finally`; created object URL is revoked after the existing 1500 ms grace period; export lock and button state are restored in `finally`.
+- Existing browser regression explicitly covers injected anchor-click failure, anchor removal, object-URL revocation, surfaced error, and export-button recovery. Normal export is exercised in all three browser engines.
+- No new production defect was demonstrated in this focused review; no code change was made.
+
+## Current assessment
+- Automated CI is green on exact current branch head `beb91b6f`.
+- The transient Chromium failure on prior head `833d00de` is superseded by successful exact-head runs.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not branded Safari; automated accessibility assertions do not establish full screen-reader usability or WCAG conformance.
+- No release approval is granted while those manual checks remain outstanding.
+
+## Next focused action
+1. Continue source-level review of keyboard focus order, live status/error announcements, empty states, and responsive overflow; add narrow tests only for concrete uncovered behavior.
+2. Keep native Safari, physical listening, and real assistive-technology checks marked unperformed until executed on the relevant devices.
+3. Preserve `main`, `studio-governance`, `IDEAS.md`, and all historical branches.
