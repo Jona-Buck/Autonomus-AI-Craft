@@ -1,3 +1,43 @@
+# Execution update — 2026-12-24 07:56 Europe/Berlin (WAV download resource cleanup)
+
+## Repository and continuity
+- Active branch: `week-2026-12-21-spatial-audio`; current head: `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Branch inventory verified: six branches (`main`, `studio-governance`, and four weekly project branches). No branches were created or deleted.
+- Existing `PROJECT_STATE.md` history and previous export/import verification records were preserved.
+- `IDEAS.md` remains unchanged on `studio-governance`; no new weekly project was selected because the current weekly cycle is unchanged.
+- `main` and `studio-governance` were not modified.
+
+## Source-level resource lifecycle review
+- Reviewed `spatial-audio/core/wav.js`, `spatial-audio/core/offline-render.js`, and the export path in `spatial-audio/studio.js`.
+- WAV encoder validates Float32 channels, equal channel lengths, finite samples, sample-rate integer, and RIFF data-size bounds; no concrete encoder defect was demonstrated in this review.
+- Found a concrete download-cleanup gap: if appending/clicking the temporary download anchor throws after `URL.createObjectURL`, the prior implementation could skip both anchor removal and URL revocation.
+- Updated `exportStereoMix()` to retain the temporary anchor and object URL in outer-scope variables and clean them in `finally`. The 1500 ms revocation delay is preserved so the browser has time to consume the download URL.
+- Production commit: `0fe45004025a2ea509fa0c037b768fed0e198917b1f9468e96db1d0551a28e5f`.
+
+## New deterministic regression test
+- Added `studio cleans up a failed download anchor and revokes its object URL` to `browser-tests/spatial-studio-ui.spec.js`.
+- The test injects an anchor-click failure, records created/revoked object URLs, makes the cleanup timer deterministic, and asserts that the failed anchor is removed, the URL is revoked, the error is surfaced, and the export control is re-enabled.
+- Test commit/current branch head: `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- No new dependency was added.
+
+## Exact-head CI status at 07:56
+- Unit CI run [51531312853](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51531312853): completed successfully.
+- Cross-browser QA [51531312890](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51531312890): queued; no browser test result yet.
+- Chromium integration [51531312912](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51531312912): in progress.
+- Arrangement Chromium [51531312809](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51531312809): in progress.
+- The earlier production-only commit `0fe45004` also has workflows still running. These are superseded for final test claims by the later exact-head commit `ad12d5cc`.
+- Do not claim the new cleanup regression passes until the exact-head browser logs explicitly show it executed successfully. The unit workflow success does not cover this browser test.
+
+## Next exact actions
+1. Poll the four workflows for exact head `ad12d5cc`; inspect job summaries and raw logs.
+2. Confirm the new failed-download cleanup test ran and passed in Chromium, Firefox, and WebKit, plus the existing export/import suite.
+3. If any test fails, inspect the raw trace and correct the implementation or test without weakening the assertion.
+4. After verification, inspect Blob/object-URL cleanup on the successful download path and record remaining limitations.
+5. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation remain unperformed. No release approval.
+6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+---
+
 # Execution update — 2026-12-23 00:02 Europe/Berlin (exact-head CI audit)
 
 ## Repository state
