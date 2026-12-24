@@ -555,22 +555,24 @@ async function importFiles(files) {
     }
   }
   const failed = failures.length;
+  let announcement;
   if (failed === 0) {
     setStatus("Engine bereit");
-    announce(incoming.length === 1
+    announcement = incoming.length === 1
       ? `${incoming[0].name} wurde importiert.`
       : `${imported} Audiodateien importiert.`);
   } else {
     const details = failures.map(({ name, message }) => `${name}: ${message}`).join("; ");
     if (imported === 0) {
       setStatus("Import fehlgeschlagen");
-      announce(`Import fehlgeschlagen: ${failed} Datei(en) konnten nicht importiert werden. ${details}`);
+      announcement = `Import fehlgeschlagen: ${failed} Datei(en) konnten nicht importiert werden. ${details}`);
     } else {
       setStatus("Import teilweise fehlgeschlagen");
-      announce(`Import teilweise fehlgeschlagen: ${imported} importiert, ${failed} fehlgeschlagen. ${details}`);
+      announcement = `Import teilweise fehlgeschlagen: ${imported} importiert, ${failed} fehlgeschlagen. ${details}`);
     }
   }
   render();
+  announce(announcement);
 }
 function renderKeyframeEditor(keyframes) {
   elements.keyframeList.replaceChildren();
