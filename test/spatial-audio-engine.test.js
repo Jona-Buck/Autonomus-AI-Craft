@@ -62,6 +62,19 @@ test("creates the context lazily and resumes it only on playback", async () => {
   assert.equal(context.sources[0].startArgs[0], 3);
 });
 
+test("rejects invalid files before allocating an audio context", async () => {
+  let factoryCalls = 0;
+  const engine = new SpatialAudioEngine({
+    audioContextFactory: () => { factoryCalls += 1; return new FakeContext("running"); }
+  });
+
+  await assert.rejects(() => engine.decodeFile(null), /arrayBuffer/);
+  await assert.rejects(() => engine.decodeFile({ size: 0, arrayBuffer: async () => new ArrayBuffer(0) }), /between 1 byte/);
+  await assert.rejects(() => engine.decodeFile({ size: 1, arrayBuffer: async () => new ArrayBuffer(0) }), /empty/);
+  assert.equal(factoryCalls, 0);
+  assert.equal(engine.context, null);
+});
+
 test("decodes a local file through the browser context and rejects empty/oversized files", async () => {
   const context = new FakeContext("running");
   const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
