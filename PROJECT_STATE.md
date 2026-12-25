@@ -6083,3 +6083,56 @@ The four push workflows completed successfully on exact source/documentation hea
 - [x] No speculative application change made
 - [x] Next task explicitly defined
 - [x] No existing work overwritten or lost
+
+
+---
+
+# Execution update — 2026-12-25 04:56 Europe/Berlin (WAV encoder benchmark and measured loop optimization)
+
+## Repository and governance
+- Re-read the active branch state and IDEAS.md specifically from studio-governance.
+- Active project remains Spatial Audio Studio on week-2026-12-21-spatial-audio; it is still inspired by the 8D sound-generator idea. Miniature World remains untouched. Both user idea entries were preserved verbatim.
+- Branch inventory remains six: main, studio-governance, and four weekly project branches. No branch was created or deleted.
+- main, studio-governance, and IDEAS.md were not modified.
+
+## Reproducible benchmark environment and method
+- This run exposed an actual local Node runtime: Node v22.16.0, Linux x64.
+- Ran an isolated five-repetition comparison of the current production loop shape (per-frame temporary [left, right] array) against a candidate that writes left and right samples directly to the same DataView.
+- Test signals were deterministic Float32 stereo arrays at 48 kHz; durations were 1, 60, and 180 seconds. Each measurement ran in a fresh Node process. Encoding time was measured with process.hrtime.bigint(); peak RSS came from process.resourceUsage().maxRSS.
+- Baseline and candidate WAV outputs had identical SHA-256 hashes at all three durations. This is a byte-for-byte output check for these deterministic test signals, not a proof for every possible input.
+- Median results (five fresh processes per implementation and duration):
+  - 1 s: baseline 15.79 ms; candidate 14.93 ms; 1.058x (5.8% faster).
+  - 60 s: baseline 213.48 ms; candidate 181.21 ms; 1.178x (17.8% faster).
+  - 180 s: baseline 655.01 ms; candidate 476.40 ms; 1.375x (27.3% faster).
+- At 180 s the encoded file was 34,560,044 bytes. Peak RSS was 129.8 MiB baseline and 129.6 MiB candidate. The change improves CPU time in this Node benchmark but does not materially reduce peak memory.
+- These measurements are specific to Node v22.16.0 on this Linux x64 runner; browser performance and low-memory device behavior are not inferred from them.
+
+## Production change and regression coverage
+- Updated spatial-audio/core/wav.js to remove the temporary two-element array created for every stereo frame. Left and right PCM16 samples are now clamped, scaled, and written directly at offsets offset and offset + 2; the offset advances by four bytes per frame.
+- Production source commit: c55b0fcbc4ddd8fdd2634d45a811ff8c0c2f9cf075668db868075f5b62751f48.
+- Existing test/spatial-wav.test.js was inspected and already covers stereo interleaving, RIFF metadata, clipping, channel-length validation, non-finite samples, and sample-rate rejection. It was not overwritten.
+- Added a persistent benchmark script at benchmarks/wav-encoder-benchmark.mjs, which imports the production encoder, runs baseline and candidate in separate child processes, compares SHA-256 hashes, and reports medians and peak RSS. Benchmark-script commit: 1110a25a9c7a6fa3f3cda89c594732b6200c6d64d47f81548b45c24a7cac6c4b.
+- The isolated five-run experiment above was executed successfully. The newly committed repository benchmark script itself has not yet been executed from a full repository checkout; CI is required to validate the committed source and test suite.
+
+## Exact next actions
+1. Inspect push workflows for current head 1110a25a9c7a6fa3f3cda89c594732b6200c6d64d47f81548b45c24a7cac6c4b; fetch job summaries and raw logs for Unit CI and relevant browser workflows.
+2. Confirm test/spatial-wav.test.js and the existing spatial-audio browser suite pass on the optimized source. If anything fails, correct the implementation without weakening assertions.
+3. Validate the committed benchmark script syntax and run it in CI or a checkout-backed Node environment; compare its output with the isolated results above.
+4. Keep performance claims limited to the measured Node/Linux environment. Peak memory is essentially unchanged.
+5. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval until those manual checks occur.
+6. Preserve main, studio-governance, all historical branches, and IDEAS.md.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Six-branch inventory and governance inbox checked
+- [x] Current phase identified as final QA / performance validation
+- [x] Actual local Node runtime used for isolated baseline/candidate measurements
+- [x] Five repetitions per implementation and duration completed
+- [x] Byte-for-byte SHA-256 equivalence confirmed for all benchmark inputs
+- [x] Measured optimization applied to production WAV encoder
+- [x] Existing stereo WAV unit tests inspected and preserved
+- [x] Reproducible benchmark script added
+- [ ] Exact-head CI for optimized source inspected
+- [ ] Committed benchmark script run from repository checkout
+- [x] Manual device and assistive-technology limitations retained
+- [x] Protected branches and user idea inbox preserved
