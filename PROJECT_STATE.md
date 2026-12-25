@@ -1,3 +1,21 @@
+## Verification update — 2026-12-25 (transactional audio graph lifecycle)
+
+- Current code/test head: `bed3185f05187b3f1f40ec2bd0a333fffede5e1135a0ffa15408042d4a4fc169` on `week-2026-12-21-spatial-audio`.
+- The first CI pass on intermediate head `964a304` exposed one fixture error: the per-track allocation failure test omitted its decoded buffer. Corrected in `0a9e297`.
+- The same intermediate pass exposed a timing weakness in the failed-download browser test: it clicked before the export control was enabled. The test now explicitly waits for readiness (commit `bed3185`). A separate WAV-download timeout on the intermediate pass did not reproduce on the corrected exact-head run.
+- Exact-head workflows for `bed3185` all completed successfully; raw logs inspected:
+  - Unit CI: **109/109 passed**, 0 failed, 0 skipped — [51803980034](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51803980034).
+  - Studio Chromium integration: **20 passed, 2 skipped** — [51803980092](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51803980092).
+  - Arrangement Chromium integration: **2/2 passed** — [51803980106](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51803980106).
+  - Cross-browser QA: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped** — [51803980052](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51803980052).
+- The three new allocation failure-injection tests passed as part of the 109-test unit suite. Browser tests also passed after the explicit readiness wait.
+- Follow-up disposal-lifecycle review: `dispose()` stops active track/clip sources, disconnects per-track and master nodes, marks the engine disposed before awaiting context close, and is idempotent. Concurrent calls enter the disposed guard before the first await. No additional concrete defect was found; no further code change was made.
+- Remaining manual blockers: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions are still unperformed. Playwright WebKit is not native Safari. Offline HRTF fidelity still needs real listening evaluation. No WCAG conformance claim or release approval.
+- Branch inventory remains six. No branch created or deleted; `main`, `studio-governance`, `IDEAS.md`, and all previous weekly branches remain untouched.
+- Next: continue source-level QA only where a concrete issue is demonstrated; otherwise prioritize real-device manual QA when an appropriate device/assistive-technology setup is available. Preserve all protected refs.
+
+---
+
 ## Execution update — 2026-12-25 15:58 Europe/Berlin (transactional audio graph allocation)
 
 - Repository inspected at the start of this cycle. Active branch: `week-2026-12-21-spatial-audio`; branch inventory: `main`, `studio-governance`, and four weekly project branches.
