@@ -6592,3 +6592,18 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - No dependency added. No user audio content is uploaded; decoding remains browser-local. MDN's current `decodeAudioData()` documentation confirms it consumes complete audio-file data in an ArrayBuffer and returns decoded AudioBuffer data: https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData (checked 2026-12-25).
 - Remaining manual blockers: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari; no WCAG conformance claim or release approval.
 - Next: inspect the three exact-head browser workflows and raw logs; address any real failure. Then continue source review only where a concrete lifecycle or user-facing issue is demonstrated. Preserve `main`, `studio-governance`, every historical branch, and `IDEAS.md`.
+
+
+## Verification completion — 2026-12-25 15:00 Europe/Berlin
+
+- Exact-head workflows for code/test commit `26be2216941e7a0f7b7da662d7843595707d4ff1cb6429f244ca594a25cc5ebf` all completed successfully; raw logs inspected:
+  - Unit CI: **106/106 passed**, 0 failed, 0 skipped — [51796082596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082596).
+  - Studio Chromium integration: **20 passed, 2 skipped** — [51796082613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082613).
+  - Arrangement Chromium integration: **2/2 passed** — [51796082630](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082630).
+  - Cross-browser QA: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped** — [51796082667](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082667).
+- The added invalid-file regression is included in the unit run; the studio waveform/meter integration and cache-bound tests were exercised by the browser suite.
+- Browser CI is green for Chromium, Firefox, and Playwright WebKit. Skips are intentional browser-specific tests, not failures.
+- The project plan was corrected to mark waveform preview and master monitoring as implemented and tested; the prior next-milestone note was stale.
+- Current development branch remains `week-2026-12-21-spatial-audio`. No branches created or deleted; `main`, `studio-governance`, and `IDEAS.md` untouched.
+- Manual blockers remain: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. Offline HRTF fidelity remains a separate validation item. No release approval or WCAG conformance claim.
+- Next focused task: review audio-context failure and disposal lifecycle for concrete partial-initialization leaks, with a regression test before changing behavior. If no reproducible defect is found, make no code change and keep the manual hardware/accessibility blockers explicit.
