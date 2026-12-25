@@ -332,13 +332,43 @@ function clipCandidate(clip, mode, delta) {
   return createClip(next);
 }
 
+function captureClipControlFocus(clipId) {
+  const active = document.activeElement;
+  const block = active?.closest?.(".clip-block");
+  if (block?.dataset.clipId === clipId && active.classList.contains("clip-trim-handle")) {
+    return { kind: "trim", edge: active.dataset.edge };
+  }
+  const card = active?.closest?.(".clip-card");
+  if (card?.dataset.clipId === clipId && active.dataset.field) {
+    return { kind: "field", field: active.dataset.field };
+  }
+  return null;
+}
+
+function restoreClipControlFocus(clipId, focus) {
+  if (!focus) return;
+  if (focus.kind === "trim") {
+    const block = [...elements.arrangement.querySelectorAll(".clip-block")]
+      .find(node => node.dataset.clipId === clipId);
+    block?.querySelector(`.clip-trim-handle[data-edge="${focus.edge}"]`)?.focus();
+    return;
+  }
+  if (focus.kind === "field") {
+    const card = [...elements.arrangement.querySelectorAll(".clip-card")]
+      .find(node => node.dataset.clipId === clipId);
+    card?.querySelector(`[data-field="${focus.field}"]`)?.focus();
+  }
+}
+
 function adjustClip(clipId, mode, delta) {
   const clip = clips.get(clipId);
   if (!clip) return;
+  const focus = captureClipControlFocus(clipId);
   try {
     if (playing || paused) stopAll();
     clips.set(clipId, clipCandidate(clip, mode, delta));
     render();
+    restoreClipControlFocus(clipId, focus);
     announce(`${clipId} aktualisiert.`);
   } catch (error) {
     announce(`Clip konnte nicht angepasst werden: ${error.message}`);
@@ -408,16 +438,19 @@ window.addEventListener("pointercancel", cancelClipPointer, true);
 function commitClipEdit(clipId, card) {
   const clip = clips.get(clipId);
   if (!clip) return;
+  const focus = captureClipControlFocus(clipId);
   try {
     const value = field => Number(card.querySelector(`[data-field="${field}"]`).value);
     const updated = createClip({ ...clip, timelineStart: value("timelineStart"), sourceIn: value("sourceIn"), sourceOut: value("sourceOut") });
     if (playing || paused) stopAll();
     clips.set(clipId, updated);
     render();
+    restoreClipControlFocus(clipId, focus);
     announce(`${clipId} aktualisiert.`);
   } catch (error) {
     announce(`Clip ungültig: ${error.message}`);
     renderArrangement();
+    restoreClipControlFocus(clipId, focus);
   }
 }
 function duplicateClip(clipId) {
