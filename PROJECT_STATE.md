@@ -6136,3 +6136,48 @@ The four push workflows completed successfully on exact source/documentation hea
 - [ ] Committed benchmark script run from repository checkout
 - [x] Manual device and assistive-technology limitations retained
 - [x] Protected branches and user idea inbox preserved
+
+
+---
+
+# Execution update — 2026-12-25 05:59 Europe/Berlin (benchmark harness rerun and exact-head CI audit)
+
+## Repository and governance
+- Verified active branch head: 18ae0aec62b3e4894622d699533382a6b980adf62dbc3cdb5eb9d717ced8c3b7 on week-2026-12-21-spatial-audio.
+- Branch inventory remains six: main, studio-governance, week-2026-12-01-tidal-garden, week-2026-12-07-lab, week-2026-12-14-strata, and week-2026-12-21-spatial-audio.
+- Re-read IDEAS.md from studio-governance. The 8D sound-generator idea remains the inspiration for the active project; Miniature World remains untouched. Both entries are unchanged.
+- No branch was created/deleted. main, studio-governance, and IDEAS.md were not modified.
+
+## Exact-head CI findings
+- Production encoder commit c55b0fcbc4ddd8fdd2634d45a811ff8c0c2f9cf075668db868075f5b62751f48: all four push workflows completed successfully.
+- Benchmark-script commit 1110a25a9c7a6fa3f3cda89c594732b6200c6d64d47f81548b45c24a7cac6c4b: Unit CI, Chromium integration, and Arrangement succeeded; cross-browser QA had one Chromium failure. Raw log identifies a 45-second timeout waiting for the download event in “studio recovers after offline rendering fails and allows a later export”; Firefox passed 24/24 and WebKit passed 22 with 2 skipped. The timeout did not identify a WAV byte mismatch or encoder assertion failure.
+- Later exact branch head 18ae0aec62b3e4894622d699533382a6b980adf62dbc3cdb5eb9d717ced8c3b7: all four workflows completed successfully. Unit suite: 104/104 passed. Cross-browser: Chromium 22 passed/2 skipped, Firefox 24 passed, WebKit 22 passed/2 skipped. The previously timing-out recovery/export test passed in Chromium and WebKit on this later run. Treat the earlier timeout as a non-reproduced CI flake and keep it under observation rather than concealing it.
+- Arrangement and Chromium integration jobs for 18ae0aec completed successfully.
+
+## Committed benchmark script execution
+- Fetched the committed benchmarks/wav-encoder-benchmark.mjs and spatial-audio/core/wav.js from the active GitHub branch and executed those exact source contents in an isolated local Node harness (not a full git checkout). Node v22.16.0, Linux x64; 5 fresh-process repetitions per implementation and duration.
+- Repeated the full benchmark twice. Both runs completed; baseline and candidate SHA-256 values matched at each duration in each run.
+- Run A medians (baseline → candidate): 1 s 10.60 → 8.99 ms (1.179x); 60 s 142.78 → 119.03 ms (1.199x); 180 s 391.47 → 352.65 ms (1.110x).
+- Run B medians: 1 s 11.88 → 8.47 ms (1.403x); 60 s 140.00 → 117.57 ms (1.191x); 180 s 402.19 → 330.14 ms (1.218x).
+- The 180-second output was 34,560,044 bytes. Peak RSS was approximately 130–131 MiB in both variants; no meaningful memory reduction was demonstrated.
+- The new local harness timings vary from the earlier isolated run (which reported 27.3% faster at 180 s). Do not present 27.3% as a stable universal result. Current reruns support a speed improvement in this Node/Linux environment, with 11.0–21.8% observed at 180 s across the two latest runs; browser performance remains unmeasured.
+- Also executed the fetched committed stereo WAV unit test file in the same harness: 2/2 tests passed. This is a focused file check, not a replacement for the 104-test repository CI suite.
+
+## Current assessment and next actions
+- The optimization remains output-equivalent for all deterministic benchmark inputs tested, and latest exact-head CI is green.
+- Benchmark script syntax and behavior were validated using exact fetched source files in an isolated harness. A full git checkout execution is still not claimed.
+- Next: consider adding the benchmark script to a dedicated non-blocking CI job only if it can remain deterministic and reasonably fast; otherwise keep it as a manual benchmark. Continue monitoring the one non-reproduced Chromium timeout.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Preserve main, studio-governance, all historical branches, and IDEAS.md.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Six-branch inventory verified
+- [x] IDEAS.md re-read from studio-governance
+- [x] Exact-head workflows and job logs inspected
+- [x] Prior Chromium timeout investigated and later non-reproduction recorded
+- [x] Committed benchmark script syntax and execution checked in isolated exact-source Node harness
+- [x] Benchmark repeated twice; hashes matched for each duration
+- [x] Focused WAV unit tests: 2/2 passed
+- [x] PROJECT_STATE.md updated
+- [x] No code, protected branch, or user idea inbox overwritten
