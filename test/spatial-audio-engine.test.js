@@ -208,3 +208,66 @@ test("surfaces audio decode errors with a user-facing message", async () => {
     size: 1, arrayBuffer: async () => new Uint8Array([1]).buffer
   }), /Could not decode this audio file/);
 });
+
+
+test("invalid clip requests are rejected before resuming or allocating sources", async () => {
+  const context = new FakeContext("suspended");
+  const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
+  engine.addTrack(track(), buffer);
+
+  await assert.rejects(() => engine.startClip("a", "", { offset: 0, duration: 1 }), /clipId/);
+  await assert.rejects(() => engine.startClip("a", "bad-offset", { offset: -1, duration: 1 }), /offset/);
+  await assert.rejects(() => engine.startClip("a", "bad-duration", { offset: 0, duration: 0 }), /duration/);
+  await assert.rejects(() => engine.startClip("a", "bad-gain", { offset: 0, duration: 1, gain: 3 }), /gain/);
+  await assert.rejects(() => engine.startClip("a", "past", { when: -1, offset: 0, duration: 1 }), /past/);
+
+  assert.equal(context.resumeCount, 0);
+  assert.equal(context.sources.length, 0);
+  assert.equal(engine.context, context);
+});
+
+test("invalid track offsets are rejected before resuming or allocating a source", async () => {
+  const context = new FakeContext("suspended");
+  const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
+  engine.addTrack(track(), buffer);
+
+  await assert.rejects(() => engine.startTrack("a", { offset: 4 }), /within the audio buffer/);
+
+  assert.equal(context.resumeCount, 0);
+  assert.equal(context.sources.length, 0);
+});
+
+test("a past track start does not stop or replace currently playing audio", async () => {
+  const context = new FakeContext("running");
+  const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
+  engine.addTrack(track(), buffer);
+  await engine.startTrack("a");
+  const current = context.sources[0];
+  context.currentTime = 4;
+
+  await assert.rejects(() => engine.startTrack("a", { when: 3 }), /past/);
+
+  assert.equal(current.stopped, undefined);
+  assert.equal(current.disconnected, false);
+  assert.equal(context.sources.length, 1);
+});
+
+test("a failed replacement start preserves the currently playing source", async () => {
+  const context = new FakeContext("running");
+  const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
+  engine.addTrack(track(), buffer);
+  await engine.startTrack("a");
+  const current = context.sources[0];
+  const originalCreate = context.createBufferSource.bind(context);
+  context.createBufferSource = () => {
+    const source = originalCreate();
+    source.start = () => { throw new Error("scheduled start failed"); };
+    return source;
+  };
+
+  await assert.rejects(() => engine.startTrack("a", { offset: 1 }), /scheduled start failed/);
+
+  assert.equal(current.stopped, undefined);
+  assert.equal(current.disconnected, false);
+  assert.equal(context.sources[1].disconnected, true);
+});
