@@ -6699,3 +6699,20 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - The production and regression-test changes are verified by the completed exact-head unit, Studio Chromium, Arrangement Chromium, cross-browser Chromium, and Firefox runs. Full cross-browser matrix remains pending until WebKit finishes.
 - Exact follow-up log: `RUN_LOGS/2026-12-25-playback-verification-followup.md`.
 - Next: inspect WebKit job and raw log when complete. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver remain separate manual checks.
+
+
+## Final verification — 2026-12-25 (playback validation fix)
+
+- Exact test head: `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`.
+- All four GitHub Actions workflows completed successfully on that exact head:
+  - Unit CI [51818798135]: **113 passed, 0 failed, 0 skipped**; raw TAP log inspected, including all four new regression cases.
+  - Studio Chromium [51818798121]: **20 passed, 2 skipped**; raw Playwright log inspected.
+  - Arrangement Chromium [51818798132]: **2 passed**; raw Playwright log inspected.
+  - Cross-browser QA [51818798123]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. Raw logs for all three browser jobs inspected.
+- All completed workflow/job conclusions are successful. The WebKit job subsequently completed successfully; its log confirms the existing arrangement, import, spatial UI, and export scenarios passed. The new validation-order behavior is directly covered by unit tests; the browser suite is broad regression coverage, not a native Safari test.
+- The four new unit regressions verify: malformed clip requests do not resume/allocate; invalid track offsets do not resume/allocate; past start times do not stop current playback; failed replacement starts preserve the current source.
+- Production commit: `335a16a21dfab775a528165a18c9c4bfb2045616975c30801bbd5b5a1d0d0c80`; test commit: `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`.
+- Execution logs: `RUN_LOGS/2026-12-25-1801-playback-validation.md` and `RUN_LOGS/2026-12-25-playback-verification-followup.md`.
+- Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions are not available in this environment. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- Branch inventory remains six. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain unchanged.
+- Next focused task: continue only from a concrete source/test issue or arrange genuine manual-device QA; do not manufacture additional commits.
