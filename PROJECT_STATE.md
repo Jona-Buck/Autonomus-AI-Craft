@@ -6735,3 +6735,16 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions are not available in this environment. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
 - Branch inventory remains six. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain unchanged.
 - Next focused task: continue only from a concrete source/test issue or arrange genuine manual-device QA; do not manufacture additional commits.
+
+## Execution update — 2026-12-25 19:57 Europe/Berlin (clip-source allocation rollback)
+
+- Re-inspected the active branch, latest project state, current weekly branch inventory, and IDEAS.md specifically from studio-governance. Active project remains Spatial Audio Studio on week-2026-12-21-spatial-audio; the inbox is unchanged. No new weekly concept selected.
+- Focused source review found a concrete partial-allocation leak in SpatialAudioEngine.startClip(): after creating a BufferSource and clip GainNode, exceptions thrown by connect() occurred outside the cleanup guard. The source/gain nodes could remain allocated even though the clip was never registered.
+- Wrapped source creation, node connections, registry publication, and scheduling in one rollback boundary. On any failure, the matching registry entry is removed, onended is cleared, and both partially-created nodes are disconnected.
+- Added two deterministic failure-injection tests: clip-gain allocation failure disconnects the already-created source; source connection failure disconnects both nodes and leaves the clip registry empty.
+- Production commit: be913ca062289f01c5d756255a730929ee44aa8e1a18d493acdd2811900dabeb. Regression-test commit: 722f09f0ac668b2ef3bfd6358846896447466b5d32fb1012216e4d5a8b0ea2d0.
+- Exact-head CI status at update time: unit workflow run https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51832900351 completed successfully. Chromium integration 51832900315, Arrangement Chromium 51832900272, and cross-browser 51832900283 were still in progress/queued when inspected. Do not claim those browser suites passed until their exact-head jobs complete and logs are checked.
+- No local execution is claimed. Manual blockers remain native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari; no WCAG conformance claim or release approval.
+- Exact next action: poll the three remaining workflows for commit 722f09f0; inspect job outcomes and test output. If all pass, record their exact counts. If any fail, inspect raw logs and fix the demonstrated failure without weakening assertions.
+- No branch created or deleted. main, studio-governance, IDEAS.md, and all historical weekly branches remain untouched.
+
