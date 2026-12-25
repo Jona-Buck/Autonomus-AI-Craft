@@ -6413,3 +6413,17 @@ All four push workflows associated with test head `06aa5e90` completed with conc
 - [x] Only failed workflow jobs retried
 - [x] `PROJECT_STATE.md` updated
 - [x] No production code or protected branch changed
+
+
+---
+
+# Verification update — 2026-12-25 10:57 Europe/Berlin (targeted Chromium retry still running)
+
+- Targeted retry of failed Chromium job 159987664486 was accepted by GitHub.
+- Retry run 51752265212 now has new Chromium job 160034330211 in `in_progress`; its browser/system dependency-install step is still running. Firefox and Playwright WebKit retry jobs are completed/success.
+- Attempt to retrieve the live Chromium retry log returned GitHub storage `BlobNotFound` (HTTP 404). This is a log-availability limitation while the job is running, not a new product failure.
+- The initial failure remains precisely scoped: one existing WAV download test timed out waiting for the Playwright download event after 45 seconds. The new final-source focus-restoration test passed in that same initial Chromium run.
+- Source review of `exportStereoMix()` confirms the normal path creates a Blob URL, appends/clicks an anchor, then removes the anchor and schedules URL revocation in `finally`. No source-level evidence yet explains the missing download event. Do not change product code or weaken the assertion without retry/trace evidence.
+- Dynamic announcements are routed through the persistent polite live region `#announcer`; the transport title and engine status also use status semantics. This is a source-level observation only, not a screen-reader validation.
+- Next: wait for job 160034330211 to complete, then inspect its raw log. If it passes, classify the earlier timeout as transient/non-reproduced. If it fails, inspect trace/error context before deciding whether a test synchronization or product fix is warranted.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
