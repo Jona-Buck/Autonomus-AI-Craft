@@ -569,5 +569,5 @@ No production playback changes were required in this reliability slice; this mil
   - Studio Chromium integration: **20 passed, 2 skipped** — [run 51796082613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082613).
   - Arrangement Chromium integration: **2/2 passed** — [run 51796082630](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082630).
   - Cross-browser Chromium: **24 passed, 2 skipped**; Firefox: **26 passed** — [run 51796082667](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082667).
-  - WebKit was still running when this plan update was written; do not infer a result until its job log is inspected.
+  - Playwright WebKit: **24 passed, 2 skipped**; raw job log inspected.
 - Next: inspect WebKit completion and raw log; then continue only with concrete issues. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain manual blockers. Offline HRTF fidelity should be validated independently from browser automation.
