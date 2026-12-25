@@ -5997,3 +5997,45 @@ The four push workflows completed successfully on exact source/documentation hea
 - [x] PROJECT_STATE.md updated
 - [x] Next task explicitly defined
 - [x] No existing work overwritten or lost
+
+
+---
+
+# Execution update — 2026-12-25 01:57 Europe/Berlin (performance benchmark readiness and exact-head CI refresh)
+
+## Repository and governance
+- Read the active branch `PROJECT_STATE.md` and re-read `IDEAS.md` specifically from `studio-governance`.
+- Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; its inspiration remains the 8D sound-generator idea. Miniature World remains untouched; both idea entries are unchanged.
+- Branch inventory remains six: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No branch was created or deleted. No changes were made to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Fresh exact-code-head CI refresh
+- Re-queried push workflows for application commit `ad12d5ccc3bf057933ee8af6a4b9cc7881fcfb4ed3c61b2576659bf8bbfc8d43`.
+- Unit CI run `51531312853`, Arrangement run `51531312809`, Chromium integration run `51531312912`, and cross-browser QA run `51531312890` all report `completed/success`.
+- Fetched job summaries for Unit CI and Cross-browser QA. The unit job completed all steps successfully. Chromium job `159292093538`, Firefox job `159292095970`, and WebKit job `159292097286` all completed successfully and ran the spatial-audio integration suite. Firefox virtual audio setup succeeded; its skip on Chromium/WebKit is expected.
+- This refresh confirms workflow/job conclusions. It does not create new benchmark measurements or replace the detailed test counts recorded in the 2026-12-24 entry.
+
+## Performance benchmark feasibility
+- Re-reviewed the current WAV encoder and offline renderer source. The encoder still allocates a two-element array per stereo frame inside the interleaving loop; this remains a plausible micro-optimization, not a demonstrated bottleneck.
+- The current export ceiling remains 180 seconds at 48 kHz. A full-duration stereo Float32 render plus PCM16 output can increase peak memory; no measured memory failure is present in the repository evidence.
+- No local Node/browser execution runtime or performance profiler is exposed in this scheduled run. GitHub Actions summaries available here confirm functional test completion but do not provide elapsed-time or peak-memory measurements for the encoder at short, 60-second, and near-limit durations.
+- Therefore no benchmark result is claimed, no production optimization was made, and no new test is claimed. Avoid changing the interleaving loop until a reproducible baseline and post-change comparison can be measured in the same runtime.
+
+## Current assessment and next action
+- Automated CI remains green for exact code head `ad12d5cc`.
+- Performance benchmark remains blocked by the absence of an executable local runtime/profiler in this run; the precise missing evidence is timing and peak-memory data for representative export sizes.
+- Next focused task: run a repeatable benchmark in a real Node/browser runtime, recording environment, input duration/sample rate, elapsed encode time, and peak memory for baseline and candidate implementations. Only retain an optimization if the comparison demonstrates a meaningful improvement without changing PCM output.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Preserve `main`, `studio-governance`, all historical weekly branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Correct weekly branch confirmed
+- [x] Current phase identified as final QA / performance validation
+- [x] Exact-code-head workflows refreshed
+- [x] Unit and cross-browser job summaries inspected
+- [x] Benchmark feasibility assessed; missing runtime/profiler recorded
+- [x] No speculative application change made
+- [x] PROJECT_STATE.md updated
+- [x] Next task explicitly defined
+- [x] No existing work overwritten or lost
