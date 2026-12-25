@@ -16,7 +16,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    name: Verify project entry points and assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+      - name: Check every project's local asset references
+        run: python3 scripts/verify-pages.py
+
   deploy:
+    needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,16 +34,13 @@ jobs:
     steps:
       - name: Check out main
         uses: actions/checkout@v6
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
-
       - name: Upload static site
         uses: actions/upload-pages-artifact@v5
         with:
           path: .
           include-hidden-files: true
-
       - name: Deploy from main
         id: deployment
         uses: actions/deploy-pages@v5
