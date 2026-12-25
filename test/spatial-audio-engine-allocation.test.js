@@ -80,7 +80,7 @@ test("failed per-track node allocation disconnects partial nodes and leaves no t
   };
   const engine = new SpatialAudioEngine({ audioContextFactory: () => context });
 
-  assert.throws(() => engine.addTrack(track()), /track gain allocation failed/);
+  assert.throws(() => engine.addTrack(track(), buffer), /track gain allocation failed/);
   assert.equal(context.panners.length, 1);
   assert.equal(context.panners[0].disconnected, true);
   assert.equal(engine.getTrackCount(), 0);
