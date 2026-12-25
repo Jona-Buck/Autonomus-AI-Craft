@@ -6576,3 +6576,19 @@ The current branch is two documentation-only commits beyond tested head `2372979
 1. Continue source-level audit of import/decode failure, empty states, and status announcements; only add code/tests for a concrete demonstrated gap.
 2. Keep manual Safari, headphone, and screen-reader checks marked unperformed until real-device sessions occur.
 3. Preserve `main`, `studio-governance`, every historical branch, and `IDEAS.md`.
+
+
+## Execution update — 2026-12-25 14:58 Europe/Berlin (decode input validation)
+
+- Re-inspected the active branch and current state before continuing. Active branch: `week-2026-12-21-spatial-audio`; code/test head at verification: `26be2216941e7a0f7b7da662d7843595707d4ff1cb6429f244ca594a25cc5ebf`.
+- Re-read `IDEAS.md` from `studio-governance`; both user entries remain unchanged. This is still the same calendar-week project, so no new concept or branch was selected.
+- Exact-head unit CI for the preceding code change `0728bc6` completed successfully: **105/105 tests passed** (run [51789432730](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51789432730)). Raw TAP summary was inspected.
+- Source review found that `decodeFile()` allocated an AudioContext before validating the file object, declared size, and returned byte buffer. Invalid file input could therefore allocate audio resources unnecessarily.
+- Moved context creation until after file and ArrayBuffer validation. The method still checks engine disposal before awaiting the file and rechecks active state when creating the context.
+- Added a regression test asserting null, zero-size, and empty-data inputs do not invoke the AudioContext factory and leave the engine context unset.
+- Commits: implementation `48857c3`; regression test `26be221`.
+- Exact-head unit CI for `26be221`: **106/106 passed**, 0 failed, 0 skipped; run [51796082596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082596). Raw TAP summary inspected.
+- Exact-head Chromium integration, arrangement Chromium, and cross-browser QA workflows for `26be221` were still running at this update: [51796082613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082613), [51796082630](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082630), [51796082667](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082667). Do not report those as passed until their raw logs are inspected.
+- No dependency added. No user audio content is uploaded; decoding remains browser-local. MDN's current `decodeAudioData()` documentation confirms it consumes complete audio-file data in an ArrayBuffer and returns decoded AudioBuffer data: https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData (checked 2026-12-25).
+- Remaining manual blockers: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari; no WCAG conformance claim or release approval.
+- Next: inspect the three exact-head browser workflows and raw logs; address any real failure. Then continue source review only where a concrete lifecycle or user-facing issue is demonstrated. Preserve `main`, `studio-governance`, every historical branch, and `IDEAS.md`.
