@@ -59,7 +59,7 @@ test("failed master graph initialization closes the uncommitted context and can 
     audioContextFactory: () => (++factoryCalls === 1 ? broken : healthy)
   });
 
-  assert.throws(() => engine.addTrack(track("first")), /master allocation failed/);
+  assert.throws(() => engine.addTrack(track("first"), buffer), /master allocation failed/);
   assert.equal(engine.context, null);
   assert.equal(engine.masterGain, null);
   assert.equal(broken.closeCount, 1);
