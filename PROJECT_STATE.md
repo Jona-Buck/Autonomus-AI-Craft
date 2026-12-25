@@ -6535,3 +6535,30 @@ Audit keyboard focus and status/live-region behavior in remaining import, clip-e
 - [x] Test status recorded accurately as pending
 - [x] Next task and exact run IDs recorded
 - [x] Protected branches, historical projects, and idea inbox preserved
+
+
+## Verification update — 2026-12-25 13:03 Europe/Berlin (clip focus regression green)
+
+All hosted workflows for exact code/test head `2372979b2175613b524754f5830724727c6dac7f363aa4e13f1d65fa00b08b82` completed successfully. Raw logs were inspected:
+
+- Unit CI [51782340361](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51782340361): **104/104 passed**, 0 failed, 0 skipped.
+- Arrangement Chromium [51782340321](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51782340321): **2/2 passed**.
+- Studio Chromium integration [51782340370](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51782340370): **20 passed, 2 skipped, 0 failed**.
+- Cross-browser QA [51782340422]:
+  - Chromium: **24 passed, 2 skipped, 0 failed**.
+  - Playwright WebKit: **24 passed, 2 skipped, 0 failed**.
+  - Firefox: **26 passed, 0 failed**.
+- The new `clip keyboard edits preserve focus after the arrangement rerenders` regression passed in Chromium, WebKit, and Firefox. The test verifies keyboard trim focus, valid numeric-edit focus, invalid numeric-edit focus, and the validation announcement.
+- All six jobs across the four workflows completed with `success`.
+
+The current branch is two documentation-only commits beyond tested head `2372979b`; the compare confirms only `PROJECT_STATE.md` and the session run log changed. Application and test sources are unchanged since the green exact-head run.
+
+## Updated assessment
+- The concrete clip-control focus-loss defect is fixed and verified across the three Playwright browser engines.
+- Automated tests are green for the exact code/test head. This does not constitute a native Safari run or a real assistive-technology session.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation remain unperformed. No WCAG conformance claim or release approval.
+
+## Next focused action
+1. Continue source-level audit of import/decode failure, empty states, and status announcements; only add code/tests for a concrete demonstrated gap.
+2. Keep manual Safari, headphone, and screen-reader checks marked unperformed until real-device sessions occur.
+3. Preserve `main`, `studio-governance`, every historical branch, and `IDEAS.md`.
