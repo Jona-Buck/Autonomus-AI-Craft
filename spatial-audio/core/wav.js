@@ -43,11 +43,11 @@ export function encodeStereoPcm16Wav(left, right, sampleRate) {
   view.setUint32(40, dataBytes, true);
   let offset = 44;
   for (let index = 0; index < left.length; index += 1) {
-    for (const sample of [left[index], right[index]]) {
-      const clipped = Math.max(-1, Math.min(1, sample));
-      view.setInt16(offset, clipped < 0 ? Math.round(clipped * 32768) : Math.round(clipped * 32767), true);
-      offset += 2;
-    }
+    let sample = Math.max(-1, Math.min(1, left[index]));
+    view.setInt16(offset, sample < 0 ? Math.round(sample * 32768) : Math.round(sample * 32767), true);
+    sample = Math.max(-1, Math.min(1, right[index]));
+    view.setInt16(offset + 2, sample < 0 ? Math.round(sample * 32768) : Math.round(sample * 32767), true);
+    offset += 4;
   }
   return buffer;
 }
