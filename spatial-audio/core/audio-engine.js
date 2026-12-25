@@ -48,24 +48,60 @@ export class SpatialAudioEngine {
     if (this.disposed) throw new Error("audio engine has been disposed");
   }
 
+  _closeUncommittedContext(context) {
+    try {
+      const closing = context?.close?.();
+      closing?.catch?.(() => {});
+    } catch {}
+  }
+
   _ensureContext() {
     this._assertActive();
     if (!this.context) {
-      this.context = this.audioContextFactory();
-      if (!this.context || typeof this.context.createGain !== "function") {
-        this.context = null;
+      const context = this.audioContextFactory();
+      if (!context || typeof context.createGain !== "function") {
+        this._closeUncommittedContext(context);
         throw new Error("audioContextFactory did not return a valid AudioContext");
       }
-      this.masterGain = this.context.createGain();
-      this.masterGain.gain.value = 1;
-      if (typeof this.context.createAnalyser === "function") {
-        this.masterAnalyser = this.context.createAnalyser();
-        this.masterAnalyser.fftSize = 1024;
-        this.masterGain.connect(this.masterAnalyser);
-        this.masterAnalyser.connect(this.context.destination);
-      } else {
-        this.masterGain.connect(this.context.destination);
+      if (context.state === "closed") {
+        throw new Error("AudioContext is closed");
       }
+
+      let masterGain = null;
+      let masterAnalyser = null;
+      try {
+        masterGain = context.createGain();
+        masterGain.gain.value = 1;
+
+        if (typeof context.createAnalyser === "function") {
+          try {
+            masterAnalyser = context.createAnalyser();
+            masterAnalyser.fftSize = 1024;
+            masterGain.connect(masterAnalyser);
+            masterAnalyser.connect(context.destination);
+          } catch {
+            // Metering is optional. If analyser setup is unsupported, keep audio
+            // usable by reconnecting the master gain directly to the destination.
+            try { masterAnalyser?.disconnect(); } catch {}
+            try { masterGain.disconnect(); } catch {}
+            masterAnalyser = null;
+            masterGain.connect(context.destination);
+          }
+        } else {
+          masterGain.connect(context.destination);
+        }
+      } catch (error) {
+        try { masterAnalyser?.disconnect(); } catch {}
+        try { masterGain?.disconnect(); } catch {}
+        this._closeUncommittedContext(context);
+        throw error;
+      }
+
+      // Publish the context only after the complete output graph is ready.
+      // A failed initialization can therefore be retried with a fresh context.
+      this.context = context;
+      this.masterGain = masterGain;
+      this.masterAnalyser = masterAnalyser;
     }
     if (this.context.state === "closed") throw new Error("AudioContext is closed");
     return this.context;
@@ -92,7 +128,6 @@ export class SpatialAudioEngine {
     if (!(bytes instanceof ArrayBuffer) || bytes.byteLength === 0 || bytes.byteLength > MAX_FILE_BYTES) {
       throw new RangeError("audio file data is empty or exceeds 128 MiB");
     }
-    // Allocate the AudioContext only after the supplied file has passed validation.
     const context = this._ensureContext();
     try {
       return await context.decodeAudioData(bytes.slice(0));
@@ -111,8 +146,6 @@ export class SpatialAudioEngine {
     }
     if (this.tracks.has(track.id)) throw new Error(`track already exists: ${track.id}`);
 
-    // Validate all caller-controlled values before allocating Web Audio nodes.
-    // Invalid input must not leave disconnected nodes or an unnecessary context behind.
     const trackGain = track.gain ?? 1;
     if (!Number.isFinite(trackGain) || trackGain < 0 || trackGain > 2) {
       throw new RangeError("track gain must be between 0 and 2");
@@ -120,27 +153,35 @@ export class SpatialAudioEngine {
     const normalized = validatePosition(track.position ?? { x: 0, y: 0, z: 0 });
     const context = this._ensureContext();
 
-    const panner = context.createPanner();
-    panner.panningModel = this.panningModel;
-    panner.distanceModel = "inverse";
-    panner.refDistance = 1;
-    panner.maxDistance = this.radius * 4;
-    panner.rolloffFactor = 1;
-    const gainNode = context.createGain();
-    panner.connect(gainNode);
-    gainNode.connect(this.masterGain);
-    const position = sceneToAudioPosition(normalized, this.radius);
-    setVector(panner, "position", position, context.currentTime);
-    gainNode.gain.value = track.muted ? 0 : trackGain;
-    this.tracks.set(track.id, {
-      id: track.id,
-      buffer: audioBuffer,
-      panner,
-      gainNode,
-      source: null,
-      clipSources: new Map(),
-      track: { ...track, position: normalized }
-    });
+    let panner = null;
+    let gainNode = null;
+    try {
+      panner = context.createPanner();
+      panner.panningModel = this.panningModel;
+      panner.distanceModel = "inverse";
+      panner.refDistance = 1;
+      panner.maxDistance = this.radius * 4;
+      panner.rolloffFactor = 1;
+      gainNode = context.createGain();
+      panner.connect(gainNode);
+      gainNode.connect(this.masterGain);
+      const position = sceneToAudioPosition(normalized, this.radius);
+      setVector(panner, "position", position, context.currentTime);
+      gainNode.gain.value = track.muted ? 0 : trackGain;
+      this.tracks.set(track.id, {
+        id: track.id,
+        buffer: audioBuffer,
+        panner,
+        gainNode,
+        source: null,
+        clipSources: new Map(),
+        track: { ...track, position: normalized }
+      });
+    } catch (error) {
+      try { gainNode?.disconnect(); } catch {}
+      try { panner?.disconnect(); } catch {}
+      throw error;
+    }
     return track.id;
   }
 
