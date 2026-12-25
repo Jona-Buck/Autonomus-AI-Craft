@@ -6794,3 +6794,16 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
 - Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
 - Exact resume instruction: continue only from a concrete source-level or test-reproduced issue, or arrange the remaining genuine manual QA. Do not manufacture additional changes.
+
+
+## Execution update — 2026-12-25 22:55 Europe/Berlin (listener-validation CI follow-up)
+
+- Re-inspected the active weekly branch and current project state. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; branch inventory still contains `main`, `studio-governance`, and four weekly project branches. No new weekly concept selected.
+- Reviewed the listener-validation test commit `0e71929ade34d50191c074c59eebc04d1c0354a383b209ce0d8a14a1dee21397` and its exact-head GitHub Actions runs.
+- Unit CI run [51847470096](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51847470096) succeeded. Raw TAP log inspected: **118/118 passed**, 0 failed, 0 skipped. The new invalid-listener input regressions are included.
+- Arrangement Chromium run [51847470044](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51847470044) succeeded. Studio Chromium integration run [51847470136](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51847470136) succeeded.
+- Cross-browser workflow [51847470112](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51847470112) initially failed only in its Chromium job. The raw log shows 23 passed, 2 skipped, 1 failed: existing test `studio cleans up a failed download anchor and revokes its object URL` expected the transport title `Export nicht möglich`, but observed `Bereit zum Abspielen` after timeout. Firefox and Playwright WebKit jobs succeeded. This is a real test failure requiring diagnosis; do not describe the cross-browser workflow as green.
+- Requested GitHub Actions to rerun only failed jobs. The rerun request succeeded; the workflow was queued at last status check. Await the rerun before deciding whether the failure is transient or reproducible.
+- No production change made in this cycle. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- Exact resume action: inspect the queued rerun of cross-browser workflow 51847470112. If Chromium passes, record the failure as transient/flaky and preserve the original failure details. If it fails again, inspect trace/error context and fix the demonstrated export-status behavior or test synchronization without weakening assertions. Then verify all exact-head workflows. Keep manual device QA marked unperformed.
