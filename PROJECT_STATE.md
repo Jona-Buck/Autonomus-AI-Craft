@@ -1,3 +1,29 @@
+## Execution update — 2026-12-25 15:58 Europe/Berlin (transactional audio graph allocation)
+
+- Repository inspected at the start of this cycle. Active branch: `week-2026-12-21-spatial-audio`; branch inventory: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The 8D sound-generator and Miniature World ideas remain unchanged. This is still the same calendar-week project; no new weekly concept was selected.
+- Exact-head automated verification for preceding commit `26be2216941e7a0f7b7da662d7843595707d4ff1cb6429f244ca594a25cc5ebf` was completed and raw logs inspected:
+  - Unit CI: **106/106 passed**, 0 failed, 0 skipped — [51796082596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082596).
+  - Studio Chromium integration: **20 passed, 2 skipped** — [51796082613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082613).
+  - Arrangement Chromium integration: **2/2 passed** — [51796082630](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082630).
+  - Cross-browser: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped** — [51796082667](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082667).
+- Source review of `spatial-audio/core/audio-engine.js` found two concrete partial-allocation failure paths:
+  1. `_ensureContext()` published `this.context` before the master output graph was fully initialized. If master-node creation/connection failed, the engine could retain a partially initialized context and subsequent attempts would skip graph setup.
+  2. `addTrack()` could create a panner before gain-node creation or graph connection failed, leaving a partially allocated node.
+- Implemented transactional setup:
+  - Build the master graph in local variables and publish the context only after successful setup.
+  - Close an uncommitted context on fatal setup failure so a later call can retry with a fresh context.
+  - Treat analyser/meter creation as optional; if it fails, fall back to direct master-gain output.
+  - Disconnect partially created per-track nodes if track graph setup fails; do not register the track.
+- Added `test/spatial-audio-engine-allocation.test.js` with three failure-injection cases: master graph failure/retry, partial per-track allocation cleanup/retry, and analyser fallback.
+- Commits: implementation `2809e9d`; initial regression test `91275d9`; corrected test fixture input `964a304` (current code/test commit).
+- **Verification status:** GitHub Actions lookup for exact commit `964a30410bc86e4ff208acc8d43b667609d1d079690074baf0aa459e681cc0ea` returned no workflow runs and combined status is empty. No local execution of this repository's suite was performed. The new tests and code are committed but **not yet verified**; do not claim a pass.
+- Manual blockers remain: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions are unperformed. Playwright WebKit is not native Safari; no WCAG conformance claim or release approval.
+- Protected refs and history preserved: `main`, `studio-governance`, `IDEAS.md`, and all previous weekly branches were not modified or deleted.
+- **Exact resume instructions:** first obtain a hosted run or local execution for commit `964a304`; inspect the full TAP output for the new three allocation tests and all existing unit tests. Then inspect Studio Chromium, Arrangement Chromium, and cross-browser workflows for the same exact head. If CI has not triggered, use a supported manual Actions path when available; do not invent a successful result. Fix any demonstrated failure without weakening assertions. Continue with the remaining disposal lifecycle only after this verification.
+
+---
+
 ## Execution update — 2026-12-25 14:03 Europe/Berlin (audio-engine allocation safety)
 
 - Active branch confirmed: `week-2026-12-21-spatial-audio`; inspected head: `ad250299a3978ab2d920436ddd87a7ba127b073d7b29085753fb3e5e5b15c583`.
