@@ -1,3 +1,22 @@
+## Execution update — 2026-12-25 22:01 Europe/Berlin (listener input validation)
+
+- Re-inspected the active weekly branch, repository state, recent commits, and `IDEAS.md` specifically from `studio-governance`. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; the two Wunschprojekte are unchanged. No new weekly concept selected.
+- Exact-head CI for preceding test commit `2375ae1e549b54fef1ab35d6acd4f41582acb48a0ac3a813b0eb0be869139e43` was rechecked. All four workflows and all six jobs completed successfully. Raw logs inspected:
+  - Unit: **116/116 passed**, 0 failed, 0 skipped — run [51833024871](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51833024871).
+  - Arrangement Chromium: **2/2 passed** — run [51833024874](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51833024874).
+  - Studio Chromium: **20 passed, 2 skipped** — run [51833025008](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51833025008).
+  - Cross-browser: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped** — run [51833024868](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51833024868).
+- Focused review of `SpatialAudioEngine.setListener()` found that it initialized the AudioContext before validating listener position/orientation. Invalid caller input could therefore create an audio context unnecessarily.
+- Fixed validation order: listener position, forward vector, and up vector are now validated and transformed before `_ensureContext()` is called.
+- Added deterministic regression tests proving invalid position/orientation inputs do not call the AudioContext factory.
+- Production commit: `77cbbe6f2945c5332cee2d483ed40cf1078d7e4591d7e07da591acc4bef198cc`. Test commit: `0e71929ade34d50191c074c59eebc04d1c0354a383b209ce0d8a14a1dee21397`.
+- **Verification pending:** GitHub Actions lookup for exact test commit `0e71929a` returned no workflow runs; no combined status checks were present. The new test has not been executed in CI or locally. Do not claim it passed. The GitHub connector exposes no workflow-dispatch action in this run; an Actions run must be triggered through a supported manual dispatch or a normal repository push before verification can be claimed.
+- Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Exact resume action: trigger the existing unit, Studio Chromium, Arrangement Chromium, and cross-browser workflows for `0e71929a`; inspect raw logs and record exact counts. Fix any demonstrated failure without weakening assertions. Then continue source review only for a concrete issue; otherwise manual device QA remains the next non-code task.
+
+---
+
 ## Execution update — 2026-12-25 18:56 Europe/Berlin (playback request validation)
 
 - Re-inspected repository and confirmed the active weekly branch remains `week-2026-12-21-spatial-audio`; branch inventory still contains `main`, `studio-governance`, and the four preserved weekly project branches.
