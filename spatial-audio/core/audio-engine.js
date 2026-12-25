@@ -224,25 +224,32 @@ export class SpatialAudioEngine {
     const startAt = when === undefined ? context.currentTime : when;
     if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
 
-    const source = context.createBufferSource();
-    const clipGain = context.createGain();
-    source.buffer = entry.buffer;
-    clipGain.gain.value = gain;
-    source.connect(clipGain);
-    clipGain.connect(entry.panner);
-    const instance = { source, gainNode: clipGain };
-    entry.clipSources.set(clipId, instance);
-    source.onended = () => {
-      if (entry.clipSources.get(clipId) === instance) entry.clipSources.delete(clipId);
-      try { source.disconnect(); } catch {}
-      try { clipGain.disconnect(); } catch {}
-    };
+    // Node creation and every connection are one allocation transaction.
+    // A browser can throw from create/connect (for example during teardown or
+    // resource exhaustion); no partially connected node may escape that path.
+    let source = null;
+    let clipGain = null;
+    let instance = null;
     try {
+      source = context.createBufferSource();
+      clipGain = context.createGain();
+      source.buffer = entry.buffer;
+      clipGain.gain.value = gain;
+      source.connect(clipGain);
+      clipGain.connect(entry.panner);
+      instance = { source, gainNode: clipGain };
+      entry.clipSources.set(clipId, instance);
+      source.onended = () => {
+        if (entry.clipSources.get(clipId) === instance) entry.clipSources.delete(clipId);
+        try { source.disconnect(); } catch {}
+        try { clipGain.disconnect(); } catch {}
+      };
       source.start(startAt, offset, duration);
     } catch (error) {
-      entry.clipSources.delete(clipId);
-      try { source.disconnect(); } catch {}
-      try { clipGain.disconnect(); } catch {}
+      if (instance && entry.clipSources.get(clipId) === instance) entry.clipSources.delete(clipId);
+      if (source) source.onended = null;
+      try { source?.disconnect(); } catch {}
+      try { clipGain?.disconnect(); } catch {}
       throw error;
     }
     return { clipId, startAt, offset, duration };
