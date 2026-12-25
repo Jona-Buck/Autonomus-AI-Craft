@@ -8,6 +8,6 @@ Raw hosted logs inspected:
 - Cross-browser Chromium job in run [51818798123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798123): **24 passed, 2 skipped**.
 - Cross-browser Firefox job in run [51818798123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798123): **26 passed**.
 - Arrangement Chromium run [51818798132](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798132): **2 passed**.
-- Playwright WebKit job in cross-browser run [51818798123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798123) was still in progress at the last inspection. Its raw log endpoint was not yet available; no WebKit result is claimed.
+- Playwright WebKit job in cross-browser run [51818798123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798123): **24 passed, 2 skipped**. Raw log inspected.
 
-All inspected completed jobs had successful conclusions. Continue polling the WebKit job and inspect its raw log when complete. Native Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain separate manual checks.
+All inspected completed jobs had successful conclusions. All four exact-head workflows completed successfully. Native Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain separate manual checks.
