@@ -70,12 +70,14 @@ def check_file(path: Path):
         parser.feed(content)
         refs.extend(parser.values)
     elif suffix == ".css":
-        refs.extend(re.findall(r"url\(\s*['\"]?([^'\"\)]+)", content, re.I))
-        refs.extend(re.findall(r"@import\s+(?:url\()?['\"]([^'\"]+)['\"]", content, re.I))
+        refs.extend(re.findall(r"url\(\s*['\"]?((?:\.{1,2}/|/)[^'\"\)]+)", content, re.I))
+        refs.extend(re.findall(r"(?m)^\s*@import\s+(?:url\()?['\"]((?:\.{1,2}/|/)[^'\"]+)['\"]", content, re.I))
     elif suffix in {".js", ".mjs"}:
-        refs.extend(re.findall(r"\bfrom\s*['\"]([^'\"]+)['\"]", content))
-        refs.extend(re.findall(r"\bimport\s*\(\s*['\"]([^'\"]+)['\"]\s*\)", content))
-        refs.extend(re.findall(r"\bimport\s*['\"]([^'\"]+)['\"]", content))
+        # Only parse real import declarations at line starts; do not treat
+        # object properties or prose containing the word "import"/"from" as modules.
+        refs.extend(re.findall(r"(?m)^\s*import\s+['\"]((?:\.{1,2}/)[^'\"]+)['\"]", content))
+        refs.extend(re.findall(r"(?m)^\s*import\s+[^\n]*?\sfrom\s+['\"]((?:\.{1,2}/)[^'\"]+)['\"]", content))
+        refs.extend(re.findall(r"(?<![\w$])import\s*\(\s*['\"]((?:\.{1,2}/)[^'\"]+)['\"]\s*\)", content))
     for ref in refs:
         try:
             target = local_path(path, ref)
