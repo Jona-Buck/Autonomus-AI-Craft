@@ -559,9 +559,15 @@ All three workflows passed on the same exact branch head `d47d98b80529ea527608ca
 
 No production playback changes were required in this reliability slice; this milestone adds verified coverage of existing behavior. Chromium-only scope: cross-browser QA, physical headphone listening, OfflineAudioContext HRTF validation, and WAV export remain unverified.
 
-### Next milestone — waveform preview and master monitoring
-1. Inspect decoded AudioBuffer ownership/lifetime and track/clip rendering before changing the audio graph.
-2. Derive compact per-clip waveform peaks from decoded buffer channel data; cache/reuse the derived representation and avoid rescanning samples on every animation frame.
-3. Add a non-intrusive master AnalyserNode for live output monitoring; keep it in the master signal path without changing audible gain or spatialization.
-4. Test empty/silent buffers, mono/stereo sources, long buffers, resize, playback, pause, and cleanup.
-5. Keep WAV export and OfflineAudioContext HRTF validation as separate, explicitly verified work.
+### M5.6 — Waveform preview and master monitoring (implemented)
+- Added cached waveform peak extraction and canvas rendering for each clip's selected source window.
+- Added a master AnalyserNode after the master gain stage, with a live peak meter in the studio transport.
+- Meter state resets to silence while stopped or paused; the meter exposes a numeric accessible value.
+- Added browser coverage for visible waveform pixels, live meter response during playback, pause/stop reset, and bounded waveform cache eviction.
+- Exact-head test for code commit `26be2216941e7a0f7b7da662d7843595707d4ff1cb6429f244ca594a25cc5ebf`:
+  - Unit CI: **106/106 passed** — [run 51796082596](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082596).
+  - Studio Chromium integration: **20 passed, 2 skipped** — [run 51796082613](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082613).
+  - Arrangement Chromium integration: **2/2 passed** — [run 51796082630](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082630).
+  - Cross-browser Chromium: **24 passed, 2 skipped**; Firefox: **26 passed** — [run 51796082667](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51796082667).
+  - WebKit was still running when this plan update was written; do not infer a result until its job log is inspected.
+- Next: inspect WebKit completion and raw log; then continue only with concrete issues. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain manual blockers. Offline HRTF fidelity should be validated independently from browser automation.
