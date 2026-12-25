@@ -6684,3 +6684,18 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Manual QA still unperformed: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
 - `main`, `studio-governance`, `IDEAS.md`, and historical weekly branches remain untouched. No branch created/deleted.
 - **Next action:** poll exact-head browser workflows and inspect raw logs; fix any demonstrated regression without weakening assertions.
+
+
+## Verification follow-up — 2026-12-25 (exact-head browser results)
+
+- Exact test head: `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`.
+- Raw logs inspected:
+  - Unit CI [51818798135]: **113 passed, 0 failed, 0 skipped**; all four new regressions ran and passed.
+  - Studio Chromium [51818798121]: **20 passed, 2 skipped**.
+  - Cross-browser Chromium job [51818798123]: **24 passed, 2 skipped**.
+  - Cross-browser Firefox job [51818798123]: **26 passed**.
+  - Arrangement Chromium [51818798132]: **2 passed**.
+- Playwright WebKit job in run [51818798123] status at this update: **in_progress**; conclusion: **not yet available**. Its raw log endpoint was not available at the last attempt; no WebKit result is claimed.
+- The production and regression-test changes are verified by the completed exact-head unit, Studio Chromium, Arrangement Chromium, cross-browser Chromium, and Firefox runs. Full cross-browser matrix remains pending until WebKit finishes.
+- Exact follow-up log: `RUN_LOGS/2026-12-25-playback-verification-followup.md`.
+- Next: inspect WebKit job and raw log when complete. Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver remain separate manual checks.
