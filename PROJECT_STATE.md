@@ -1,3 +1,22 @@
+## Execution update — 2026-12-25 18:56 Europe/Berlin (playback request validation)
+
+- Re-inspected repository and confirmed the active weekly branch remains `week-2026-12-21-spatial-audio`; branch inventory still contains `main`, `studio-governance`, and the four preserved weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged. This is still the same calendar-week project; no new concept selected.
+- Closed the previously open playback validation defect:
+  1. `startClip()` now validates track/clip identity, offset, duration, gain, and requested time before activating/resuming the AudioContext or allocating source nodes. It checks the requested start time again after asynchronous activation.
+  2. `startTrack()` validates the offset and requested time before activation; it starts a replacement source before retiring the current source, so a failed replacement cannot interrupt valid playback.
+- Added four deterministic regression tests: invalid clip requests do not resume/allocate; invalid track offsets do not resume/allocate; past track start preserves current playback; failed replacement preserves current playback.
+- Code commit: `335a16a21dfab775a528165a18c9c4bfb2045616975c30801bbd5b5a1d0d0c80`. Test commit: `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`.
+- Exact test-head CI for `c88cb8a4` completed successfully; raw job logs were fetched and summaries verified:
+  - Unit: **113/113 passed**, 0 failed, 0 skipped — run [51818798135](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798135).
+  - Studio Chromium integration: **20 passed, 2 skipped** — run [51818798121](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798121).
+  - Arrangement Chromium integration: **2/2 passed** — run [51818798132](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798132).
+  - Cross-browser: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped** — run [51818798123](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51818798123).
+  - The preceding code-only commit `335a16a2` also had all four workflows succeed; the test commit above then reran all four workflows.
+- No local execution is claimed; verification is from hosted GitHub Actions and raw logs.
+- Remaining manual QA blockers: native macOS Safari, physical headphone listening (including HRTF spatial impression), and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- Exact next action: continue only with a focused source review for a concrete playback/transport defect; if none is demonstrated, stop speculative code changes and leave the remaining manual QA clearly blocked until the required device/assistive-technology setup is available.
+- No branch created or deleted. `main`, `studio-governance`, `IDEAS.md`, and historical weekly branches remain untouched.
 ## Execution update — 2026-12-25 17:04 Europe/Berlin (playback command validation review)
 
 - Re-inspected the active branch, current project state, recent commits, and `IDEAS.md` on `studio-governance`. The active week is still the Spatial Audio Studio week; the inbox entries remain unchanged. No new project selected.
