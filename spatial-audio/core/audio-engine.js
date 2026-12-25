@@ -199,7 +199,7 @@ export class SpatialAudioEngine {
   }
 
   async startClip(trackId, clipId, { when, offset = 0, duration, gain = 1 } = {}) {
-    const context = await this._activate();
+    // Validate before creating or resuming expensive audio resources.
     const entry = this._getTrack(trackId);
     if (typeof clipId !== "string" || !clipId.trim()) throw new TypeError("clipId must be a non-empty string");
     if (entry.clipSources.has(clipId)) throw new Error(`clip already playing: ${clipId}`);
@@ -211,8 +211,17 @@ export class SpatialAudioEngine {
       throw new RangeError("clip duration must fit within the remaining audio buffer");
     }
     if (gain < 0 || gain > 2) throw new RangeError("clip gain must be between 0 and 2");
+    if (when !== undefined) {
+      finite(when, "when");
+      if (when < 0 || (this.context && when < this.context.currentTime)) {
+        throw new RangeError("when cannot be in the past");
+      }
+    }
+
+    const context = await this._activate();
+    this._assertActive();
+    if (this.tracks.get(trackId) !== entry) throw new RangeError(`unknown track: ${trackId}`);
     const startAt = when === undefined ? context.currentTime : when;
-    finite(startAt, "when");
     if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
 
     const source = context.createBufferSource();
@@ -252,26 +261,29 @@ export class SpatialAudioEngine {
   }
 
   async startTrack(id, { when, offset = 0 } = {}) {
-    const context = await this._activate();
     const entry = this._getTrack(id);
     finite(offset, "offset");
     if (offset < 0 || offset >= entry.buffer.duration) {
       throw new RangeError("offset must be within the audio buffer duration");
     }
-    if (entry.source) {
-      const previous = entry.source;
-      entry.source = null;
-      previous.onended = null;
-      try { previous.stop(); } catch {}
-      try { previous.disconnect(); } catch {}
+    if (when !== undefined) {
+      finite(when, "when");
+      if (when < 0 || (this.context && when < this.context.currentTime)) {
+        throw new RangeError("when cannot be in the past");
+      }
     }
+
+    const context = await this._activate();
+    this._assertActive();
+    if (this.tracks.get(id) !== entry) throw new RangeError(`unknown track: ${id}`);
+    const startAt = when === undefined ? context.currentTime : when;
+    if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
+
+    // Start the replacement before retiring the current source. A failed
+    // replacement therefore cannot interrupt valid playback.
     const source = context.createBufferSource();
     source.buffer = entry.buffer;
     source.connect(entry.panner);
-    const startAt = when === undefined ? context.currentTime : when;
-    finite(startAt, "when");
-    if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
-    entry.source = source;
     source.onended = () => {
       if (entry.source === source) {
         entry.source = null;
@@ -281,9 +293,17 @@ export class SpatialAudioEngine {
     try {
       source.start(startAt, offset);
     } catch (error) {
-      entry.source = null;
+      source.onended = null;
       try { source.disconnect(); } catch {}
       throw error;
+    }
+
+    const previous = entry.source;
+    entry.source = source;
+    if (previous) {
+      previous.onended = null;
+      try { previous.stop(); } catch {}
+      try { previous.disconnect(); } catch {}
     }
     return { startAt, offset };
   }
