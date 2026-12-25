@@ -1,0 +1,11 @@
+{
+  "name": "autonomous-ai-craft-project-registry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:spatial-audio": "node --test test/spatial-*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
