@@ -1,0 +1,15 @@
+{
+  "name": "orbit-spatial-audio-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
