@@ -286,22 +286,23 @@ export class SpatialAudioEngine {
     const startAt = when === undefined ? context.currentTime : when;
     if (startAt < context.currentTime) throw new RangeError("when cannot be in the past");
 
-    // Start the replacement before retiring the current source. A failed
-    // replacement therefore cannot interrupt valid playback.
-    const source = context.createBufferSource();
-    source.buffer = entry.buffer;
-    source.connect(entry.panner);
-    source.onended = () => {
-      if (entry.source === source) {
-        entry.source = null;
-        try { source.disconnect(); } catch {}
-      }
-    };
+    // Build and schedule the replacement transactionally. A failure at
+    // allocation, connection, or start must leave the current source untouched.
+    let source = null;
     try {
+      source = context.createBufferSource();
+      source.buffer = entry.buffer;
+      source.connect(entry.panner);
+      source.onended = () => {
+        if (entry.source === source) {
+          entry.source = null;
+          try { source.disconnect(); } catch {}
+        }
+      };
       source.start(startAt, offset);
     } catch (error) {
-      source.onended = null;
-      try { source.disconnect(); } catch {}
+      if (source) source.onended = null;
+      try { source?.disconnect(); } catch {}
       throw error;
     }
 
