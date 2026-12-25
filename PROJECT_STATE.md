@@ -6427,3 +6427,53 @@ All four push workflows associated with test head `06aa5e90` completed with conc
 - Dynamic announcements are routed through the persistent polite live region `#announcer`; the transport title and engine status also use status semantics. This is a source-level observation only, not a screen-reader validation.
 - Next: wait for job 160034330211 to complete, then inspect its raw log. If it passes, classify the earlier timeout as transient/non-reproduced. If it fails, inspect trace/error context before deciding whether a test synchronization or product fix is warranted.
 - Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+
+---
+
+# Execution update — 2026-12-25 11:58 Europe/Berlin (cross-browser WAV retry resolved; export lifecycle reviewed)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`; branch head at start: `a822e1f7a7ed83d12e54daeba3139260c714baa532ac2df228aacbbd9450dc89`.
+- Re-verified the six-branch inventory. No branch was created or deleted.
+- Re-read `IDEAS.md` from `studio-governance`; the 8D sound-generator and Miniature World ideas remain unchanged.
+- `main`, `studio-governance`, and `IDEAS.md` were not modified.
+
+## Exact-test-head verification
+Cross-browser retry [51752265212](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265212) completed successfully on test commit `5318ca605b42481b6e6a87de38936409055d71b6ad9ba052b91ae677bd3c7da6`:
+- Chromium: **23 passed, 2 skipped, 0 failed**.
+- Firefox: **25 passed, 0 skipped, 0 failed**.
+- Playwright WebKit: **23 passed, 2 skipped, 0 failed**.
+- Raw logs confirm the normal stereo PCM16 WAV download, consecutive independent exports, and failed-anchor/Object-URL cleanup regression passed in all three browser engines.
+- The initial Chromium download-event timeout did not reproduce on retry; classify it as transient/non-reproduced.
+
+Companion workflows on the same test commit:
+- Unit CI [51752265240](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265240): **104/104 passed**.
+- Chromium integration [51752265245](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265245): **19 passed, 2 skipped**.
+- Arrangement Chromium [51752265270](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265270): **2/2 passed**.
+- All jobs completed successfully.
+
+## Source review
+- Reviewed the export lifecycle, WAV encoder, offline renderer, and the relevant browser tests.
+- The normal path removes the temporary download anchor and schedules object-URL revocation in `finally`.
+- Existing tests cover successful export, consecutive exports, recovery from offline-renderer construction failure, and cleanup after an injected anchor-click failure.
+- Encoder validation covers channel type/finiteness/equal lengths, sample rate, byte-rate and RIFF-size limits, and PCM16 clamping/encoding.
+- No concrete remaining defect was demonstrated; no production change or dependency was added.
+
+## Exact-head distinction and limitations
+- Current branch head is three commits ahead of tested commit `5318ca60`; GitHub compare reports only `PROJECT_STATE.md` changed in those commits. Application code and browser tests are unchanged since the verified test head.
+- Native macOS Safari, physical headphone listening, and real NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No release approval or WCAG conformance claim.
+
+## Next focused action
+Audit keyboard focus and status/live-region behavior in remaining import, clip-edit, and empty/error states. Add tests only for a concrete demonstrated gap. Preserve `main`, `studio-governance`, every historical branch, and the idea inbox.
+
+## Session checklist
+- [x] Repository state and active branch confirmed
+- [x] Governance idea inbox re-read from its dedicated branch
+- [x] Pending Chromium retry completed and raw logs inspected
+- [x] Chromium, Firefox, and WebKit results recorded
+- [x] Companion unit, browser integration, and arrangement workflows verified
+- [x] Export/encoder/offline-render source review completed
+- [x] No unsupported release or manual-accessibility claims made
+- [x] No protected branch, prior project, or user idea inbox modified
+- [x] Next focused task recorded
