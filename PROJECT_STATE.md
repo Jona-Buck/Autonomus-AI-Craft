@@ -6371,3 +6371,45 @@ All four push workflows associated with test head `06aa5e90` completed with conc
 - [x] Production diff reviewed; no additional application change needed
 - [x] `PROJECT_STATE.md` updated
 - [x] No protected branch, prior project, or user idea inbox overwritten
+
+
+---
+
+# Execution update — 2026-12-25 10:57 Europe/Berlin (exact-head CI audit and targeted retry)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`; audited documentation head: `5318ca605b42481b6e6a87de38936409055d71b6ad9ba052b91ae677bd3c7da6`.
+- Branch inventory verified: six branches — `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`; the 8D sound-generator and Miniature World entries are unchanged.
+- No changes to `main`, `studio-governance`, `IDEAS.md`, or historical branches.
+
+## Exact-head workflow results for documentation head 5318ca60
+- Unit CI run [51752265240](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265240): completed/success.
+- Arrangement Chromium run [51752265270](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265270): completed/success.
+- Chromium integration run [51752265245](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265245): completed/success.
+- Cross-browser QA run [51752265212](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752265212): initial attempt failed only in Chromium; Firefox and Playwright WebKit jobs completed successfully.
+- Raw Chromium job log 159987664486 identifies a 45-second timeout waiting for the download event in the existing test `studio exports the current spatial arrangement as a local stereo PCM16 WAV and revokes its download URL` (test line 472). The same run explicitly shows the new final-source keyboard-focus regression passed in Chromium, and the other export tests (consecutive exports, offline-render recovery, failed-anchor cleanup) passed. This is an observed test failure, not evidence that the new focus correction failed.
+- The failed job was retried without rerunning successful jobs. GitHub accepted the retry; cross-browser run 51752265212 is queued again. Do not mark the workflow green until the retry completes and its raw Chromium log is inspected.
+
+## Current assessment
+- The final-source focus-restoration regression is verified on the original test head 06aa5e90 in Chromium, Firefox, and Playwright WebKit (see prior entry).
+- On documentation head 5318ca60, Firefox and WebKit remain green; Chromium has a non-reproduced-yet export-download timeout. The retry is pending.
+- No application code change is justified until the retry result and any trace evidence are inspected.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+
+## Exact resume instructions
+1. Poll cross-browser run 51752265212 after the targeted retry; inspect all job conclusions and the new Chromium raw log.
+2. If the retry passes, record the timeout as transient/non-reproduced, not as proof of a product defect.
+3. If it fails again, inspect the trace and error context for the download test before changing implementation or test timing.
+4. Continue focused review of keyboard focus order and dynamic announcements only where source evidence identifies a concrete gap.
+5. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Six-branch inventory verified
+- [x] `IDEAS.md` re-read from `studio-governance`
+- [x] Exact-head workflow runs inspected
+- [x] Failed Chromium job log inspected
+- [x] Only failed workflow jobs retried
+- [x] `PROJECT_STATE.md` updated
+- [x] No production code or protected branch changed
