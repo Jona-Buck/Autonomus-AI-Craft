@@ -927,6 +927,7 @@ elements.remove.addEventListener("click", () => {
       }
     }
   }
+  if (!tracks.size) elements.import.focus();
   announce(`${item.name} entfernt.`);
 });
 elements.addClip.addEventListener("click", () => addClipForTrack(selectedId ?? tracks.keys().next().value));
