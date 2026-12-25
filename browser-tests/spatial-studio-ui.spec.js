@@ -623,6 +623,7 @@ test("studio cleans up a failed download anchor and revokes its object URL", asy
   });
 
   const button = page.locator("#export-mix");
+  await expect(button).toBeEnabled();
   await button.click();
   await expect(page.locator("#transport-title")).toHaveText("Export nicht möglich");
   await expect(page.locator("#transport-detail")).toContainText("Injected download click failure");
