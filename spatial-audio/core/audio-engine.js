@@ -377,15 +377,17 @@ export class SpatialAudioEngine {
   }
 
   setListener({ position = { x: 0, y: 0, z: 0 }, forward = { x: 0, y: 0, z: -1 }, up = { x: 0, y: 1, z: 0 } } = {}) {
-    const context = this._ensureContext();
-    const listener = context.listener;
-    const pos = sceneToAudioPosition(validatePosition(position, "listener.position"), this.radius);
+    // Reject invalid listener state before creating an AudioContext or graph.
+    const normalizedPosition = validatePosition(position, "listener.position");
     for (const [name, vector] of [["forward", forward], ["up", up]]) {
       if (!vector || !["x", "y", "z"].every(axis => Number.isFinite(vector[axis])) ||
           Math.hypot(vector.x, vector.y, vector.z) === 0) {
         throw new TypeError(`listener.${name} must be a finite non-zero vector`);
       }
     }
+    const pos = sceneToAudioPosition(normalizedPosition, this.radius);
+    const context = this._ensureContext();
+    const listener = context.listener;
     const time = context.currentTime;
     if (listener.positionX) {
       setVector(listener, "position", pos, time);
