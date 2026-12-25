@@ -6760,3 +6760,18 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Next: inspect all four workflows for 2375ae1e and their job logs. Do not mark the new source rollback verified until exact-head CI completes.
 - Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver remain manual blockers. No WCAG conformance claim or release approval.
 - All six branches preserved; main, studio-governance, and IDEAS.md untouched.
+
+
+## Final CI verification — 2026-12-25 20:56 Europe/Berlin (legacy track source rollback)
+
+- Exact test commit: `2375ae1e549b54fef1ab35d6acd4f41582acb48a0ac3a813b0eb0be869139e43` on `week-2026-12-21-spatial-audio`.
+- All four GitHub Actions workflows completed successfully; all job logs were fetched and inspected:
+  - Unit CI run [51833024871]: **116/116 passed**, 0 failed, 0 skipped.
+  - Arrangement Chromium run [51833024874]: **2/2 passed**.
+  - Studio Chromium integration run [51833025008]: **20 passed, 2 skipped**, 0 failed.
+  - Cross-browser run [51833024868]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. All three jobs succeeded.
+- New rollback regression for legacy `startTrack()` is included in the unit suite; the unit log reports 116/116 passed. The browser suites are broad regression coverage and do not replace native Safari or physical-device checks.
+- No local test run is claimed; verification is from hosted GitHub Actions and raw job logs.
+- Remaining manual QA: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+- Exact resume instruction: continue only from a concrete source-level or test-reproduced issue, or arrange the remaining genuine manual QA. Do not manufacture additional changes.
