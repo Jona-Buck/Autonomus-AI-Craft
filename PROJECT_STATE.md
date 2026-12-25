@@ -6670,3 +6670,17 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Current development branch remains `week-2026-12-21-spatial-audio`. No branches created or deleted; `main`, `studio-governance`, and `IDEAS.md` untouched.
 - Manual blockers remain: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. Offline HRTF fidelity remains a separate validation item. No release approval or WCAG conformance claim.
 - Next focused task: review audio-context failure and disposal lifecycle for concrete partial-initialization leaks, with a regression test before changing behavior. If no reproducible defect is found, make no code change and keep the manual hardware/accessibility blockers explicit.
+
+## Execution update — 2026-12-25 18:01 Europe/Berlin (playback validation ordering)
+
+- Active branch confirmed: `week-2026-12-21-spatial-audio`; all six known branches remain. Re-read `IDEAS.md` from `studio-governance`; no inbox changes and no new project selected during this week.
+- Fixed `startClip()` validation order: track, clip ID, duplicate ID, offset, duration, gain, and explicit time are checked before activation. After activation, engine/track identity and current scheduling time are checked again.
+- Fixed `startTrack()` validation order: track, offset, and explicit scheduling time are checked before activation; a past time is rejected before mutation when a context exists. Replacement source is created and successfully started before the previous source is stopped, so a failed replacement does not interrupt valid playback.
+- Added four deterministic unit regressions for invalid clip requests, invalid track offsets, past scheduling time, and failed replacement.
+- Commits: production `335a16a21dfab775a528165a18c9c4bfb2045616975c30801bbd5b5a1d0d0c80`; tests `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`; execution log `fd841056c4cb0f58eb543869d0fdb487aee29463a84cc38f45b10a31b2e492d7`.
+- Exact-head Unit CI: **113/113 passed**, 0 failed, 0 skipped; raw TAP log inspected. All four new tests ran and passed.
+- Exact-head Studio Chromium `51818798121`, cross-browser `51818798123`, and Arrangement Chromium `51818798132` were still running at last inspection. Do not claim browser verification until their raw logs are inspected.
+- Local execution unavailable: the container could not resolve github.com; hosted GitHub Actions is the verification path.
+- Manual QA still unperformed: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or release approval.
+- `main`, `studio-governance`, `IDEAS.md`, and historical weekly branches remain untouched. No branch created/deleted.
+- **Next action:** poll exact-head browser workflows and inspect raw logs; fix any demonstrated regression without weakening assertions.
