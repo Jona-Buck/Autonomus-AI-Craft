@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b1b">
+  <meta name="description" content="Explore a living artificial pond. Observe an ecosystem emerge, inspect organisms and run repeatable experiments.">
+  <title>Tidal Garden — A living little world</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Tidal Garden home"><span class="brand-mark">✳</span><span>TIDAL <b>GARDEN</b></span></a>
+      <span class="top-note"><i></i> A SMALL WORLD, IN MOTION</span>
+      <button class="text-button" id="new-world" type="button">↗ New world</button>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">FIELD STUDY Nº 001 <span>·</span> FRESHWATER SYSTEM</p>
+        <h1>Life finds<br><em>a way.</em></h1>
+      </div>
+      <p class="intro-copy">A little world of dependencies.<br>Change the conditions. Watch what follows.</p>
+    </section>
+
+    <section class="workspace" aria-label="Ecosystem laboratory">
+      <div class="habitat-panel">
+        <div class="panel-head">
+          <div><span class="live-dot"></span><span class="eyebrow">LIVE HABITAT</span></div>
+          <span class="mono" id="world-seed">SEED —</span>
+        </div>
+        <div class="pond-wrap">
+          <canvas id="pond" aria-label="Animated pond ecosystem. Organisms can be selected with a pointer."></canvas>
+          <div class="pond-overlay"><span id="phase-label">MORNING LIGHT</span><span id="day-label">DAY 01</span></div>
+          <div class="pond-hint">SELECT A LIVING THING ↗</div>
+        </div>
+        <div class="transport">
+          <div class="transport-buttons">
+            <button id="toggle" class="primary-control" type="button" aria-label="Pause simulation">Ⅱ</button>
+            <button id="step" class="icon-control" type="button" aria-label="Advance one step">＋</button>
+            <button id="reset" class="icon-control" type="button" aria-label="Reset this world">↺</button>
+          </div>
+          <div class="speed-control"><label for="speed">TIME FLOW</label><input id="speed" type="range" min="1" max="4" value="2"><span id="speed-value">2×</span></div>
+          <span class="status" id="run-status">RUNNING</span>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="readout">
+          <p class="eyebrow">THE COMMUNITY <span>·</span> LIVE COUNT</p>
+          <div class="population-total"><strong id="total">—</strong><span>organisms</span></div>
+          <div class="species-row"><span><i class="swatch producer"></i> Producers</span><b id="producers">—</b></div>
+          <div class="species-row"><span><i class="swatch grazer"></i> Grazers</span><b id="grazers">—</b></div>
+          <div class="species-row"><span><i class="swatch decomposer"></i> Decomposers</span><b id="decomposers">—</b></div>
+        </section>
+
+        <section class="readout conditions">
+          <p class="eyebrow">WATER CONDITIONS</p>
+          <div class="metric"><div><span>Nutrients</span><b id="nutrient-value">—</b></div><div class="meter"><i id="nutrient-meter"></i></div></div>
+          <div class="metric"><div><span>Water clarity</span><b id="clarity-value">—</b></div><div class="meter"><i id="clarity-meter"></i></div></div>
+          <div class="metric"><div><span>Sunlight</span><b id="sun-value">—</b></div><div class="meter"><i id="sun-meter"></i></div></div>
+        </section>
+
+        <section class="inspect" aria-live="polite" aria-atomic="true">
+          <p class="eyebrow">FIELD NOTES <span>·</span> INSPECTION</p>
+          <div id="inspection"><span class="inspect-symbol">⌖</span><p>Select an organism in the pond to learn its story.</p></div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="history-panel">
+        <div class="section-heading"><p class="eyebrow">POPULATION OVER TIME</p><span class="mono">LAST 60 READINGS</span></div>
+        <canvas id="history" aria-label="Population history chart"></canvas>
+        <div class="chart-legend"><span><i class="swatch producer"></i> Producers</span><span><i class="swatch grazer"></i> Grazers</span><span><i class="swatch decomposer"></i> Decomposers</span></div>
+      </div>
+      <div class="field-guide">
+        <p class="eyebrow">A NOTE ON THE SYSTEM</p>
+        <h2>Nothing lives<br>in isolation.</h2>
+        <p>Producers turn light and dissolved nutrients into energy. Grazers feed on producers. Decomposers return what remains to the water.</p>
+        <p class="model-note">A simplified living model — not a forecast of real-world ecology.</p>
+      </div>
+    </section>
+    <footer><span>TIDAL GARDEN <b>·</b> AN ARTIFICIAL ECOSYSTEM</span><span>OBSERVE <b>→</b> INTERVENE <b>→</b> UNDERSTAND</span></footer>
+  </main>
+</body>
+</html>

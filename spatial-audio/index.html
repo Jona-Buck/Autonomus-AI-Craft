@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <meta name="description" content="Lokales Studio zum räumlichen Positionieren und Bewegen mehrerer Audiospuren.">
+  <title>Orbit — Spatial Audio Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Orbit Studio Startseite"><span class="brand-mark">◎</span><span>ORBIT <small>SPATIAL AUDIO</small></span></a>
+      <div class="session-meta"><span class="live-dot"></span><span id="engine-status" role="status">ENGINE BEREIT</span><span class="local-pill">LOCAL SESSION</span></div>
+      <button class="button button-primary" id="import-button" type="button">＋ Audiospur importieren</button>
+      <input id="audio-files" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac" multiple hidden>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel panel" aria-labelledby="stage-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LISTENING SPACE / XYZ</p><h1 id="stage-heading">Spatial field</h1></div>
+          <div class="mode-control"><label for="panning-model">Spatializer</label><select id="panning-model"><option value="HRTF">Binaural · HRTF</option><option value="equalpower">Equal power</option></select></div>
+        </div>
+        <div class="stage-wrap">
+          <div id="spatial-stage" class="spatial-stage" role="group" aria-label="Räumliche Bühne. Audiospuren mit Maus ziehen oder auswählen und mit Pfeiltasten bewegen.">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="axis axis-x" aria-hidden="true">LEFT <span>— X —</span> RIGHT</div>
+            <div class="axis axis-y" aria-hidden="true">FRONT <span>— Y —</span> BACK</div>
+            <div class="listener" role="img" aria-label="Hörposition"><span>YOU</span></div>
+            <div id="source-layer"></div>
+          </div>
+          <div class="stage-legend"><span><i class="legend-listener"></i> Hörposition</span><span><i class="legend-source"></i> Audioquelle</span><span>Ziehe Quellen oder nutze die Pfeiltasten</span></div>
+        </div>
+        <div class="stage-footer">
+          <div><span class="eyebrow">SELECTED SOURCE</span><strong id="selected-name">Keine Quelle ausgewählt</strong></div>
+          <div class="position-readout" id="position-readout" aria-live="off">X 0.00 · Y 0.00 · Z 0.00</div>
+        </div>
+      </section>
+
+      <aside class="inspector panel" aria-labelledby="inspector-heading">
+        <div class="panel-heading"><div><p class="eyebrow">SOURCE CONTROL</p><h2 id="inspector-heading">Inspector</h2></div><span class="count-badge" id="track-count">00</span></div>
+        <div id="empty-state" class="empty-state"><div class="empty-icon">↗</div><strong>Dein Raum ist noch leer.</strong><p>Importiere Audiodateien, um unabhängige Klangquellen zu platzieren.</p><button class="button button-secondary" id="empty-import" type="button">Erste Spur hinzufügen</button></div>
+        <div id="source-inspector" class="source-inspector" hidden>
+          <label class="control-label" for="source-gain">Lautstärke <output id="gain-value">100 %</output></label>
+          <input id="source-gain" type="range" min="0" max="200" value="100">
+          <label class="check-row"><input id="source-muted" type="checkbox"> Quelle stummschalten</label>
+          <div class="inspector-divider"></div>
+          <p class="control-label">Position im Raum</p>
+          <div class="axis-inputs">
+            <label>X <input id="source-x" type="number" min="-1" max="1" step="0.05"></label>
+            <label>Y <input id="source-y" type="number" min="-1" max="1" step="0.05"></label>
+            <label>Z <input id="source-z" type="number" min="-1" max="1" step="0.05"></label>
+          </div>
+          <p class="hint">Werte von −1 bis +1. Die Höhe Z wird akustisch berücksichtigt.</p>
+          <div class="inspector-divider"></div>
+          <section class="motion-editor" aria-labelledby="motion-heading">
+            <p class="control-label" id="motion-heading">Bewegungspfad</p>
+            <label class="motion-field" for="motion-type">Modus
+              <select id="motion-type"><option value="stationary">Fest</option><option value="linear">Lineare Fahrt</option><option value="orbit">Orbit · XZ</option><option value="sequence">Keyframe-Sequenz</option></select>
+            </label>
+            <label class="motion-field" for="motion-duration">Dauer in Sekunden
+              <input id="motion-duration" type="number" min="0.1" max="86400" step="0.1" value="8">
+            </label>
+            <div id="motion-targets" class="motion-targets" hidden>
+              <span class="motion-caption">Zielposition</span>
+              <div class="axis-inputs">
+                <label>X <input id="motion-target-x" type="number" min="-1" max="1" step="0.05" value="0.6"></label>
+                <label>Y <input id="motion-target-y" type="number" min="-1" max="1" step="0.05" value="0"></label>
+                <label>Z <input id="motion-target-z" type="number" min="-1" max="1" step="0.05" value="0"></label>
+              </div>
+            </div>
+            <label id="motion-radius-wrap" class="motion-field" for="motion-radius" hidden>Orbit-Radius
+              <input id="motion-radius" type="number" min="0" max="2" step="0.05" value="0.35">
+            </label>
+            <div id="motion-orbit-controls" class="motion-orbit-controls" hidden>
+              <label class="motion-field" for="motion-plane">Bewegungsebene
+                <select id="motion-plane">
+                  <option value="xy">XY · horizontal</option>
+                  <option value="xz" selected>XZ · Tiefe</option>
+                  <option value="yz">YZ · vertikal</option>
+                </select>
+              </label>
+              <label class="check-row" for="motion-clockwise"><input id="motion-clockwise" type="checkbox"> Im Uhrzeigersinn</label>
+            </div>
+            <label id="motion-loop-row" class="check-row" for="motion-loop"><input id="motion-loop" type="checkbox"> Lineare Bewegung wiederholen</label>
+            <section id="sequence-editor" class="sequence-editor" aria-labelledby="sequence-heading" hidden>
+              <div class="sequence-heading"><span class="motion-caption" id="sequence-heading">KEYFRAME SEQUENCE</span><button class="button button-secondary keyframe-add" id="add-keyframe" type="button">＋ Punkt</button></div>
+              <div id="keyframe-list" class="keyframe-list" aria-label="Bewegungspunkte"></div>
+              <label class="check-row" for="sequence-loop"><input id="sequence-loop" type="checkbox"> Sequenz wiederholen</label>
+              <label class="motion-field" for="sequence-preview-time">Vorschauzeit in Sekunden<input id="sequence-preview-time" type="number" min="0" step="0.1" value="0"></label>
+              <button class="button button-secondary" id="preview-sequence" type="button">Position vorschauen</button>
+              <p id="sequence-error" class="sequence-error" role="status" aria-live="polite"></p>
+              <p class="hint">Der erste Punkt muss bei 0 s und der letzte exakt bei der Sequenzdauer liegen. Zwischenpunkte lassen sich frei bearbeiten.</p>
+            </section>
+            <button class="button button-secondary motion-apply" id="apply-motion" type="button">Bewegung übernehmen</button>
+            <p class="hint">Die Bewegung wird beim Abspielen aus derselben Timeline-Zeit berechnet wie die Audioposition.</p>
+          </section>
+          <button class="button button-danger-ghost" id="remove-source" type="button">Quelle entfernen</button>
+        </div>
+        <div class="inspector-note"><span>ⓘ</span><p>Für den binauralen Raumeindruck werden Kopfhörer empfohlen. Die Verarbeitung bleibt auf diesem Gerät.</p></div>
+      </aside>
+
+      <section class="tracks-panel panel" aria-labelledby="tracks-heading">
+        <div class="panel-heading tracks-heading"><div><p class="eyebrow">ARRANGEMENT / SOURCES</p><h2 id="tracks-heading">Audio tracks</h2></div><div class="arrangement-tools"><span class="muted-copy">Spuren und Clips unabhängig arrangieren.</span><div class="arrangement-actions"><button class="button button-secondary" id="add-clip" type="button" disabled>＋ Clip hinzufügen</button><button class="button button-primary" id="export-mix" type="button" disabled>↓ Stereo-WAV exportieren</button></div></div></div>
+        <div id="track-list" class="track-list"><div class="track-placeholder">Noch keine Audiospuren · Importiere eine Datei, um zu beginnen.</div></div>
+        <div id="arrangement-lanes" class="arrangement-lanes" aria-label="Mehrspur-Arrangement"><div class="track-placeholder">Importiere Audio, um Clips zu arrangieren.</div></div>
+        <div class="transport">
+          <div class="transport-buttons"><button id="play-button" class="transport-play" type="button" disabled aria-label="Alle Spuren abspielen">▶</button><button id="pause-button" class="transport-stop" type="button" disabled aria-label="Wiedergabe pausieren">Ⅱ</button><button id="stop-button" class="transport-stop" type="button" disabled aria-label="Wiedergabe stoppen">■</button></div>
+          <div class="transport-copy"><strong id="transport-title" role="status">Bereit zum Abspielen</strong><span id="transport-detail">Importiere eine Audiodatei, um loszulegen.</span><div class="timeline-control"><output id="timeline-current">0:00</output><input id="timeline-scrub" type="range" min="0" max="0" step="0.01" value="0" disabled aria-label="Wiedergabeposition"><output id="timeline-duration">0:00</output></div></div>
+          <div class="master-meter-wrap">
+            <span class="master-meter-label">MASTER PEAK</span>
+            <div id="master-meter" class="master-meter" role="meter" aria-label="Master-Ausgangspegel" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
+              <span id="master-meter-fill" class="master-meter-fill"></span>
+            </div>
+            <output id="master-meter-value">−∞ dBFS</output>
+          </div>
+          <span class="transport-tag">BROWSER AUDIO ENGINE</span>
+        </div>
+      </section>
+    </main>
+    <footer><span>ORBIT / SPATIAL AUDIO STUDIO</span><span>LOCAL-FIRST · NO UPLOADS · NO ACCOUNT</span></footer>
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+</body>
+</html>
