@@ -1,3 +1,12 @@
+## M5.8 — Playback request validation and replacement safety (verified 2026-12-25)
+
+- `startClip()` rejects malformed IDs, source windows, gain, and invalid/past scheduling times before AudioContext activation and source allocation; it rechecks the start time after asynchronous activation.
+- `startTrack()` validates source offset and requested start time before activation. A replacement source is started successfully before the previous source is retired.
+- Four regression tests cover invalid clip requests, invalid track offsets, past scheduling preserving active playback, and failed replacement preserving the active source.
+- Code commit: `335a16a21dfab775a528165a18c9c4bfb2045616975c30801bbd5b5a1d0d0c80`; test commit: `c88cb8a4a0d5040a7d8b8cb889db9209f99d2c51e53b2eb0792fb2592245034e`.
+- Exact-head CI for the test commit: Unit **113/113**; Studio Chromium **20 passed, 2 skipped**; Arrangement Chromium **2/2**; Cross-browser Chromium **24 passed, 2 skipped**, Firefox **26 passed**, Playwright WebKit **24 passed, 2 skipped**. All four workflows succeeded and raw logs were inspected.
+- Still outstanding: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. No release approval or WCAG conformance claim.
+
 ## M5.7 — Transactional audio graph allocation (verified 2026-12-25)
 
 **Outcome**
