@@ -1,3 +1,26 @@
+## M5.7 — Transactional audio graph allocation (verified 2026-12-25)
+
+**Outcome**
+- Master AudioContext output graph is now initialized transactionally. The engine publishes context references only after successful graph setup.
+- Fatal partial initialization disconnects allocated nodes and closes the uncommitted context, allowing a later call to retry with a fresh context.
+- Analyser creation failure falls back to direct master output instead of blocking audio.
+- Per-track panner/gain graph creation cleans up partial nodes and leaves no registered track when allocation or connection fails.
+
+**Regression coverage**
+- Added three deterministic failure-injection tests for master graph failure/retry, partial per-track allocation cleanup/retry, and analyser fallback.
+- A missing fixture argument and a browser-test readiness race were corrected after the first hosted run. The corrected exact-head commit is `bed3185f05187b3f1f40ec2bd0a333fffede5e1135a0ffa15408042d4a4fc169`.
+
+**Exact-head verification**
+- Unit CI: **109/109 passed**.
+- Studio Chromium: **20 passed, 2 skipped**.
+- Arrangement Chromium: **2/2 passed**.
+- Cross-browser: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**.
+- All four workflows completed successfully; raw logs inspected.
+
+**Remaining**
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver testing remain unperformed.
+- No WCAG conformance claim or release approval.
+
 
 ## M5.6 — Waveform previews and master monitoring (implementation in CI verification)
 - Added cached waveform peak extraction in `spatial-audio/core/waveform.js`. Cache key is decoded AudioBuffer identity + source sample window + bucket count; repeated UI renders reuse the same Float32Array instead of scanning PCM again.
