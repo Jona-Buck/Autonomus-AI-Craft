@@ -6748,3 +6748,15 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Exact next action: poll the three remaining workflows for commit 722f09f0; inspect job outcomes and test output. If all pass, record their exact counts. If any fail, inspect raw logs and fix the demonstrated failure without weakening assertions.
 - No branch created or deleted. main, studio-governance, IDEAS.md, and all historical weekly branches remain untouched.
 
+
+## Execution update — 2026-12-25 19:59 Europe/Berlin (legacy track source rollback)
+
+- Extended the same concrete allocation review to the legacy startTrack() API. Its BufferSource creation, connection, and start were not inside one cleanup guard; a connect() exception could leak the replacement node.
+- Made legacy track source setup transactional. The previous source is still retired only after the replacement has connected and started successfully.
+- Added a regression test that injects a connection failure during replacement and verifies the new node is disconnected while the previous active source remains registered and connected.
+- Additional production commit: 3acf20c7532d41faf6c0186a44146f0f84643dea71d71a35555c9dc8da55ed3a. Additional regression-test commit: 2375ae1e549b54fef1ab35d6acd4f41582acb48a0ac3a813b0eb0be869139e43.
+- Current exact-head CI for 2375ae1e has been queued: unit run 51833024871, cross-browser run 51833024868, Chromium integration run 51833025008, and Arrangement Chromium run 51833024874. No result is claimed yet.
+- Previous exact-head 722f09f0 unit workflow succeeded; its Chromium and Arrangement workflows also succeeded. Cross-browser was still running at last inspection. These earlier runs do not verify the subsequent legacy startTrack() change.
+- Next: inspect all four workflows for 2375ae1e and their job logs. Do not mark the new source rollback verified until exact-head CI completes.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver remain manual blockers. No WCAG conformance claim or release approval.
+- All six branches preserved; main, studio-governance, and IDEAS.md untouched.
