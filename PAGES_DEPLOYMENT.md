@@ -1,25 +1,26 @@
 # GitHub Pages deployment
 
-## Source branch and workflow
+## Publishing architecture
 
-The only publishing source is the repository's `main` branch. The workflow at `.github/workflows/pages.yml` runs on pushes to `main` and on manual dispatch. The historic weekly branches do not trigger deployment.
+The only publishing source is the repository's `main` branch. The workflow at `.github/workflows/pages.yml` runs on pushes to `main` and on manual dispatch. The historic weekly branches are preserved as archives and do not trigger this workflow.
 
-The workflow uploads the repository's static files as one Pages artifact and deploys that artifact. Relative links in the root portal keep all project URLs below the repository's Pages base path.
+Before deployment, `scripts/verify-pages.py` checks the central portal, all four application entry points and their local HTML/CSS/JavaScript references. The workflow then uploads the complete repository as one Pages artifact.
 
-## One-time repository setting
+## Required repository settings
 
-In GitHub, open:
+1. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+2. Open **Settings → Environments → github-pages → Deployment branches and tags**. Make sure `main` is allowed. If the environment currently allows only one of the historic `week-*` branches, add `main` or change the rule to **All branches**.
 
-**Settings → Pages → Build and deployment → Source → GitHub Actions**
+The repository previously had the generated branch-based Pages deployment succeed from `week-2026-12-14-strata`. The new deployment job on `main` was rejected before a runner started (no steps or runner were created). That pattern strongly suggests the existing `github-pages` environment still restricts deployment to the former weekly source branch. The environment settings themselves are not readable through the connected GitHub file interface, so check the rule in the GitHub settings UI.
 
-This setting is required for the Actions-based deployment workflow. The workflow cannot switch a repository from branch-based publishing to Actions by using the normal `GITHUB_TOKEN`.
+The standard workflow token cannot change the Pages source or edit environment protection rules. After the two settings above are corrected, open **Actions → Publish project portal and applications** and run the workflow manually once if a push has not already started a new deployment.
 
-## Live routes
+## Target URLs after a successful deployment
 
-- `https://jona-buck.github.io/Autonomus-AI-Craft/`
-- `https://jona-buck.github.io/Autonomus-AI-Craft/tidal-garden/`
-- `https://jona-buck.github.io/Autonomus-AI-Craft/room-lab/`
-- `https://jona-buck.github.io/Autonomus-AI-Craft/strata/`
-- `https://jona-buck.github.io/Autonomus-AI-Craft/spatial-audio/`
+- https://jona-buck.github.io/Autonomus-AI-Craft/
+- https://jona-buck.github.io/Autonomus-AI-Craft/tidal-garden/
+- https://jona-buck.github.io/Autonomus-AI-Craft/room-lab/
+- https://jona-buck.github.io/Autonomus-AI-Craft/strata/
+- https://jona-buck.github.io/Autonomus-AI-Craft/spatial-audio/
 
-A successful workflow run is needed before treating these addresses as live.
+A successful Pages workflow run and the published site should be checked before treating these addresses as live.
