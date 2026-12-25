@@ -6477,3 +6477,61 @@ Audit keyboard focus and status/live-region behavior in remaining import, clip-e
 - [x] No unsupported release or manual-accessibility claims made
 - [x] No protected branch, prior project, or user idea inbox modified
 - [x] Next focused task recorded
+
+
+---
+
+# Execution update — 2026-12-25 13:03 Europe/Berlin (clip-editor keyboard focus continuity)
+
+## Repository and governance
+- Active weekly branch: `week-2026-12-21-spatial-audio`.
+- Re-read `IDEAS.md` specifically from `studio-governance`; the two existing user ideas remain unchanged. No new weekly project was selected because the current calendar week is unchanged.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- `main`, `studio-governance`, `IDEAS.md`, and all previous weekly branches remain untouched.
+
+## Focused source audit and concrete finding
+- Reviewed keyboard operation, import feedback, clip editing, empty states, and status/live-region updates in `spatial-audio/studio.js` and `spatial-audio/index.html`.
+- Found a concrete keyboard usability defect: keyboard trimming calls `render()`, which rebuilds the arrangement DOM and drops focus from the trim handle. Editing a clip's numeric fields did the same on both valid updates and validation failures.
+- Added helpers to capture the active clip control (trim edge or numeric field) before a rerender and restore focus to the matching control afterward.
+- The invalid-edit path now also restores focus after the arrangement is rebuilt, while preserving the previous valid clip data and announcing the validation error.
+- Production commit: `531e4fd9318e477c2db2a9c02a645714b0d3ac0609d6c3dd68f0dae006cf1a69`.
+
+## Regression coverage
+- Added `clip keyboard edits preserve focus after the arrangement rerenders`.
+- The browser regression checks focus after keyboard trim, a valid numeric clip edit, and an invalid numeric edit; it also checks the validation announcement.
+- Test commit / current code-and-test head: `2372979b2175613b524754f5830724727c6dac7f363aa4e13f1d65fa00b08b82`.
+- No dependency was added and no audio-engine behavior was changed.
+
+## Exact-head CI status
+- GitHub Actions returned two push runs for test head `2372979b`:
+  - Arrangement Chromium: [51782340321](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51782340321), queued at the last check.
+  - Cross-browser QA: [51782340422](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51782340422), queued at the last check.
+- No job logs or test summaries were available yet. **The new regression is committed but not verified.**
+- No local browser runner was available in this execution. Do not claim a pass until the exact-head GitHub Actions logs confirm it.
+- Unit CI was not returned for this browser-only change set.
+
+## Current assessment and remaining limitations
+- The source-level focus-loss path is corrected in code and has a dedicated regression test awaiting hosted execution.
+- Import feedback and the persistent polite `#announcer` live region were inspected; this remains a source review, not a screen-reader session.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver validation remain unperformed. Playwright WebKit is not native Safari. No release approval or WCAG conformance claim.
+
+## Exact resume instructions
+1. Poll runs `51782340321` and `51782340422` for exact test head `2372979b`.
+2. Inspect every job summary and raw browser log; verify the new focus regression passed in Chromium, Firefox, and Playwright WebKit.
+3. If a browser test fails, inspect the raw trace and fix the demonstrated issue without weakening assertions.
+4. If both runs pass, record the exact test counts and confirm no browser-specific regression.
+5. Continue the focused accessibility/source audit only where a concrete gap is demonstrated.
+6. Keep manual Safari, headphone, and screen-reader checks marked unperformed.
+7. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state and active branch inspected
+- [x] Correct weekly branch confirmed
+- [x] Current refinement task identified
+- [x] Concrete focus-loss defect reproduced by source-flow analysis
+- [x] Production correction committed
+- [x] Dedicated regression test committed
+- [ ] Exact-head hosted browser tests verified
+- [x] Test status recorded accurately as pending
+- [x] Next task and exact run IDs recorded
+- [x] Protected branches, historical projects, and idea inbox preserved
