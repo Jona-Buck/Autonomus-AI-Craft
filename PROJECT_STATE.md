@@ -6283,3 +6283,41 @@ All four push workflows associated with exact head `12640dff` completed with con
 - [x] No concrete new production defect identified
 - [x] `PROJECT_STATE.md` updated
 - [x] No application code, protected branch, or user idea inbox overwritten
+
+
+---
+
+# Execution update — 2026-12-25 09:03 Europe/Berlin (final-source focus recovery)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`.
+- Re-read `PROJECT_STATE.md` from the active branch and `IDEAS.md` specifically from `studio-governance`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- The 8D sound-generator idea remains the inspiration for Spatial Audio Studio; Miniature World remains untouched. `IDEAS.md` was not modified.
+- No changes to `main` or `studio-governance`; no branch created or deleted.
+
+## Focused accessibility finding and correction
+- Source review found a concrete focus-management gap when the final audio source was removed: the focused Remove Source control remained inside the now-hidden inspector, leaving keyboard focus in hidden content.
+- Updated `spatial-audio/studio.js`: after the last source is removed, focus is returned to the persistent Import button. When other sources remain, the existing inspector focus path is preserved.
+- Added browser regression test `studio returns keyboard focus to import when the final source is removed` in `browser-tests/spatial-studio-ui.spec.js`. It imports a fixture, activates removal using the keyboard, asserts the empty state, checks focus on Import, and checks for page errors.
+- Production commit: `f5b6419c4f44342362ef9c188b8368e3b67eca9aced04e47371f378dea857566`.
+- Regression-test commit / exact test head: `06aa5e9055fd8fc9bdc50fddbe8d788cb1360ec64cb5940a9ba92a74b2f58f05`.
+
+## Exact-head CI status
+- Cross-browser QA run [51752223945](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752223945): Firefox, Chromium, and Playwright WebKit jobs started and were in progress at the time of this update.
+- Chromium integration run [51752224063](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752224063): queued at the time of this update.
+- Do not claim the new regression passes until the exact-head raw job logs show it executed successfully. Poll these runs and inspect logs next.
+- Previous exact-head baseline `12640dff` had all four workflows successful, but those results do not validate the new focus change.
+
+## Remaining manual QA and limitations
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed.
+- The manual protocol remains a procedure, not evidence of WCAG conformance.
+- No release approval.
+
+## Exact resume instructions
+1. Poll runs `51752223945` and `51752224063` for exact head `06aa5e90`.
+2. Inspect all browser job summaries and raw logs; confirm the new focus-restoration regression passed in Chromium, Firefox, and Playwright WebKit.
+3. Investigate any failure without weakening the assertion.
+4. If workflows pass, record the exact outcomes and update this state. If they fail or remain blocked, preserve that status precisely.
+5. Keep all manual device/assistive-technology checks marked unperformed.
+6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
