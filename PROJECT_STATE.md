@@ -1,3 +1,22 @@
+## Execution update — 2026-12-25 17:04 Europe/Berlin (playback command validation review)
+
+- Re-inspected the active branch, current project state, recent commits, and `IDEAS.md` on `studio-governance`. The active week is still the Spatial Audio Studio week; the inbox entries remain unchanged. No new project selected.
+- Re-verified exact code/test head `bed3185f05187b3f1f40ec2bd0a333fffede5e1135a0ffa15408042d4a4fc169`. All four exact-head workflows completed successfully. Raw logs were re-read:
+  - Unit: 109/109 passed, 0 failed, 0 skipped.
+  - Studio Chromium: 20 passed, 2 skipped.
+  - Arrangement Chromium: 2/2 passed.
+  - Cross-browser: Chromium 24 passed/2 skipped; Firefox 26 passed; Playwright WebKit 24 passed/2 skipped.
+- A further source review identified a concrete unpatched validation-order defect in `spatial-audio/core/audio-engine.js`:
+  1. `startClip()` calls `_activate()` before validating the clip ID, offset, duration, gain, and scheduled time. Invalid requests can therefore resume/create audio resources unnecessarily.
+  2. `startTrack()` calls `_activate()` and stops the currently playing source before checking whether the requested `when` is in the past. A rejected scheduling request can therefore interrupt valid existing playback.
+- No production code was changed in this cycle. This finding is **open and unverified by a regression test**; do not describe it as fixed.
+- Exact next task: validate track existence and all request parameters before activation; when a context already exists, reject past scheduling times before mutating playback. In `startTrack()`, validate `when` before stopping the previous source. Add deterministic tests for invalid clip parameters not resuming a suspended context, invalid track offsets not allocating a source, and a past `when` not stopping an already-playing source. Then run all exact-head workflows and inspect raw logs.
+- Manual QA remains blocked by lack of native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari.
+- No branch was created or deleted. `main`, `studio-governance`, `IDEAS.md`, and historical weekly branches remain untouched.
+- No release approval or WCAG conformance claim.
+ 
+---
+
 ## Verification update — 2026-12-25 (transactional audio graph lifecycle)
 
 - Current code/test head: `bed3185f05187b3f1f40ec2bd0a333fffede5e1135a0ffa15408042d4a4fc169` on `week-2026-12-21-spatial-audio`.
