@@ -154,6 +154,28 @@ test("stop, remove and dispose are idempotent and clean up nodes", async () => {
   assert.throws(() => engine.addTrack(track("b"), buffer), /disposed/);
 });
 
+test("rejects invalid track configuration before allocating an audio context or track nodes", () => {
+  const context = new FakeContext("running");
+  let factoryCalls = 0;
+  const engine = new SpatialAudioEngine({
+    audioContextFactory: () => { factoryCalls += 1; return context; }
+  });
+
+  assert.throws(
+    () => engine.addTrack({ ...track("bad-gain"), gain: 4 }, buffer),
+    /track gain must be between 0 and 2/
+  );
+  assert.throws(
+    () => engine.addTrack({ ...track("bad-position"), position: { x: 2, y: 0, z: 0 } }, buffer),
+    /between -1 and 1/
+  );
+
+  assert.equal(factoryCalls, 0);
+  assert.equal(context.panners.length, 0);
+  assert.equal(context.gains.length, 0);
+  assert.equal(engine.getTrackCount(), 0);
+});
+
 test("rejects duplicate tracks, invalid offsets and unknown identifiers", async () => {
   const context = new FakeContext();
   const engine = new SpatialAudioEngine({ audioContextFactory: () => context });

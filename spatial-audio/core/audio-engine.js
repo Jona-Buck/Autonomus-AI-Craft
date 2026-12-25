@@ -100,7 +100,7 @@ export class SpatialAudioEngine {
   }
 
   addTrack(track, audioBuffer) {
-    const context = this._ensureContext();
+    this._assertActive();
     if (!track || typeof track.id !== "string" || !track.id.trim()) {
       throw new TypeError("track must have a non-empty id");
     }
@@ -108,6 +108,15 @@ export class SpatialAudioEngine {
       throw new TypeError("audioBuffer must be a decoded AudioBuffer");
     }
     if (this.tracks.has(track.id)) throw new Error(`track already exists: ${track.id}`);
+
+    // Validate all caller-controlled values before allocating Web Audio nodes.
+    // Invalid input must not leave disconnected nodes or an unnecessary context behind.
+    const trackGain = track.gain ?? 1;
+    if (!Number.isFinite(trackGain) || trackGain < 0 || trackGain > 2) {
+      throw new RangeError("track gain must be between 0 and 2");
+    }
+    const normalized = validatePosition(track.position ?? { x: 0, y: 0, z: 0 });
+    const context = this._ensureContext();
 
     const panner = context.createPanner();
     panner.panningModel = this.panningModel;
@@ -118,12 +127,6 @@ export class SpatialAudioEngine {
     const gainNode = context.createGain();
     panner.connect(gainNode);
     gainNode.connect(this.masterGain);
-
-    const trackGain = track.gain ?? 1;
-    if (!Number.isFinite(trackGain) || trackGain < 0 || trackGain > 2) {
-      throw new RangeError("track gain must be between 0 and 2");
-    }
-    const normalized = validatePosition(track.position ?? { x: 0, y: 0, z: 0 });
     const position = sceneToAudioPosition(normalized, this.radius);
     setVector(panner, "position", position, context.currentTime);
     gainNode.gain.value = track.muted ? 0 : trackGain;

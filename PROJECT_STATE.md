@@ -1,3 +1,17 @@
+## Execution update — 2026-12-25 14:03 Europe/Berlin (audio-engine allocation safety)
+
+- Active branch confirmed: `week-2026-12-21-spatial-audio`; inspected head: `ad250299a3978ab2d920436ddd87a7ba127b073d7b29085753fb3e5e5b15c583`.
+- Re-read `IDEAS.md` from `studio-governance`; the 8D sound-generator and Miniature World entries are unchanged. The current week remains the Spatial Audio Studio cycle; no new project selected.
+- Exact-head CI for `ad250299` is green across unit, Chromium integration, arrangement, and cross-browser workflows. Existing keyboard focus regression remains verified.
+- Focused review of `SpatialAudioEngine.addTrack()` found that invalid track gain or position was validated only after creating and connecting per-track Web Audio nodes. Invalid caller input could therefore allocate an AudioContext and leave orphaned nodes.
+- Changed `addTrack()` to validate engine state, track identity, decoded buffer, duplicate ID, gain, and normalized position before creating the context or any per-track nodes.
+- Added a unit regression asserting invalid gain and invalid position create no AudioContext, panner, or gain nodes and leave the engine track count at zero.
+- No dependency added; no audio behavior for valid tracks changed.
+- **Verification status:** code and regression test committed together; hosted CI for the new commit is pending. Do not claim the new test passed until exact-head workflow logs confirm it.
+- Remaining manual blockers unchanged: native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions have not been performed. Playwright WebKit is not native Safari; no WCAG conformance claim or release approval.
+- Next: inspect exact-head CI for the new commit, then continue only with concrete issues found in source/tests. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
 # Execution update — 2026-12-24 10:03 Europe/Berlin (Chromium download retry resolved)
 
 ## Exact-head repository and governance audit
