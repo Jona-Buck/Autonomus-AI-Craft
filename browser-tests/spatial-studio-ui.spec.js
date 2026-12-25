@@ -703,3 +703,34 @@ test("studio returns keyboard focus to import when the final source is removed",
   await expect(page.locator("#import-button")).toBeFocused();
   expect(pageErrors).toEqual([]);
 });
+
+
+test("clip keyboard edits preserve focus after the arrangement rerenders", async ({ page }) => {
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "clip-edit-focus-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await expect(page.locator(".clip-card")).toHaveCount(1);
+
+  const rightHandle = page.getByRole("button", { name: "clip-1 Ende trimmen" });
+  await rightHandle.focus();
+  await page.keyboard.press("ArrowLeft");
+  const refreshedHandle = page.getByRole("button", { name: "clip-1 Ende trimmen" });
+  await expect(refreshedHandle).toBeFocused();
+
+  const start = page.locator(".clip-card").first().locator('[data-field="timelineStart"]');
+  await start.focus();
+  await start.fill("0.5");
+  await start.press("Enter");
+  const refreshedStart = page.locator(".clip-card").first().locator('[data-field="timelineStart"]');
+  await expect(refreshedStart).toHaveValue("0.5");
+  await expect(refreshedStart).toBeFocused();
+
+  const sourceOut = page.locator(".clip-card").first().locator('[data-field="sourceOut"]');
+  await sourceOut.focus();
+  await sourceOut.fill("999");
+  await sourceOut.press("Enter");
+  const refreshedSourceOut = page.locator(".clip-card").first().locator('[data-field="sourceOut"]');
+  await expect(refreshedSourceOut).toBeFocused();
+  await expect(page.locator("#announcer")).toContainText("Clip ungültig:");
+});
