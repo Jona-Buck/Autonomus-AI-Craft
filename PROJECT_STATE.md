@@ -6321,3 +6321,53 @@ All four push workflows associated with exact head `12640dff` completed with con
 4. If workflows pass, record the exact outcomes and update this state. If they fail or remain blocked, preserve that status precisely.
 5. Keep all manual device/assistive-technology checks marked unperformed.
 6. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+
+---
+
+# Execution update — 2026-12-25 10:01 Europe/Berlin (final-source focus regression verified)
+
+## Repository and governance
+- Active branch: `week-2026-12-21-spatial-audio`; branch HEAD after the documentation update: `5318ca605b42481b6e6a87de38936409055d71b6ad9ba052b91ae677bd3c7da6`.
+- The tested application/test commit is `06aa5e9055fd8fc9bdc50fddbe8d788cb1360ec64cb5940a9ba92a74b2f58f05`; the current branch HEAD is its documentation-only child.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted.
+- Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World ideas remain unchanged. The former remains the inspiration for the current project; the latter remains untouched.
+- No changes to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Exact-test-head GitHub Actions results
+All four push workflows associated with test head `06aa5e90` completed with conclusion `success`; all six jobs completed successfully:
+- Cross-browser QA [51752223945](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752223945):
+  - Firefox job: **25 passed, 0 failed**. Raw log explicitly confirms `studio returns keyboard focus to import when the final source is removed` passed (549 ms).
+  - Chromium job: **23 passed, 2 skipped, 0 failed**. Raw log explicitly confirms the new focus-restoration regression passed (394 ms).
+  - Playwright WebKit job: **23 passed, 2 skipped, 0 failed**. Raw log explicitly confirms the new focus-restoration regression passed (452 ms).
+- Chromium integration [51752224063](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752224063): **19 passed, 0 failed**; raw log confirms the new focus-restoration regression passed (378 ms).
+- Unit CI [51752224025](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752224025): **104/104 passed**, 0 failed, 0 skipped.
+- Arrangement Chromium [51752224010](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51752224010): **2/2 passed**, 0 failed.
+- All six jobs report `completed/success`; dependency setup and the relevant test steps succeeded.
+
+## Production correction review
+- Inspected production commit `f5b6419c4f44342362ef9c188b8368e3b67eca9aced04e47371f378dea857566` and confirmed the focused correction is one guarded post-removal action: when `tracks.size` becomes zero, focus moves to the persistent Import button.
+- The regression test is in `browser-tests/spatial-studio-ui.spec.js` and exercises keyboard activation, empty-state visibility, focus destination, and absence of page errors.
+- The new regression is now verified in Chromium, Firefox, and Playwright WebKit. Playwright WebKit is not native macOS Safari.
+
+## Current assessment and remaining limitations
+- The final-source focus restoration correction is verified by exact-head automated browser tests across all three engines.
+- Existing automated export and object-URL cleanup tests also passed in the same browser runs.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. The manual protocol is not evidence that these sessions occurred and does not establish WCAG conformance.
+- No release approval.
+
+## Next focused action
+1. Continue source-level review of keyboard focus order and dynamic announcements in remaining empty/error states; add a narrow regression only if a concrete gap is demonstrated.
+2. Keep native Safari, physical headphone, and real screen-reader checks marked unperformed until tested on the corresponding real platform/device/assistive technology.
+3. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state and current branch HEAD inspected
+- [x] Six-branch inventory verified
+- [x] `IDEAS.md` re-read from `studio-governance`
+- [x] Exact-test-head workflow runs and all six jobs inspected
+- [x] Raw Chromium, Firefox, and WebKit logs confirm the new focus regression passed
+- [x] Unit suite 104/104 and arrangement suite 2/2 verified from raw logs
+- [x] Production diff reviewed; no additional application change needed
+- [x] `PROJECT_STATE.md` updated
+- [x] No protected branch, prior project, or user idea inbox overwritten
