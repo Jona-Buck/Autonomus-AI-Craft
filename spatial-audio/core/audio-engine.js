@@ -81,7 +81,7 @@ export class SpatialAudioEngine {
   }
 
   async decodeFile(file) {
-    const context = this._ensureContext();
+    this._assertActive();
     if (!file || typeof file.arrayBuffer !== "function") {
       throw new TypeError("file must provide arrayBuffer()");
     }
@@ -92,6 +92,8 @@ export class SpatialAudioEngine {
     if (!(bytes instanceof ArrayBuffer) || bytes.byteLength === 0 || bytes.byteLength > MAX_FILE_BYTES) {
       throw new RangeError("audio file data is empty or exceeds 128 MiB");
     }
+    // Allocate the AudioContext only after the supplied file has passed validation.
+    const context = this._ensureContext();
     try {
       return await context.decodeAudioData(bytes.slice(0));
     } catch (error) {
