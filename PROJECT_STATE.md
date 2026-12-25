@@ -6039,3 +6039,47 @@ The four push workflows completed successfully on exact source/documentation hea
 - [x] PROJECT_STATE.md updated
 - [x] Next task explicitly defined
 - [x] No existing work overwritten or lost
+
+
+---
+
+# Execution update — 2026-12-25 03:56 Europe/Berlin (fresh repository, CI, and benchmark feasibility audit)
+
+## Repository and governance
+- Re-read this project state from `week-2026-12-21-spatial-audio` and re-read `IDEAS.md` specifically from `studio-governance`.
+- Active project remains Spatial Audio Studio. The 8D sound-generator idea remains its inspiration; Miniature World remains untouched. Both entries are unchanged.
+- Branch inventory verified: six branches — `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- No branch was created or deleted. No changes were made to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Fresh exact-commit CI refresh
+- Fetched commit `d9e5d7e7c7d3937317be8e835640b2cd5f3a1754132c3fe2cb36df14fa2c047a` and re-queried its push-triggered workflow runs.
+- Unit CI run `51697952860`: completed/success; its unit job and test step completed successfully.
+- Arrangement run `51697952824`: completed/success; its browser integration step completed successfully.
+- Chromium integration run `51697952888`: completed/success; its real-browser integration step completed successfully.
+- Cross-browser QA run `51697952867`: completed/success. Chromium, Firefox, and Playwright WebKit jobs all completed/success; each ran the spatial-audio integration suite. Firefox virtual audio setup succeeded; its omission in Chromium/WebKit was an expected skipped step.
+- These are fresh workflow/job conclusions for the documentation commit. They do not provide fresh detailed test counts or performance measurements. No new test count is claimed.
+
+## WAV encoder and benchmark feasibility
+- Re-read `spatial-audio/core/wav.js` and `spatial-audio/core/offline-render.js` from the active branch. The PCM16 encoder validates channel types, equal lengths, finite samples, sample-rate and RIFF size limits. The interleaving loop currently creates a two-element array per stereo frame; this is a plausible allocation-reduction opportunity, not evidence of a measured bottleneck.
+- The offline renderer remains capped at 180 seconds and 48 kHz by default. A representative near-limit render can require substantial memory; no measured memory failure is present in the retrieved repository evidence.
+- The connected GitHub Actions interface exposes completed workflow/job summaries but no direct shell or profiler execution in this run. No executable local Node/browser runtime was available through the current tools. Therefore no timing, peak-memory, or before/after PCM-equivalence benchmark was executed.
+- No production code was changed. Do not optimize the encoder until a reproducible baseline and candidate comparison can run in the same Node/browser environment and confirm byte-for-byte PCM equivalence.
+
+## Current assessment and exact next action
+- Automated CI remains green for the latest inspected documentation commit; the application test baseline remains the previously recorded exact code head `ad12d5cc`.
+- Performance validation remains open because the required executable benchmark environment and measured timing/peak-memory data are missing.
+- Next: run a repeatable benchmark in a real Node/browser runtime at short, 60-second, and near-limit durations; record runtime version, sample rate, frame count, encode time, and peak memory for baseline and candidate implementations. Retain any optimization only if the result is meaningful and PCM output is unchanged.
+- Native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions remain unperformed. No release approval.
+- Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Correct weekly branch confirmed
+- [x] Current phase identified as final QA / performance validation
+- [x] User idea inbox re-read from governance branch
+- [x] Exact-commit workflows and jobs refreshed
+- [x] WAV encoder and offline renderer source reviewed
+- [x] Benchmark feasibility assessed; missing runtime/profiler recorded
+- [x] No speculative application change made
+- [x] Next task explicitly defined
+- [x] No existing work overwritten or lost
