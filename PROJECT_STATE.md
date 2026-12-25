@@ -6181,3 +6181,58 @@ The four push workflows completed successfully on exact source/documentation hea
 - [x] Focused WAV unit tests: 2/2 passed
 - [x] PROJECT_STATE.md updated
 - [x] No code, protected branch, or user idea inbox overwritten
+
+
+---
+
+# Execution update — 2026-12-25 06:56 Europe/Berlin (exact-head CI audit and committed benchmark execution)
+
+## Repository and governance
+- Confirmed repository metadata and active branch `week-2026-12-21-spatial-audio`; the branch head before this documentation update was `6952d6281fdc57373934d8ac002b5818dfd94f5261d820cd7e929e7120bf075a`.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The 8D sound-generator entry remains the inspiration for Spatial Audio Studio; Miniature World remains untouched. Both entries are unchanged.
+- No branch was created or deleted. No changes were made to `main`, `studio-governance`, or `IDEAS.md`.
+
+## Exact-head GitHub Actions audit
+All four push workflows associated with exact branch head `6952d628` completed with conclusion `success`:
+- Unit CI run [51728541522](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51728541522): completed/success; raw job log inspected; test step completed with zero skipped tests.
+- Arrangement Chromium run [51728541518](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51728541518): completed/success; both arrangement playback tests passed.
+- Chromium integration run [51728541598](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51728541598): completed/success; WAV export, consecutive exports, offline-render recovery, failed-anchor cleanup, accessibility-name, keyboard-name, and narrow-phone assertions all passed; two browser-specific tests were skipped.
+- Cross-browser QA run [51728541479](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51728541479): all three jobs completed/success. Chromium: 22 passed, 2 skipped; Firefox: 24 passed; Playwright WebKit: 22 passed, 2 skipped. Raw job logs inspected.
+- These results are for the exact documentation head `6952d628`; no new application source was changed in this execution.
+
+## Committed benchmark script execution
+- Re-fetched the exact committed contents of `benchmarks/wav-encoder-benchmark.mjs`, `spatial-audio/core/wav.js`, and `test/spatial-wav.test.js` from the active GitHub branch.
+- A full `git clone` attempt was blocked by DNS/network resolution (`Could not resolve host: github.com`). Do not claim a complete repository checkout.
+- To avoid losing the verification opportunity, placed the exact fetched source contents in an isolated temporary directory and ran them with Node v22.16.0 on Linux x64. This is an exact-source isolated harness, not a full checkout.
+- Ran `node --check benchmarks/wav-encoder-benchmark.mjs`: passed.
+- Ran the committed benchmark script twice in earlier cycles and once again in this execution; this execution used five fresh-process repetitions per implementation and duration, with alternating baseline/candidate order.
+- Current execution medians:
+  - 1 s: baseline 12.33 ms; candidate 9.69 ms; 1.273x (27.3% faster).
+  - 60 s: baseline 190.49 ms; candidate 143.39 ms; 1.328x (32.8% faster).
+  - 180 s: baseline 578.92 ms; candidate 372.35 ms; 1.555x (55.5% faster).
+- Baseline and candidate SHA-256 values matched at all three durations. WAV sizes: 192,044 bytes (1 s), 11,520,044 bytes (60 s), and 34,560,044 bytes (180 s).
+- Peak RSS: 32.6/32.4 MiB at 1 s, 65/65 MiB at 60 s, and 131/131.2 MiB at 180 s (baseline/candidate). No meaningful memory reduction demonstrated.
+- Timing varies materially between runs (previous 180 s comparisons showed lower speedups). Keep results explicitly scoped to this Node/Linux environment; do not generalize to browser performance or claim a stable fixed percentage.
+- Ran the exact fetched `test/spatial-wav.test.js` using `node --test` in the same isolated source directory: **2/2 passed**, 0 failed, 0 skipped.
+
+## Current assessment and next actions
+- The optimized encoder remains byte-for-byte equivalent for the deterministic benchmark signals tested, and exact-head GitHub Actions are green.
+- The current run successfully executed the committed benchmark script and focused WAV tests using exact fetched repository source files. A full git checkout was not possible because DNS resolution to GitHub failed.
+- No application source changes were necessary. Performance claims remain environment-specific; peak RSS is effectively unchanged.
+- Next: continue source-level QA of export lifecycle and error paths; add tests only for a concrete uncovered defect. Keep native macOS Safari, physical headphone listening, and actual NVDA/VoiceOver sessions marked unperformed until real-device testing occurs.
+- No release approval. Preserve `main`, `studio-governance`, all historical branches, and `IDEAS.md`.
+
+## Session checklist
+- [x] Repository state inspected
+- [x] Correct weekly branch and six-branch inventory confirmed
+- [x] `IDEAS.md` re-read from `studio-governance`
+- [x] Exact-head workflow runs and all six jobs inspected
+- [x] Benchmark script syntax checked
+- [x] Exact fetched benchmark and production encoder source executed in isolated Node harness
+- [x] Five fresh-process repetitions per variant and duration completed
+- [x] SHA-256 output equivalence confirmed for all benchmark durations
+- [x] Focused WAV tests: 2/2 passed
+- [x] Full checkout limitation (DNS failure) recorded accurately
+- [x] `PROJECT_STATE.md` updated
+- [x] No protected branch, prior project, or user idea overwritten
