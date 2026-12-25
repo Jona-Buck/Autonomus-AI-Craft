@@ -686,3 +686,20 @@ test("studio stage heading remains usable without horizontal overflow on narrow 
     expect(layout.modeRight, JSON.stringify(layout)).toBeLessThanOrEqual(layout.headingRight);
   }
 });
+
+
+test("studio returns keyboard focus to import when the final source is removed", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/spatial-audio/index.html");
+  await page.locator("#audio-files").setInputFiles({
+    name: "focus-removal-fixture.wav", mimeType: "audio/wav", buffer: makeWav()
+  });
+  await expect(page.locator("#track-count")).toHaveText("01");
+  const remove = page.locator("#remove-source");
+  await remove.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#empty-state")).toBeVisible();
+  await expect(page.locator("#import-button")).toBeFocused();
+  expect(pageErrors).toEqual([]);
+});
