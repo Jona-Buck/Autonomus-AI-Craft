@@ -1,3 +1,20 @@
+## Scheduled verification — 2026-12-26 01:05 Europe/Berlin
+
+- Re-inspected the active weekly branch and read `PROJECT_STATE.md`; active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`.
+- Re-read `IDEAS.md` specifically from `studio-governance`; the two Wunschprojekte remain unchanged. This is still the same calendar week; no new project selected.
+- Rechecked exact test head `0e71929ade34d50191c074c59eebc04d1c0354a383b209ce0d8a14a1dee21397`. All four hosted workflows are completed/success, and all six jobs are completed/success:
+  - Unit CI [51847470096]: **118/118 passed**, 0 failed, 0 skipped; raw TAP summary inspected.
+  - Studio Chromium [51847470136]: **20 passed, 2 skipped**.
+  - Arrangement Chromium [51847470044]: **2/2 passed**.
+  - Cross-browser QA [51847470112]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**.
+- The previous provisional Chromium export-status failure is not present in the successful exact-head rerun. No code change was warranted.
+- Source review of `spatial-audio/core/audio-engine.js` confirms the previously added validation and transactional cleanup paths are present. No new concrete defect was established in this cycle.
+- Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Branch inventory verified: six branches — `main`, `studio-governance`, and four weekly project branches. No branch created/deleted. Protected branches and `IDEAS.md` unchanged.
+- Resume instruction: do not make speculative code changes. Continue with genuine manual device/accessibility QA when that setup is available; otherwise preserve the explicit blockers. The current weekly project remains open pending those checks.
+
+---
+
 ## Execution update — 2026-12-25 22:01 Europe/Berlin (listener input validation)
 
 - Re-inspected the active weekly branch, repository state, recent commits, and `IDEAS.md` specifically from `studio-governance`. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; the two Wunschprojekte are unchanged. No new weekly concept selected.
