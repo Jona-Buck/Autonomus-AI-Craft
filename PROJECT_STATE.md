@@ -6943,3 +6943,20 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - No production code, tests, `main`, `studio-governance`, or `IDEAS.md` were changed. No local test run is claimed.
 - Manual Spatial Audio QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - Exact resume action: continue only with genuine manual device/accessibility QA or a newly demonstrated source/test defect. Separately, after the repository's `github-pages` environment permits `main`, rerun the Pages workflow and verify the published portal routes. Do not modify `main` from this automation.
+
+## Scheduled verification — 2026-12-26 12:04 Europe/Berlin (failed download-anchor cleanup regression)
+
+- Re-read this file on `week-2026-12-21-spatial-audio`, confirmed the active project remains Spatial Audio Studio, and independently re-read `IDEAS.md` from `studio-governance`. The two Wunschprojekte remain unchanged. No new weekly concept selected.
+- Verified branch inventory through the GitHub connector: exactly six branches remain — `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- Fetched push-triggered workflow runs for exact project-state commit `98f3c3c3c5d1c96608b482254b4a44f65d582c31e0182b9f863bec4398923356`. Three workflows succeeded, but **Studio Chromium failed**: run [51932139215](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51932139215), job `Real browser audio integration` [160563339529].
+- Retrieved the complete failing job log. Result: **19 passed, 1 failed, 2 skipped**. Failure is deterministic in assertion outcome, not the earlier WAV-export timeout:
+  - Test: `browser-tests/spatial-studio-ui.spec.js:593`, “studio cleans up a failed download anchor and revokes its object URL”.
+  - Expected `#transport-title` = `Export nicht möglich`; actual value remained `Bereit zum Abspielen`.
+  - The test injects `HTMLAnchorElement.prototype.click` to throw `Injected download click failure`, and then expects the export handler's catch branch and URL cleanup.
+  - Adjacent tests for normal export, consecutive exports, and recovery after offline rendering failure passed in this run.
+- Inspected current `spatial-audio/studio.js` and the relevant test. The export handler sets the expected title in its catch branch, and removes the anchor/revokes the URL in finally. The current failure indicates that the injected anchor-click exception did not result in the expected catch-visible state. Root cause is **not yet established**; do not label it a mere flake or claim the export implementation is fixed.
+- No production code or tests were changed in this cycle. No workflow rerun initiated before diagnosing the failing assertion.
+- Other exact-commit workflows from this push: Arrangement Chromium [51932139469] success; Unit CI [51932139270] success; Cross-browser QA [51932139267] success. The Studio Chromium failure means the overall automated gate is **not green** on this commit.
+- Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari.
+- No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` untouched.
+- Exact resume action: inspect the browser error-context/trace for the failed test and verify how the injected `HTMLAnchorElement.prototype.click` behaves in this Chromium build; add a focused diagnostic or regression assertion to distinguish whether the patched method is invoked, whether the export catch executes, or whether another UI update overwrites the error title. Then fix the demonstrated cause without weakening the assertion, run the focused test and full Studio Chromium workflow, and update this state with raw results.
