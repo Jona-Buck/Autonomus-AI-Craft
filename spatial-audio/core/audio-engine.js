@@ -385,6 +385,21 @@ export class SpatialAudioEngine {
         throw new TypeError(`listener.${name} must be a finite non-zero vector`);
       }
     }
+    // The Web Audio listener orientation requires independent forward/up axes.
+    // Normalize before the cross product to keep the check stable for very
+    // large or very small finite input vectors.
+    const forwardLength = Math.hypot(forward.x, forward.y, forward.z);
+    const upLength = Math.hypot(up.x, up.y, up.z);
+    const fx = forward.x / forwardLength;
+    const fy = forward.y / forwardLength;
+    const fz = forward.z / forwardLength;
+    const ux = up.x / upLength;
+    const uy = up.y / upLength;
+    const uz = up.z / upLength;
+    const independence = Math.hypot(fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux);
+    if (independence <= 1e-8) {
+      throw new TypeError("listener.forward and listener.up must be linearly independent");
+    }
     const pos = sceneToAudioPosition(normalizedPosition, this.radius);
     const context = this._ensureContext();
     const listener = context.listener;
