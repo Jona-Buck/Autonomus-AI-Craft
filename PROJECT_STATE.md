@@ -1,3 +1,21 @@
+## Scheduled verification — 2026-12-26 12:56 Europe/Berlin
+
+- Re-inspected the active weekly branch, repository branch inventory, recent commits, and authoritative project state. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged. No new weekly concept selected.
+- Investigated Studio Chromium failure run [51932139215] at commit `98f3c3c3`. Exact failing test: `studio cleans up a failed download anchor and revokes its object URL`; 19 passed, 2 skipped, 1 failed. The failure expected title `Export nicht möglich` but observed `Bereit zum Abspielen` after the injected anchor-click exception. Adjacent WAV export tests passed. This is a demonstrated intermittent browser-test failure; no source-level cause was established from the trace/log, so no production code or assertion was changed.
+- Rechecked the subsequent full workflow set for the latest branch head `395da8ba`. All four workflows and all six jobs completed successfully; raw logs were fetched:
+  - Unit CI [51938676963]: **121/121 passed**, 0 failed, 0 skipped.
+  - Studio Chromium [51938677062]: **20 passed, 2 skipped**. Crucially, the previously failing failed-download-anchor cleanup test passed (612 ms).
+  - Arrangement Chromium [51938676956]: **2/2 passed**.
+  - Cross-browser QA [51938676976]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. The previously failing cleanup test also passed in Firefox and WebKit.
+- Conclusion: the failure did not reproduce on the latest full CI run. Treat it as a transient/flaky test observation, not as a confirmed production defect. Keep the test intact; do not weaken assertions. Consider further investigation only if it recurs.
+- No production code changed. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Exact resume action: continue with the genuine manual device/accessibility checks when the required setup is available. If the injected anchor-click failure recurs, inspect the Playwright trace and event timing before changing production code.
+- Latest verified test head: `395da8ba73e503514f61ddcf37e64b8597b4d289689cb2b7309254aaa976cf78`.
+
+---
+
 ## Scheduled verification — 2026-12-26 03:05 Europe/Berlin
 
 - Re-inspected the active weekly branch, current project state, and branch inventory. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
