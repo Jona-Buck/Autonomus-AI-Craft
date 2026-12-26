@@ -7084,3 +7084,19 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - No production code or test assertions changed. No local execution is claimed. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
 - Remaining release blockers are practical manual QA unavailable to this hosted GitHub run: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - Exact resume action: preserve the current project and wait for access to the required native device/accessibility setup before claiming manual QA completion. If such a setup is not available, keep these checks explicitly open and avoid speculative production-code changes. The next weekly concept is not selected until the calendar week changes.
+
+
+## Scheduled verification — 2026-12-26 21:03 Europe/Berlin (fresh exact-head raw-log audit)
+
+- Re-inspected the active weekly branch, authoritative project state, repository branch inventory, and user idea inbox. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`. The two Wunschprojekte in `IDEAS.md` were re-read from `studio-governance` and remain unchanged. The calendar week has not changed; no new weekly concept was selected.
+- Confirmed the repository still has exactly six branches: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`.
+- Rechecked the four push-triggered workflows for exact active branch head `8b905e83bf423c5e4efac01d2c43415dfc49034d54ed2201ced41cd227aca22a`. All four workflows and all six jobs completed successfully. Retrieved and inspected all six raw job logs:
+  - Unit CI [51978755725]: **121 passed, 0 failed, 0 skipped**.
+  - Arrangement Chromium [51978755564]: **2 passed, 0 failed**.
+  - Studio Chromium [51978755590]: **20 passed, 0 failed, 2 skipped**. The previously timing-out single-export WAV test passed in 2.4 s; consecutive export passed in 2.7 s; failed-download cleanup passed in 595 ms.
+  - Cross-browser QA [51978755619]: Chromium **24 passed, 0 failed, 2 skipped**; Playwright WebKit **24 passed, 0 failed, 2 skipped**; Firefox **26 passed, 0 failed, 0 skipped**. The single-export WAV, consecutive-export, and failed-download cleanup tests passed in all three browser projects.
+- Total across the six jobs: **217 passed, 0 failed, 6 skipped**. These are hosted GitHub Actions results for exact head `8b905e83`; no local execution is claimed. Playwright WebKit is not native Safari.
+- The prior single-export timeout did not reproduce on its targeted retry or this exact-head full CI audit. The earlier consecutive-export and failed-download cleanup timeouts also remain non-reproducing. Root cause of the intermittent failures is still unproven; no production defect or code fix is claimed. Tests and assertions remain intact.
+- No production code or test assertions changed. No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. No WCAG conformance claim or full release approval.
+- Exact resume action: continue only with genuine manual device/accessibility QA when the required native macOS, headphone, and assistive-technology setup is available. If an automated export failure recurs, inspect trace/event timing before changing production code. Preserve the active branch and all historical work.
