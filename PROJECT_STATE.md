@@ -7053,3 +7053,19 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - No branch created/deleted. main, studio-governance, and IDEAS.md remain untouched. No new weekly concept selected.
 - Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - Exact resume action: inspect the latest attempt of run [51971672758], job [160687786773]. If it passes, classify this single-export timeout as non-reproducing on retry while preserving the test. If it fails again, capture/retrieve the trace or add focused instrumentation around export-button click, offline-render completion, anchor click, and download event; establish the failing stage before changing production code. Do not weaken assertions.
+
+
+## Scheduled verification — 2026-12-26 18:58 Europe/Berlin (single-export Chromium retry and exact-head CI audit)
+
+- Re-inspected the current weekly branch, authoritative project state, repository branch inventory, and user idea inbox. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`. `IDEAS.md` was read from `studio-governance`; both Wunschprojekte are unchanged. The calendar week has not changed, so no new project was selected.
+- Confirmed exactly six branches remain: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`. No branch was created or deleted.
+- Inspected the latest attempt of the previously failing Studio Chromium run [51971672758](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51971672758). Attempt 2 completed successfully; the exact failed job [160710031241](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51971672758) is now green. The single-export timeout did not reproduce on retry. The test was not weakened and no production code was changed. Root cause remains unproven.
+- Audited all four push-triggered workflows for exact active branch head `8b905e83bf423c5e4efac01d2c43415dfc49034d54ed2201ced41cd227aca22a`. All four runs and all six jobs completed successfully:
+  - Unit CI [51978755725](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51978755725): success.
+  - Studio Chromium integration [51978755590](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51978755590): success.
+  - Arrangement Chromium integration [51978755564](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51978755564): success.
+  - Cross-browser QA [51978755619](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51978755619): Chromium, Playwright WebKit, and Firefox jobs all success.
+- The audit is limited to hosted GitHub Actions status. This cycle did not retrieve fresh raw logs for all successful jobs and does not claim new exact test counts. The earlier failed single-export test is classified as non-reproducing on retry, not fixed; no cause or production-code defect has been established.
+- No production code or test assertions changed. No local execution is claimed. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Exact resume action: continue with manual device/accessibility QA when the required native environment is available. If an automated export test fails again, preserve its assertion and inspect the trace/event timing before any code change. Keep the current weekly branch and all prior work intact.
