@@ -1,3 +1,23 @@
+## Scheduled verification — 2026-12-26 03:05 Europe/Berlin
+
+- Re-inspected the active weekly branch, current project state, and branch inventory. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged; no new weekly concept was selected.
+- Rechecked exact prior test head `0e71929ade34d50191c074c59eebc04d1c0354a383b209ce0d8a14a1dee21397`. All four hosted workflows are completed/success; raw logs were fetched again:
+  - Unit CI [51847470096]: **118/118 passed**, 0 failed, 0 skipped.
+  - Studio Chromium [51847470136]: **20 passed, 2 skipped**.
+  - Arrangement Chromium [51847470044]: **2/2 passed**.
+  - Cross-browser QA [51847470112]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. All six jobs succeeded.
+- Fresh standards review of the Web Audio API found that listener `forward` and `up` vectors are expected to be linearly independent. The implementation rejected zero/non-finite vectors but still accepted parallel, antiparallel, and nearly collinear vectors. References: MDN AudioListener (last modified 2026-09-28) and Web Audio API 1.1 editor's draft (2026-12-21).
+- Fixed `setListener()` to normalize both vectors for a numerically stable cross-product independence check and reject a near-zero cross-product before creating the AudioContext.
+- Added three focused Node tests: parallel/antiparallel rejection before context creation, near-collinear rejection before context creation, and acceptance of valid non-orthogonal vectors.
+- Production commit: `25197a9663c7577a3b834fa632e57cc35b34d2937644a3394b9af2fd0f6234cf`. Regression-test commit: `3487849e5e7fa2843933b9dff18346366935d7eb3fb5738c98f05fa3b0827594`.
+- **Verification pending:** GitHub Actions lookup for exact test commit `3487849e5e7fa2843933b9dff18346366935d7eb3fb5738c98f05fa3b0827594` returned no workflow runs for either push or the default pull-request event. No local execution was performed. Do not claim the new tests passed. The connector currently exposes no workflow-dispatch action; hosted CI must be triggered through a supported repository event before this change is considered verified.
+- Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Protected refs and history remain preserved; no branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+- Exact resume action: trigger hosted CI for test commit `3487849e`, inspect raw logs and exact test counts, then continue with the genuine manual device/accessibility checks. Do not weaken the new assertions or make speculative code changes.
+
+---
+
 ## Scheduled verification — 2026-12-26 01:05 Europe/Berlin
 
 - Re-inspected the active weekly branch and read `PROJECT_STATE.md`; active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`.
