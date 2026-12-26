@@ -6888,3 +6888,18 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
 - Exact resume action: continue only with genuine manual device/accessibility QA when those environments are available, or with a newly demonstrated source/test defect. Do not make speculative code changes.
+
+
+## Scheduled verification — 2026-12-26 06:05 Europe/Berlin (fresh repository and standards check)
+
+- Re-read this project state on `week-2026-12-21-spatial-audio`, verified the six-branch inventory, and re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged. The current calendar week is unchanged; no new weekly concept was selected.
+- Rechecked exact listener-orientation regression-test commit `3487849e5e7fa2843933b9dff18346366935d7eb3fb5738c98f05fa3b0827594`. Four push-triggered workflows remain completed/success: Unit CI [51881635964], Arrangement Chromium [51881636027], Studio Chromium [51881636004], and cross-browser QA [51881636013]. Fetched all six latest-attempt job logs in this run:
+  - Unit CI: **121/121 passed**, 0 failed, 0 skipped.
+  - Arrangement Chromium: **2/2 passed**.
+  - Studio Chromium: **20 passed, 2 skipped**.
+  - Cross-browser Chromium: **24 passed, 2 skipped**; Firefox: **26 passed**; Playwright WebKit: **24 passed, 2 skipped**.
+- Re-read the current `setListener()` implementation and its regression commit. It validates finite non-zero axes, uses normalized vectors for the cross-product independence check, rejects degenerate/near-collinear orientation before AudioContext creation, and preserves valid independent non-orthogonal vectors. The current Web Audio API 1.1 specification and MDN documentation continue to require linearly independent forward/up vectors: https://webaudio.github.io/web-audio-api/ and https://developer.mozilla.org/en-US/docs/Web/API/AudioListener.
+- No new reproducible defect was established in this source review. No production code or tests were changed. No local execution is claimed.
+- Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- No branch created or deleted. The six refs remain `main`, `studio-governance`, and four weekly project branches. This run did not modify `main`, `studio-governance`, or `IDEAS.md`.
+- Exact resume action: continue only when genuine manual device/accessibility QA is available, or if a concrete source/test defect is demonstrated. Do not make speculative code changes.
