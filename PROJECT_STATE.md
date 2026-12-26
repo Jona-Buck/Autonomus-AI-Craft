@@ -6920,3 +6920,15 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - `main`, `studio-governance`, and `IDEAS.md` were not modified. No branch was created or deleted.
 - Exact resume action: continue only with genuine manual device/accessibility QA when those environments are available, or with a newly demonstrated source/test defect. Do not make speculative code changes.
+
+
+## Scheduled verification — 2026-12-26 09:59 Europe/Berlin (read-only audit)
+
+- Re-read the authoritative project state on `week-2026-12-21-spatial-audio`. The active weekly project remains Spatial Audio Studio; this is still the same calendar week, so no new concept was selected.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain the 8D sound generator and Miniature World; no inbox entry was changed.
+- Queried the complete branch inventory. Exactly six branches are present: `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`. No branch was created or deleted.
+- Confirmed the documented project-state commit `8c34a22000c3f09c558f3d9362fcc10fad4e0bd0f1a5e0c48844324e998b6276` is documentation-only. Four push-triggered workflow runs associated with that exact commit are completed/success: Unit CI [51900691440], Arrangement Chromium [51900691441], Studio Chromium [51900691445], and Cross-browser QA [51900691428]. Latest-attempt job summaries show all six jobs completed successfully. These summaries did not expose raw test logs in this connector response, so no new per-test counts are asserted for this documentation commit. The previously recorded detailed counts remain tied to the tested implementation commit documented above.
+- Re-read `spatial-audio/core/audio-engine.js`, including `setListener()`, track/clip scheduling, and transactional graph allocation. The listener orientation check still validates finite non-zero axes and rejects linearly dependent forward/up vectors before AudioContext creation. No new concrete reproducible defect was established; no production code or tests were changed.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- This was a read-only engineering verification apart from this state-log entry. `main`, `studio-governance`, and `IDEAS.md` were not modified. No local test run is claimed.
+- Exact resume action: continue only when genuine manual device/accessibility QA is available, or if a concrete source/test defect is demonstrated. Do not make speculative code changes.
