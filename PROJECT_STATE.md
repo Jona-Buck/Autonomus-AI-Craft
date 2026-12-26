@@ -4,17 +4,18 @@
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Baseline:** `main` at `69f0858e5a42bbda575228f753acf97b7e2c14a6e9d995509ba083dbc9552a2b`
 - **Previous project:** Spatial Audio Studio formally concluded on `week-2026-12-21-spatial-audio` with manual QA blockers documented; its branch and history are preserved.
-- **Current phase:** 3 — Planning and architecture (research complete; master plan committed).
-- **Current milestone:** M0 — Research and product contract.
+- **Current phase:** 4 — Initial project setup.
+- **Current milestone:** M1 — Simulation foundation.
 - **Last completed task:** Re-read `IDEAS.md` from `studio-governance`; evaluated AgentScript, Flocc, and Molen; selected a custom deterministic browser simulation kernel with Three.js as a separate renderer.
-- **Current task:** Establish the project plan and persistent state on the new weekly branch.
-- **Next task:** Inspect the branch baseline and create the isolated TypeScript/Vite project shell under `miniature-world/`; do not modify the root Pages index until the app has a working entry point.
+- **Current task:** Create the isolated TypeScript/Vite application shell and a minimal render/test harness under `miniature-world/`.
+- **Next task:** Implement the deterministic seeded PRNG, fixed-step world clock, stable entity IDs, and canonical state serialization; add replay tests before inhabitant behavior.
 
 ## Completed features
 - None yet; this branch currently contains governance documents only.
 
 ## In development
 - Research and architecture plan.
+- Persistent project plan and state created and committed on the new weekly branch.
 
 ## Remaining tasks
 1. M1 simulation foundation.
