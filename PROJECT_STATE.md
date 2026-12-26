@@ -7023,3 +7023,19 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
 - Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari.
 - Exact resume action: inspect the latest attempt of cross-browser run [51958294548]. If it passes, preserve the test and classify the timeout as non-reproducing on retry while retaining the flakiness note. If it fails again, capture/retrieve the Playwright trace or add focused diagnostic instrumentation around each loop iteration and the download event, then establish whether the first or second click fails before making any production-code change. Do not weaken the download assertions.
+
+
+## Scheduled verification — 2026-12-26 16:56 Europe/Berlin (successful Chromium retry and full exact-head CI audit)
+
+- Re-inspected the active weekly branch, branch inventory, current PROJECT_STATE.md, and latest commit. Active project remains Spatial Audio Studio on week-2026-12-21-spatial-audio; branch head before this documentation update was 0b540b1d1c9e2f304040982658ea8eda9bb92303083a03489d25d8d4c0f0a3b5. Exactly six branches remain: main, studio-governance, and the four weekly project branches. No branch was created or deleted.
+- Rechecked all push-triggered workflows for exact head 0b540b1d1c9e2f304040982658ea8eda9bb92303083a03489d25d8d4c0f0a3b5. All four workflows and all six jobs completed successfully:
+  - Unit CI [51965056547]: 121/121 passed, 0 failed, 0 skipped.
+  - Studio Chromium integration [51965056569]: 20 passed, 2 skipped. Both previously observed flaky tests passed: consecutive exports in 2.7 s; failed-download-anchor cleanup in 639 ms.
+  - Arrangement Chromium integration [51965056555]: 2/2 passed.
+  - Cross-browser QA [51965056566]: Chromium 24 passed, 2 skipped; Firefox 26 passed; Playwright WebKit 24 passed, 2 skipped. In Chromium, the previously timing-out consecutive-export test passed in 2.9 s and failed-download-anchor cleanup passed in 729 ms.
+- The earlier cross-browser failure run [51958294548] was checked at attempt 2. All three browser jobs completed successfully: Chromium [160666748963], Firefox [160666751834], and WebKit [160666750594]. Raw logs were retrieved; the browser suites passed with Chromium 24 passed/2 skipped, Firefox 26 passed, and WebKit 24 passed/2 skipped.
+- Conclusion: both previously intermittent browser-test failures are non-reproducing on the latest exact branch head and the explicit retry. The tests and assertions remain intact. This is not proof of root cause and no production-code defect or code fix is claimed.
+- No production code or test files changed in this cycle. No local execution is claimed. This update records hosted GitHub Actions results only.
+- main, studio-governance, and IDEAS.md remain untouched. No new weekly concept selected; the calendar week has not changed.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Exact resume action: continue only with genuine manual device/accessibility QA when native Safari, appropriate headphones, and NVDA/VoiceOver are available. If either browser test fails again, preserve the assertions and inspect its trace and event timing before changing production code. Do not start a new project until the next calendar week; preserve the current branch and all prior work.
