@@ -1,3 +1,16 @@
+## Scheduled verification — 2026-12-26 13:57 Europe/Berlin
+
+- Re-inspected the active branch, current `PROJECT_STATE.md`, recent commits, branch inventory, and the ideas inbox specifically from `studio-governance`. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; the same six branches remain. The two Wunschprojekte in `IDEAS.md` are unchanged; this is still the same calendar week, so no new project was selected.
+- Checked the latest exact-head workflows for `120f32e1bd8714d73586a5362b2cdd7c904490564d589cf34739fa6c896df252`. Unit CI, Studio Chromium, and Arrangement Chromium succeeded. Cross-browser QA run [51944370011](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51944370011) failed only in its Chromium job; Firefox and Playwright WebKit jobs succeeded.
+- Retrieved the failing Chromium job log. The failing test was `studio supports consecutive exports and revokes each download URL independently` at `browser-tests/spatial-studio-ui.spec.js:514`. It timed out after 45 seconds waiting for the Playwright `download` event at line 538. The suite reported 23 passed, 2 skipped, 1 failed. The log does not establish whether the first or second loop iteration failed, and the run exposed no uploaded trace artifact.
+- Cross-checked the same exact commit in the separate Studio Chromium integration workflow [51944370033](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51944370033): its corresponding consecutive-export test passed in 2.9 seconds; the full job reported 20 passed and 2 skipped. This points to an intermittent or environment-sensitive browser-test failure, but does not yet prove the root cause.
+- Reviewed the production export handler and test. The handler sets `exporting`, renders the offline mix, creates a Blob URL, clicks a temporary anchor, then removes the anchor and schedules URL revocation after 1.5 seconds; the test waits for a Playwright download event on each of two consecutive clicks. No definite production-code defect was established from the available log, so no production code or assertions were changed.
+- Started a retry of the failed Chromium job only. GitHub accepted the retry; attempt 2 was queued at the time of this update (new Chromium job ID 160622755610). Result remains pending and must not be described as successful.
+- No branch created/deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched. No release approval is implied.
+- Exact resume action: inspect attempt 2 of run [51944370011](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51944370011). If it passes, classify this as an intermittent cross-browser Chromium test failure and preserve the test. If it fails again, inspect its exact trace/log and identify the iteration and browser event timing before changing production code. Continue manual QA only when native Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver are available.
+
+---
+
 ## Scheduled verification — 2026-12-26 12:56 Europe/Berlin
 
 - Re-inspected the active weekly branch, repository branch inventory, recent commits, and authoritative project state. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
