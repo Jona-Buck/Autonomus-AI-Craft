@@ -6903,3 +6903,20 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Manual QA remains unperformed: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - No branch created or deleted. The six refs remain `main`, `studio-governance`, and four weekly project branches. This run did not modify `main`, `studio-governance`, or `IDEAS.md`.
 - Exact resume action: continue only when genuine manual device/accessibility QA is available, or if a concrete source/test defect is demonstrated. Do not make speculative code changes.
+
+
+## Scheduled verification — 2026-12-26 08:57 Europe/Berlin (exact-head CI and repository audit)
+
+- Re-inspected the active weekly branch and read this state file. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; no new weekly concept was selected because the calendar week has not changed.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged: the 8D sound generator and Miniature World. No idea entry was edited.
+- Verified branch inventory through the GitHub API: exactly six branches remain — `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`. No branch was created or deleted.
+- Exact current project head checked: `8c34a22000c3f09c558f3d9362fcc10fad4e0bd0f1a5e0c48844324e998b6276`. Four push-triggered workflow runs for this exact SHA are completed/success:
+  - Unit CI [51900691440]: **121/121 passed**, 0 failed, 0 skipped.
+  - Arrangement Chromium [51900691441]: **2/2 passed**.
+  - Studio Chromium [51900691445]: **20 passed, 2 skipped**. Crucially, both the single-export WAV test and the consecutive-export WAV test passed; the consecutive-export test completed in 2.6 seconds in this run. This resolves the earlier non-reproducing timeout as a CI transient, not a confirmed product defect.
+  - Cross-browser QA [51900691428]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. All three jobs succeeded.
+- Fetched all six latest-attempt job summaries and decoded raw logs. Every job concluded successfully; the unit TAP summary explicitly reports 121 tests, 121 pass, 0 fail, 0 skipped. The WAV export cases are explicitly green in Chromium, Firefox, and Playwright WebKit. No local execution is claimed.
+- The current exact-head run therefore has **all six CI jobs successful**. No production code or tests were changed in this cycle; no new reproducible defect was established.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- `main`, `studio-governance`, and `IDEAS.md` were not modified. No branch was created or deleted.
+- Exact resume action: continue only with genuine manual device/accessibility QA when those environments are available, or with a newly demonstrated source/test defect. Do not make speculative code changes.
