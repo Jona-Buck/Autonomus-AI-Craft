@@ -1797,7 +1797,8 @@ Verify the corrected browser integration test in a fresh hosted Chromium run.
 
 ## Next task
 1. Trigger or locate a fresh run of `.github/workflows/spatial-audio-browser.yml` for commit `a8c3d93e0aff1f2f4cfcb07ebae19ab330b019f72daa83c57a108d4f358cab56`.
-2. Inspect job status and raw logs. Fix any genuine integration defect and repeat.3. Only after a green browser run, proceed to the spatial UI (M3).
+2. Inspect job status and raw logs. Fix any genuine integration defect and repeat.
+3. Only after a green browser run, proceed to the spatial UI (M3).
 4. Preserve all prior projects and never modify `main`.
 
 ## Completed features
@@ -3597,6 +3598,7 @@ Continue Phase 10 QA without expanding scope. Keep the 2D Canvas implementation 
 - Inspected raw logs around `DEP0040`. In both test jobs, the warning appears immediately after `actions/setup-node@v5` reports its cached Node.js 22 installation, before the job's environment details and before test commands; it appears again during post-job cleanup. This narrows the likely source to the setup action/runtime path rather than STRATA application tests, but no stack trace was emitted, so the exact dependency is still unproven. The Pages Jekyll build has separate `DEP0040` / `DEP0169` and Node 20 action-runtime warnings. No dependency or workflow changes were made.
 - No local tests were run. No manual screen-reader, physical-device, full rendered contrast, genuine GPU/context-loss, or hardware-performance checks were possible in this environment.
 - No application code, tests, dependencies, workflows, branches, or user idea entries were changed in this execution.
+
 ## Exact next action
 1. Continue only on `week-2026-12-14-strata`; preserve `main`, `studio-governance`, inherited ROOM / LAB, and all historical branches.
 2. Do not duplicate already verified automated coverage or make speculative dependency changes.
@@ -5395,7 +5397,8 @@ All four push workflows associated with exact head `d7589fd7` completed successf
 
 # Execution update — 2026-12-24 02:57 Europe/Berlin (import regression discovery enabled)
 
-## Repository and governance- Active branch remains `week-2026-12-21-spatial-audio`; repository default branch is `main`.
+## Repository and governance
+- Active branch remains `week-2026-12-21-spatial-audio`; repository default branch is `main`.
 - Re-read `IDEAS.md` specifically from `studio-governance`: the 8D sound-generator and Miniature World entries are unchanged. No edits to the inbox, `main`, or `studio-governance`.
 - Branch inventory remains six branches: `main`, `studio-governance`, and four weekly project branches.
 
@@ -6932,9 +6935,9 @@ The current branch is two documentation-only commits beyond tested head `2372979
 
 ## Scheduled verification — 2026-12-26 11:02 Europe/Berlin (exact-head CI and Pages deployment audit)
 
-- Re-read the authoritative state on `week-2026-12-21-spatial-audio` and re-read `IDEAS.md` specifically from `studio-governance`. The current calendar week remains unchanged; Spatial Audio Studio remains the active weekly project. The two Wunschprojekte remain unchanged. No new concept was selected.
-- Verified the repository branch inventory: six branches remain — `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `week-2026-12-21-spatial-audio`. No branch was created or deleted.
-- Exact current weekly-branch documentation head checked: `823070e850be19e14b7a6a2f12a1ba29416ed18d19dc9675df1869a861587b17`. Four push-triggered Spatial Audio workflows are completed/success: Unit CI [51925217029], Arrangement Chromium [51925217038], Studio Chromium [51925217006], and cross-browser QA [51925217046]. All six jobs report completed/success. This run's job metadata did not expose raw test logs, so no new test-count claim is made; prior detailed counts remain tied to their explicitly recorded test heads.
+- Re-read the authoritative state on `823070e850be19e14b7a6a2f12a1ba29416ed18d19dc9675df1869a861587b17` and re-read `IDEAS.md` specifically from `studio-governance`. The current calendar week remains unchanged; Spatial Audio Studio remains the active weekly project. The two Wunschprojekte remain unchanged. No new concept was selected.
+- Verified the repository branch inventory: six branches remain — `main`, `studio-governance`, `week-2026-12-01-tidal-garden`, `week-2026-12-07-lab`, `week-2026-12-14-strata`, and `823070e850be19e14b7a6a2f12a1ba29416ed18d19dc9675df1869a861587b17`. No branch was created or deleted.
+- Exact weekly-branch documentation head checked before this audit: `823070e850be19e14b7a6a2f12a1ba29416ed18d19dc9675df1869a861587b17`. Four push-triggered Spatial Audio workflows are completed/success: Unit CI [51925217029], Arrangement Chromium [51925217038], Studio Chromium [51925217006], and cross-browser QA [51925217046]. All six jobs report completed/success. This run's job metadata did not expose raw test logs, so no new test-count claim is made; prior detailed counts remain tied to their explicitly recorded test heads.
 - Audited the separate GitHub Pages deployment workflow on `main`. Run [51770553225] (2026-12-25) passed its static entry-point/asset verification job, but the `deploy` job failed before any runner steps were created. The job-log endpoint returned BlobNotFound/404, so the exact GitHub rejection text could not be recovered in this run. `PAGES_DEPLOYMENT.md` already records the likely cause as the `github-pages` environment's deployment-branch allow-list not permitting `main`; this remains a diagnosis, not a confirmed error message.
 - Current GitHub documentation confirms that deployment environments can restrict which branches may deploy. The required user-side check is **Settings → Environments → github-pages → Deployment branches and tags** and ensure `main` is permitted; also verify **Settings → Pages → Build and deployment → Source = GitHub Actions**. The connected GitHub actions available in this run do not expose environment-policy editing, so no settings were changed.
 - No production code, tests, `main`, `studio-governance`, or `IDEAS.md` were changed. No local test run is claimed.
