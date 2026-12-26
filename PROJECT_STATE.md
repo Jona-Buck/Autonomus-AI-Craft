@@ -6860,3 +6860,20 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Remaining manual QA: native macOS Safari, physical headphone listening/HRTF evaluation, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - Branch inventory verified: six branches — `main`, `studio-governance`, and four weekly project branches. No branch created or deleted. This cycle did not modify `main`, `studio-governance`, or `IDEAS.md`.
 - Exact resume action: with automated CI green on the latest implementation head, stop speculative code changes. Continue manual device/assistive-technology QA when the required environments are available; otherwise preserve the explicit limitation and do not claim a full release sign-off.
+
+
+## Scheduled verification — 2026-12-26 04:00 Europe/Berlin (listener orientation regression CI)
+
+- Re-inspected the active weekly branch state, recent repository commits, and branch inventory. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; six branches remain: `main`, `studio-governance`, and four weekly project branches.
+- Re-read `IDEAS.md` specifically from `studio-governance`. The two Wunschprojekte remain unchanged; this is still the same calendar week, so no new weekly concept was selected.
+- Exact listener-orientation regression-test commit: `3487849e5e7fa2843933b9dff18346366935d7eb3fb5738c98f05fa3b0827594`. Its production prerequisite is `25197a9663c7577a3b834fa632e57cc35b34d2937644a3394b9af2fd0f6234cf`.
+- Fresh GitHub Actions lookup for the exact test commit found four push-triggered workflows, all completed successfully. All six job logs were fetched and inspected:
+  - Unit CI run [51881635964]: **121/121 passed**, 0 failed, 0 skipped. The three new listener orientation regressions are included.
+  - Arrangement Chromium integration [51881636027]: **2/2 passed**.
+  - Studio Chromium integration [51881636004]: **20 passed, 2 skipped**, 0 failed.
+  - Cross-browser QA [51881636013]: Chromium **24 passed, 2 skipped**; Firefox **26 passed**; Playwright WebKit **24 passed, 2 skipped**. All three jobs succeeded.
+- Exact-head workflow run pages: [Unit CI](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51881635964), [Arrangement Chromium](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51881636027), [Studio Chromium](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51881636004), [Cross-browser QA](https://github.com/Jona-Buck/Autonomus-AI-Craft/actions/runs/51881636013).
+- The prior CI blocker for the new listener validation tests is resolved: the test commit is now verified by hosted CI. No local test run is claimed.
+- Remaining manual QA is unchanged: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- No branch created or deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
+- Exact resume action: do not make speculative code changes. Continue with the genuine manual device/accessibility checks when the required environments are available; otherwise preserve the remaining limitations and keep release sign-off open.
