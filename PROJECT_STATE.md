@@ -6877,3 +6877,14 @@ The current branch is two documentation-only commits beyond tested head `2372979
 - Remaining manual QA is unchanged: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions remain unperformed. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
 - No branch created or deleted. `main`, `studio-governance`, and `IDEAS.md` remain untouched.
 - Exact resume action: do not make speculative code changes. Continue with the genuine manual device/accessibility checks when the required environments are available; otherwise preserve the remaining limitations and keep release sign-off open.
+
+
+## Scheduled verification — 2026-12-26 04:58 Europe/Berlin (fresh exact-head CI review)
+
+- Re-inspected the repository metadata, active weekly branch, branch inventory, and persistent idea inbox. Active project remains Spatial Audio Studio on `week-2026-12-21-spatial-audio`; current calendar week has not ended, so no new project was selected. `IDEAS.md` was read from `studio-governance`; its two Wunschprojekte are unchanged.
+- Re-ran the exact-head GitHub Actions lookup for listener-orientation regression commit `3487849e5e7fa2843933b9dff18346366935d7eb3fb5738c98f05fa3b0827594`. Four push-triggered workflows are completed/success: Unit CI [51881635964], Arrangement Chromium [51881636027], Studio Chromium [51881636004], and cross-browser QA [51881636013].
+- Fetched the job logs for all six jobs. Unit TAP log confirms **121/121 passed, 0 failed, 0 skipped**. Arrangement Chromium confirms **2/2 passed**. Studio Chromium confirms **20 passed, 2 skipped**. Cross-browser job logs confirm Chromium **24 passed, 2 skipped**, Firefox **26 passed**, and Playwright WebKit **24 passed, 2 skipped**. All jobs concluded successfully. These are hosted CI results; no local test run is claimed.
+- Re-read `spatial-audio/core/audio-engine.js` and the allocation regression test file. The listener-vector independence check is present before AudioContext initialization; transactional master/per-track setup and rollback tests remain present. No new concrete reproducible defect was established, so no production code was changed.
+- Manual QA remains outstanding: native macOS Safari, physical headphone/HRTF listening, and actual NVDA/VoiceOver sessions. Playwright WebKit is not native Safari. No WCAG conformance claim or full release approval.
+- Branch inventory remains six: `main`, `studio-governance`, and four weekly project branches. No branch was created or deleted. `main`, `studio-governance`, and `IDEAS.md` were not modified.
+- Exact resume action: continue only with genuine manual device/accessibility QA when those environments are available, or with a newly demonstrated source/test defect. Do not make speculative code changes.
