@@ -191,19 +191,40 @@ describe("explainable action scoring", () => {
     expect(scored[0].score).toBeGreaterThanOrEqual(scored[1].score);
   });
 
-  it("uses a stable tie-breaker without consuming the simulation random stream", () => {
+  it("uses a stable hash tie-break for equal scores, independent of input order", () => {
     const base = makeContext(3817);
     const context = withActor(base, {
-      needs: { hunger: 50, energy: 50, community: 50, shelter: 50, belonging: 50 },
-      traits: { curiosity: 0.5, sociability: 0.5, diligence: 0.5, caution: 0.5, independence: 0.5 }
-    }, 60);
-    const equalA: ActionOption = { kind: "idle", target: null, durationTicks: 2, effort: 0 };
-    const equalB: ActionOption = { kind: "rest", target: null, durationTicks: 2, effort: 0 };
+      traits: { ...base.actor.traits, curiosity: 1 },
+      schedule: { ...base.actor.schedule, daylightPreference: 0.5 }
+    }, Math.floor(base.ticksPerDay * 0.25));
+    const x = context.actor.position.x;
+    const y = context.actor.position.y;
+    const equalA: ActionOption = {
+      kind: "explore",
+      target: { position: { x: x + 2, y }, inhabitantId: null, resourceNodeId: null, buildingId: null },
+      durationTicks: 4,
+      effort: 0.25
+    };
+    const equalB: ActionOption = {
+      kind: "explore",
+      target: { position: { x, y: y + 2 }, inhabitantId: null, resourceNodeId: null, buildingId: null },
+      durationTicks: 4,
+      effort: 0.25
+    };
     const before = base.actor.id + base.map.seed;
     const first = scoreActionOptions(context, [equalA, equalB]);
     const second = scoreActionOptions(context, [equalB, equalA]);
+    expect(first[0].score).toBe(first[1].score);
     expect(first).toEqual(second);
     expect(base.actor.id + base.map.seed).toBe(before);
+  });
+
+  it("rejects duplicate action identities even when duration or effort differs", () => {
+    const context = makeContext();
+    expect(() => scoreActionOptions(context, [
+      { ...rest, durationTicks: 4 },
+      { ...rest, durationTicks: 8 }
+    ])).toThrow(/unique/);
   });
 
   it("chooses the highest ranked option and exposes ranked alternatives with explanations", () => {
