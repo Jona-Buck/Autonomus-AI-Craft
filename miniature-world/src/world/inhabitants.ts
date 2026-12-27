@@ -3,8 +3,12 @@ import {
   isGridPosition,
   isInsideMap,
   isWalkable,
+  INHABITANT_ACTION_KINDS,
+  type ActiveActionState,
   type GridPosition,
   type Inhabitant,
+  type InhabitantActionKind,
+  type InhabitantActionTarget,
   type InhabitantActivity,
   type InhabitantMemory,
   type InhabitantNeeds,
@@ -218,6 +222,195 @@ function validateMemory(value: unknown, map: WorldMap): asserts value is Inhabit
   }
   if (value.location !== null) {
     validatePositionOnMap(value.location, map, "Memory location", false);
+  }
+}
+
+function validateActionTarget(
+  value: unknown,
+  kind: InhabitantActionKind,
+  selfId: string,
+  map: WorldMap
+): asserts value is InhabitantActionTarget | null {
+  const requiresTarget = kind === "socialize" || kind === "explore" ||
+    kind === "gather-food" || kind === "gather-wood" ||
+    kind === "gather-stone" || kind === "fetch-water" || kind === "build";
+  if (value === null) {
+    if (requiresTarget) throw new TypeError(`${kind} action requires a target`);
+    return;
+  }
+  if (!isRecord(value)) throw new TypeError("Active action target must be an object or null");
+
+  const position = value.position;
+  const inhabitantId = value.inhabitantId;
+  const resourceNodeId = value.resourceNodeId;
+  const buildingId = value.buildingId;
+  if (position !== null) {
+    validatePositionOnMap(position, map, "Active action target position", true);
+  }
+  for (const [field, fieldValue] of [
+    ["inhabitantId", inhabitantId],
+    ["resourceNodeId", resourceNodeId],
+    ["buildingId", buildingId]
+  ] as const) {
+    if (fieldValue !== null &&
+        (typeof fieldValue !== "string" || fieldValue.trim().length === 0)) {
+      throw new TypeError(`Active action target ${field} must be a non-empty string or null`);
+    }
+  }
+
+  if (kind === "socialize") {
+    if (typeof inhabitantId !== "string" || inhabitantId === selfId || position === null) {
+      throw new TypeError("Social action requires another inhabitant and a target position");
+    }
+    if (resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Social action cannot reference a resource or building");
+    }
+  } else if (kind === "explore") {
+    if (position === null || inhabitantId !== null ||
+        resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Explore action requires only a target position");
+    }
+  } else if (
+    kind === "gather-food" || kind === "gather-wood" ||
+    kind === "gather-stone" || kind === "fetch-water"
+  ) {
+    if (typeof resourceNodeId !== "string" ||
+        position !== null || inhabitantId !== null || buildingId !== null) {
+      throw new TypeError("Gathering action requires only a resource-node reference");
+    }
+  } else if (kind === "build") {
+    if ((position === null && buildingId === null) ||
+        inhabitantId !== null || resourceNodeId !== null) {
+      throw new TypeError("Build action requires a site position or building reference");
+    }
+  } else {
+    throw new TypeError(`${kind} action must not contain a target`);
+  }
+}
+
+function expectedActivity(
+  kind: InhabitantActionKind,
+  isMoving: boolean
+): InhabitantActivity {
+  if (isMoving) return "walking";
+  switch (kind) {
+    case "rest": return "resting";
+    case "socialize": return "socializing";
+    case "build": return "building";
+    case "eat":
+    case "gather-food":
+    case "gather-wood":
+    case "gather-stone":
+    case "fetch-water":
+    case "explore": return "working";
+    case "idle": return "idle";
+  }
+}
+
+function validateActiveAction(
+  value: unknown,
+  inhabitant: Record<string, unknown>,
+  map: WorldMap
+): asserts value is ActiveActionState {
+  if (!isRecord(value)) throw new TypeError("Active action must be an object or null");
+  if (!(INHABITANT_ACTION_KINDS as readonly unknown[]).includes(value.kind)) {
+    throw new TypeError("Unsupported active action kind");
+  }
+  const kind = value.kind as InhabitantActionKind;
+  validateActionTarget(value.target, kind, inhabitant.id as string, map);
+
+  for (const field of ["startedAtTick", "plannedDurationTicks", "durationTicks", "elapsedTicks"]) {
+    if (!Number.isSafeInteger(value[field]) || (value[field] as number) < 0) {
+      throw new RangeError(`Active action ${field} must be a non-negative safe integer`);
+    }
+  }
+  if ((value.plannedDurationTicks as number) <= 0 ||
+      (value.durationTicks as number) <= 0 ||
+      (value.elapsedTicks as number) >= (value.durationTicks as number)) {
+    throw new RangeError("Active action duration/progress is inconsistent");
+  }
+  if ((value.durationTicks as number) < (value.plannedDurationTicks as number)) {
+    throw new RangeError("Effective action duration cannot be shorter than its planned duration");
+  }
+  if (typeof value.effort !== "number" || !Number.isFinite(value.effort) || value.effort < 0) {
+    throw new RangeError("Active action effort must be finite and non-negative");
+  }
+  if (typeof value.score !== "number" || !Number.isFinite(value.score) ||
+      value.score < -100 || value.score > 100) {
+    throw new RangeError("Active action score must be finite and between -100 and 100");
+  }
+  if (typeof value.reason !== "string" || value.reason.trim().length === 0) {
+    throw new TypeError("Active action must preserve a decision explanation");
+  }
+  if (!Array.isArray(value.path)) throw new TypeError("Active action path must be an array");
+  if (typeof value.pathCost !== "number" || !Number.isFinite(value.pathCost) || value.pathCost < 0) {
+    throw new RangeError("Active action path cost must be finite and non-negative");
+  }
+  if (!Number.isSafeInteger(value.pathIndex) ||
+      (value.pathIndex as number) < 0 ||
+      (value.pathIndex as number) > value.path.length) {
+    throw new RangeError("Active action path index is out of range");
+  }
+
+  if (value.path.length === 0) {
+    if (value.pathIndex !== 0 || value.target !== null || value.pathCost !== 0) {
+      throw new RangeError("An action without a route cannot contain path progress or a target");
+    }
+  } else {
+    const target = value.target as InhabitantActionTarget;
+    if (target.position === null || value.pathIndex < 1) {
+      throw new RangeError("A routed action requires a target position and an origin");
+    }
+    const unique = new Set<string>();
+    for (let index = 0; index < value.path.length; index += 1) {
+      const position = value.path[index];
+      validatePositionOnMap(position, map, "Active action path position", true);
+      const key = `${position.x},${position.y}`;
+      if (unique.has(key)) throw new RangeError("Active action path cannot revisit a cell");
+      unique.add(key);
+      if (index > 0) {
+        const previous = value.path[index - 1] as GridPosition;
+        const distance = Math.abs(position.x - previous.x) + Math.abs(position.y - previous.y);
+        if (distance !== 1) throw new RangeError("Active action path must use cardinal adjacent cells");
+      }
+    }
+
+    const first = value.path[0] as GridPosition;
+    const last = value.path[value.path.length - 1] as GridPosition;
+    const currentPathPosition = value.path[(value.pathIndex as number) - 1] as GridPosition;
+    if (last.x !== target.position.x || last.y !== target.position.y) {
+      throw new RangeError("Active action path must end at its target position");
+    }
+    if (currentPathPosition.x !== (inhabitant.position as GridPosition).x ||
+        currentPathPosition.y !== (inhabitant.position as GridPosition).y) {
+      throw new RangeError("Inhabitant position must match active action path progress");
+    }
+    const pathSteps = value.path.length - 1;
+    if ((value.durationTicks as number) < pathSteps) {
+      throw new RangeError("Active action duration must allow at least one tick per path step");
+    }
+    const expectedIndex = 1 + Math.floor(
+      (value.elapsedTicks as number) * pathSteps / (value.durationTicks as number)
+    );
+    if (value.pathIndex !== expectedIndex) {
+      throw new RangeError("Active action path index does not match elapsed time");
+    }
+    if (!isWalkable(map, first)) {
+      throw new RangeError("Active action path origin must be walkable");
+    }
+  }
+
+  if (inhabitant.goal !== kind) {
+    throw new RangeError("Inhabitant goal must match its active action kind");
+  }
+  const targetPosition = (value.target as InhabitantActionTarget | null)?.position ?? null;
+  const storedTarget = inhabitant.targetPosition as GridPosition | null;
+  if (JSON.stringify(targetPosition) !== JSON.stringify(storedTarget)) {
+    throw new RangeError("Inhabitant target position must match its active action");
+  }
+  const isMoving = value.path.length > 1 && (value.pathIndex as number) < value.path.length;
+  if (inhabitant.activity !== expectedActivity(kind, isMoving)) {
+    throw new RangeError("Inhabitant activity does not match its active action state");
   }
 }
 
