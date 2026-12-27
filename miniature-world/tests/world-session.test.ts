@@ -5,6 +5,8 @@ import { createInitialWorld } from "../src/world/factory";
 import { generateWorldMap } from "../src/world/map-generator";
 import { createInitialInhabitants } from "../src/world/inhabitants";
 import { BUILDING_SCHEMA_VERSION } from "../src/world/model";
+import { beginAction } from "../src/world/behavior/execution";
+import type { ScoredAction } from "../src/world/behavior/types";
 
 function removeActiveAction(person: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(person).filter(([key]) => key !== "activeAction"));
@@ -111,6 +113,106 @@ describe("complete world sessions and snapshots", () => {
     expect(world.buildings[0].type).toBe("storage");
     expect(() => validateWorldState({ ...saved, buildings: [] }))
       .toThrow(/exactly one shared-storage building/);
+  });
+
+  it("commits builder assignment and active construction action atomically", () => {
+    const world = createInitialWorld(5683);
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      )
+    );
+    expect(site).toBeDefined();
+
+    const projectId = world.createId("building");
+    const planned = {
+      schemaVersion: BUILDING_SCHEMA_VERSION,
+      id: projectId,
+      type: "shelter" as const,
+      position: { x: site!.x, y: site!.y },
+      status: "planned" as const,
+      constructionProgress: 0,
+      workRequired: 20,
+      workCompleted: 0,
+      requiredMaterials: { food: 0, wood: 2, stone: 1, water: 0 },
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    };
+    world.setBuildings([...world.buildings, planned]);
+
+    const actor = world.inhabitants[0];
+    const buildAction: ScoredAction = {
+      option: {
+        kind: "build",
+        target: {
+          position: planned.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: projectId
+        },
+        durationTicks: 8,
+        effort: 0.5
+      },
+      score: 90,
+      reason: "A shelter project is ready and this resident is available to build."
+    };
+    const activeBuilder = beginAction(
+      actor,
+      buildAction,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const population = world.inhabitants.map((person) =>
+      person.id === activeBuilder.id ? activeBuilder : person
+    );
+    const underConstruction = {
+      ...planned,
+      status: "under-construction" as const,
+      reservedMaterials: planned.requiredMaterials,
+      builderIds: [actor.id]
+    };
+    const buildings = world.buildings.map((building) =>
+      building.id === projectId ? underConstruction : building
+    );
+
+    world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
+    expect(world.buildings.find((building) => building.id === projectId)?.status)
+      .toBe("under-construction");
+    expect(world.inhabitants.find((person) => person.id === actor.id)?.activeAction?.target?.buildingId)
+      .toBe(projectId);
+
+    const before = canonicalStringify(world.snapshot());
+    const brokenPopulation = world.inhabitants.map((person) =>
+      person.id === actor.id
+        ? {
+            ...person,
+            activeAction: {
+              ...person.activeAction!,
+              target: { ...person.activeAction!.target!, buildingId: "building-999998" }
+            }
+          }
+        : person
+    );
+    expect(() => world.replaceSimulationState(
+      brokenPopulation,
+      world.resourceNodes,
+      world.storage,
+      world.buildings
+    )).toThrow(/active construction action must match an assigned active project/);
+    expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 
   it("creates stable state hashes before and after restoring a complete world", async () => {
