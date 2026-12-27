@@ -97,6 +97,27 @@ describe("complete world sessions and snapshots", () => {
     expect(() => World.restore({ ...snapshot, map: { ...snapshot.map, seed: 57 } })).toThrow();
   });
 
+  it("rejects a saved ID counter that would reuse an existing memory ID", () => {
+    const snapshot = createInitialWorld(8181).snapshot();
+    const inhabitants = snapshot.inhabitants.map((person, index) =>
+      index === 0
+        ? {
+            ...person,
+            memories: [{
+              id: "memory-000099",
+              tick: snapshot.tick,
+              kind: "place-discovered" as const,
+              summary: "A saved memory with a later global sequence.",
+              relatedInhabitantId: null,
+              location: snapshot.map!.settlementOrigin
+            }]
+          }
+        : person
+    );
+    expect(() => validateWorldState({ ...snapshot, inhabitants }))
+      .toThrow(/greater than every saved entity and memory ID/);
+  });
+
   it("does not expose mutable references to the world's stored domain state", () => {
     const world = createInitialWorld(88);
     const initialTerrain = world.map!.cells[0].terrain;
