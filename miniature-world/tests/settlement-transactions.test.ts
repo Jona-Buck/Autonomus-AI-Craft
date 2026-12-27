@@ -14,7 +14,7 @@ function fixtures(): { building: Building; storage: SharedStorageState } {
       constructionProgress: 0,
       workRequired: 20,
       workCompleted: 0,
-      requiredMaterials: { food: 1, wood: 2, stone: 1, water: 1 },
+      requiredMaterials: { food: 0, wood: 4, stone: 2, water: 0 },
       reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
       capacity: 4,
       assignedInhabitantIds: [],
@@ -38,10 +38,10 @@ describe("atomic construction material reservation", () => {
     expect(result!.building.reservedMaterials).toEqual(building.requiredMaterials);
     expect(result!.building.builderIds).toEqual(["person-000001"]);
     expect(result!.storage.inventory).toEqual({
-      food: 2,
-      wood: 3,
-      stone: 3,
-      water: 1
+      food: 3,
+      wood: 1,
+      stone: 2,
+      water: 2
     });
     expect(building.status).toBe("planned");
     expect(building.reservedMaterials).toEqual({
