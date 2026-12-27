@@ -32,8 +32,10 @@ export interface BuildingCompletedEvent {
   readonly buildingId: string;
   readonly buildingType: BuildingType;
   readonly position: GridPosition;
-  /** IDs of all residents who contributed to the finished project. */
+  /** Builders still assigned to the project in the completion tick. */
   readonly builderIds: readonly string[];
+  /** Resident whose final action completed the project. */
+  readonly completedBy: string;
   readonly workCompleted: number;
   readonly message: string;
 }
