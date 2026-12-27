@@ -159,8 +159,8 @@ export function validateDecisionContext(input: unknown): asserts input is Decisi
     throw new RangeError("Decision context ticksPerDay must be positive");
   }
   validateWorldMap(input.map);
-  validateInhabitants(input.population, input.map, input.ticksPerDay as number);
-  validateInhabitant(input.actor, input.map, input.ticksPerDay as number);
+  validateInhabitants(input.population, input.map, input.ticksPerDay as number, input.tick as number);
+  validateInhabitant(input.actor, input.map, input.ticksPerDay as number, input.tick as number);
 
   const population = input.population as Array<{ id: string }>;
   const actor = input.actor as { id: string };
