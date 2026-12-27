@@ -4,6 +4,8 @@ import { canonicalStringify } from "../src/core/serialize";
 import { createInitialWorld } from "../src/world/factory";
 import { validateInhabitants } from "../src/world/inhabitants";
 import { advanceWorldTick } from "../src/world/simulation/tick";
+import { beginAction } from "../src/world/behavior/execution";
+import type { ScoredAction } from "../src/world/behavior/types";
 
 function runTicks(world: World, count: number): void {
   for (let index = 0; index < count; index += 1) {
@@ -77,6 +79,84 @@ describe("autonomous world tick", () => {
         expect(reciprocal!.affinity).toBe(relationship.affinity);
       }
     }
+  });
+
+  it("does not resolve a social encounter with a resident who is busy resting", () => {
+    let setup: { world: World; actorId: string; targetId: string } | null = null;
+    for (let seed = 1; seed <= 100 && setup === null; seed += 1) {
+      const candidate = createInitialWorld(seed);
+      const people = candidate.inhabitants;
+      for (let left = 0; left < people.length && setup === null; left += 1) {
+        for (let right = left + 1; right < people.length; right += 1) {
+          const distance =
+            Math.abs(people[left].position.x - people[right].position.x) +
+            Math.abs(people[left].position.y - people[right].position.y);
+          if (distance === 1) {
+            setup = {
+              world: candidate,
+              actorId: people[left].id,
+              targetId: people[right].id
+            };
+            break;
+          }
+        }
+      }
+    }
+    expect(setup).not.toBeNull();
+
+    const { world, actorId, targetId } = setup!;
+    const actor = world.inhabitants.find((person) => person.id === actorId)!;
+    const target = world.inhabitants.find((person) => person.id === targetId)!;
+    const social: ScoredAction = {
+      option: {
+        kind: "socialize",
+        target: {
+          position: { ...target.position },
+          inhabitantId: target.id,
+          resourceNodeId: null,
+          buildingId: null
+        },
+        durationTicks: 1,
+        effort: 0.1
+      },
+      score: 90,
+      reason: "The target is nearby, but its current commitment must be respected."
+    };
+    const rest: ScoredAction = {
+      option: { kind: "rest", target: null, durationTicks: 20, effort: 0.1 },
+      score: 85,
+      reason: "The target is occupied with a rest action."
+    };
+    const activeActor = beginAction(
+      actor,
+      social,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const activeTarget = beginAction(
+      target,
+      rest,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    world.replaceInhabitants(world.inhabitants.map((person) => {
+      if (person.id === actorId) return activeActor;
+      if (person.id === targetId) return activeTarget;
+      return person;
+    }));
+
+    const result = advanceWorldTick(world);
+    expect(result.completed.some((entry) =>
+      entry.inhabitantId === actorId && entry.kind === "socialize"
+    )).toBe(true);
+    expect(result.socialEncounters).toBe(0);
+    expect(world.inhabitants.find((person) => person.id === targetId)?.activeAction?.kind)
+      .toBe("rest");
+    expect(world.inhabitants.every((person) =>
+      !person.memories.some((memory) => memory.kind === "social-encounter")
+    )).toBe(true);
   });
 
   it("restores a world mid-simulation and continues to an identical state", () => {
