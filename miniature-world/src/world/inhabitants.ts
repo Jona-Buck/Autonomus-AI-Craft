@@ -293,10 +293,10 @@ function validateActionTarget(
         inhabitantId !== null || buildingId !== null) {
       throw new TypeError("Gathering action requires a resource-node reference and its map position");
     }
-  } else if (kind === "build") {
+  } else if (kind === "build" || kind === "help") {
     if (position === null || inhabitantId !== null ||
         resourceNodeId !== null || typeof buildingId !== "string") {
-      throw new TypeError("Build action requires a project ID and its site position");
+      throw new TypeError("Construction action requires a project ID and its site position");
     }
   } else if (kind === "deposit") {
     if (position === null || typeof buildingId !== "string" ||
@@ -316,7 +316,8 @@ function expectedActivity(
   switch (kind) {
     case "rest": return "resting";
     case "socialize": return "socializing";
-    case "build": return "building";
+    case "build":
+    case "help": return "building";
     case "deposit": return "working";
     case "eat":
     case "gather-food":
