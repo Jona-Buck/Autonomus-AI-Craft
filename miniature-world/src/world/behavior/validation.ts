@@ -141,6 +141,11 @@ export function validateActionDecision(input: unknown): asserts input is ActionD
   if (selected.option.target?.inhabitantId === input.actorId) {
     throw new RangeError("An inhabitant cannot select itself as a social target");
   }
+  if (input.alternatives.some((alternative) =>
+    (alternative as ScoredAction).score > selected.score
+  )) {
+    throw new RangeError("Selected action must have the highest score");
+  }
 }
 
 export function validateDecisionContext(input: unknown): asserts input is DecisionContext {
