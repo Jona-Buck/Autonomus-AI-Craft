@@ -57,7 +57,7 @@ describe("feasible action candidate generation", () => {
       inventory: { ...base.actor.inventory, food: 2 }
     });
     const satisfied = withActor(base, {
-      needs: { ...base.actor.needs, hunger: 99 },
+      needs: { ...base.actor.needs, hunger: 90 },
       inventory: { ...base.actor.inventory, food: 2 }
     });
     expect(buildActionOptions(empty).some((option) => option.kind === "eat")).toBe(false);
