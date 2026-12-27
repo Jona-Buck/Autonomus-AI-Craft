@@ -72,7 +72,8 @@ export function createInitialEconomy(
   map: WorldMap
 ): { nodes: ResourceNodeState[]; storage: SharedStorageState } {
   const usedPositions = new Set<string>([
-    `${map.settlementOrigin.x},${map.settlementOrigin.y}`
+    `${map.settlementOrigin.x},${map.settlementOrigin.y}`,
+    ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`)
   ]);
   const nodes: ResourceNodeState[] = [];
 
