@@ -17,7 +17,11 @@ function validateInventory(value: unknown, label: string): asserts value is Inve
 }
 
 export function inventoryTotal(inventory: Inventory): number {
-  return RESOURCE_KINDS.reduce((total, kind) => total + inventory[kind], 0);
+  const total = RESOURCE_KINDS.reduce((sum, kind) => sum + inventory[kind], 0);
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError("Total inventory quantity exceeds the safe integer range");
+  }
+  return total;
 }
 
 export function validateResourceNode(
