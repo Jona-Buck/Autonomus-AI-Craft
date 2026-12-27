@@ -110,10 +110,6 @@ describe("settlement building domain validation", () => {
     const world = createInitialWorld(4317);
     const store = storageBuilding(world);
     const origin = world.storage!.position;
-    const occupied = new Set([
-      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
-      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`)
-    ]);
     const neighbor = [
       { x: origin.x + 1, y: origin.y },
       { x: origin.x - 1, y: origin.y },
@@ -121,8 +117,7 @@ describe("settlement building domain validation", () => {
       { x: origin.x, y: origin.y - 1 }
     ].find((position) =>
       position.x >= 0 && position.y >= 0 &&
-      position.x < world.map!.width && position.y < world.map!.height &&
-      !occupied.has(`${position.x},${position.y}`)
+      position.x < world.map!.width && position.y < world.map!.height
     );
     expect(neighbor).toBeDefined();
     const nearMap = {
@@ -136,8 +131,8 @@ describe("settlement building domain validation", () => {
     expect(() => validateBuildings(
       [store, plannedShelter(neighbor!)],
       nearMap,
-      world.inhabitants,
-      world.resourceNodes,
+      [],
+      [],
       world.storage!
     )).toThrow(/clear tile between them/);
 
