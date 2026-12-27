@@ -83,6 +83,115 @@ describe("autonomous world tick", () => {
     }
   });
 
+  it("starts a funded planned project and reserves its materials atomically", () => {
+    const world = createInitialWorld(6802);
+    const builder = world.inhabitants[0];
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      ) &&
+      getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
+        .some((position) =>
+          !world.inhabitants.some((person) =>
+            person.id !== builder.id &&
+            person.position.x === position.x && person.position.y === position.y
+          ) &&
+          !world.resourceNodes.some((node) =>
+            node.position.x === position.x && node.position.y === position.y
+          )
+        )
+    );
+    expect(site).toBeDefined();
+    const station = getConstructionWorkPositions(world.map!, {
+      position: { x: site!.x, y: site!.y }
+    }).find((position) =>
+      !world.inhabitants.some((person) =>
+        person.id !== builder.id &&
+        person.position.x === position.x && person.position.y === position.y
+      ) &&
+      !world.resourceNodes.some((node) =>
+        node.position.x === position.x && node.position.y === position.y
+      )
+    )!;
+    const projectId = world.createId("building");
+    const bill = { food: 1, wood: 2, stone: 1, water: 1 };
+    const planned = {
+      schemaVersion: 1 as const,
+      id: projectId,
+      type: "shelter" as const,
+      position: { x: site!.x, y: site!.y },
+      status: "planned" as const,
+      constructionProgress: 0,
+      workRequired: 20,
+      workCompleted: 0,
+      requiredMaterials: bill,
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    };
+    const readyBuilder = {
+      ...builder,
+      position: station,
+      needs: { ...builder.needs, hunger: 100, energy: 90, community: 100, belonging: 100 },
+      traits: { ...builder.traits, curiosity: 0, diligence: 1 },
+      inventory: { food: 0, wood: 0, stone: 0, water: 0 }
+    };
+    const rest: ScoredAction = {
+      option: { kind: "rest", target: null, durationTicks: 200, effort: 0.1 },
+      score: 80,
+      reason: "This resident is resting while the builder starts the project."
+    };
+    const population = world.inhabitants.map((person) =>
+      person.id === builder.id
+        ? readyBuilder
+        : beginAction(
+            person,
+            rest,
+            world.map!,
+            world.clock.currentTick,
+            world.clock.ticksPerDay
+          )!
+    );
+    const storageBefore = world.storage!;
+    for (const kind of ["food", "wood", "stone", "water"] as const) {
+      expect(storageBefore.inventory[kind]).toBeGreaterThanOrEqual(bill[kind]);
+    }
+    world.replaceSimulationState(
+      population,
+      world.resourceNodes,
+      storageBefore,
+      [...world.buildings, planned]
+    );
+
+    const result = advanceWorldTick(world);
+    expect(result.started.some((entry) =>
+      entry.inhabitantId === builder.id && entry.kind === "build"
+    )).toBe(true);
+    const startedProject = world.buildings.find((building) => building.id === projectId)!;
+    expect(startedProject.status).toBe("under-construction");
+    expect(startedProject.builderIds).toEqual([builder.id]);
+    expect(startedProject.reservedMaterials).toEqual(bill);
+    expect(world.inhabitants.find((person) => person.id === builder.id)?.activeAction?.target?.buildingId)
+      .toBe(projectId);
+    expect(world.storage!.inventory).toEqual({
+      food: storageBefore.inventory.food - bill.food,
+      wood: storageBefore.inventory.wood - bill.wood,
+      stone: storageBefore.inventory.stone - bill.stone,
+      water: storageBefore.inventory.water - bill.water
+    });
+  });
+
   it("executes a helper action and records help for both project participants", () => {
     const world = createInitialWorld(6801);
     const helper = world.inhabitants[0];
