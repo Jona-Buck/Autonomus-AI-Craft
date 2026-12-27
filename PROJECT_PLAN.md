@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.6 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.7 abgeschlossen und durch CI verifiziert; M5.8 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -937,14 +937,29 @@ Abgearbeitete Arbeitspakete:
 #### Weitere M5-Arbeitspakete
 
 4. [x] Bewohnerverfügbarkeit, Nähe und Erreichbarkeit für soziale Begegnungen formalisieren.
-5. [ ] Hilfehandlungen mit konkreten Bauprojekten verknüpfen.
+5. [x] Hilfehandlungen mit konkreten Bauprojekten verknüpfen; aktive Projekte begrenzen Helferzahl und reservieren unterschiedliche Arbeitsplätze.
 6. [x] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
-7. [ ] Materialbedarf, Materiallieferung, Bauhelfer und Baufortschritt als atomare Zustandsübergänge umsetzen.
+7. [x] Kanonische Materiallisten je Gebäudetyp definieren und validieren; Materialmangel über autonomes Sammeln und Einlagern decken; vollständige Materiallisten atomar reservieren; Baufortschritt und Fertigstellung als gemeinsame Zustandsübergänge committen.
 8. [ ] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
 9. [ ] Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
 10. [ ] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
-11. [ ] Einen vollständigen autonomen Bauablauf vom Bedarf bis zum fertigen Gebäude testen.
-12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen durchführen.
+11. [x] Einen vollständigen autonomen Bauablauf vom Materialmangel bis zum fertiggestellten Gebäude Ende-zu-Ende testen.
+12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen für den gesamten Siedlungsbau durchführen.
+
+**M5.7 — Materialbedarf und Bauprozess (Abgeschlossen, CI-verifiziert)**
+
+- [x] Verbindliche, zentrale Material- und Arbeitskostenspezifikation für Shelter, Gathering Hall, Well und Firepit eingeführt; das vorhandene Lager ist kein konstruierbares Gebäude.
+- [x] Factory für geplante Bauprojekte ergänzt; sie erzeugt stabile IDs, gültige Positionen, kanonische Materiallisten, Arbeitsmengen und Kapazitäten.
+- [x] Gebäudevalidator erzwingt die Kosten- und Arbeitsdefinition des jeweiligen Gebäudetyps auch bei gespeicherten oder importierten Daten.
+- [x] Reservierung prüft Projektstatus, stabile Projekt-/Builder-ID, vollständige Materialliste, Arbeitszähler und Kapazität; bei Mangel wird kein Teilbestand abgezogen.
+- [x] Bewohner erkennen Materialengpässe, sammeln fehlende Ressourcen an erreichbaren Quellen und lagern sie im gemeinsamen Lager ein.
+- [x] Der vollständige Materialbedarf wird beim Start des Bauauftrags atomar aus dem gemeinsamen Lager reserviert; die Arbeit kann nur mit vollständiger Reservierung beginnen.
+- [x] Builder-/Help-Aktionen, eindeutige Arbeitspositionen und Fortschritt werden im selben validierten Simulations-Commit verarbeitet.
+- [x] Abgeschlossene Bauaktionen erhöhen Arbeitsfortschritt; das Projekt wechselt erst bei vollständiger Arbeit und ohne verbleibende Builder in den Status "completed".
+- [x] Ende-zu-Ende-Test: Materialmangel → Sammeln → Einlagern → vollständige Reservierung → Baufortschritt → fertiges Shelter.
+- [x] Ablehnung unvollständiger Materiallisten sowie nicht-kanonischer Material-, Arbeits- oder Kapazitätswerte getestet.
+
+**CI-Nachweis M5.7:** Workflow 52136781314, Job 161216128630, Commit 57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e; 185 Tests in 19 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
 
 **Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
