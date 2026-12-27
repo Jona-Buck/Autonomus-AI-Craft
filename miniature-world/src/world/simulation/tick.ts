@@ -8,7 +8,12 @@ import type {
 import type { World } from "../../core/world";
 import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 import type { DecisionContext } from "../behavior/types";
-import type { ResourceNodeState, SharedStorageState } from "../economy/types";
+import type {
+  EconomyEvent,
+  ResourceKind,
+  ResourceNodeState,
+  SharedStorageState
+} from "../economy/types";
 import {
   consumeFood,
   depositInventory,
@@ -36,6 +41,7 @@ export interface WorldTickResult {
   readonly socialEncounters: number;
   readonly harvestedUnits: number;
   readonly depositedUnits: number;
+  readonly economyEvents: readonly EconomyEvent[];
 }
 
 interface CompletedRecord {
@@ -393,8 +399,18 @@ export function advanceWorldTick(world: World): WorldTickResult {
   let socialEncounters = 0;
   let harvestedUnits = 0;
   let depositedUnits = 0;
+  const economyEvents: EconomyEvent[] = [];
 
   for (const record of completedRecords) {
+    const actorBeforeCompletion = population.find((person) =>
+      person.id === record.inhabitantId
+    );
+    if (!actorBeforeCompletion) {
+      throw new RangeError("Completed action actor is missing before economy event capture");
+    }
+    const storageBeforeCompletion = storage;
+    const nodesBeforeCompletion = nodes;
+
     const effects = resolveCompletedAction(
       world,
       population,
@@ -410,6 +426,89 @@ export function advanceWorldTick(world: World): WorldTickResult {
     if (effects.socialEncounter) socialEncounters += 1;
     harvestedUnits += effects.harvestedUnits;
     depositedUnits += effects.depositedUnits;
+
+    if (effects.harvestedUnits > 0) {
+      const resourceByAction: Partial<Record<ActiveActionState["kind"], ResourceKind>> = {
+        "gather-food": "food",
+        "gather-wood": "wood",
+        "gather-stone": "stone",
+        "fetch-water": "water"
+      };
+      const resourceKind = resourceByAction[record.action.kind];
+      if (resourceKind !== undefined) {
+        economyEvents.push({
+          tick,
+          kind: "gathered",
+          resourceKind,
+          amount: effects.harvestedUnits,
+          inhabitantId: record.inhabitantId,
+          message: `${actorBeforeCompletion.name} collected ${effects.harvestedUnits} unit of ${resourceKind}.`
+        });
+      }
+    }
+
+    if (record.action.kind === "eat" && effects.resourceAmountChanged > 0) {
+      const source = actorBeforeCompletion.inventory.food > 0
+        ? "personal-inventory"
+        : "shared-storage";
+      economyEvents.push({
+        tick,
+        kind: "consumed",
+        resourceKind: "food",
+        amount: 1,
+        inhabitantId: record.inhabitantId,
+        source,
+        message: source === "shared-storage"
+          ? `${actorBeforeCompletion.name} took food from shared storage.`
+          : `${actorBeforeCompletion.name} ate carried food.`
+      });
+    }
+
+    if (effects.depositedUnits > 0) {
+      for (const resourceKind of ["food", "wood", "stone", "water"] as const) {
+        const amount = effects.storage.inventory[resourceKind] -
+          storageBeforeCompletion.inventory[resourceKind];
+        if (amount <= 0) continue;
+        economyEvents.push({
+          tick,
+          kind: "deposited",
+          resourceKind,
+          amount,
+          inhabitantId: record.inhabitantId,
+          message: `${actorBeforeCompletion.name} deposited ${amount} unit of ${resourceKind} in shared storage.`
+        });
+      }
+    }
+
+    // A daily stock report is emitted only at whole-day boundaries. This
+    // creates a predictable, compact signal for the future event inspector.
+    if (tick % ticksPerDay === 0) {
+      const lowStockThresholds: Record<ResourceKind, number> = {
+        food: 3,
+        wood: 3,
+        stone: 2,
+        water: 3
+      };
+      for (const resourceKind of ["food", "wood", "stone", "water"] as const) {
+        const amount = storage.inventory[resourceKind];
+        const threshold = lowStockThresholds[resourceKind];
+        if (amount <= threshold) {
+          economyEvents.push({
+            tick,
+            kind: "low-stock",
+            resourceKind,
+            amount,
+            inhabitantId: null,
+            threshold,
+            message: `Shared ${resourceKind} stock is low: ${amount} remaining (threshold ${threshold}).`
+          });
+        }
+      }
+    }
+
+    // Keep references explicit while ensuring we don't accidentally use an
+    // obsolete local snapshot after a completion transaction.
+    void nodesBeforeCompletion;
     completed.push({
       inhabitantId: record.inhabitantId,
       kind: record.action.kind,
@@ -451,6 +550,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
     completed,
     socialEncounters,
     harvestedUnits,
-    depositedUnits
+    depositedUnits,
+    economyEvents
   };
 }
