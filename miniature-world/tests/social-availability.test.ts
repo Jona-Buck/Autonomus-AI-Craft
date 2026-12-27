@@ -16,15 +16,20 @@ describe("resident availability for social encounters", () => {
   it("allows idle residents and rejects residents occupied with work or rest", () => {
     const world = createInitialWorld(6401);
     const [actor, target] = world.inhabitants;
+    const availableTarget = {
+      ...target,
+      needs: { ...target.needs, energy: 80 },
+      schedule: { ...target.schedule, restStartTick: 100, restDurationTicks: 20 }
+    };
     expect(isAvailableForSocialInteraction(
-      target,
+      availableTarget,
       world.clock.currentTick,
       world.clock.ticksPerDay,
       actor.id
     )).toBe(true);
 
     const resting = beginAction(
-      target,
+      availableTarget,
       restAction(),
       world.map!,
       world.clock.currentTick,
