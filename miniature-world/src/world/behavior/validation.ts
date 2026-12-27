@@ -244,11 +244,12 @@ export function validateDecisionContext(value: unknown): asserts value is {
         throw new RangeError("Decision population contains an action with an invalid resource target");
       }
     }
-    if (action?.kind === "deposit" &&
+    if ((action?.kind === "deposit" ||
+         (action?.kind === "eat" && action.target?.buildingId !== null && action.target?.buildingId !== undefined)) &&
         (action.target?.buildingId !== storage.id ||
          action.target.position?.x !== storage.position.x ||
          action.target.position?.y !== storage.position.y)) {
-      throw new RangeError("Decision population contains an invalid deposit target");
+      throw new RangeError("Decision population contains an invalid shared-storage target");
     }
   }
 }
