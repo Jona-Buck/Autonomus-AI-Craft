@@ -121,7 +121,10 @@ describe("autonomous world tick", () => {
     const world = createInitialWorld(7129);
     const before = canonicalStringify(world.snapshot());
     const snapshot = world.snapshot();
-    snapshot.inhabitants[0].memories as unknown as Array<unknown>;
+    const detachedMemories = snapshot.inhabitants[0].memories as unknown as unknown[];
+    detachedMemories.push({ id: "external-mutation" });
+    const detachedCells = snapshot.map!.cells as unknown as Array<{ terrain: string }>;
+    detachedCells[0] = { terrain: "externally-mutated" };
     expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 
