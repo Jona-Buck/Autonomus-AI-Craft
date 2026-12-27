@@ -5,6 +5,7 @@ import { inventoryTotal } from "../economy/validation";
 import { PERSONAL_CARRY_CAPACITY } from "../economy/transactions";
 import { findPath } from "../pathfinding";
 import { isAvailableForSocialInteraction } from "./availability";
+import { getConstructionWorkPositions } from "../settlement/placement";
 
 function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -208,20 +209,49 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           project.builderIds.length >= 3) {
         continue;
       }
-      const distance = manhattanDistance(actor.position, project.position);
-      if (distance > 12 || findPath(map, actor.position, project.position) === null) {
-        continue;
-      }
+      const reservedWorkPositions = new Set(population
+        .filter((person) =>
+          (person.activeAction?.kind === "build" || person.activeAction?.kind === "help") &&
+          person.activeAction.target?.buildingId === project.id &&
+          person.activeAction.target.position !== null
+        )
+        .map((person) => {
+          const position = person.activeAction!.target!.position!;
+          return `${position.x},${position.y}`;
+        }));
+      const workPosition = getConstructionWorkPositions(map, project)
+        .filter((position) => {
+          const key = `${position.x},${position.y}`;
+          return !reservedWorkPositions.has(key) &&
+            !population.some((person) =>
+              person.id !== actor.id &&
+              person.position.x === position.x &&
+              person.position.y === position.y
+            );
+        })
+        .map((position) => ({
+          position,
+          distance: manhattanDistance(actor.position, position)
+        }))
+        .filter(({ position, distance }) =>
+          distance <= 12 && findPath(map, actor.position, position) !== null
+        )
+        .sort((a, b) =>
+          a.distance - b.distance ||
+          a.position.y - b.position.y ||
+          a.position.x - b.position.x
+        )[0];
+      if (!workPosition) continue;
       options.push({
         kind: "help",
         target: {
-          position: { ...project.position },
+          position: { ...workPosition.position },
           inhabitantId: null,
           resourceNodeId: null,
           buildingId: project.id
         },
-        durationTicks: Math.max(6, distance * 2 + 8),
-        effort: 0.45 + distance / 15
+        durationTicks: Math.max(6, workPosition.distance * 2 + 8),
+        effort: 0.45 + workPosition.distance / 15
       });
     }
   }
