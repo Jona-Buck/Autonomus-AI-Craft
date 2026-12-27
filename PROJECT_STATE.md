@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.6 — Evaluate construction sites by terrain, supply access and settlement needs.
-- **Last completed milestone:** M5.5 — Cooperative help actions tied to construction projects.
-- **Last completed task:** Added typed help actions with unique work-station reservations, reachability and energy checks, a three-builder limit, atomic work-progress updates, and help-given/help-received memories.
-- **Current task:** Score buildable sites deterministically using terrain suitability, distance to shared materials and settlement demand; test that poor or unreachable sites are rejected.
-- **Latest verified CI:** Run 52133930498, job 161207007638 — success; 166 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Current verified commit:** `33b0ac4c464c16f152c107d52f77dc4deda0a1a8b598f9128fe016283824fe79`
+- **Current milestone:** M5.7 — Material requirements, delivery and atomic construction progress.
+- **Last completed milestone:** M5.6 — Terrain-, supply-, community- and demand-aware construction site evaluation.
+- **Last completed task:** Added deterministic site scoring for buildable cells using local elevation roughness, reachable supply paths to storage, nearby relevant resource nodes, resident proximity and current demand. A single Dijkstra distance field evaluates all work stations efficiently.
+- **Current task:** Define material bills per building type, reserve available materials atomically, deliver shortages through autonomous gathering/deposit actions, and ensure work cannot advance before the full bill is secured.
+- **Latest verified CI:** Run 52134856098, job 161209916176 — success; 171 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Current verified commit:** `0a75d6b447093189f765501415c549e28f02c81799257a7562a23368892a8274`
 
 ## Completed milestones
 
@@ -163,7 +163,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.6: score candidate building sites using terrain suitability, material access and settlement needs.
+3. Continue with M5.7: define building material bills, reserve materials atomically, and connect shortages to autonomous gathering and delivery.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
