@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.9 abgeschlossen und durch CI verifiziert; M5.10 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.10 abgeschlossen und durch CI verifiziert; M5.12 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -942,7 +942,7 @@ Abgearbeitete Arbeitspakete:
 7. [x] Kanonische Materiallisten je Gebäudetyp definieren und validieren; Materialmangel über autonomes Sammeln und Einlagern decken; vollständige Materiallisten atomar reservieren; Baufortschritt und Fertigstellung als gemeinsame Zustandsübergänge committen.
 8. [x] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
 9. [x] Bewohner erreichbaren, fertiggestellten Unterkünften mit Kapazitätsgrenzen und Need-Priorisierung zuweisen.
-10. [ ] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
+10. [x] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten und daraus begründete Sammel- und Bauziele erzeugen.
 11. [x] Einen vollständigen autonomen Bauablauf vom Materialmangel bis zum fertiggestellten Gebäude Ende-zu-Ende testen.
 12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen für den gesamten Siedlungsbau durchführen.
 
@@ -991,6 +991,22 @@ Abgearbeitete Arbeitspakete:
 - [x] Der vollständige Bau-Ende-zu-Ende-Test prüft, dass ein fertiges Shelter im selben Tick vier von vier verfügbaren Plätzen belegt und die korrekten Home-/Shelter-Referenzen sowie vier Zuweisungsereignisse entstehen.
 
 **CI-Nachweis M5.9:** Workflow 52139222983, Job 161223973407, Commit d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44; 194 Tests in 21 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
+
+**M5.10 — Bedarfsgesteuerte Siedlungsplanung und Vorratsziele (Abgeschlossen, CI-verifiziert)**
+
+- [x] Reines, deterministisches Bedarfsmodell für Housing und alle vier Ressourcen eingeführt; keine Mutationen und keine PRNG-Aufrufe.
+- [x] Wohnbedarf aus Bevölkerung, bestehenden Home-Zuweisungen, Kapazität fertiger Shelters sowie Kapazität geplanter und im Bau befindlicher Projekte berechnet.
+- [x] Ein Shelter-Projekt wird nur dann geplant, wenn die projizierte Kapazität nicht reicht und noch kein Shelter-Projekt offen ist; dadurch werden doppelte Aufträge und Planungsoszillation vermieden.
+- [x] Für gerechtfertigte Projekte wird der höchste deterministisch bewertete legale Bauplatz verwendet; die Projektanlage erzeugt ein typisiertes `building-planned`-Ereignis.
+- [x] Nahrungsreserve skaliert mit Bevölkerungszahl und durchschnittlicher Hungerzufriedenheit; Zielbestand und Dringlichkeit werden als aktuelle Werte, Ziel, Fehlmenge und normierte Dringlichkeit ausgegeben.
+- [x] Holz- und Steinziele ergeben sich aus dem vollständigen Materialbedarf geplanter Gebäude beziehungsweise des nächsten gerechtfertigten Shelters; bereits im Bau reservierte Materialien werden nicht doppelt angefordert.
+- [x] Wasser hat bis zur Einführung eines Wasserverbrauchs im Bedürfnismodell kein künstliches Vorratsziel.
+- [x] Verfügbarer Bestand aggregiert gemeinsames Lager, Bewohnerinventare und bereits laufende Sammelaufträge; dadurch sammeln Bewohner nicht unnötig doppelt.
+- [x] Ressourcen-Kandidaten verwenden die tatsächlich berechnete Fehlmenge statt fester pauschaler Lager-Schwellenwerte.
+- [x] Der Welt-Tick gibt die aktualisierte Siedlungsnachfrage nach Bauplanung und Unterkunftszuweisung zurück; die Bedarfsberechnung erfolgt erneut nach Projektanlage.
+- [x] Tests prüfen Bevölkerungs-/Housing-Defizit, einmalige Projektanlage, keine Doppelplanung, weitere Planung erst nach gefüllter erster Kapazität, Nahrungsziel, Inventarbestand, laufende Sammelaufträge und leere Siedlungen.
+
+**CI-Nachweis M5.10:** Workflow 52145641241, Job 161244496368, Commit 0f310744dea75de1f36988b862a00e18c3d9e0202fb5452d7fc2cc081e565ed5; 206 Tests in 23 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
 
 **Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
