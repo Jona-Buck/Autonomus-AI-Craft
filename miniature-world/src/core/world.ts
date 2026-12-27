@@ -75,7 +75,7 @@ export class World {
     if (map.seed !== this.seed) {
       throw new RangeError("World and map seeds must match");
     }
-    validateInhabitants(inhabitants, map, this.clock.ticksPerDay);
+    validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
     if (this.nextId <= largestEntitySequence(inhabitants)) {
       throw new RangeError("World entity ID sequence would collide with an inhabitant ID");
     }
