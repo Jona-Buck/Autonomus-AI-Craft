@@ -101,7 +101,32 @@ describe("resource economy in the autonomous simulation", () => {
     const harvested = runUntilActionCompletes(world, actorId, "gather-food");
     expect(harvested).toBe(1);
     expect(world.resourceNodes.find((node) => node.id === nodeId)?.amount).toBe(0);
-    expect(world.inhabitants.find((person) => person.id === actorId)?.inventory.food).toBe(1);
+    const fedActor = world.inhabitants.find((person) => person.id === actorId)!;
+    expect(fedActor.inventory.food).toBe(1);
+    expect(fedActor.activeAction?.kind).toBe("eat");
+
+    let eaten:
+      | ReturnType<typeof advanceWorldTick>
+      | undefined;
+    for (let count = 0; count < 10 && eaten === undefined; count += 1) {
+      const result = advanceWorldTick(world);
+      if (result.completed.some((entry) =>
+        entry.inhabitantId === actorId && entry.kind === "eat"
+      )) eaten = result;
+    }
+    expect(eaten?.economyEvents).toContainEqual(expect.objectContaining({
+      kind: "consumed",
+      resourceKind: "food",
+      source: "personal-inventory",
+      amount: 1,
+      inhabitantId: actorId
+    }));
+    const afterMeal = world.inhabitants.find((person) => person.id === actorId)!;
+    expect(afterMeal.inventory.food).toBe(0);
+    expect(afterMeal.needs.hunger).toBeGreaterThan(fedActor.needs.hunger);
+    expect(afterMeal.memories.some((memory) =>
+      memory.kind === "resource-consumed" && memory.summary.includes("carried food")
+    )).toBe(true);
   });
 
   it("never duplicates the last resource when two active gatherers finish together", () => {
@@ -262,6 +287,9 @@ describe("resource economy in the autonomous simulation", () => {
     const actor = world.inhabitants.find((person) => person.id === actorId)!;
     expect(actor.inventory.food).toBe(0);
     expect(actor.needs.hunger).toBeGreaterThan(0);
+    expect(actor.memories.some((memory) =>
+      memory.kind === "resource-consumed" && memory.summary.includes("shared storage")
+    )).toBe(true);
     expect(completion!.economyEvents).toContainEqual(expect.objectContaining({
       kind: "consumed",
       resourceKind: "food",
