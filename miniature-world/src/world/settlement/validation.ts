@@ -182,9 +182,6 @@ export function validateBuilding(
   if (builders.size > 0 && value.status !== "under-construction") {
     throw new RangeError("Only an active construction project may have builders");
   }
-  if (value.status === "under-construction" && builders.size === 0) {
-    throw new RangeError("An active construction project must have at least one builder");
-  }
 }
 
 export function validateBuildings(
@@ -218,7 +215,7 @@ export function validateBuildings(
       const isAssignedBuilder =
         building.status === "under-construction" &&
         building.builderIds.includes(person.id) &&
-        person.activeAction?.kind === "build" &&
+        (person.activeAction?.kind === "build" || person.activeAction?.kind === "help") &&
         person.activeAction.target?.buildingId === building.id;
       return !isAssignedBuilder;
     })) {
@@ -298,7 +295,7 @@ export function validateBuildings(
     }
 
     const active = inhabitant.activeAction;
-    if (active?.kind === "build") {
+    if (active?.kind === "build" || active?.kind === "help") {
       const targetId = active.target?.buildingId;
       if (targetId === null || targetId === undefined) {
         throw new RangeError("Construction action must reference a building project");
@@ -316,7 +313,7 @@ export function validateBuildings(
 
     const projectId = builders.get(inhabitant.id);
     if (projectId !== undefined &&
-        (active?.kind !== "build" ||
+        ((active?.kind !== "build" && active?.kind !== "help") ||
          active.target?.buildingId !== projectId)) {
       throw new RangeError("Every assigned builder must have a matching active construction action");
     }
