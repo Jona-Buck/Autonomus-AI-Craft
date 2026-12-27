@@ -42,6 +42,15 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   const carried = inventoryTotal(actor.inventory);
   const storageUsed = inventoryTotal(storage.inventory);
   const storageFree = Math.max(0, storage.capacity - storageUsed);
+  const storageReserved = population.some((person) =>
+    person.id !== actor.id && person.activeAction?.kind === "deposit"
+  );
+  const reservedResourceNodes = new Set(
+    population
+      .filter((person) => person.id !== actor.id)
+      .map((person) => person.activeAction?.target?.resourceNodeId)
+      .filter((id): id is string => id !== undefined && id !== null)
+  );
 
   if (actor.inventory.food > 0 && actor.needs.hunger < 85) {
     options.push({
@@ -62,7 +71,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   }
 
   // A full or partly full personal inventory should be moved to shared storage.
-  if (carried > 0 && storageFree > 0) {
+  if (carried > 0 && storageFree > 0 && !storageReserved) {
     const distance = manhattanDistance(actor.position, storage.position);
     options.push({
       kind: "deposit",
@@ -94,7 +103,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     };
 
     const availableNodes = resourceNodes
-      .filter((node) => node.amount > 0)
+      .filter((node) => node.amount > 0 && !reservedResourceNodes.has(node.id))
       .map((node) => ({
         node,
         distance: manhattanDistance(actor.position, node.position)
@@ -166,12 +175,20 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
         .filter((person) => person.id !== actor.id)
         .map((person) => `${person.position.x},${person.position.y}`)
     );
+    const reservedDestinations = new Set(
+      population
+        .filter((person) => person.id !== actor.id && person.activeAction?.target?.position !== null)
+        .map((person) => {
+          const position = person.activeAction?.target?.position;
+          return position ? `${position.x},${position.y}` : "";
+        })
+    );
 
     const destinations = map.cells
       .filter((cell) => {
         if (!cell.walkable || (cell.x === actor.position.x && cell.y === actor.position.y)) return false;
         const key = `${cell.x},${cell.y}`;
-        if (visited.has(key) || occupied.has(key)) return false;
+        if (visited.has(key) || occupied.has(key) || reservedDestinations.has(key)) return false;
         const distance = manhattanDistance(actor.position, cell);
         return distance >= 2 && distance <= 8;
       })
