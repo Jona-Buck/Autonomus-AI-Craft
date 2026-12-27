@@ -79,5 +79,15 @@ describe("atomic construction material reservation", () => {
     }, "person-000001")).toThrow(/planned building/);
     expect(() => reserveConstructionMaterials(storage, building, ""))
       .toThrow(/builder ID/);
+    expect(() => reserveConstructionMaterials(storage, building, "resident-01"))
+      .toThrow(/stable builder ID/);
+    expect(() => reserveConstructionMaterials(storage, {
+      ...building,
+      requiredMaterials: { ...building.requiredMaterials, wood: 3 }
+    }, "person-000001")).toThrow(/canonical construction specification/);
+    expect(() => reserveConstructionMaterials(storage, {
+      ...building,
+      workRequired: 18
+    }, "person-000001")).toThrow(/canonical construction specification/);
   });
 });
