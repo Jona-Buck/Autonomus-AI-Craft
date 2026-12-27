@@ -54,6 +54,9 @@ describe("resource economy in the autonomous simulation", () => {
     for (let seed = 1; seed <= 30 && selected === undefined; seed += 1) {
       const world = createInitialWorld(seed);
       const actor = world.inhabitants[0];
+      const occupied = new Set(world.inhabitants.slice(1).map((person) =>
+        `${person.position.x},${person.position.y}`
+      ));
       const foodNode = world.resourceNodes
         .filter((node) => node.kind === "food")
         .map((node) => ({
@@ -62,7 +65,9 @@ describe("resource economy in the autonomous simulation", () => {
             Math.abs(node.position.y - actor.position.y)
         }))
         .filter(({ node, distance }) =>
-          distance <= 12 && findPath(world.map!, actor.position, node.position) !== null
+          distance <= 12 &&
+          !occupied.has(`${node.position.x},${node.position.y}`) &&
+          findPath(world.map!, actor.position, node.position) !== null
         )
         .sort((a, b) => a.distance - b.distance)[0]?.node;
       if (foodNode) selected = { world, nodeId: foodNode.id };
