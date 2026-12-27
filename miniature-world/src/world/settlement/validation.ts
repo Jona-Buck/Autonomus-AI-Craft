@@ -258,7 +258,7 @@ export function validateBuildings(
     }
 
     const active = inhabitant.activeAction;
-    if (active?.kind === "build" || active?.kind === "help") {
+    if (active?.kind === "build") {
       const targetId = active.target?.buildingId;
       if (targetId === null || targetId === undefined) {
         throw new RangeError("Construction action must reference a building project");
@@ -272,7 +272,7 @@ export function validateBuildings(
 
     const projectId = builders.get(inhabitant.id);
     if (projectId !== undefined &&
-        (active?.kind !== "build" && active?.kind !== "help" ||
+        (active?.kind !== "build" ||
          active.target?.buildingId !== projectId)) {
       throw new RangeError("Every assigned builder must have a matching active construction action");
     }
