@@ -98,6 +98,8 @@ export interface ResourceInventory {
   readonly water: number;
 }
 
+export type Inventory = ResourceInventory;
+
 export type InhabitantActivity =
   | "idle"
   | "walking"
