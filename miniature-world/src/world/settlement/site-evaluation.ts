@@ -10,7 +10,7 @@ import {
   type WorldMap
 } from "../model";
 import type { ResourceNodeState, SharedStorageState } from "../economy/types";
-import { findPath } from "../pathfinding";
+import { findReachablePathCosts } from "../pathfinding";
 import { getConstructionWorkPositions } from "./placement";
 
 export interface BuildingSiteEvaluationInput {
@@ -31,7 +31,7 @@ export interface BuildingSiteEvaluation {
   readonly communityScore: number;
   readonly resourceScore: number;
   readonly demandScore: number;
-  readonly supplyPathLength: number;
+  readonly supplyPathCost: number;
   readonly averageResidentDistance: number;
   readonly nearbyRelevantResources: number;
   readonly explanation: string;
@@ -112,6 +112,7 @@ export function evaluateBuildingSites(
     `${building.position.x},${building.position.y}`
   ));
 
+  const supplyCosts = findReachablePathCosts(map, storage.position);
   const results: BuildingSiteEvaluation[] = [];
   for (const cell of map.cells) {
     const position = { x: cell.x, y: cell.y };
@@ -131,18 +132,18 @@ export function evaluateBuildingSites(
       )
       .map((station) => ({
         position: station,
-        path: findPath(map, storage.position, station)
+        cost: supplyCosts[station.y * map.width + station.x]
       }))
-      .filter((entry) => entry.path !== null)
+      .filter((entry) => Number.isFinite(entry.cost))
       .sort((a, b) =>
-        a.path!.positions.length - b.path!.positions.length ||
+        a.cost - b.cost ||
         a.position.y - b.position.y ||
         a.position.x - b.position.x
       );
     if (stations.length === 0) continue;
 
-    const supplyPathLength = stations[0].path!.positions.length - 1;
-    const supplyScore = Math.max(0, 1 - supplyPathLength / 24) * 25;
+    const supplyPathCost = stations[0].cost;
+    const supplyScore = Math.max(0, 1 - supplyPathCost / 24) * 25;
 
     const residentDistances = inhabitants.map((person) => manhattan(position, person.position));
     const averageResidentDistance = residentDistances.length === 0
@@ -172,10 +173,10 @@ export function evaluateBuildingSites(
       communityScore,
       resourceScore,
       demandScore,
-      supplyPathLength,
+      supplyPathCost,
       averageResidentDistance,
       nearbyRelevantResources,
-      explanation: `${buildingType}: ${cell.terrain} terrain, ${supplyPathLength} path steps from storage, ${nearbyRelevantResources} nearby relevant resource nodes, demand ${Math.round(input.demand * 100)}%.`
+      explanation: `${buildingType}: ${cell.terrain} terrain, ${supplyPathCost.toFixed(1)} path cost from storage, ${nearbyRelevantResources} nearby relevant resource nodes, demand ${Math.round(input.demand * 100)}%.`
     });
   }
 
