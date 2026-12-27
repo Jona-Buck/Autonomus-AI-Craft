@@ -17,8 +17,11 @@ export function isAvailableForSocialInteraction(
   const reciprocating =
     active?.kind === "socialize" &&
     active.target?.inhabitantId === initiatorId;
+  const completesThisTick = active !== null &&
+    active.startedAtTick + active.durationTicks <= tick;
 
-  if (active !== null && active.kind !== "idle" && !reciprocating) {
+  if (active !== null && active.kind !== "idle" &&
+      !reciprocating && !completesThisTick) {
     return false;
   }
   if (reciprocating) return true;
