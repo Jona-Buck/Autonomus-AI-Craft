@@ -205,6 +205,112 @@ describe("feasible action candidate generation", () => {
     )).toBe(false);
   });
 
+  it("offers help to a reachable active project without duplicating its builder", () => {
+    const world = createInitialWorld(9120);
+    const helper = world.inhabitants[0];
+    const builder = world.inhabitants[1];
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      ) &&
+      Math.abs(cell.x - helper.position.x) + Math.abs(cell.y - helper.position.y) <= 12 &&
+      findPath(world.map!, helper.position, { x: cell.x, y: cell.y }) !== null &&
+      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null
+    );
+    expect(site).toBeDefined();
+
+    const projectId = world.createId("building");
+    const required = { food: 0, wood: 2, stone: 1, water: 0 };
+    const planned = {
+      schemaVersion: 1 as const,
+      id: projectId,
+      type: "shelter" as const,
+      position: { x: site!.x, y: site!.y },
+      status: "planned" as const,
+      constructionProgress: 0,
+      workRequired: 20,
+      workCompleted: 0,
+      requiredMaterials: required,
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    };
+    world.setBuildings([...world.buildings, planned]);
+    const build: ScoredAction = {
+      option: {
+        kind: "build",
+        target: {
+          position: planned.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: projectId
+        },
+        durationTicks: 30,
+        effort: 0.5
+      },
+      score: 90,
+      reason: "The resident is assigned to begin this shelter project."
+    };
+    const activeBuilder = beginAction(
+      builder,
+      build,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const population = world.inhabitants.map((person) =>
+      person.id === builder.id ? activeBuilder : person
+    );
+    const project = {
+      ...planned,
+      status: "under-construction" as const,
+      reservedMaterials: required,
+      builderIds: [builder.id]
+    };
+    const buildings = world.buildings.map((building) =>
+      building.id === projectId ? project : building
+    );
+    world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
+
+    const context: DecisionContext = {
+      tick: world.clock.currentTick,
+      ticksPerDay: world.clock.ticksPerDay,
+      map: world.map!,
+      actor: world.inhabitants.find((person) => person.id === helper.id)!,
+      population: world.inhabitants,
+      resourceNodes: world.resourceNodes,
+      storage: world.storage!,
+      buildings: world.buildings
+    };
+    const help = buildActionOptions(context).find((option) =>
+      option.kind === "help" && option.target?.buildingId === projectId
+    );
+    expect(help).toBeDefined();
+    expect(help!.target?.position).toEqual(project.position);
+
+    const tired = {
+      ...context,
+      actor: { ...context.actor, needs: { ...context.actor.needs, energy: 35 } },
+      population: context.population.map((person) =>
+        person.id === helper.id
+          ? { ...person, needs: { ...person.needs, energy: 35 } }
+          : person
+      )
+    };
+    expect(buildActionOptions(tired).some((option) => option.kind === "help")).toBe(false);
+  });
+
   it("offers exploration only for curious inhabitants and free walkable places", () => {
     const base = makeContext();
     const curious = withActor(base, {
