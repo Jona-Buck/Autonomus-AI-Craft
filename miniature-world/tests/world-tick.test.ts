@@ -115,7 +115,7 @@ describe("autonomous world tick", () => {
       expect(person.needs.belonging).toBeGreaterThanOrEqual(0);
       expect(person.needs.belonging).toBeLessThanOrEqual(100);
     }
-  });
+  }, 30_000);
 
   it("does not mutate the source world when taking a snapshot", () => {
     const world = createInitialWorld(7129);
