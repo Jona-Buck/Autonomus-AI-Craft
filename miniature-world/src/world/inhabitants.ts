@@ -145,6 +145,7 @@ export function createInitialInhabitants(
       activity: "idle",
       goal: null,
       targetPosition: null,
+      activeAction: null,
       memories: [],
       relationships: [],
       schedule: {
