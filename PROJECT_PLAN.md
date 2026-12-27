@@ -1030,7 +1030,7 @@ Abgearbeitete Arbeitspakete:
 
 Arbeitspakete:
 1. [x] Three.js-Szene mit Renderer, Kamera und Licht einrichten.
-2. [ ] Terrain aus Kartendaten erzeugen.
+2. [x] Terrain aus Kartendaten erzeugen.
 3. [ ] Höhen und Geländearten sichtbar unterscheiden.
 4. [ ] Wasserfläche und Ufer gestalten.
 5. [ ] Vegetation und Felsen platzieren.
@@ -1057,6 +1057,20 @@ Arbeitspakete:
 - [x] Vier gezielte Tests prüfen Szenenaufbau, Beleuchtung, sichere Initialabmessungen, Viewport-Validierung und Pixel-Ratio-Begrenzung.
 
 **CI-Nachweis M6.1:** Workflow `52152957601` (Run 391), Job `161267925201`, Commit `1bd4e21ac090f339285bbee43686860be22f6e55093ea143074d751ce3d96d95`; 213 Tests in 25 Testdateien bestanden, TypeScript-Prüfung (`tsc -b`) und Vite-7.3.8-Produktionsbuild erfolgreich. Die tatsächliche Darstellung wurde noch nicht manuell auf einem Browser-/Mobilgerät visuell abgenommen.
+
+**M6.2 — Terrain aus Kartendaten (Abgeschlossen, CI-verifiziert)**
+
+- [x] Vor der Projektion wird die vollständige `WorldMap` mit dem zentralen Domänenvalidator geprüft; ungültige oder falsch sortierte Zellen erzeugen keine Geometrie.
+- [x] Jede Karte wird in stabiler zeilenweiser Reihenfolge umgesetzt. Jede Zelle erhält vier eigene Vertices und sechs Indizes für zwei Dreiecke.
+- [x] Koordinatenvertrag festgelegt: Karten-`x` wird Three.js-`x`, Karten-`y` wird Three.js-`z`; Zellgrenzen liegen bei Koordinate ±0,5. Die ebene Oberfläche nutzt zunächst `y = 0`; echte Höhen folgen M6.3.
+- [x] UV-Koordinaten, nach oben gerichtete Flächennormalen sowie Bounding Box und Bounding Sphere werden erzeugt.
+- [x] Die temporäre Platzhalterfläche wird durch genau eine map-basierte Terrainfläche ersetzt. Erneute Projektion entfernt und entsorgt die alte Geometrie und das alte Material.
+- [x] Tests prüfen Zell-/Vertex-/Indexzahlen, Randkoordinaten, Normalen, Geometriegrenzen, Zurückweisung fehlerhafter Karten, wiederholte Projektion und Unverändertheit der Quelldaten.
+- [x] Vier gezielte Terrain-Tests und die gesamte CI-Suite erfolgreich; ein bestehender deterministischer 240-Tick-Replay-Test erhielt ein explizites 20-Sekunden-Limit, ohne Tick-Anzahl oder Assertions zu reduzieren.
+
+**CI-Nachweis M6.2:** Workflow `52153502599` (Run 394), Job `161269686518`, Commit `ccff95d59c5446e12d9ad157cf50a8b6d174c6c071895120c657533f0cd11ea9`; 217 Tests in 26 Testdateien bestanden, TypeScript-Prüfung (`tsc -b`) und Vite-7.3.8-Produktionsbuild erfolgreich.
+
+**Abgrenzung:** Die Terrainfläche ist derzeit absichtlich eben und einfarbig. Höhenrelief, biomeabhängige Darstellung, Wasser/Ufer und Vegetation gehören zu den folgenden M6-Unterpunkten. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
