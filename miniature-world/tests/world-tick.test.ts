@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest";
+import { World } from "../src/core/world";
+import { canonicalStringify } from "../src/core/serialize";
+import { createInitialWorld } from "../src/world/factory";
+import { validateInhabitants } from "../src/world/inhabitants";
+import { advanceWorldTick } from "../src/world/simulation/tick";
+
+function runTicks(world: World, count: number): void {
+  for (let index = 0; index < count; index += 1) {
+    advanceWorldTick(world);
+  }
+}
+
+describe("autonomous world tick", () => {
+  it("starts valid actions for the complete initial population on the first tick", () => {
+    const world = createInitialWorld(1847);
+    const result = advanceWorldTick(world);
+    expect(result.tick).toBe(1);
+    expect(result.started).toHaveLength(world.populationCount);
+    expect(result.started.every((entry) => entry.reason.trim().length > 0)).toBe(true);
+    expect(world.inhabitants.every((person) => person.activeAction !== null)).toBe(true);
+    expect(() => validateInhabitants(
+      world.inhabitants,
+      world.map!,
+      world.clock.ticksPerDay,
+      world.clock.currentTick
+    )).not.toThrow();
+  });
+
+  it("replays the same world tick sequence exactly for the same seed", () => {
+    const first = createInitialWorld(2391);
+    const second = createInitialWorld(2391);
+    runTicks(first, 240);
+    runTicks(second, 240);
+    expect(canonicalStringify(first.snapshot())).toBe(canonicalStringify(second.snapshot()));
+  });
+
+  it("changes locations and creates memories through autonomous actions", () => {
+    const world = createInitialWorld(3517);
+    const initial = new Map(world.inhabitants.map((person) => [
+      person.id,
+      { ...person.position }
+    ]));
+    runTicks(world, 180);
+
+    const moved = world.inhabitants.filter((person) => {
+      const start = initial.get(person.id)!;
+      return person.position.x !== start.x || person.position.y !== start.y;
+    });
+    const withMemories = world.inhabitants.filter((person) => person.memories.length > 0);
+    expect(moved.length).toBeGreaterThan(0);
+    expect(withMemories.length).toBeGreaterThan(0);
+    expect(world.clock.day).toBeGreaterThan(1);
+  });
+
+  it("resolves social encounters symmetrically and updates both inhabitants", () => {
+    const world = createInitialWorld(4117);
+    runTicks(world, 480);
+    const population = world.inhabitants;
+    const socialMemories = population.flatMap((person) =>
+      person.memories.filter((memory) => memory.kind === "social-encounter")
+    );
+    expect(socialMemories.length).toBeGreaterThan(0);
+
+    for (const person of population) {
+      for (const relationship of person.relationships) {
+        const other = population.find((candidate) =>
+          candidate.id === relationship.otherInhabitantId
+        );
+        expect(other).toBeDefined();
+        const reciprocal = other!.relationships.find((entry) =>
+          entry.otherInhabitantId === person.id
+        );
+        expect(reciprocal).toBeDefined();
+        expect(reciprocal!.interactionCount).toBe(relationship.interactionCount);
+        expect(reciprocal!.trust).toBe(relationship.trust);
+        expect(reciprocal!.affinity).toBe(relationship.affinity);
+      }
+    }
+  });
+
+  it("restores a world mid-simulation and continues to an identical state", () => {
+    const original = createInitialWorld(5129);
+    runTicks(original, 37);
+    const restored = World.restore(original.snapshot());
+    runTicks(original, 203);
+    runTicks(restored, 203);
+    expect(canonicalStringify(restored.snapshot())).toBe(canonicalStringify(original.snapshot()));
+  });
+
+  it("keeps all inhabitant and action invariants over multiple days", () => {
+    const world = createInitialWorld(6173);
+    runTicks(world, 720);
+    expect(world.clock.day).toBe(4);
+    expect(() => validateInhabitants(
+      world.inhabitants,
+      world.map!,
+      world.clock.ticksPerDay,
+      world.clock.currentTick
+    )).not.toThrow();
+
+    for (const person of world.inhabitants) {
+      expect(person.position.x).toBeGreaterThanOrEqual(0);
+      expect(person.position.x).toBeLessThan(world.map!.width);
+      expect(person.position.y).toBeGreaterThanOrEqual(0);
+      expect(person.position.y).toBeLessThan(world.map!.height);
+      expect(world.map!.cells[person.position.y * world.map!.width + person.position.x].walkable)
+        .toBe(true);
+      expect(person.needs.hunger).toBeGreaterThanOrEqual(0);
+      expect(person.needs.hunger).toBeLessThanOrEqual(100);
+      expect(person.needs.energy).toBeGreaterThanOrEqual(0);
+      expect(person.needs.energy).toBeLessThanOrEqual(100);
+      expect(person.needs.community).toBeGreaterThanOrEqual(0);
+      expect(person.needs.community).toBeLessThanOrEqual(100);
+      expect(person.needs.belonging).toBeGreaterThanOrEqual(0);
+      expect(person.needs.belonging).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("does not mutate the source world when taking a snapshot", () => {
+    const world = createInitialWorld(7129);
+    const before = canonicalStringify(world.snapshot());
+    const snapshot = world.snapshot();
+    snapshot.inhabitants[0].memories as unknown as Array<unknown>;
+    expect(canonicalStringify(world.snapshot())).toBe(before);
+  });
+
+  it("reports completed and started actions in stable deterministic order", () => {
+    const first = createInitialWorld(8911);
+    const second = createInitialWorld(8911);
+    const startedA = advanceWorldTick(first);
+    const startedB = advanceWorldTick(second);
+    expect(startedA.started).toEqual(startedB.started);
+    expect(startedA.started.map((entry) => entry.inhabitantId)).toEqual(
+      [...startedA.started.map((entry) => entry.inhabitantId)].sort()
+    );
+    const completionsA = [];
+    const completionsB = [];
+    for (let index = 0; index < 80; index += 1) {
+      completionsA.push(advanceWorldTick(first).completed);
+      completionsB.push(advanceWorldTick(second).completed);
+    }
+    expect(completionsA).toEqual(completionsB);
+  });
+});
