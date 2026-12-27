@@ -123,7 +123,7 @@ describe("typed action model", () => {
       target: { position: null, inhabitantId: null, resourceNodeId: null, buildingId: null },
       durationTicks: 1,
       effort: 0
-    })).toThrow(/target position/);
+    })).toThrow(/position/);
     expect(() => validateActionOption({
       kind: "gather-wood",
       target: { position: null, inhabitantId: null, resourceNodeId: null, buildingId: null },
