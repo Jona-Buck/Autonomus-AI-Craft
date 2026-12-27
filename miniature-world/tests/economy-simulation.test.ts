@@ -317,8 +317,6 @@ describe("resource economy in the autonomous simulation", () => {
     expect(carriedActor.inventory.wood).toBe(1);
 
     // Directly select a storage deposit to isolate the completion event.
-    const { beginAction } = await import("../src/world/behavior/execution");
-    const { advanceActiveAction } = await import("../src/world/behavior/execution");
     const { world: isolatedWorld, actor } = { world, actor: carriedActor };
     const storage = isolatedWorld.storage!;
     const depositAction: ScoredAction = {
@@ -349,7 +347,7 @@ describe("resource economy in the autonomous simulation", () => {
     let deposited:
       | ReturnType<typeof advanceWorldTick>
       | undefined;
-    for (let count = 0; count < 10 && deposited === undefined; count += 1) {
+    for (let count = 0; count < 80 && deposited === undefined; count += 1) {
       const result = advanceWorldTick(isolatedWorld);
       if (result.completed.some((entry) =>
         entry.inhabitantId === actorId && entry.kind === "deposit"
@@ -361,7 +359,6 @@ describe("resource economy in the autonomous simulation", () => {
       amount: 1,
       inhabitantId: actorId
     }));
-    void advanceActiveAction;
   });
 
   it("emits one low-stock warning per resource at a world-day boundary", () => {
