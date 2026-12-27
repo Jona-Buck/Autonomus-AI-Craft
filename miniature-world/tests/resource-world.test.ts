@@ -18,6 +18,12 @@ describe("seeded world resource economy", () => {
       node.position.x === world.storage!.position.x &&
       node.position.y === world.storage!.position.y
     )).toBe(false);
+    const occupiedByInhabitants = new Set(world.inhabitants.map((person) =>
+      `${person.position.x},${person.position.y}`
+    ));
+    expect(nodes.every((node) =>
+      !occupiedByInhabitants.has(`${node.position.x},${node.position.y}`)
+    )).toBe(true);
     expect(() => validateEconomyState(nodes, world.storage, world.map!, world.clock.currentTick)).not.toThrow();
   });
 
