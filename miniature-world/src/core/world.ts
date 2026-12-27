@@ -8,7 +8,7 @@ export interface WorldState {
   ticksPerDay: number;
   randomState: number;
   nextEntityId: number;
-  inhabitants: [];
+  inhabitants: unknown[];
 }
 
 export class World {
@@ -18,6 +18,9 @@ export class World {
   readonly seed: number;
 
   constructor(seed: number, ticksPerDay = 240) {
+    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
+      throw new RangeError("Seed must be an unsigned 32-bit integer");
+    }
     this.seed = seed;
     this.random = new SeededRandom(seed);
     this.clock = new WorldClock(ticksPerDay);
