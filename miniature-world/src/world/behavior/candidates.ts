@@ -123,6 +123,15 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       stone: 8,
       water: 10
     };
+    for (const project of buildings) {
+      if (project.status !== "planned") continue;
+      for (const kind of ["food", "wood", "stone", "water"] as const) {
+        desiredStock[kind] = Math.max(
+          desiredStock[kind],
+          project.requiredMaterials[kind]
+        );
+      }
+    }
     const stock: Record<string, number> = {
       food: storage.inventory.food + actor.inventory.food,
       wood: storage.inventory.wood + actor.inventory.wood,
