@@ -6,6 +6,7 @@ import { validateInhabitants } from "../src/world/inhabitants";
 import { advanceWorldTick } from "../src/world/simulation/tick";
 import { beginAction } from "../src/world/behavior/execution";
 import { findPath } from "../src/world/pathfinding";
+import { getConstructionWorkPositions } from "../src/world/settlement/placement";
 import type { ScoredAction } from "../src/world/behavior/types";
 
 function runTicks(world: World, count: number): void {
@@ -102,7 +103,16 @@ describe("autonomous world tick", () => {
       ) &&
       Math.abs(cell.x - helper.position.x) + Math.abs(cell.y - helper.position.y) <= 12 &&
       findPath(world.map!, helper.position, { x: cell.x, y: cell.y }) !== null &&
-      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null
+      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null &&
+      getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
+        .filter((position) =>
+          !world.inhabitants.some((person) =>
+            person.position.x === position.x && person.position.y === position.y
+          ) &&
+          !world.resourceNodes.some((node) =>
+            node.position.x === position.x && node.position.y === position.y
+          )
+        ).length >= 2
     );
     expect(site).toBeDefined();
 
@@ -124,12 +134,23 @@ describe("autonomous world tick", () => {
       builderIds: []
     };
     world.setBuildings([...world.buildings, planned]);
+    const workPositions = getConstructionWorkPositions(world.map!, planned).filter((position) =>
+      !world.inhabitants.some((person) =>
+        person.position.x === position.x && person.position.y === position.y
+      ) &&
+      !world.resourceNodes.some((node) =>
+        node.position.x === position.x && node.position.y === position.y
+      )
+    );
+    expect(workPositions.length).toBeGreaterThanOrEqual(2);
+    const builderWorkPosition = workPositions[0];
+    const helperWorkPosition = workPositions[1];
 
     const build: ScoredAction = {
       option: {
         kind: "build",
         target: {
-          position: planned.position,
+          position: builderWorkPosition,
           inhabitantId: null,
           resourceNodeId: null,
           buildingId: projectId
@@ -140,8 +161,9 @@ describe("autonomous world tick", () => {
       score: 90,
       reason: "This resident is the primary builder for the shelter project."
     };
+    const builderReady = { ...builder, position: builderWorkPosition };
     const activeBuilder = beginAction(
-      builder,
+      builderReady,
       build,
       world.map!,
       world.clock.currentTick,
@@ -149,6 +171,7 @@ describe("autonomous world tick", () => {
     )!;
     const helperReady = {
       ...helper,
+      position: helperWorkPosition,
       needs: {
         ...helper.needs,
         hunger: 100,
@@ -167,7 +190,7 @@ describe("autonomous world tick", () => {
       option: {
         kind: "help",
         target: {
-          position: planned.position,
+          position: helperWorkPosition,
           inhabitantId: null,
           resourceNodeId: null,
           buildingId: projectId
