@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 und M2 abgeschlossen und durch CI verifiziert; als Nächstes folgt M3 — Entscheidungen, Tätigkeiten und Bewegung  
+> **Status:** M1 bis M4 abgeschlossen und durch CI verifiziert; als Nächstes folgt M5 — Soziales Verhalten und erste Siedlung  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -841,57 +841,63 @@ Abgearbeitete Arbeitspakete:
 
 **Noch nicht Teil von M2:** Bewohner treffen noch keine autonomen Entscheidungen, laufen noch keine Pfade ab und sammeln/verbrauchen noch keine Ressourcen. Das sind die nachfolgenden Meilensteine M3 und M4.
 
-### M3 — Entscheidungen, Tätigkeiten und Bewegung
+### M3 — Entscheidungen, Tätigkeiten und Bewegung <badge color="success">Abgeschlossen</badge>
 
 **Ziel:** Bewohner handeln aus nachvollziehbaren Gründen.
 
-Arbeitspakete:
-1. Handlungsinterface mit Voraussetzungen, Ziel, Dauer und Ergebnis definieren.
-2. Handlungskatalog für Essen, Sammeln, Ruhen, Bewegung und soziale Interaktion implementieren.
-3. Entscheidungsoptionen anhand aktueller Bedürfnisse erzeugen.
-4. Ungültige Optionen vor dem Scoring entfernen.
-5. Score-Modell für Bedürfnisse, Eigenschaften, Entfernung und Tageszeit erstellen.
-6. Zielhalte-Regel gegen ständiges Umschalten implementieren.
-7. Reproduzierbaren Tie-Breaker verwenden.
-8. Pfadgraph der Welt erstellen.
-9. Wegsuche mit A* oder gleichwertigem Verfahren implementieren.
-10. Bewegung als logischen Zustand mit Position und Wegfortschritt umsetzen.
-11. Unerreichbare Ziele erkennen und auflösen.
-12. Fallback-Aktionen für alle Bewohner sicherstellen.
-13. Begründungen für Entscheidungen als Daten ausgeben.
-14. Simulationsläufe über mehrere Welt-Tage auswerten.
+**Arbeitspakete — vollständig umgesetzt und geprüft:**
+1. [x] Typisiertes Handlungsmodell mit Voraussetzungen, Ziel, Dauer, Aufwand, Score und Erklärung definiert.
+2. [x] Handlungskatalog für Essen, Sammeln, Ruhen, Bewegung/Erkundung, soziale Interaktion und Leerlauf implementiert.
+3. [x] Kandidaten aus Bedürfnissen, Eigenschaften, Weltzustand, Ressourcenbestand und erreichbaren Zielen erzeugt.
+4. [x] Ungültige Optionen, ungültige Zielreferenzen und inkonsistente Entscheidungskontexte vor der Auswahl abgewiesen.
+5. [x] Erklärbares Scoring anhand Bedürfnisdeckung, Persönlichkeit, Entfernung, Tageslicht, Ruhezeit, Dauer und Aufwand implementiert.
+6. [x] Aktive Ziele bleiben bis zum Abschluss bestehen; sie werden nicht bei jedem Tick neu ausgewählt.
+7. [x] Deterministischer, seed-basierter Tie-Breaker ohne Verbrauch des Simulations-PRNG implementiert.
+8. [x] Kartenbasierter Pfadgraph mit stabiler orthogonaler Nachbarschaft und Gelände-/Höhenkosten umgesetzt.
+9. [x] Deterministische A*-Wegsuche implementiert und über mehrere generierte Karten gegen eine unabhängige Dijkstra-Referenz geprüft.
+10. [x] Aktive Handlung, Ziel, Begründung, Route, Wegkosten, Dauer und Fortschritt als logischen Zustand gespeichert.
+11. [x] Unerreichbare Ziele werden erkannt; der Entscheider versucht die nächstbeste ausführbare Aktion.
+12. [x] Sichere Leerlauf-Fallbacks und Zielhalte-Regeln für alle Bewohner implementiert.
+13. [x] Entscheidungserklärungen und Abschlusszustände als strukturierte Daten ausgegeben.
+14. [x] Mehrtägige deterministische Läufe, Wiederaufnahme aus gespeicherten Zwischenständen, Pfadgrenzen, soziale Begegnungen und Aktionsabschluss geprüft.
 
-**Abnahme:**
-- Bewohner bleiben nicht dauerhaft untätig, obwohl erreichbare sinnvolle Aufgaben existieren.
-- Kritische Bedürfnisse führen zu passenden Handlungen.
-- Bewohner wechseln nicht in jedem Tick willkürlich das Ziel.
-- Entscheidungen sind mit gleichem Zustand reproduzierbar.
-- Keine Bewohner laufen durch Hindernisse oder außerhalb der Karte.
-- Jede aktuelle Handlung besitzt eine lesbare Begründung.
+**Abnahmekriterien:**
+- [x] Bewohner bleiben nicht dauerhaft untätig, wenn passende ausführbare Aufgaben existieren.
+- [x] Ungedeckte Bedürfnisse führen zu passenden Handlungen.
+- [x] Bewohner wechseln nicht in jedem Tick willkürlich das Ziel.
+- [x] Gleiche Weltzustände erzeugen identische Entscheidungen und Simulationsergebnisse.
+- [x] Bewohner laufen nicht durch nicht begehbares Terrain oder außerhalb der Karte.
+- [x] Aktive Handlungen besitzen eine lesbare, gespeicherte Begründung.
+- [x] Unerreichbare Ziele führen zu einem sicheren Fallback statt zu einem Deadlock.
 
-### M4 — Ressourcen und funktionierende Grundversorgung
+**Nachweis:** Im aktuellen Gesamt-CI-Lauf 52123244517 sind alle 149 Tests in 13 Testdateien erfolgreich; darunter A*-Vergleichstests, Aktionsvalidierung, Zielhaltung, Bewegung, Fallbacks und mehrtägige Simulation.
 
-**Ziel:** Bewohner müssen Ressourcen wirklich sammeln und verbrauchen.
+### M4 — Ressourcen und funktionierende Grundversorgung <badge color="success">Abgeschlossen</badge>
 
-Arbeitspakete:
-1. Ressourcentypen und Mengenmodell festlegen.
-2. Ressourcenknoten mit Position, Vorrat und Regeneration implementieren.
-3. Sammelhandlungen und Sammeldauer implementieren.
-4. Bewohnerinventare und gemeinschaftliches Lager verbinden.
-5. Nahrung konsumieren und Hunger reduzieren.
-6. Wasser holen und lagern.
-7. Holz und Stein als Baumaterial führen.
-8. Transaktionsregeln für Entnahme und Ablage definieren.
-9. Konkurrenz um knappe Ressourcen testen.
-10. Ereignisse für niedrige Vorräte und erfolgreiche Versorgung erzeugen.
-11. Ressourcenregeneration begrenzen und deterministisch machen.
+**Ziel:** Bewohner sammeln, transportieren, lagern und verbrauchen Ressourcen tatsächlich.
 
-**Abnahme:**
-- Es gibt keine negativen Bestände.
-- Nahrung kann gesammelt, gelagert und konsumiert werden.
-- Bewohner können nicht mehr tragen als ihre Inventarkapazität.
-- Mehrere Bewohner können eine Ressource nicht doppelt entnehmen.
-- Engpässe führen zu sichtbaren und nachvollziehbaren Verhaltensänderungen.
+**Arbeitspakete — vollständig umgesetzt und geprüft:**
+1. [x] Vier Ressourcentypen (Nahrung, Holz, Stein und Wasser) sowie ein ganzzahliges Mengenmodell definiert.
+2. [x] Seed-basierte Ressourcenknoten mit Position, Bestand, Kapazität und deterministischer Tagesregeneration implementiert.
+3. [x] Sammeloptionen für alle vier Ressourcen mit Zielposition, Wegfindung, Dauer und Sammelabschluss implementiert.
+4. [x] Persönliche Inventare, sechs Einheiten Traglast und gemeinschaftliches Lager mit Gesamtkapazität verbunden.
+5. [x] Nahrung aus persönlichem Inventar oder gemeinschaftlichem Lager konsumiert; Hunger wird beim erfolgreichen Abschluss erhöht/verbessert.
+6. [x] Wasser kann gesammelt und im gemeinsamen Lager geführt werden.
+7. [x] Holz und Stein werden gesammelt und als gemeinschaftliche Materialbestände vorgehalten.
+8. [x] Unveränderliche Transaktionen für Ernte, Einlagerung, persönliche Nahrungsaufnahme, Lagerentnahme und Regeneration implementiert; der Weltzustand wird als Ganzes validiert und atomar übernommen.
+9. [x] Konkurrenz um knappe Ressourcen geprüft: zwei bereits aktive Sammler können die letzte Ressourceneinheit nicht doppelt erhalten; zwei gleichzeitig eintreffende Esser können die letzte Lagerportion nicht doppelt abbuchen.
+10. [x] Strukturierte Ereignisse für erfolgreiche Sammlung, Einlagerung, Verbrauch und niedrige Vorräte ausgegeben.
+11. [x] Regeneration auf Kapazität begrenzt, nur an vollständigen Tagesgrenzen angewendet und deterministisch getestet.
+
+**Abnahmekriterien:**
+- [x] Es entstehen keine negativen Bestände; Bestände und Kapazitäten werden strikt validiert.
+- [x] Nahrung kann gesammelt, eingelagert und sowohl persönlich als auch aus dem Gemeinschaftslager konsumiert werden.
+- [x] Die persönliche Traglast von sechs Einheiten kann nicht überschritten werden — auch nicht über direkte Transaktionsaufrufe oder manipulierte Speicherstände.
+- [x] Mehrere Bewohner können eine Ressource oder die letzte Lagerportion nicht doppelt entnehmen.
+- [x] Engpässe verändern die angebotenen Sammelhandlungen und erzeugen nachvollziehbare Niedrigbestand-Ereignisse.
+- [x] Erfolgreiche Versorgung wird als Ereignis und in der persönlichen Bewohnererinnerung nachvollziehbar.
+
+**Nachweis:** Gesamt-CI-Lauf 52123244517, Job 161172750190 — 149 Tests in 13 Testdateien bestanden; TypeScript-Prüfung und Vite-7.3.8-Produktionsbuild erfolgreich.
 
 ### M5 — Soziales Verhalten und erste Siedlung
 
@@ -1242,69 +1248,78 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 
 ### Nachweislich im Branch vorhanden
 
-**Technische Grundlage**
-- TypeScript-/Vite-App-Shell und Three.js-Abhängigkeit.
-- SHA-256-kompatibler GitHub-Actions-Checkout.
-- npm 11.21.3 und reproduzierbare Installation aus package-lock.json.
-- CI mit npm ci, Vitest, TypeScript-Prüfung und Vite-Produktionsbuild.
-- Seed-basierter Mulberry32-PRNG mit 32-Bit-normalisiertem, restaurierbarem Zustand.
-- Logische Weltuhr, stabile ID-Sequenz, kanonische JSON-Serialisierung und SHA-256-State-Hash.
-- Snapshot-Schema v2, v1-Kernmigration und exakte Wiederherstellung.
+**Technische Grundlage und Persistenz**
+- TypeScript-/Vite-App-Shell, Three.js-Abhängigkeit und SHA-256-kompatibler GitHub-Actions-Checkout.
+- Reproduzierbare npm-Installation über npm 11.21.3 und committed package-lock.json.
+- Deterministischer Mulberry32-PRNG mit uint32-normalisiertem, restaurierbarem Zustand.
+- Logische Weltuhr, stabile globale ID-Sequenz, kanonische JSON-Serialisierung und SHA-256-State-Hash.
+- Snapshot-Schema v4 mit kontrollierter Migration der unterstützten älteren Schemata.
+- Weltzustand enthält Karte, Bewohner, aktive Handlungen und Pfade, Ressourcenknoten und gemeinschaftliches Lager.
+- Validierte, atomare Übernahme von Bewohnern und Wirtschaftsdaten.
 
-**Weltmodell**
-- Typisierte Welt-, Karten-, Raster-, Positions-, Terrain-, Bewohner-, Gebäude- und Ressourcendatenmodelle.
-- Kartenvalidator mit Grenzen und Invarianten.
+**Weltmodell und Bewohner**
 - Seed-basierte 48×48-Tal-/Inselkarte mit Wasser, Strand, Fels, Wald, Gras und Startwiese.
-- 8–12 deterministisch erzeugte Bewohner.
-- Traits, Needs, Inventare, Tagesrhythmen, Erinnerungen und Beziehungen.
-- Strenge Bewohner- und Populationsvalidierung mit Querverweisen.
-- Welt-Snapshot enthält komplette Karte und Bewohnerpopulation.
+- 8–12 deterministisch erzeugte Bewohner mit Traits, Bedürfnissen, Inventar, Zeitplan, Erinnerungen und Beziehungen.
+- Strenge Karten-, Bewohner-, Populations-, Aktions-, Pfad- und Speicherstandsvalidierung.
+- Globale Eindeutigkeit und Sequenzvalidierung für Bewohner-, Ressourcen-, Lager- und Erinnerungs-IDs.
 
-**Qualitätssicherung**
-- 52 automatisierte Tests in vier Testdateien.
-- Letzter maßgeblicher CI-Lauf 52102513772 erfolgreich.
-- TypeScript-Prüfung und Produktionsbuild erfolgreich.
+**Autonomie und Bewegung — M3 abgeschlossen**
+- Kandidatengenerator, erklärbares Bedürfnis-/Persönlichkeits-Scoring, deterministischer Tie-Breaker und Zielhaltung.
+- A*-Wegfindung mit Terrain-/Höhenkosten, Dijkstra-Referenztests und sicherem Fallback für unerreichbare Ziele.
+- Gespeicherte Aktionsrouten und Tick-für-Tick-Bewegung.
+- Soziale Begegnungen mit symmetrischen Beziehungen und persönlichen Erinnerungen.
+- Deterministische mehrtägige Simulation und Wiederaufnahme aus Snapshots.
+
+**Ressourcen und Grundversorgung — M4 abgeschlossen**
+- Ressourcenknoten für Nahrung, Holz, Stein und Wasser mit Bestand, Kapazität und Regeneration.
+- Persönliches Inventar mit sechs Einheiten Traglast und gemeinschaftliches Lager.
+- Sammeln, Einlagern, Essen aus persönlichem Vorrat oder gemeinsamem Lager und atomare Ressourcenentnahme.
+- Konkurrenzschutz, bedarfsabhängige Sammelkandidaten und tägliche Niedrigbestand-Ereignisse.
+- Strukturierte Ereignisse und Erinnerungen bei erfolgreichem Verbrauch.
+
+### Letzter verifizierter CI-Stand
+
+- Workflow-Lauf: **52123244517**
+- Job: **161172750190**
+- Commit: `0766d2641730abf007b679719bc584d487aa21a81a13b23bf6adc2ac0bff235d`
+- Ergebnis: erfolgreich
+- Testsuites: 13 bestanden
+- Tests: **149 bestanden, 0 fehlgeschlagen**
+- TypeScript: `tsc -b` erfolgreich
+- Produktionsbuild: Vite 7.3.8 erfolgreich
 
 ### Noch nicht implementiert
 
-- Autonome Entscheidungen und ausführbare Tätigkeiten.
-- A*-Wegfindung und tatsächliche Bewegung.
-- Bedürfnisdynamik über Welt-Ticks.
-- Ressourcenquellen, Sammeln, Verbrauch und gemeinschaftliches Lager.
-- Soziale Begegnungen, Beziehungen im Lauf der Simulation und Erinnerungsereignisse.
-- Gebäudeplatzierung, Baufortschritt und Siedlungswachstum.
-- Three.js-Diorama, Kamera, Modelle, Animationen und Picking.
-- Inspector, Zeitsteuerung und Ereignisprotokoll.
-- IndexedDB, Autosave, Import/Export und spätere Save-Migrationen.
-- Worker, Browser-End-to-End-, Barrierefreiheits-, Performance- und Langzeittests.
-- Fertige veröffentlichte Anwendung und Dashboard-Link.
+- M5: Hilfehandlungen, Unterkünfte, Zuordnungen, Feuerstelle, Bauplätze, Baufortschritt und autonome Siedlungserweiterung.
+- M6: vollständige Three.js-Szene, Diorama-Modelle, Kamera, Animationen, Picking und WebGL-Fallback.
+- M7: Zeitsteuerung, Bewohner-/Gebäudeinspektor, Ressourcenanzeige, Ereignisprotokoll und barrierearme Oberfläche.
+- M8: IndexedDB, Autosave, manuelle Speicherstände sowie UI für Import/Export.
+- M9: weitere Balance-, Profiling-, Browser-, Barrierefreiheits- und Gerätetests.
+- M10: Release-Vorbereitung, GitHub-Pages-Veröffentlichung und Dashboard-Integration.
+- Die sichtbare Anwendung verwendet derzeit noch eine CSS-Platzhalterdarstellung; die Simulationslogik ist noch nicht als vollständiges 3D-Diorama präsentiert.
 
-### CI- und Buildstatus
+### Nächste konkrete Reihenfolge — M5
 
-Der jüngste maßgebliche Projekt-CI-Lauf 52102513772 ist erfolgreich:
-- actions/checkout@v7 erkennt das SHA-256-Repositoryformat.
-- npm 11.21.3 installiert über npm ci aus der committed Lockdatei.
-- 52 von 52 Tests bestehen.
-- TypeScript-Prüfung und Vite 7.3.8 Produktionsbuild bestehen.
+1. Gebäude-, Unterkunfts-, Feuerstellen- und Bauprojektmodelle versionieren.
+2. Gemeinsames Lager als Settlement-Gebäude referenzieren und Feuerstelle modellieren.
+3. Begehbarkeit, Bebaubarkeit, Mindestabstände und Gebäudebelegung strikt validieren.
+4. Bewohner anhand Nähe, Verfügbarkeit und Beziehungslage zusammenführen.
+5. Hilfehandlungen mit konkreten Projektzielen und Arbeitsfortschritt implementieren.
+6. Bauplätze anhand Ressourcen, Gelände, Nähe und Siedlungsbedarf bewerten.
+7. Materialbedarf, Materiallieferung und Baufortschritt als atomare Zustandsübergänge umsetzen.
+8. Fertige Gebäude aktivieren und Ereignisse ausgeben.
+9. Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
+10. Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
+11. Mindestens einen vollständigen autonomen Bauablauf vom Bedarf bis zum fertigen Gebäude testen.
+12. Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen durchführen.
 
-### Nächste konkrete Reihenfolge — M3
-
-1. Action-/Goal-Datenmodell definieren und versionierbar machen.
-2. Kandidaten für erreichbare Tätigkeiten aufbauen.
-3. Ungültige Aktionen vor dem Scoring entfernen.
-4. Bedürfnis- und Trait-gewichtetes, erklärbares Scoring implementieren.
-5. Deterministische Tie-Breaker und Zielhalte-Regeln ergänzen.
-6. A*-Pfadfindung mit reproduzierbarer Nachbarschaftsreihenfolge implementieren.
-7. Laufweg und Fortschritt als logischen Zustand speichern.
-8. Bewohner pro Tick bewegen und unerreichbare Ziele kontrolliert behandeln.
-9. Ruhe- und soziale Handlungen samt nachvollziehbaren Begründungen ausführen.
-10. Mehrtägige deterministische Simulationstests und Deadlock-Suche durchführen.
-
-**Arbeitsregel:** M3 wird erst als abgeschlossen markiert, wenn alle Abnahmekriterien mit erfolgreichen Tests belegt sind. Erst danach folgt M4.
+**Arbeitsregel:** M5 wird erst nach erfolgreicher Abnahme aller Unterpunkte und CI-Prüfung abgeschlossen. Anschließend folgt M6.
 
 ## 17. Änderungsverlauf
 
 - **2026-12-27:** Vollständiger Produkt- und Umsetzungsplan auf Basis des vorhandenen Codes und des bisherigen Produktkonzepts ausgearbeitet.
 - **2026-12-27:** M1 nach erfolgreichem SHA-256-Checkout, reproduzierbarer npm-ci-Installation, 12 bestandenen Tests, erfolgreichem Produktionsbuild, Snapshot-Restore und kanonischem SHA-256-Hash abgeschlossen.
 - **2026-12-27:** M2 nach erfolgreicher Karten- und Bewohnerimplementierung, Snapshot-Schema v2, v1-Kernmigration sowie 52 bestandenen Tests und erfolgreichem Produktionsbuild abgeschlossen.
-- Dieser Plan beschreibt das Ziel und die geplante Reihenfolge. Er ist kein Nachweis, dass die aufgeführten Funktionen bereits implementiert oder getestet wurden.
+- **2026-12-27:** M3 nach erfolgreicher Aktionsvalidierung, erklärbarem Scoring, A*-Wegfindung, wiederaufnehmbarer Bewegung, Fallbacks und mehrtägigen Simulationstests abgeschlossen.
+- **2026-12-27:** M4 nach deterministischer Ressourcenverteilung, atomaren Sammel-/Lager-/Verbrauchstransaktionen, Konkurrenzschutz, Engpassereignissen und 149 bestandenen Tests sowie erfolgreichem Produktionsbuild abgeschlossen.
+- Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
