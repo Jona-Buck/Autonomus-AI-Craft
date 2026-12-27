@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 abgeschlossen und durch CI verifiziert; als Nächstes folgt M5 — Soziales Verhalten und erste Siedlung  
+> **Status:** M1 bis M4 abgeschlossen; M5.1 und M5.2 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -901,28 +901,52 @@ Abgearbeitete Arbeitspakete:
 
 ### M5 — Soziales Verhalten und erste Siedlung
 
-**Ziel:** Aus einzelnen Akteuren wird eine Gemeinschaft.
+**Ziel:** Aus einzelnen Akteuren wird eine Gemeinschaft mit sicheren Gebäuden, kooperativer Arbeit und nachvollziehbarem Siedlungswachstum.
 
-Arbeitspakete:
-1. Begegnungen anhand Nähe und Verfügbarkeit erkennen.
-2. Einfache soziale Interaktionen implementieren.
-3. Beziehungswerte durch Ereignisse verändern.
-4. Geselligkeit und Zugehörigkeit mit sozialen Zielen verbinden.
-5. Bewohner können anderen bei passenden Aufgaben helfen.
-6. Unterkünfte als Gebäudezustände anlegen.
-7. Bewohner können Unterkünften zugeordnet werden.
-8. Gemeinsames Lager und Feuerstelle modellieren.
-9. Bauplätze bewerten und Projekte anlegen.
-10. Materialtransport und Baufortschritt implementieren.
-11. Nach Fertigstellung Gebäude aktivieren und Ereignis erzeugen.
-12. Siedlungsbedarf anhand Bevölkerung und Vorräten ermitteln.
+#### M5.1 — Versioniertes Gebäude- und Bauprojektmodell <badge color="success">Abgeschlossen</badge>
 
-**Abnahme:**
-- Bewohner erkennen und besuchen andere Bewohner.
-- Wiederholte Interaktion verändert Beziehungen nachvollziehbar.
-- Unterkünfte haben Kapazität und gültige Zuordnungen.
-- Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden.
-- Die Siedlung kann mindestens ein Gebäude selbstständig errichten.
+- [x] Gebäudetypen für Unterkunft, gemeinsames Lager, Versammlungshaus, Brunnen und Feuerstelle definieren.
+- [x] Eigenständige Gebäudeschema-Version 1 einführen.
+- [x] Geplante, im Bau befindliche und fertiggestellte Zustände unterscheiden.
+- [x] Baukosten, reservierte Materialien, Arbeitsbedarf, geleistete Arbeit und Prozentfortschritt modellieren.
+- [x] Bewohnerkapazität, Bewohnerzuordnungen und Bauhelfer modellieren.
+- [x] Strikte Einzelgebäude- und Siedlungsvalidatoren implementieren.
+- [x] Tests für ungültige Bauplätze, Fortschrittszähler, Materialreservierungen, Unterkunftskapazität und doppelte Positionen ergänzen.
+
+#### M5.2 — Gemeinsames Lager als Siedlungsgebäude <badge color="success">Abgeschlossen</badge>
+
+- [x] Das vorhandene gemeinsame Lager als fertiges Gebäude in der Siedlung repräsentieren.
+- [x] Gebäude in den autoritativen Weltzustand aufnehmen und defensive Kopien bereitstellen.
+- [x] Snapshot-Schema 5 mit Gebäudeliste einführen.
+- [x] Schema-4-Spielstände validieren und beim Laden mit dem bestehenden Lagergebäude migrieren.
+- [x] Schema-1-, Schema-2- und Schema-3-Migrationen auf das neue aktuelle Schema ausrichten.
+- [x] Gebäude-, Lager-, Bewohner- und Ressourcenknotenreferenzen gemeinsam validieren.
+- [x] Persistenz, Wiederherstellung, ID-Sequenz und unveränderliche Weltzugriffe testen.
+
+#### M5.3 — Bauplatz-, Belegungs- und Referenzvalidierung <badge color="warning">In Arbeit</badge>
+
+- [x] Gebäude müssen auf explizit bebaubaren Kartenfeldern stehen.
+- [x] Doppelte Gebäudepositionen und Überlappungen mit Ressourcenknoten verhindern.
+- [x] Genau ein Siedlungslager verlangen und mit dem Wirtschafts-Lagerzustand synchronisieren.
+- [x] Bewohnerzuordnungen auf fertige Unterkünfte beschränken und Kapazitäten erzwingen.
+- [x] Bauhelfer-IDs und aktive Bauprojekt-Referenzen validieren.
+- [ ] Mindestabstände und Bauzonenregeln definieren und testen.
+- [ ] Belegung durch andere Gebäude, Bewohner, Ressourcen und laufende Bauprojekte konsistent behandeln.
+- [ ] Fehlgeschlagene Platzierungs- und Zuordnungsänderungen atomar zurückweisen.
+
+#### Weitere M5-Arbeitspakete
+
+4. [ ] Bewohnerverfügbarkeit, Nähe und Erreichbarkeit für soziale Begegnungen formalisieren.
+5. [ ] Hilfehandlungen mit konkreten Bauprojekten verknüpfen.
+6. [ ] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
+7. [ ] Materialbedarf, Materiallieferung, Bauhelfer und Baufortschritt als atomare Zustandsübergänge umsetzen.
+8. [ ] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
+9. [ ] Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
+10. [ ] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
+11. [ ] Einen vollständigen autonomen Bauablauf vom Bedarf bis zum fertigen Gebäude testen.
+12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen durchführen.
+
+**Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
 ### M6 — Erste vollständige 3D-Diorama-Welt
 
@@ -1322,4 +1346,6 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 - **2026-12-27:** M2 nach erfolgreicher Karten- und Bewohnerimplementierung, Snapshot-Schema v2, v1-Kernmigration sowie 52 bestandenen Tests und erfolgreichem Produktionsbuild abgeschlossen.
 - **2026-12-27:** M3 nach erfolgreicher Aktionsvalidierung, erklärbarem Scoring, A*-Wegfindung, wiederaufnehmbarer Bewegung, Fallbacks und mehrtägigen Simulationstests abgeschlossen.
 - **2026-12-27:** M4 nach deterministischer Ressourcenverteilung, atomaren Sammel-/Lager-/Verbrauchstransaktionen, Konkurrenzschutz, Engpassereignissen und 149 bestandenen Tests sowie erfolgreichem Produktionsbuild abgeschlossen.
+- **2026-12-27:** M5.1 abgeschlossen: versioniertes Gebäude-/Bauprojektmodell und strikte Validatoren; 153 Tests und Produktionsbuild erfolgreich.
+- **2026-12-27:** M5.2 abgeschlossen: Lager als Siedlungsgebäude, Snapshot-Schema v5 und Migration von Schema 4; 155 Tests und Produktionsbuild erfolgreich.
 - Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
