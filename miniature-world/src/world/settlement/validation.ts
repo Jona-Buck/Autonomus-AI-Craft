@@ -120,10 +120,17 @@ export function validateBuilding(
     }
   }
 
+  if (!Array.isArray(value.assignedInhabitantIds)) {
+    throw new TypeError("Building assigned inhabitants must be an array");
+  }
+  if (!Array.isArray(value.builderIds)) {
+    throw new TypeError("Building builders must be an array");
+  }
+
   if (type === "storage") {
     if (value.status !== "completed" || value.capacity !== 0 ||
-        value.assignedInhabitantIds?.length !== 0 ||
-        value.builderIds?.length !== 0) {
+        value.assignedInhabitantIds.length !== 0 ||
+        value.builderIds.length !== 0) {
       throw new RangeError("The shared storage building is a completed economic fixture, not a construction project");
     }
   } else if (type === "shelter") {
@@ -132,13 +139,6 @@ export function validateBuilding(
     }
   } else if (value.capacity !== 0) {
     throw new RangeError("Only shelters may have resident capacity");
-  }
-
-  if (!Array.isArray(value.assignedInhabitantIds)) {
-    throw new TypeError("Building assigned inhabitants must be an array");
-  }
-  if (!Array.isArray(value.builderIds)) {
-    throw new TypeError("Building builders must be an array");
   }
 
   const assigned = new Set<string>();
