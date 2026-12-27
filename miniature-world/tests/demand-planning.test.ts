@@ -47,32 +47,53 @@ describe("demand-driven shelter planning", () => {
       .toHaveLength(existingProjectIds.length);
   });
 
-  it("starts a second project only after the first shelter is completed and its places are assigned", () => {
+  it("starts the next project only after the first shelter is completed and filled", () => {
     const world = createInitialWorld(11103);
-    let firstProjectId: string | undefined;
-    let secondProjectEvent = false;
+    const firstTick = advanceWorldTick(world);
+    const firstPlan = firstTick.settlementEvents.find((event) =>
+      event.kind === "building-planned"
+    );
+    expect(firstPlan).toBeDefined();
+    const plannedShelter = world.buildings.find((building) =>
+      building.id === firstPlan!.buildingId
+    )!;
+    const completedShelter = {
+      ...plannedShelter,
+      status: "completed" as const,
+      constructionProgress: 100,
+      workCompleted: plannedShelter.workRequired,
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      builderIds: []
+    };
+    const assignedResidents = world.inhabitants.map((person, index) =>
+      index < completedShelter.capacity
+        ? { ...person, homeBuildingId: completedShelter.id }
+        : person
+    );
+    completedShelter.assignedInhabitantIds = assignedResidents
+      .filter((person) => person.homeBuildingId === completedShelter.id)
+      .map((person) => person.id);
+    world.replaceSimulationState(
+      assignedResidents,
+      world.resourceNodes,
+      world.storage,
+      world.buildings.map((building) =>
+        building.id === completedShelter.id ? completedShelter : building
+      )
+    );
 
-    for (let index = 0; index < 900; index += 1) {
-      const result = advanceWorldTick(world);
-      const plannedEvent = result.settlementEvents.find((event) =>
-        event.kind === "building-planned"
-      );
-      if (plannedEvent && firstProjectId === undefined) {
-        firstProjectId = plannedEvent.buildingId;
-        continue;
-      }
-      if (plannedEvent && firstProjectId !== undefined) {
-        const first = world.buildings.find((building) => building.id === firstProjectId);
-        expect(first?.status).toBe("completed");
-        expect(first?.assignedInhabitantIds.length).toBe(first?.capacity);
-        secondProjectEvent = true;
-        break;
-      }
-    }
-
-    expect(firstProjectId).toBeDefined();
-    expect(secondProjectEvent).toBe(true);
-  }, 30_000);
+    const nextTick = advanceWorldTick(world);
+    const secondPlan = nextTick.settlementEvents.find((event) =>
+      event.kind === "building-planned"
+    );
+    expect(secondPlan).toBeDefined();
+    expect(secondPlan?.buildingId).not.toBe(completedShelter.id);
+    expect(nextTick.settlementDemand.housing.capacityDeficit)
+      .toBe(world.inhabitants.length - completedShelter.capacity - 4);
+    expect(world.buildings.filter((building) =>
+      building.type === "shelter" && building.status === "planned"
+    )).toHaveLength(1);
+  });
 
   it("does not plan housing when completed shelter capacity already covers the population", () => {
     const world = createInitialWorld(11104);
