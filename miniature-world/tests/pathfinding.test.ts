@@ -100,7 +100,8 @@ function referenceDijkstra(
     }
   }
 }
-\ndescribe("deterministic A-star pathfinding", () => {
+
+describe("deterministic A-star pathfinding", () => {
   it("finds a shortest cardinal path on uniform open terrain", () => {
     const map = makeMap();
     const start = { x: 1, y: 1 };
