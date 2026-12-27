@@ -1,4 +1,8 @@
-import type { GridPosition } from "../model";
+import type {
+  GridPosition,
+  Inhabitant,
+  WorldMap
+} from "../model";
 
 export const ACTION_KINDS = [
   "eat",
@@ -50,4 +54,7 @@ export interface ActionDecision {
 export interface DecisionContext {
   readonly tick: number;
   readonly ticksPerDay: number;
+  readonly map: WorldMap;
+  readonly actor: Inhabitant;
+  readonly population: readonly Inhabitant[];
 }
