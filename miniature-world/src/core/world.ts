@@ -84,6 +84,22 @@ export class World {
     this.population = structuredClone(inhabitants);
   }
 
+  /** Atomically replaces the current population after validating all inhabitants and references. */
+  replaceInhabitants(inhabitants: unknown): void {
+    if (this.worldMap === null) {
+      if (!Array.isArray(inhabitants) || inhabitants.length !== 0) {
+        throw new RangeError("A world without a map cannot contain inhabitants");
+      }
+      this.population = [];
+      return;
+    }
+    validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay);
+    if (this.nextId <= largestEntitySequence(inhabitants)) {
+      throw new RangeError("World entity ID sequence would collide with an inhabitant ID");
+    }
+    this.population = structuredClone(inhabitants);
+  }
+
   /** Read-only copies prevent callers from mutating authoritative world data. */
   get map(): WorldMap | null {
     return this.worldMap === null ? null : structuredClone(this.worldMap);
