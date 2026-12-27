@@ -16,11 +16,12 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateWorldState(first.snapshot())).not.toThrow();
   });
 
-  it("persists the complete map and inhabitant population in a version-2 snapshot", () => {
+  it("persists the complete map and inhabitant population in a version-3 snapshot", () => {
     const world = createInitialWorld(2718);
     world.step(37);
     const snapshot = world.snapshot();
-    expect(snapshot.schemaVersion).toBe(2);
+    expect(snapshot.schemaVersion).toBe(3);
+    expect(snapshot.inhabitants.every((inhabitant) => inhabitant.activeAction === null)).toBe(true);
     expect(snapshot.map).not.toBeNull();
     expect(snapshot.inhabitants).toHaveLength(world.populationCount);
     expect(snapshot.inhabitants[0].traits).toBeDefined();
@@ -54,7 +55,7 @@ describe("complete world sessions and snapshots", () => {
     expect(await canonicalSha256(restored.snapshot())).toBe(await canonicalSha256(saved));
   });
 
-  it("migrates valid core-only version-1 saves to version 2", () => {
+  it("migrates valid core-only version-1 saves to version 3", () => {
     const legacy = {
       schemaVersion: 1 as const,
       seed: 7,
@@ -67,7 +68,7 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateLegacyWorldState(legacy)).not.toThrow();
     const restored = World.restore(legacy);
     expect(restored.snapshot()).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       seed: 7,
       tick: 5,
       map: null,
@@ -114,3 +115,39 @@ describe("complete world sessions and snapshots", () => {
     expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 });
+
+
+  it("migrates idle version-2 world snapshots to v3 without changing world data", () => {
+    const source = createInitialWorld(4312);
+    source.step(17);
+    const v3 = source.snapshot();
+    const v2 = {
+      ...v3,
+      schemaVersion: 2 as const,
+      inhabitants: v3.inhabitants.map(({ activeAction: _activeAction, ...inhabitant }) => inhabitant)
+    };
+    const restored = World.restore(v2);
+    expect(restored.snapshot().schemaVersion).toBe(3);
+    expect(restored.snapshot().tick).toBe(v2.tick);
+    expect(restored.snapshot().map).toEqual(v2.map);
+    expect(restored.inhabitants).toHaveLength(v2.inhabitants.length);
+    expect(restored.inhabitants.every((inhabitant) => inhabitant.activeAction === null)).toBe(true);
+    expect(restored.inhabitants.map(({ id, name, position, traits, needs }) =>
+      ({ id, name, position, traits, needs })
+    )).toEqual(v2.inhabitants.map(({ id, name, position, traits, needs }) =>
+      ({ id, name, position, traits, needs })
+    ));
+  });
+
+  it("rejects version-2 saves whose in-progress activity cannot be resumed safely", () => {
+    const source = createInitialWorld(4313).snapshot();
+    const v2 = {
+      ...source,
+      schemaVersion: 2 as const,
+      inhabitants: source.inhabitants.map(({ activeAction: _activeAction, ...inhabitant }) => inhabitant)
+    };
+    const active = v2.inhabitants.map((inhabitant, index) =>
+      index === 0 ? { ...inhabitant, activity: "walking", goal: "explore", targetPosition: { x: 10, y: 10 } } : inhabitant
+    );
+    expect(() => World.restore({ ...v2, inhabitants: active })).toThrow(/cannot be migrated safely/);
+  });
