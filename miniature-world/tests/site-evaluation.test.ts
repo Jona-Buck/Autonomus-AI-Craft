@@ -156,6 +156,50 @@ describe("deterministic construction site evaluation", () => {
     )).toBe(false);
   });
 
+  it("responds to terrain quality, supply access and nearby construction materials", () => {
+    const input = makeInput();
+    const baseline = evaluateBuildingSites(input);
+
+    const resourceSite = baseline.find((site) => site.nearbyRelevantResources > 0)!;
+    expect(resourceSite).toBeDefined();
+    const withoutResources = evaluateBuildingSites({
+      ...input,
+      resourceNodes: []
+    }).find((site) =>
+      site.position.x === resourceSite.position.x &&
+      site.position.y === resourceSite.position.y
+    )!;
+    expect(resourceSite.resourceScore).toBeGreaterThan(withoutResources.resourceScore);
+    expect(withoutResources.resourceScore).toBe(0);
+
+    const supplySite = [...baseline].sort((a, b) =>
+      a.supplyPathCost - b.supplyPathCost
+    )[0];
+    const distantSupply = evaluateBuildingSites({
+      ...input,
+      storage: { ...input.storage, position: { x: 14, y: 14 } }
+    }).find((site) =>
+      site.position.x === supplySite.position.x &&
+      site.position.y === supplySite.position.y
+    )!;
+    expect(distantSupply.supplyPathCost).toBeGreaterThan(supplySite.supplyPathCost);
+
+    const unevenSite = baseline.find((site) => site.terrainScore < 25)!;
+    expect(unevenSite).toBeDefined();
+    const flatMap: WorldMap = {
+      ...input.map,
+      cells: input.map.cells.map((cell) => ({ ...cell, elevation: 0.5 }))
+    };
+    const flatSite = evaluateBuildingSites({
+      ...input,
+      map: flatMap
+    }).find((site) =>
+      site.position.x === unevenSite.position.x &&
+      site.position.y === unevenSite.position.y
+    )!;
+    expect(flatSite.terrainScore).toBeGreaterThan(unevenSite.terrainScore);
+  });
+
   it("makes current settlement demand explicit and rejects invalid demand values", () => {
     const base = makeInput();
     const moderate = evaluateBuildingSites({ ...base, demand: 0.5 });
