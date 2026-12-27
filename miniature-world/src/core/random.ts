@@ -19,8 +19,10 @@ export class SeededRandom {
   }
 
   next(): number {
-    // Mulberry32: compact, fast and reproducible across JS runtimes.
-    let t = (this.state += 0x6d2b79f5);
+    // Normalize the stored state after every increment. Without this explicit
+    // wrap, snapshots eventually contain values outside the uint32 save range.
+    this.state = (this.state + 0x6d2b79f5) >>> 0;
+    let t = this.state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
