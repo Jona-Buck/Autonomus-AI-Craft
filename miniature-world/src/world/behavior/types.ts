@@ -1,5 +1,4 @@
 import type {
-  GridPosition,
   Inhabitant,
   InhabitantActionKind,
   InhabitantActionTarget,
