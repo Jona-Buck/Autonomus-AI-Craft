@@ -33,7 +33,7 @@ function plannedShelter(position: { x: number; y: number }): Building {
     constructionProgress: 0,
     workRequired: 20,
     workCompleted: 0,
-    requiredMaterials: { food: 0, wood: 3, stone: 2, water: 0 },
+    requiredMaterials: { food: 0, wood: 4, stone: 2, water: 0 },
     reservedMaterials: ZERO,
     capacity: 4,
     assignedInhabitantIds: [],
