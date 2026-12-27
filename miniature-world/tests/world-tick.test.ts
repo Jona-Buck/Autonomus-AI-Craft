@@ -492,12 +492,26 @@ describe("autonomous world tick", () => {
     expect(startedA.started.map((entry) => entry.inhabitantId)).toEqual(
       [...startedA.started.map((entry) => entry.inhabitantId)].sort()
     );
+    expect(startedA.settlementEvents).toEqual(startedB.settlementEvents);
+    expect(startedA.operationalSettlement).toEqual(startedB.operationalSettlement);
     const completionsA = [];
     const completionsB = [];
+    const settlementEventsA = [...startedA.settlementEvents];
+    const settlementEventsB = [...startedB.settlementEvents];
     for (let index = 0; index < 80; index += 1) {
-      completionsA.push(advanceWorldTick(first).completed);
-      completionsB.push(advanceWorldTick(second).completed);
+      const resultA = advanceWorldTick(first);
+      const resultB = advanceWorldTick(second);
+      completionsA.push(resultA.completed);
+      completionsB.push(resultB.completed);
+      settlementEventsA.push(...resultA.settlementEvents);
+      settlementEventsB.push(...resultB.settlementEvents);
+      expect(resultA.operationalSettlement).toEqual(resultB.operationalSettlement);
     }
     expect(completionsA).toEqual(completionsB);
+    expect(settlementEventsA).toEqual(settlementEventsB);
+    const eventKeys = settlementEventsA.map((event) =>
+      `${event.tick}|${event.kind}|${event.buildingId}|${"builderId" in event ? event.builderId : ""}`
+    );
+    expect(new Set(eventKeys).size).toBe(eventKeys.length);
   });
 });
