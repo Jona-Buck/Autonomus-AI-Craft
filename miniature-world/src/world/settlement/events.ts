@@ -40,7 +40,22 @@ export interface BuildingCompletedEvent {
   readonly message: string;
 }
 
+export interface ShelterAssignedEvent {
+  readonly tick: number;
+  readonly kind: "shelter-assigned";
+  readonly residentId: string;
+  readonly shelterId: string;
+  readonly shelterPosition: GridPosition;
+  readonly accessPosition: GridPosition;
+  readonly shelterNeedBefore: number;
+  readonly shelterNeedAfter: number;
+  readonly assignedResidentCount: number;
+  readonly shelterCapacity: number;
+  readonly message: string;
+}
+
 export type SettlementEvent =
   | BuildingStartedEvent
   | BuilderJoinedEvent
-  | BuildingCompletedEvent;
+  | BuildingCompletedEvent
+  | ShelterAssignedEvent;
