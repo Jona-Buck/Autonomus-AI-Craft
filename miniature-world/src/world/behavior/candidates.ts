@@ -307,11 +307,15 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           position,
           distance: manhattanDistance(actor.position, position)
         }))
-        .filter(({ position, distance }) =>
-          // A work station is one tile beyond the project footprint, so a
-          // project within 12 steps may have a station up to 13 steps away.
-          distance <= 13 && findPath(map, actor.position, position) !== null
-        )
+        .filter(({ position, distance }) => {
+          // A work station is one tile beyond the project footprint.
+          // Its path may not cross another builder's reserved work station.
+          if (distance > 13) return false;
+          const path = findPath(map, actor.position, position);
+          return path !== null && !path.positions.slice(1).some((step) =>
+            reservedWorkPositions.has(`${step.x},${step.y}`)
+          );
+        })
         .sort((a, b) =>
           a.distance - b.distance ||
           a.position.y - b.position.y ||
@@ -399,16 +403,30 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     (targetKey(a) < targetKey(b) ? -1 : targetKey(a) > targetKey(b) ? 1 : 0)
   );
 
-  const pathSafeOptions = reservedConstructionWorkPositions.size === 0
+  const activeBuildingPositions = new Set(
+    buildings
+      .filter((building) => building.status !== "completed")
+      .map((building) => `${building.position.x},${building.position.y}`)
+  );
+  const hasReservedPathObstacles =
+    reservedConstructionWorkPositions.size > 0 || activeBuildingPositions.size > 0;
+  const pathSafeOptions = !hasReservedPathObstacles
     ? options
     : options.filter((option) => {
         const target = option.target?.position;
         if (target === null || target === undefined) return true;
         const path = findPath(map, actor.position, target);
         if (path === null) return false;
-        return !path.positions.slice(1).some((position) =>
-          reservedConstructionWorkPositions.has(`${position.x},${position.y}`)
-        );
+        const permittedStorageEndpoint =
+          option.target?.buildingId === storage.id &&
+          target.x === storage.position.x &&
+          target.y === storage.position.y;
+        return !path.positions.slice(1).some((position, index, remaining) => {
+          const key = `${position.x},${position.y}`;
+          const isStorageEndpoint = permittedStorageEndpoint && index === remaining.length - 1;
+          return !isStorageEndpoint &&
+            (reservedConstructionWorkPositions.has(key) || activeBuildingPositions.has(key));
+        });
       });
 
   for (const option of pathSafeOptions) validateActionOption(option);
