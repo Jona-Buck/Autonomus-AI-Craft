@@ -56,6 +56,14 @@ function validateTarget(
     }
   }
 
+  if (kind === "eat") {
+    if (position === null || buildingId === null ||
+        inhabitantId !== null || resourceNodeId !== null) {
+      throw new TypeError("Eat-from-storage action requires the shared storage position and ID only");
+    }
+    return;
+  }
+
   if (kind === "socialize") {
     if (position === null || inhabitantId === null ||
         resourceNodeId !== null || buildingId !== null) {
