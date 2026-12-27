@@ -292,15 +292,23 @@ export class World {
 
     if (version === 2 && input.map !== null) {
       const legacy = input as unknown as Version2WorldState;
+      const legacyMap = legacy.map;
+      if (legacyMap === null) {
+        throw new RangeError("Version-2 map presence changed after validation");
+      }
       const migrated = legacy.inhabitants.map((inhabitant) => ({
         ...inhabitant,
         activeAction: null
       }));
-      world.setDomainState(legacy.map, migrated);
-      const economy = createInitialEconomy(world, legacy.map);
+      world.setDomainState(legacyMap, migrated);
+      const economy = createInitialEconomy(world, legacyMap);
       world.setEconomyState(economy.nodes, economy.storage);
     } else if (version === 3 && input.map !== null) {
       const legacy = input as unknown as Version3WorldState;
+      const legacyMap = legacy.map;
+      if (legacyMap === null) {
+        throw new RangeError("Version-3 map presence changed after validation");
+      }
       const incompatible = legacy.inhabitants.find((person) =>
         person.activeAction !== null &&
         ["gather-food", "gather-wood", "gather-stone", "fetch-water", "build", "deposit"]
@@ -309,8 +317,8 @@ export class World {
       if (incompatible) {
         throw new RangeError("Version-3 saves with active economy actions cannot be migrated safely");
       }
-      world.setDomainState(legacy.map, legacy.inhabitants);
-      const economy = createInitialEconomy(world, legacy.map);
+      world.setDomainState(legacyMap, legacy.inhabitants);
+      const economy = createInitialEconomy(world, legacyMap);
       world.setEconomyState(economy.nodes, economy.storage);
     } else if (version === 4 && input.map !== null) {
       const current = input as unknown as WorldState;
