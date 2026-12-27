@@ -200,6 +200,54 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     }
   }
 
+  // Start a planned project only when its entire material bill is in
+  // shared storage and a distinct reachable work station is available.
+  if (actor.needs.energy > 35) {
+    for (const project of buildings) {
+      if (project.status !== "planned" || project.builderIds.length > 0) continue;
+      const hasMaterials = (["food", "wood", "stone", "water"] as const)
+        .every((kind) => storage.inventory[kind] >= project.requiredMaterials[kind]);
+      if (!hasMaterials) continue;
+
+      const workPosition = getConstructionWorkPositions(map, project)
+        .filter((position) =>
+          !resourceNodes.some((node) =>
+            node.position.x === position.x && node.position.y === position.y
+          ) &&
+          !buildings.some((building) =>
+            building.position.x === position.x && building.position.y === position.y
+          ) &&
+          !population.some((person) =>
+            person.position.x === position.x && person.position.y === position.y
+          )
+        )
+        .map((position) => ({
+          position,
+          distance: manhattanDistance(actor.position, position)
+        }))
+        .filter(({ position, distance }) =>
+          distance <= 13 && findPath(map, actor.position, position) !== null
+        )
+        .sort((a, b) =>
+          a.distance - b.distance ||
+          a.position.y - b.position.y ||
+          a.position.x - b.position.x
+        )[0];
+      if (!workPosition) continue;
+      options.push({
+        kind: "build",
+        target: {
+          position: { ...workPosition.position },
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: project.id
+        },
+        durationTicks: Math.max(8, workPosition.distance * 2 + 12),
+        effort: 0.5 + workPosition.distance / 15
+      });
+    }
+  }
+
   // Join an active construction project only when it has room for another
   // builder, the actor has enough energy, and the site is reachable.
   if (actor.needs.energy > 35) {
