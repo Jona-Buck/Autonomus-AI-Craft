@@ -98,6 +98,25 @@ export function consumeFood(inventory: Inventory): Inventory | null {
   return { ...inventory, food: inventory.food - 1 };
 }
 
+/** Withdraws one shared food unit; returns null if the pantry is empty. */
+export function consumeStoredFood(
+  storage: SharedStorageState
+): SharedStorageState | null {
+  assertInventory(storage.inventory, "Shared storage inventory");
+  assertNonNegativeInteger(storage.capacity, "Shared storage capacity");
+  if (inventoryTotal(storage.inventory) > storage.capacity) {
+    throw new RangeError("Shared storage inventory exceeds capacity");
+  }
+  if (storage.inventory.food <= 0) return null;
+  return {
+    ...storage,
+    inventory: {
+      ...storage.inventory,
+      food: storage.inventory.food - 1
+    }
+  };
+}
+
 /** Applies whole-day node regeneration, retaining fractional elapsed time. */
 export function regenerateResourceNodes(
   nodes: readonly ResourceNodeState[],
