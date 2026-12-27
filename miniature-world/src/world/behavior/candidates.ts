@@ -240,7 +240,9 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           distance: manhattanDistance(actor.position, position)
         }))
         .filter(({ position, distance }) =>
-          distance <= 12 && findPath(map, actor.position, position) !== null
+          // A work station is one tile beyond the project footprint, so a
+          // project within 12 steps may have a station up to 13 steps away.
+          distance <= 13 && findPath(map, actor.position, position) !== null
         )
         .sort((a, b) =>
           a.distance - b.distance ||
