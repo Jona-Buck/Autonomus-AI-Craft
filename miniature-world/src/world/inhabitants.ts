@@ -464,6 +464,13 @@ export function validateInhabitant(
   if (input.targetPosition !== null) {
     validatePositionOnMap(input.targetPosition, map, "Inhabitant target position", true);
   }
+  if (input.activeAction === null) {
+    if (input.goal !== null || input.targetPosition !== null || input.activity !== "idle") {
+      throw new RangeError("An inhabitant without an active action must be idle and have no target");
+    }
+  } else {
+    validateActiveAction(input.activeAction, input, map);
+  }
 
   if (!Array.isArray(input.memories)) throw new TypeError("Inhabitant memories must be an array");
   const memoryIds = new Set<string>();
@@ -530,6 +537,11 @@ export function validateInhabitants(
       if (memory.relatedInhabitantId !== null && !ids.has(memory.relatedInhabitantId)) {
         throw new RangeError("Memory references an unknown inhabitant");
       }
+    }
+    const actionTarget = inhabitant.activeAction?.target;
+    if (actionTarget?.inhabitantId !== null && actionTarget?.inhabitantId !== undefined &&
+        !ids.has(actionTarget.inhabitantId)) {
+      throw new RangeError("Active action references an unknown inhabitant");
     }
   }
 }
