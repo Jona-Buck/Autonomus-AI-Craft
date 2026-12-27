@@ -100,6 +100,8 @@ export interface ResourceInventory {
 
 export type Inventory = ResourceInventory;
 
+export const PERSONAL_CARRY_CAPACITY = 6;
+
 export type InhabitantActivity =
   | "idle"
   | "walking"
