@@ -1,6 +1,7 @@
 import { isGridPosition } from "../model";
 import { validateInhabitant, validateInhabitants } from "../inhabitants";
 import { validateWorldMap } from "../validation";
+import { validateResourceNodes, validateSharedStorage } from "../economy/validation";
 import {
   ACTION_KINDS,
   type ActionDecision,
@@ -61,6 +62,9 @@ function validateTarget(value: unknown, kind: ActionKind): asserts value is Acti
   if (kind === "build" && position === null) {
     throw new TypeError("Build action requires a site position");
   }
+  if (kind === "deposit" && (position === null || buildingId === null)) {
+    throw new TypeError("Deposit action requires the shared storage position and ID");
+  }
   if ((kind === "eat" || kind === "rest" || kind === "idle") && value !== null) {
     throw new TypeError(`${kind} action must not contain a target`);
   }
@@ -73,8 +77,8 @@ function validateTarget(value: unknown, kind: ActionKind): asserts value is Acti
       resourceNodeId !== null) {
     throw new TypeError("Only resource actions may target a resource node");
   }
-  if (kind !== "build" && buildingId !== null) {
-    throw new TypeError("Only build actions may target a building");
+  if (kind !== "build" && kind !== "deposit" && buildingId !== null) {
+    throw new TypeError("Only build and deposit actions may target a building");
   }
 }
 
@@ -164,6 +168,8 @@ export function validateDecisionContext(input: unknown): asserts input is Decisi
   validateWorldMap(input.map);
   validateInhabitants(input.population, input.map, input.ticksPerDay as number, input.tick as number);
   validateInhabitant(input.actor, input.map, input.ticksPerDay as number, input.tick as number);
+  validateResourceNodes(input.resourceNodes, input.map, input.tick as number);
+  validateSharedStorage(input.storage, input.map);
 
   const population = input.population as Array<{ id: string }>;
   const actor = input.actor as { id: string };
@@ -173,5 +179,24 @@ export function validateDecisionContext(input: unknown): asserts input is Decisi
   }
   if (JSON.stringify(matchingActor) !== JSON.stringify(input.actor)) {
     throw new RangeError("Decision actor data must match the population snapshot");
+  }
+
+  const nodes = input.resourceNodes as Array<{ id: string; kind: string; position: { x: number; y: number } }>;
+  const storage = input.storage as { id: string; position: { x: number; y: number } };
+  const nodesById = new Map(nodes.map((node) => [node.id, node]));
+  for (const person of population as Array<{ activeAction: { kind: string; target: { resourceNodeId: string | null; buildingId: string | null; position: { x: number; y: number } | null } | null } | null }>) {
+    const action = person.activeAction;
+    if (action?.target?.resourceNodeId !== null && action?.target?.resourceNodeId !== undefined) {
+      const node = nodesById.get(action.target.resourceNodeId);
+      if (!node || action.target.position?.x !== node.position.x || action.target.position?.y !== node.position.y) {
+        throw new RangeError("Decision population contains an action with an invalid resource target");
+      }
+    }
+    if (action?.kind === "deposit" &&
+        (action.target?.buildingId !== storage.id ||
+         action.target.position?.x !== storage.position.x ||
+         action.target.position?.y !== storage.position.y)) {
+      throw new RangeError("Decision population contains an invalid deposit target");
+    }
   }
 }
