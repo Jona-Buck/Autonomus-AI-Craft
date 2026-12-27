@@ -34,3 +34,17 @@ export interface DepositResult {
   readonly storage: SharedStorageState;
   readonly transferred: number;
 }
+
+export type EconomyEventKind = "low-stock" | "gathered" | "deposited" | "consumed";
+
+export interface EconomyEvent {
+  readonly tick: number;
+  readonly kind: EconomyEventKind;
+  readonly resourceKind: ResourceKind;
+  readonly amount: number;
+  readonly inhabitantId: string | null;
+  readonly source?: "personal-inventory" | "shared-storage";
+  readonly threshold?: number;
+  readonly message: string;
+}
+
