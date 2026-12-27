@@ -409,7 +409,6 @@ export function advanceWorldTick(world: World): WorldTickResult {
       throw new RangeError("Completed action actor is missing before economy event capture");
     }
     const storageBeforeCompletion = storage;
-    const nodesBeforeCompletion = nodes;
 
     const effects = resolveCompletedAction(
       world,
@@ -480,40 +479,38 @@ export function advanceWorldTick(world: World): WorldTickResult {
       }
     }
 
-    // A daily stock report is emitted only at whole-day boundaries. This
-    // creates a predictable, compact signal for the future event inspector.
-    if (tick % ticksPerDay === 0) {
-      const lowStockThresholds: Record<ResourceKind, number> = {
-        food: 3,
-        wood: 3,
-        stone: 2,
-        water: 3
-      };
-      for (const resourceKind of ["food", "wood", "stone", "water"] as const) {
-        const amount = storage.inventory[resourceKind];
-        const threshold = lowStockThresholds[resourceKind];
-        if (amount <= threshold) {
-          economyEvents.push({
-            tick,
-            kind: "low-stock",
-            resourceKind,
-            amount,
-            inhabitantId: null,
-            threshold,
-            message: `Shared ${resourceKind} stock is low: ${amount} remaining (threshold ${threshold}).`
-          });
-        }
-      }
-    }
-
-    // Keep references explicit while ensuring we don't accidentally use an
-    // obsolete local snapshot after a completion transaction.
-    void nodesBeforeCompletion;
     completed.push({
       inhabitantId: record.inhabitantId,
       kind: record.action.kind,
       resourceAmountChanged: effects.resourceAmountChanged
     });
+  }
+
+  // Emit one daily low-stock report after every completed transaction has been
+  // applied, so the message describes the final shared-store balance for this
+  // exact world-day boundary rather than a partial intermediate balance.
+  if (tick % ticksPerDay === 0) {
+    const lowStockThresholds: Record<ResourceKind, number> = {
+      food: 3,
+      wood: 3,
+      stone: 2,
+      water: 3
+    };
+    for (const resourceKind of ["food", "wood", "stone", "water"] as const) {
+      const amount = storage.inventory[resourceKind];
+      const threshold = lowStockThresholds[resourceKind];
+      if (amount <= threshold) {
+        economyEvents.push({
+          tick,
+          kind: "low-stock",
+          resourceKind,
+          amount,
+          inhabitantId: null,
+          threshold,
+          message: `Shared ${resourceKind} stock is low: ${amount} remaining (threshold ${threshold}).`
+        });
+      }
+    }
   }
 
   // Need drift is logical-time-based, never frame-rate-based.
