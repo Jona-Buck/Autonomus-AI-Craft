@@ -1,0 +1,9 @@
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  base: "/Autonomus-AI-Craft/miniature-world/",
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.ts"]
+  }
+});
