@@ -6,7 +6,6 @@ import {
   validateInhabitant,
   validateInhabitants
 } from "../src/world/inhabitants";
-import type { Inhabitant } from "../src/world/model";
 
 function createFixture(seed = 1847, count?: number) {
   const world = new World(seed, 240);
