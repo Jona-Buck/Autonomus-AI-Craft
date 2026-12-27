@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.8 abgeschlossen und durch CI verifiziert; M5.9 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.9 abgeschlossen und durch CI verifiziert; M5.10 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -941,7 +941,7 @@ Abgearbeitete Arbeitspakete:
 6. [x] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
 7. [x] Kanonische Materiallisten je Gebäudetyp definieren und validieren; Materialmangel über autonomes Sammeln und Einlagern decken; vollständige Materiallisten atomar reservieren; Baufortschritt und Fertigstellung als gemeinsame Zustandsübergänge committen.
 8. [x] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
-9. [ ] Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
+9. [x] Bewohner erreichbaren, fertiggestellten Unterkünften mit Kapazitätsgrenzen und Need-Priorisierung zuweisen.
 10. [ ] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
 11. [x] Einen vollständigen autonomen Bauablauf vom Materialmangel bis zum fertiggestellten Gebäude Ende-zu-Ende testen.
 12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen für den gesamten Siedlungsbau durchführen.
@@ -975,6 +975,22 @@ Abgearbeitete Arbeitspakete:
 - [x] Tests prüfen Aktivierung erst nach Fertigstellung, verfügbare Shelter-Kapazität, genau einmalige Lifecycle-Ereignisse, Helferbeitritt und identische Event-Sequenzen bei gleichem Seed.
 
 **CI-Nachweis M5.8:** Workflow 52137843283, Job 161219568095, Commit 4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa; 189 Tests in 20 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
+
+**M5.9 — Automatische Bewohnerzuweisung zu fertigen Unterkünften (Abgeschlossen, CI-verifiziert)**
+
+- [x] Deterministische Zuweisung für Bewohner ohne bestehende Home-Referenz implementiert; vorhandene Home-Zuweisungen bleiben unverändert.
+- [x] Bewohner werden nach stärkstem ungedecktem Shelter-Bedürfnis priorisiert; gleiche Werte werden über stabile Bewohner-IDs aufgelöst.
+- [x] Nur fertiggestellte Shelters mit freien Plätzen werden berücksichtigt; geplante und im Bau befindliche Gebäude sind nicht bewohnbar.
+- [x] Für jeden Bewohner wird ein gewichtetes Distanzfeld berechnet. Gebäude und Ressourcenknoten blockieren den Weg; es werden nur erreichbare, freie Shelter-Zugänge akzeptiert.
+- [x] Bei mehreren passenden Unterkünften gewinnt der günstigste erreichbare Zugang; Shelter-ID und Zugangskoordinaten liefern deterministische Tie-Breaker.
+- [x] Zuweisung aktualisiert Home-Referenz und Shelter-Bewohnerliste gemeinsam; jede Belegung bleibt innerhalb der Kapazität.
+- [x] Shelter-Bedürfniszufriedenheit wird beim Zuweisen nachvollziehbar erhöht und auf 100 begrenzt.
+- [x] Die Zuweisung wird im selben validierten World-Tick wie die Fertigstellung ausgeführt; ein gerade fertiggestelltes Shelter kann noch in diesem Tick Bewohner aufnehmen.
+- [x] Ein typisiertes `shelter-assigned`-Ereignis berichtet Bewohner, Shelter, Zugangspunkt, vorheriges/nachheriges Bedürfnis und Kapazitätsbelegung.
+- [x] Tests prüfen Priorisierung, Kapazitätsgrenzen, unveränderte vorhandene Homes, Nichtverfügbarkeit unvollständiger Shelters, unerreichbare Zugänge, Input-Unveränderlichkeit und Determinismus bei unterschiedlicher Eingabereihenfolge.
+- [x] Der vollständige Bau-Ende-zu-Ende-Test prüft, dass ein fertiges Shelter im selben Tick vier von vier verfügbaren Plätzen belegt und die korrekten Home-/Shelter-Referenzen sowie vier Zuweisungsereignisse entstehen.
+
+**CI-Nachweis M5.9:** Workflow 52139222983, Job 161223973407, Commit d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44; 194 Tests in 21 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
 
 **Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
