@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
 import { advanceWorldTick } from "../src/world/simulation/tick";
 import { findPath } from "../src/world/pathfinding";
-import { isWalkable, type GridPosition, type Inhabitant } from "../src/world/model";
+import { isWalkable, type GridPosition } from "../src/world/model";
 import { beginAction } from "../src/world/behavior/execution";
 import type { ScoredAction } from "../src/world/behavior/types";
 import { buildActionOptions } from "../src/world/behavior/candidates";
