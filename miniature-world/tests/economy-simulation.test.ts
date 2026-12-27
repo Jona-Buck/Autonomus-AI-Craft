@@ -299,6 +299,88 @@ describe("resource economy in the autonomous simulation", () => {
     }));
   });
 
+  it("does not duplicate the last shared meal when two active eaters complete together", () => {
+    const world = createInitialWorld(9278);
+    const storage = {
+      ...world.storage!,
+      inventory: { food: 1, wood: 12, stone: 8, water: 10 }
+    };
+    world.replaceEconomyState(
+      world.resourceNodes.map((node) => ({ ...node, amount: 0 })),
+      storage
+    );
+
+    const actorIds = [world.inhabitants[0].id, world.inhabitants[1].id] as const;
+    let population = world.inhabitants.map((person) => ({
+      ...person,
+      position: actorIds.includes(person.id) ? { ...storage.position } : person.position,
+      needs: {
+        ...person.needs,
+        hunger: 0,
+        energy: 100,
+        community: 100,
+        belonging: 100
+      },
+      traits: { ...person.traits, curiosity: 0 },
+      inventory: { food: 0, wood: 0, stone: 0, water: 0 },
+      activity: "idle" as const,
+      goal: null,
+      targetPosition: null,
+      activeAction: null
+    }));
+
+    for (const actorId of actorIds) {
+      const index = population.findIndex((person) => person.id === actorId);
+      const actor = population[index];
+      const meal: ScoredAction = {
+        option: {
+          kind: "eat",
+          target: {
+            position: { ...storage.position },
+            inhabitantId: null,
+            resourceNodeId: null,
+            buildingId: storage.id
+          },
+          durationTicks: 3,
+          effort: 0.05
+        },
+        score: 90,
+        reason: "Both inhabitants began a valid route to the last shared meal."
+      };
+      population[index] = beginAction(
+        actor,
+        meal,
+        world.map!,
+        world.clock.currentTick,
+        world.clock.ticksPerDay
+      )!;
+    }
+    world.replaceInhabitants(population);
+
+    let completed:
+      | ReturnType<typeof advanceWorldTick>
+      | undefined;
+    for (let count = 0; count < 5 && completed === undefined; count += 1) {
+      const result = advanceWorldTick(world);
+      const finished = result.completed.filter((entry) =>
+        actorIds.includes(entry.inhabitantId as typeof actorIds[number]) &&
+        entry.kind === "eat"
+      );
+      if (finished.length === 2) completed = result;
+    }
+
+    expect(completed).toBeDefined();
+    expect(completed!.economyEvents.filter((event) => event.kind === "consumed")).toHaveLength(1);
+    expect(world.storage!.inventory.food).toBe(0);
+    const eaters = world.inhabitants.filter((person) => actorIds.includes(person.id as typeof actorIds[number]));
+    const recovered = eaters.filter((person) => person.needs.hunger > 0);
+    expect(recovered).toHaveLength(1);
+    const consumedMemoryCount = eaters.reduce((count, person) =>
+      count + person.memories.filter((memory) => memory.kind === "resource-consumed").length
+    , 0);
+    expect(consumedMemoryCount).toBe(1);
+  });
+
   it("emits gathered and deposited events with exact resource amounts", () => {
     const world = createInitialWorld(9274);
     const actorId = world.inhabitants[0].id;
