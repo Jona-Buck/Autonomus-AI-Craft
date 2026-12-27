@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.3 — Complete building-site spacing, occupancy and reference invariants.
-- **Last completed milestone:** M5.2 — Shared storage integrated as a settlement building; snapshot schema v5 and v4 migration.
-- **Last completed task:** M5.1 versioned building/construction models and strict validators; M5.2 authoritative settlement building state and migration.
-- **Current task:** Define and test minimum building spacing, site occupancy, and atomic placement/assignment updates.
-- **Latest verified CI:** Run 52127633184, job 161186772994 — success; 155 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Current verified commit:** `7ab6d11896f2a952a39f49a1f02acf890cb07977bf66620594b69fc5adab7294`
+- **Current milestone:** M5.4 — Formalize resident availability, proximity and reachability for social encounters.
+- **Last completed milestone:** M5.3 — Building-site clearance, occupancy, project references and atomic settlement transitions.
+- **Last completed task:** Added minimum Chebyshev spacing, active-site occupancy rules, builder-on-site exception, strict construction target references, and atomic commits for population/economy/buildings.
+- **Current task:** Make social target selection and encounter resolution respect availability and proximity, with deterministic tests.
+- **Latest verified CI:** Run 52128691073, job 161190164874 — success; 157 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Current verified commit:** `ed159f76000f86e960e3b2dc7384bb6b334cca4b315548d77bda5e75ff4d7b9b`
 
 ## Completed milestones
 
@@ -105,9 +105,18 @@ The logical simulation is deterministic and local-first. The latest verified int
 - Schema-v4 snapshots migrate safely by creating the matching storage building; older supported migrations also produce v5.
 - Building lists are defensively copied and included in atomic world validation.
 
-**Current M5.3 — Building placement and occupancy**
-- Implemented: buildable-cell checks, unique positions, resource-node overlap prevention, exact storage reference, shelter capacity and resident/home consistency, builder ID and active-project reference checks.
-- Remaining: minimum spacing/build zones, unified occupancy reservations, and atomic failure tests for placement and assignment changes.
+**Completed M5.3 — Building placement and occupancy**
+- Buildable-cell checks, unique positions, minimum Chebyshev spacing and resource-node overlap prevention.
+- Active construction sites reject unrelated inhabitants; assigned builders may occupy their own active project site.
+- Exact storage reference, shelter capacity and resident/home consistency.
+- Builder IDs and active construction action references must agree with the same project and site.
+- Failed placement and combined population/economy/building updates are atomic and leave the prior snapshot unchanged.
+
+**Current M5.4 — Resident availability and social reachability**
+- Define when a resident can be approached, including active work, rest and existing social commitments.
+- Select only nearby, reachable and available social targets.
+- Recheck availability at encounter completion to avoid rewarding an unavailable or departed target.
+- Keep pair resolution symmetric and deterministic; add tests for busy residents, reciprocal social actions and unreachable targets.
 
 **Remaining M5**
 - Resident availability/proximity, cooperative help actions, site scoring, material delivery, construction progress/completion, shelter assignments, settlement needs, and a complete autonomous build test.
@@ -153,7 +162,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.3: implement minimum spacing, site occupancy reservations and atomic placement/assignment validation.
+3. Continue with M5.4: implement resident availability and deterministic social target/encounter validation.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
