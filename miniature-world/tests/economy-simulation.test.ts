@@ -276,6 +276,11 @@ describe("resource economy in the autonomous simulation", () => {
     const actorId = world.inhabitants[0].id;
     const targetNode = world.resourceNodes.find((node) =>
       node.kind === "wood" && node.amount > 0 &&
+      Math.abs(node.position.x - world.inhabitants[0].position.x) +
+        Math.abs(node.position.y - world.inhabitants[0].position.y) <= 12 &&
+      !world.inhabitants.some((person) =>
+        person.position.x === node.position.x && person.position.y === node.position.y
+      ) &&
       findPath(world.map!, world.inhabitants[0].position, node.position) !== null
     );
     expect(targetNode).toBeDefined();
@@ -369,6 +374,21 @@ describe("resource economy in the autonomous simulation", () => {
     expect(warnings.map((event) => event.resourceKind).sort())
       .toEqual(["food", "stone", "water", "wood"]);
     for (const warning of warnings) {
+      expect(warning.amount).toBe(0);
+      expect(warning.threshold).toBeGreaterThan(0);
+      expect(warning.message).toMatch(/stock is low/i);
+    }
+  });
+
+  it("emits low-stock events once at each whole-day boundary", () => {
+    const world = createInitialWorld(9276);
+    world.step(world.clock.ticksPerDay - 1);
+    const result = advanceWorldTick(world);
+    const warnings = result.economyEvents.filter((event) => event.kind === "low-stock");
+    expect(warnings.map((event) => event.resourceKind).sort())
+      .toEqual(["food", "stone", "water", "wood"]);
+    for (const warning of warnings) {
+      expect(warning.tick).toBe(world.clock.ticksPerDay);
       expect(warning.amount).toBe(0);
       expect(warning.threshold).toBeGreaterThan(0);
       expect(warning.message).toMatch(/stock is low/i);
