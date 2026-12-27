@@ -19,6 +19,11 @@ describe("deterministic foundation", () => {
     expect(rng.next()).toBe(expected);
   });
 
+  it("rejects seeds outside the unsigned 32-bit range", () => {
+    expect(() => new World(-1)).toThrow();
+    expect(() => new World(0x1_0000_0000)).toThrow();
+  });
+
   it("keeps day and day-progress consistent at boundaries", () => {
     const clock = new WorldClock(10);
     clock.advance(9);
@@ -39,13 +44,25 @@ describe("deterministic foundation", () => {
     const world = new World(8);
     expect(world.createId()).toBe("person-000001");
     expect(world.createId("building")).toBe("building-000002");
+    expect(() => world.createId("Invalid Prefix")).toThrow();
   });
 
-  it("produces canonical snapshots and validates schema", () => {
+  it("replays identical world commands to identical canonical snapshots", () => {
+    const run = () => {
+      const world = new World(1847, 24);
+      world.random.next();
+      world.createId();
+      world.step(73);
+      return canonicalStringify(world.snapshot());
+    };
+    expect(run()).toBe(run());
+  });
+
+  it("validates the world schema and rejects unsupported versions", () => {
     const state = new World(1847).snapshot();
-    expect(canonicalStringify(state)).toBe(canonicalStringify({ ...state }));
     expect(() => validateWorldState(state)).not.toThrow();
     expect(() => validateWorldState({ ...state, schemaVersion: 99 })).toThrow();
+    expect(() => validateWorldState({ ...state, ticksPerDay: 0 })).toThrow();
   });
 
   it("rejects non-finite canonical state", () => {
