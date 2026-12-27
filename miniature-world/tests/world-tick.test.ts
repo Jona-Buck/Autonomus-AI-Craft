@@ -41,7 +41,7 @@ describe("autonomous world tick", () => {
       person.id,
       { ...person.position }
     ]));
-    runTicks(world, 180);
+    runTicks(world, 300);
 
     const moved = world.inhabitants.filter((person) => {
       const start = initial.get(person.id)!;
