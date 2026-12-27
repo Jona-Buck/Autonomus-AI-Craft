@@ -59,7 +59,7 @@ function validateTarget(
   if (kind === "socialize") {
     if (position === null || inhabitantId === null ||
         resourceNodeId !== null || buildingId !== null) {
-      throw new TypeError("Socialize action requires an inhabitant ID and position only");
+      throw new TypeError("Socialize action requires a target inhabitant ID and target position only");
     }
     return;
   }
@@ -74,9 +74,17 @@ function validateTarget(
 
   if (kind === "gather-food" || kind === "gather-wood" ||
       kind === "gather-stone" || kind === "fetch-water") {
-    if (position === null || resourceNodeId === null ||
-        inhabitantId !== null || buildingId !== null) {
-      throw new TypeError(`${kind} action requires a resource node ID and position only`);
+    if (position === null && resourceNodeId === null) {
+      throw new TypeError(`${kind} action requires a resource node ID and map position`);
+    }
+    if (position === null) {
+      throw new TypeError(`${kind} action requires a map position`);
+    }
+    if (resourceNodeId === null) {
+      throw new TypeError(`${kind} action requires a resource node ID`);
+    }
+    if (inhabitantId !== null || buildingId !== null) {
+      throw new TypeError(`${kind} action must not contain unrelated target references`);
     }
     return;
   }
@@ -123,7 +131,7 @@ export function validateScoredAction(value: unknown): asserts value is ScoredAct
     throw new RangeError("Action score must be finite and between -100 and 100");
   }
   if (typeof value.reason !== "string" || value.reason.trim().length === 0) {
-    throw new TypeError("Action decision reason must be a non-empty string");
+    throw new TypeError("Action decision explanation must be a non-empty string");
   }
 }
 
@@ -143,32 +151,45 @@ export function validateActionDecision(value: unknown): asserts value is ActionD
   if (!Number.isSafeInteger(value.tick) || (value.tick as number) < 0) {
     throw new RangeError("Decision tick must be a non-negative safe integer");
   }
-  if (typeof value.actorId !== "string" || value.actorId.trim().length === 0) {
-    throw new TypeError("Decision actor ID must be a non-empty string");
+  if (typeof value.actorId !== "string" || !/^person-[0-9]{6,}$/.test(value.actorId)) {
+    throw new TypeError("Decision actor ID must use the stable person-ID format");
   }
   validateScoredAction(value.selected);
   if (!Array.isArray(value.alternatives)) {
     throw new TypeError("Decision alternatives must be an array");
   }
 
+  const actorId = value.actorId;
+  const selected = value.selected as ScoredAction;
   const identities = new Set<string>();
-  const all = [value.selected, ...value.alternatives] as unknown[];
-  let previousScore = Number.POSITIVE_INFINITY;
-  for (const item of all) {
-    validateScoredAction(item);
-    const scored = item as ScoredAction;
-    const identity = optionIdentity(scored.option);
+  const checkAction = (action: ScoredAction): void => {
+    const identity = optionIdentity(action.option);
     if (identities.has(identity)) {
-      throw new RangeError("Decision actions must have unique identities");
+      throw new RangeError("Decision actions must have unique identities; duplicate option found");
     }
     identities.add(identity);
-    if (scored.score > previousScore) {
-      throw new RangeError("Decision actions must be ordered from highest to lowest score");
+    if (action.option.kind === "socialize" &&
+        action.option.target?.inhabitantId === actorId) {
+      throw new RangeError("An inhabitant cannot socialize with itself");
     }
-    previousScore = scored.score;
+  };
+
+  checkAction(selected);
+  let previousAlternativeScore = Number.POSITIVE_INFINITY;
+  for (const alternative of value.alternatives) {
+    validateScoredAction(alternative);
+    const action = alternative as ScoredAction;
+    checkAction(action);
+
+    if (action.score > selected.score) {
+      throw new RangeError("Selected action must have the highest score among all feasible actions");
+    }
+    if (action.score > previousAlternativeScore) {
+      throw new RangeError("Decision alternatives must be in descending score order");
+    }
+    previousAlternativeScore = action.score;
   }
 }
-
 export function validateDecisionContext(value: unknown): asserts value is {
   tick: number;
   ticksPerDay: number;
