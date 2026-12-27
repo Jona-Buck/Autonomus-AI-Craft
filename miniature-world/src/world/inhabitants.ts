@@ -373,6 +373,7 @@ function validateActiveAction(
       throw new RangeError("A routed action requires a target position and an origin");
     }
     const unique = new Set<string>();
+    let measuredPathCost = 0;
     for (let index = 0; index < value.path.length; index += 1) {
       const position = value.path[index];
       validatePositionOnMap(position, map, "Active action path position", true);
@@ -383,6 +384,13 @@ function validateActiveAction(
         const previous = value.path[index - 1] as GridPosition;
         const distance = Math.abs(position.x - previous.x) + Math.abs(position.y - previous.y);
         if (distance !== 1) throw new RangeError("Active action path must use cardinal adjacent cells");
+
+        const fromCell = map.cells[previous.y * map.width + previous.x];
+        const toCell = map.cells[position.y * map.width + position.x];
+        const terrainCost = toCell.terrain === "grass" ? 1 :
+          toCell.terrain === "sand" ? 1.25 :
+          toCell.terrain === "forest" ? 1.8 : Number.POSITIVE_INFINITY;
+        measuredPathCost += terrainCost + Math.abs(toCell.elevation - fromCell.elevation) * 4;
       }
     }
 
@@ -396,6 +404,9 @@ function validateActiveAction(
         currentPathPosition.y !== (inhabitant.position as GridPosition).y) {
       throw new RangeError("Inhabitant position must match active action path progress");
     }
+    if (Math.abs(measuredPathCost - (value.pathCost as number)) > 1e-8) {
+      throw new RangeError("Active action path cost does not match the stored route");
+    }
     const pathSteps = value.path.length - 1;
     if ((value.durationTicks as number) < pathSteps) {
       throw new RangeError("Active action duration must allow at least one tick per path step");
@@ -408,6 +419,9 @@ function validateActiveAction(
     }
     if (!isWalkable(map, first)) {
       throw new RangeError("Active action path origin must be walkable");
+    }
+    if (value.path.length > 1 && (value.pathCost as number) <= 0) {
+      throw new RangeError("A multi-cell active route must have positive traversal cost");
     }
   }
 
