@@ -101,8 +101,13 @@ function makeConstructionFixture(): ConstructionFixture {
         .some((workPosition) => {
           const distance = Math.abs(actorPosition.x - workPosition.x) +
             Math.abs(actorPosition.y - workPosition.y);
+          const storageDistance =
+            Math.abs(world.storage!.position.x - workPosition.x) +
+            Math.abs(world.storage!.position.y - workPosition.y);
           return distance <= 13 &&
+            storageDistance <= 13 &&
             findPath(world.map!, actorPosition, workPosition) !== null &&
+            findPath(world.map!, world.storage!.position, workPosition) !== null &&
             !world.inhabitants.some((person) =>
               person.position.x === workPosition.x && person.position.y === workPosition.y
             ) &&
