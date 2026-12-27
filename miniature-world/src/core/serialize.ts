@@ -52,6 +52,17 @@ function sortRecursively(value: unknown, ancestors: Set<object>): unknown {
 
   try {
     if (Array.isArray(value)) {
+      if (Object.getOwnPropertySymbols(value).length > 0) {
+        throw new TypeError("Canonical arrays cannot contain symbol-keyed properties");
+      }
+      const extraKeys = Object.keys(value).filter((key) => {
+        const index = Number(key);
+        return !Number.isSafeInteger(index) || index < 0 ||
+          index >= value.length || String(index) !== key;
+      });
+      if (extraKeys.length > 0) {
+        throw new TypeError("Canonical arrays cannot contain named properties");
+      }
       const result: unknown[] = [];
       for (let index = 0; index < value.length; index += 1) {
         if (!(index in value)) {
