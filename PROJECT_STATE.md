@@ -2,13 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M6 — Erste vollständige 3D-Diorama-Welt.
-- **Current milestone:** M6.5 — Vegetation und Felsen platzieren.
-- **Last completed milestone:** M6.4 — Wasserfläche und Ufer gestalten.
-- **Last completed task:** Added deterministic flat water quads for water cells and one shoreline quad for every in-bounds water/land boundary. Terrain and littoral share the same interpolated edge heights; repeat projection and maps without water are handled safely.
-- **Current task:** Add deterministic vegetation and rock objects from terrain cells. Tree/rock placement must be reproducible, remain biome-appropriate, use only render-layer objects and leave the authoritative WorldMap unchanged.
-- **Latest verified CI:** Run 52156672638 (run 397), job 161279838125 — success; 225 tests passed across 27 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`
-- **Plan documentation commit:** `b42b0cde05bf01372e6a3b69d03ee0e936a16715ca5ef72f816e4c8a188d4116`.
+- **Current milestone:** M6.6 — Gebäudemodelle hinzufügen.
+- **Last completed milestone:** M6.5 — Vegetation und Felsen platzieren.
+- **Last completed task:** Added deterministic InstancedMesh projections for forest trees, undergrowth/shrubs and rocks. Objects use map-seed and cell-coordinate hashes, stay within biome-eligible non-buildable cells, respect shared terrain heights and leave the authoritative WorldMap unchanged.
+- **Current task:** Create distinct low-poly building models from existing domain building records. Project position, footprint, orientation and building type read-only into the scene; cover every supported type, repeat replacement and source-state immutability with focused tests.
+- **Latest verified CI:** Run 52157687188 (run 401), job 161283048441 — success; 231 tests passed across 28 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `a2cef50529ee1dea13fdd3bf4db9739da50716ea0400a9464fed9d91f344694f`
+- **Plan documentation commit:** `4f2a4a634e69263f39a229cea6c2c70f7d709f8aa079496fb3d797b6fe7a314f`.
 
 ## Completed milestones
 
@@ -69,11 +69,11 @@
 
 ### Simulation and economy
 
-The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 220 tests in 26 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction and the Three.js scene/camera configuration.
+The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 231 tests in 28 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction, Three.js scene/camera configuration, terrain/water projection and deterministic vegetation/rock placement.
 
 ### Presentation and persistence
 
-- A Three.js WebGL scene projects validated row-major WorldMap cells into height-relief terrain, five biome palettes, a separate water surface and shoreline quads at water/land boundaries. Terrain and shore share interpolated grid-edge heights; all projections are deterministic and read-only. Perspective camera, hemisphere/key/fill lighting, fog, shadows, responsive resize, capped pixel ratio, GPU disposal and WebGL fallback remain in place. Vegetation, separate rock objects, buildings and residents are still pending.
+- A Three.js WebGL scene projects validated row-major WorldMap cells into height-relief terrain, five biome palettes, separate water/shore layers and deterministic natural props. Instanced trees, forest undergrowth, non-buildable meadow shrubs and rocks on rocky/sandy cells are derived from seed-keyed coordinates; buildable plots stay clear and source data remains read-only. Perspective camera, hemisphere/key/fill lighting, fog, shadows, responsive resize, capped pixel ratio, GPU disposal and WebGL fallback remain in place. Building and resident models are still pending.
 - CI validates terrain geometry, shared-edge heights/normals, elevation mapping, all biome colors, scene replacement and map immutability, but the actual live WebGL image has not yet been visually checked in a real browser or on a physical mobile device.
 - Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed buildings are exposed as operational facilities, and construction lifecycle events are structured and deterministic. Resident shelter assignment remains open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
@@ -83,12 +83,12 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 ## Latest verified CI
 
-- Workflow run: **52156672638** (run 397)
-- Job: **161279838125**
-- Verified code commit: `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`
+- Workflow run: **52157687188** (run 401)
+- Job: **161283048441**
+- Verified code commit: `a2cef50529ee1dea13fdd3bf4db9739da50716ea0400a9464fed9d91f344694f`
 - Result: success
 - Test files: 26 passed
-- Tests: **225 passed, 0 failed**
+- Tests: **231 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
 
@@ -207,9 +207,18 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Shoreline land endpoints use the same averaged grid-corner elevations as terrain, connecting shoreline and relief consistently.
 - `projectMapWater` replaces and disposes previous water layers and handles maps with no water cells; renderer now projects water with terrain.
 - Five targeted tests; CI run 52156672638 passed 225 tests in 27 files, TypeScript build and Vite production build.
+
+**Completed M6.5 — Deterministic vegetation and rock projection**
+- Seed-keyed coordinate hashing generates repeatable trees, undergrowth/shrubs and rock placements without consuming simulation PRNG state.
+- Instanced trunks and two evergreen canopy layers render forest trees; undergrowth appears in forest and sparse shrubs on non-buildable meadow cells.
+- Rock formations use explicit rock biomes, with a sparse, smaller sand-stone distribution so default seed 1847 also shows stones.
+- All buildable cells remain free; prop bases use the same shared terrain corner sampling as the height-relief projection.
+- Reprojection disposes old instanced meshes; empty maps produce an empty props group; source WorldMap remains unchanged.
+- Six targeted tests; CI run 52157687188 passed 231 tests in 28 files, TypeScript and Vite production build.
+- Manual browser/mobile visual QA remains outstanding.
 - Manual browser/mobile visual QA remains outstanding.
 
-**Next: M6.5 — Add deterministic vegetation and rock objects.**
+**Next: M6.6 — Add building models from existing domain building records.**
 
 - Terrain, water, vegetation, rocks and building rendering.
 - Resident models, movement/idle/work animations, light/time synchronization.
@@ -251,7 +260,7 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M6.5: implement deterministic vegetation and rock projections from map terrain cells; add tests for reproducible placements, terrain eligibility, geometry bounds and source-map immutability.
+3. Continue with M6.6: project each supported domain building type into distinct low-poly scene geometry, preserving cell footprint, coordinates, rotation and source-state immutability.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve the deterministic simulation as the single source of truth; rendering must be a read-only projection of snapshots.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.

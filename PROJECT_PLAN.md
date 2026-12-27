@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.4 abgeschlossen und durch CI verifiziert; M6.5 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.5 abgeschlossen und durch CI verifiziert; M6.6 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1033,7 +1033,7 @@ Arbeitspakete:
 2. [x] Terrain aus Kartendaten erzeugen.
 3. [x] Höhen und Geländearten sichtbar unterscheiden.
 4. [x] Wasserfläche und Ufer gestalten.
-5. [ ] Vegetation und Felsen platzieren.
+5. [x] Vegetation und Felsen platzieren.
 6. [ ] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
 7. [ ] Bewohner-Modelle hinzufügen.
 8. [ ] Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
@@ -1095,7 +1095,21 @@ Arbeitspakete:
 
 **CI-Nachweis M6.4:** Workflow `52156672638` (Run 397), Job `161279838125`, Code-Commit `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`; 225 Tests in 27 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
 
-**Abgrenzung:** Höhenrelief, biomeabhängige Farben und die separate Wasser-/Uferprojektion sind implementiert und CI-verifiziert. Vegetation, Felsen als eigenständige Objekte sowie Gebäude und Bewohner sind noch offen. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
+**M6.5 — Vegetation und Felsen platzieren (Abgeschlossen, CI-verifiziert)**
+
+- [x] Deterministische, seed-keyed Vegetations- und Felsplatzierungen werden aus der validierten `WorldMap` abgeleitet. Pro Zelle und Objekttyp wird eine stabile Koordinaten-Hashfunktion verwendet; der Simulations-PRNG wird nicht verändert.
+- [x] Waldzellen erhalten variierte Nadelbäume aus instanziierten Stamm- und zweilagigen Kronen-Meshes; ergänzender Unterwuchs erzeugt unterschiedliche Waldstruktur.
+- [x] Nicht baubare Grasflächen und Waldzellen erhalten sparsame Büsche/Unterwuchs. Alle als `buildable` markierten Zellen bleiben frei, damit spätere Gebäudeplätze nicht verdeckt werden.
+- [x] Felsbiome erhalten variierte Felsformationen. Auf Sandzellen werden zusätzlich selten kleinere Steine platziert, damit auch der Standard-Startseed `1847` trotz fehlender expliziter Felszellen sichtbare Steine enthält.
+- [x] Die Objekte übernehmen die aus denselben vier gemittelten Rastereckhöhen berechnete Zellmitte-Höhe wie das Terrain. Positionen bleiben innerhalb der jeweiligen Zelle und Größen/Drehungen sind seed-stabil.
+- [x] InstancedMesh mit statischen Instanzmatrizen reduziert Draw-Calls; Baumstämme, Kronen, Unterwuchs und Felsen nutzen eigene Materialien, Farben und Schatteneinstellungen.
+- [x] `projectMapProps` ersetzt frühere Instanzen sicher und gibt Geometrien/Materialien frei; Karten ohne geeignete Biome erzeugen eine leere, gültige Props-Gruppe.
+- [x] Sechs gezielte Tests prüfen Biomeignung, freie Bauflächen, Default-Seed-Felsen auf Sand, Reproduzierbarkeit gleicher Seeds, seedabhängige Variation, Quellkarten-Unverändertheit, Wiederholung/Leerzustand und Validierung.
+- [x] Die Projektion bleibt schreibgeschützt: Naturobjekte sind Renderobjekte und werden weder in `WorldMap` noch im Simulationszustand gespeichert.
+
+**CI-Nachweis M6.5:** Workflow `52157687188` (Run 401), Job `161283048441`, Code-Commit `a2cef50529ee1dea13fdd3bf4db9739da50716ea0400a9464fed9d91f344694f`; 231 Tests in 28 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
+
+**Abgrenzung:** Höhenrelief, biomeabhängige Farben, Wasser/Ufer und die deterministischen Naturobjekte sind implementiert und CI-verifiziert. Gebäude und Bewohner sind noch offen. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
