@@ -4,7 +4,7 @@ import { createInitialWorld } from "../src/world/factory";
 import { findPath } from "../src/world/pathfinding";
 import { isWalkable, type GridPosition, type Inhabitant } from "../src/world/model";
 import { validateInhabitant } from "../src/world/inhabitants";
-import { beginAction, advanceActiveAction } from "../src/world/behavior/execution";
+import { beginAction, beginBestAction, advanceActiveAction } from "../src/world/behavior/execution";
 import { decideAction } from "../src/world/behavior/decide";
 import type { DecisionContext, ScoredAction } from "../src/world/behavior/types";
 import { canonicalStringify } from "../src/core/serialize";
@@ -285,3 +285,70 @@ describe("persisted action execution and movement", () => {
     )).toThrow(/finish or cancel/);
   });
 });
+
+
+  it("falls back to the next best executable action when the top-scoring route is blocked", () => {
+    const world = createInitialWorld(1847);
+    const originalMap = world.map!;
+    const barrierX = 25;
+    const cells = originalMap.cells.map((cell) =>
+      cell.x === barrierX
+        ? { ...cell, terrain: "rock" as const, walkable: false, buildable: false }
+        : cell
+    );
+    const forceGrass = (x: number, y: number) => {
+      const index = y * originalMap.width + x;
+      cells[index] = {
+        ...cells[index],
+        terrain: "grass",
+        walkable: true,
+        buildable: true,
+        elevation: 0.72
+      };
+    };
+    forceGrass(24, 24);
+    forceGrass(26, 24);
+    const map = { ...originalMap, cells };
+
+    const population = world.inhabitants;
+    const leftCells = cells
+      .filter((cell) => cell.walkable && cell.x < barrierX &&
+        !(cell.x === 24 && cell.y === 24))
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+    const updatedPopulation = population.map((person, index) => {
+      if (index === 0) {
+        return {
+          ...person,
+          position: { x: 24, y: 24 },
+          traits: { ...person.traits, curiosity: 1 },
+          needs: { ...person.needs, energy: 100 }
+        };
+      }
+      if (index === 1) {
+        return { ...person, position: { x: 26, y: 24 } };
+      }
+      const cell = leftCells[index - 2];
+      if (!cell) throw new Error("Insufficient walkable cells for test fixture");
+      return { ...person, position: { x: cell.x, y: cell.y } };
+    });
+    world.setDomainState(map, updatedPopulation);
+
+    const context: DecisionContext = {
+      tick: world.clock.currentTick,
+      ticksPerDay: world.clock.ticksPerDay,
+      map,
+      actor: world.inhabitants[0],
+      population: world.inhabitants
+    };
+    const unreachableExplore = exploreAction({ x: 26, y: 24 }, 4);
+    const expensiveRest: ScoredAction = {
+      option: { kind: "rest", target: null, durationTicks: 50, effort: 10 },
+      score: -10,
+      reason: "A deliberately low-priority safe fallback."
+    };
+    const result = beginBestAction(context, [unreachableExplore, expensiveRest]);
+    expect(result.decision.selected.option.kind).toBe("explore");
+    expect(result.chosen.option.kind).toBe("rest");
+    expect(result.inhabitant.activeAction?.kind).toBe("rest");
+    expect(result.inhabitant.activity).toBe("resting");
+  });
