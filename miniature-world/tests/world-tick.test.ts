@@ -236,7 +236,7 @@ describe("autonomous world tick", () => {
     world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
 
     let helpCompletion: ReturnType<typeof advanceWorldTick> | undefined;
-    for (let count = 0; count <= activeHelper.durationTicks + 1 && helpCompletion === undefined; count += 1) {
+    for (let count = 0; count <= activeHelper.activeAction!.durationTicks + 1 && helpCompletion === undefined; count += 1) {
       const result = advanceWorldTick(world);
       if (result.completed.some((entry) =>
         entry.inhabitantId === helper.id && entry.kind === "help"
