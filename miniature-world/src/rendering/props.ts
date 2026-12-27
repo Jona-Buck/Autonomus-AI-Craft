@@ -67,6 +67,8 @@ function createPlacements(map: WorldMap): NaturalPropPlacement[] {
   const placements: NaturalPropPlacement[] = [];
 
   for (const cell of map.cells) {
+    // Preserve open construction plots and settlement space for future buildings.
+    if (cell.buildable) continue;
     const baseY = cellCenterHeight(map, cell);
 
     if (cell.terrain === "forest") {

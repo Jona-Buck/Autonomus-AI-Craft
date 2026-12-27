@@ -4,10 +4,31 @@ import { canonicalStringify } from "../src/core/serialize";
 import { createDioramaScene, disposeDioramaScene, projectMapProps, projectMapTerrain } from "../src/rendering/scene";
 import { createWorldProps } from "../src/rendering/props";
 import { generateWorldMap } from "../src/world/map-generator";
+import type { WorldMap } from "../src/world/model";
+
+function mapWithPropBiomes(seed: number): WorldMap {
+  const source = generateWorldMap(seed, 48, 48);
+  const candidates = source.cells
+    .map((cell, index) => ({cell, index}))
+    .filter(({cell}) => !cell.buildable && cell.terrain !== "water")
+    .slice(0, 40);
+  const rockIndexes = new Set(candidates.map(candidate => candidate.index));
+  const cells = source.cells.map((cell, index) => rockIndexes.has(index)
+    ? {
+        ...cell,
+        elevation: Math.max(cell.elevation, 0.86),
+        terrain: "rock" as const,
+        walkable: false,
+        buildable: false
+      }
+    : cell
+  );
+  return {...source, cells};
+}
 
 describe("deterministic natural prop projection", () => {
   it("places trees, meadow shrubs and rocks only on matching terrain types", () => {
-    const map = generateWorldMap(1847, 48, 48);
+    const map = mapWithPropBiomes(1847);
     const props = createWorldProps(map);
     const byPosition = (x: number, y: number) => map.cells[y * map.width + x];
 
@@ -44,9 +65,9 @@ describe("deterministic natural prop projection", () => {
   });
 
   it("repeats exact placements for the same map seed and changes distribution for another seed", () => {
-    const firstMap = generateWorldMap(1847, 48, 48);
-    const repeatedMap = generateWorldMap(1847, 48, 48);
-    const otherMap = generateWorldMap(99213, 48, 48);
+    const firstMap = mapWithPropBiomes(1847);
+    const repeatedMap = mapWithPropBiomes(1847);
+    const otherMap = mapWithPropBiomes(99213);
     const first = createWorldProps(firstMap);
     const repeated = createWorldProps(repeatedMap);
     const other = createWorldProps(otherMap);
@@ -77,7 +98,7 @@ describe("deterministic natural prop projection", () => {
 
   it("replaces previous natural prop instances and safely handles maps with no eligible biomes", () => {
     const view = createDioramaScene(800, 600);
-    const map = generateWorldMap(1847, 48, 48);
+    const map = mapWithPropBiomes(1847);
     projectMapTerrain(view, map);
     const first = projectMapProps(view, map);
     expect(view.worldRoot.getObjectByName("map-natural-props")).toBe(first.group);
