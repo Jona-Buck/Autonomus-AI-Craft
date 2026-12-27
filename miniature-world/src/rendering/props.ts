@@ -6,6 +6,7 @@ import { sampleSharedVertexElevation, terrainElevationToHeight } from "./terrain
 const TREE_DENSITY = 0.58;
 const SHRUB_DENSITY = 0.075;
 const ROCK_DENSITY = 0.72;
+const SAND_ROCK_DENSITY = 0.12;
 const TREE_SALT = 0x4f1bbcdc;
 const SHRUB_SALT = 0x7a143589;
 const ROCK_SALT = 0x2c9277b5;
@@ -115,6 +116,21 @@ function createPlacements(map: WorldMap): NaturalPropPlacement[] {
           z: cell.y + offsetZ,
           scale: 0.72 + unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 3) * 0.72,
           rotation: unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 4) * Math.PI * 2
+        });
+      }
+    } else if (cell.terrain === "sand") {
+      if (unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 11) < SAND_ROCK_DENSITY) {
+        const offsetX = (unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 12) - 0.5) * 0.3;
+        const offsetZ = (unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 13) - 0.5) * 0.3;
+        placements.push({
+          kind: "rock",
+          cellX: cell.x,
+          cellY: cell.y,
+          x: cell.x + offsetX,
+          y: baseY,
+          z: cell.y + offsetZ,
+          scale: 0.48 + unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 14) * 0.46,
+          rotation: unitHash(map.seed, cell.x, cell.y, ROCK_SALT + 15) * Math.PI * 2
         });
       }
     }

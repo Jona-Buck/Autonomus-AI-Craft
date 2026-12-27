@@ -43,7 +43,7 @@ describe("deterministic natural prop projection", () => {
       const cell = byPosition(placement.cellX, placement.cellY);
       if (placement.kind === "tree") expect(cell.terrain).toBe("forest");
       if (placement.kind === "shrub") expect(cell.terrain).toBe("grass");
-      if (placement.kind === "rock") expect(cell.terrain).toBe("rock");
+      if (placement.kind === "rock") expect(["rock", "sand"]).toContain(cell.terrain);
       expect(placement.x).toBeGreaterThanOrEqual(cell.x - 0.5);
       expect(placement.x).toBeLessThanOrEqual(cell.x + 0.5);
       expect(placement.z).toBeGreaterThanOrEqual(cell.y - 0.5);
@@ -84,6 +84,22 @@ describe("deterministic natural prop projection", () => {
     disposeDioramaScene(other.group);
   });
 
+  it("adds a sparse rocky shoreline on sand for the default seed even without rock biomes", () => {
+    const map = generateWorldMap(1847, 48, 48);
+    const explicitRockCells = map.cells.filter(cell => cell.terrain === "rock").length;
+    const sandCells = map.cells.filter(cell => cell.terrain === "sand").length;
+    const props = createWorldProps(map);
+
+    if (explicitRockCells === 0) {
+      expect(sandCells).toBeGreaterThan(0);
+      expect(props.counts.rocks).toBeGreaterThan(0);
+      expect(props.placements.filter(p =>
+        p.kind === "rock" && map.cells[p.cellY * map.width + p.cellX].terrain === "sand"
+      ).length).toBeGreaterThan(0);
+    }
+    disposeDioramaScene(props.group);
+  });
+
   it("does not mutate the source map or include props in the domain model", () => {
     const map = generateWorldMap(4381, 48, 48);
     const before = canonicalStringify(map);
@@ -112,18 +128,10 @@ describe("deterministic natural prop projection", () => {
     const settlementIndex = map.settlementOrigin.y * map.width + map.settlementOrigin.x;
     const noEligibleBiomes = {
       ...map,
-      cells: map.cells.map((cell, index) => {
-        if (index === settlementIndex) {
-          return {...cell, terrain:"grass" as const, walkable:true, buildable:true};
-        }
-        const isWater = cell.terrain === "water";
-        return {
-          ...cell,
-          terrain: isWater ? "water" as const : "sand" as const,
-          walkable: !isWater,
-          buildable: false
-        };
-      })
+      cells: map.cells.map((cell, index) => index === settlementIndex
+        ? {...cell, terrain:"grass" as const, walkable:true, buildable:true}
+        : {...cell, terrain:"water" as const, walkable:false, buildable:false}
+      )
     };
     const empty = projectMapProps(view, noEligibleBiomes);
     expect(empty.placements).toHaveLength(0);
