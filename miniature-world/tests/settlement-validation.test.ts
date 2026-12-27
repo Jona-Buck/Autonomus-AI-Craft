@@ -82,6 +82,37 @@ describe("settlement building domain validation", () => {
     )).not.toThrow();
   });
 
+  it("rejects non-canonical construction bills, work requirements and capacities", () => {
+    const world = createInitialWorld(4316);
+    const shelter = plannedShelter(freeBuildableSite(world));
+
+    expect(() => validateBuilding({
+      ...shelter,
+      requiredMaterials: { food: 0, wood: 3, stone: 2, water: 0 }
+    }, world.map!)).toThrow(/canonical construction bill/);
+
+    expect(() => validateBuilding({
+      ...shelter,
+      workRequired: 18
+    }, world.map!)).toThrow(/canonical construction specification/);
+
+    expect(() => validateBuilding({
+      ...shelter,
+      capacity: 5
+    }, world.map!)).toThrow(/canonical construction specification/);
+
+    const gatheringSite = freeBuildableSite(world, [shelter.position]);
+    const gatheringHall: Building = {
+      ...plannedShelter(gatheringSite),
+      id: "building-999998",
+      type: "gathering-hall",
+      workRequired: 32,
+      requiredMaterials: { food: 0, wood: 7, stone: 4, water: 0 },
+      capacity: 0
+    };
+    expect(() => validateBuilding(gatheringHall, world.map!)).not.toThrow();
+  });
+
   it("rejects buildings on non-buildable terrain and duplicate building positions", () => {
     const world = createInitialWorld(4313);
     const store = storageBuilding(world);
