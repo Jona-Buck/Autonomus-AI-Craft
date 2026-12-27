@@ -367,6 +367,7 @@ describe("persisted action execution and movement", () => {
       map,
       resourceNodes: world.resourceNodes,
       storage: world.storage!,
+      buildings: world.buildings,
       actor: world.inhabitants[0],
       population: world.inhabitants
     };
