@@ -16,7 +16,8 @@ function activityFor(kind: ActiveActionState["kind"], moving: boolean): Inhabita
   switch (kind) {
     case "rest": return "resting";
     case "socialize": return "socializing";
-    case "build": return "building";
+    case "build":
+    case "help": return "building";
     case "deposit": return "working";
     case "eat":
     case "gather-food":
