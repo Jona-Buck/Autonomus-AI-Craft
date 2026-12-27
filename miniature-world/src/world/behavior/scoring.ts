@@ -132,6 +132,14 @@ function scoreOne(context: DecisionContext, option: ActionOption): ScoredAction 
       reason = "No higher-priority feasible activity is available right now; staying idle is the safe fallback.";
       break;
     }
+    case "help": {
+      score = 18 +
+        actor.traits.diligence * 24 +
+        Math.max(0, 12 - distance) * 1.4 -
+        durationPenalty - effortPenalty;
+      reason = `A nearby construction project can use another builder; this inhabitant's diligence is ${Math.round(actor.traits.diligence * 100)}/100.`;
+      break;
+    }
     case "gather-food":
     case "gather-wood":
     case "gather-stone":
