@@ -93,7 +93,7 @@ export class World {
       this.population = [];
       return;
     }
-    validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay);
+    validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
     if (this.nextId <= largestEntitySequence(inhabitants)) {
       throw new RangeError("World entity ID sequence would collide with an inhabitant ID");
     }
