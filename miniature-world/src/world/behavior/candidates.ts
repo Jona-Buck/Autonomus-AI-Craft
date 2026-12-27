@@ -3,6 +3,8 @@ import { validateActionOption, validateDecisionContext } from "./validation";
 import { isWalkable, type GridPosition } from "../model";
 import { inventoryTotal } from "../economy/validation";
 import { PERSONAL_CARRY_CAPACITY } from "../economy/transactions";
+import { findPath } from "../pathfinding";
+import { isAvailableForSocialInteraction } from "./availability";
 
 function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -171,7 +173,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
         distance: manhattanDistance(actor.position, person.position)
       }))
       .filter(({ person, distance }) =>
-        distance > 0 && distance <= 8 && isWalkable(map, person.position)
+        distance > 0 &&
+        distance <= 8 &&
+        isWalkable(map, person.position) &&
+        isAvailableForSocialInteraction(person, context.tick, context.ticksPerDay, actor.id) &&
+        findPath(map, actor.position, person.position) !== null
       )
       .sort((a, b) => {
         if (a.distance !== b.distance) return a.distance - b.distance;
