@@ -100,18 +100,43 @@ function validateWorldEnvelope(state: Record<string, unknown>): void {
 
 function validateNextEntitySequence(
   state: Record<string, unknown>,
-  inhabitants: readonly { id: string }[]
+  inhabitants: readonly unknown[]
 ): void {
   let largestEntitySequence = 0;
-  for (const inhabitant of inhabitants) {
-    const sequence = Number(inhabitant.id.slice("person-".length));
-    if (!Number.isSafeInteger(sequence) || sequence <= 0) {
+  for (const item of inhabitants) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+      throw new TypeError("Saved inhabitant must be an object");
+    }
+    const inhabitant = item as Record<string, unknown>;
+    if (typeof inhabitant.id !== "string" || !/^person-[0-9]{6,}$/.test(inhabitant.id)) {
       throw new RangeError("Inhabitant ID contains an invalid sequence number");
     }
-    largestEntitySequence = Math.max(largestEntitySequence, sequence);
+    const personSequence = Number(inhabitant.id.slice("person-".length));
+    if (!Number.isSafeInteger(personSequence) || personSequence <= 0) {
+      throw new RangeError("Inhabitant ID contains an invalid sequence number");
+    }
+    largestEntitySequence = Math.max(largestEntitySequence, personSequence);
+
+    if (!Array.isArray(inhabitant.memories)) {
+      throw new TypeError("Saved inhabitant memories must be an array");
+    }
+    for (const memory of inhabitant.memories) {
+      if (memory === null || typeof memory !== "object" || Array.isArray(memory)) {
+        throw new TypeError("Saved memory must be an object");
+      }
+      const memoryId = (memory as Record<string, unknown>).id;
+      if (typeof memoryId !== "string" || !/^memory-[0-9]{6,}$/.test(memoryId)) {
+        throw new RangeError("Memory ID contains an invalid sequence number");
+      }
+      const memorySequence = Number(memoryId.slice("memory-".length));
+      if (!Number.isSafeInteger(memorySequence) || memorySequence <= 0) {
+        throw new RangeError("Memory ID contains an invalid sequence number");
+      }
+      largestEntitySequence = Math.max(largestEntitySequence, memorySequence);
+    }
   }
   if ((state.nextEntityId as number) <= largestEntitySequence) {
-    throw new RangeError("nextEntityId must be greater than every saved entity ID");
+    throw new RangeError("nextEntityId must be greater than every saved entity and memory ID");
   }
 }
 
@@ -177,7 +202,7 @@ export function validateWorldStateV2(input: unknown): asserts input is Version2W
     });
 
     validateInhabitants(migratedInhabitants, state.map, state.ticksPerDay as number, state.tick as number);
-    validateNextEntitySequence(state, migratedInhabitants as Array<{ id: string }>);
+    validateNextEntitySequence(state, migratedInhabitants);
   }
 
   canonicalStringify(state);
