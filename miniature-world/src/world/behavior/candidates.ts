@@ -51,6 +51,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       .map((person) => person.activeAction?.target?.resourceNodeId)
       .filter((id): id is string => id !== undefined && id !== null)
   );
+  const occupiedPositions = new Set(
+    population
+      .filter((person) => person.id !== actor.id)
+      .map((person) => `${person.position.x},${person.position.y}`)
+  );
 
   if (actor.inventory.food > 0 && actor.needs.hunger < 85) {
     options.push({
@@ -103,7 +108,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     };
 
     const availableNodes = resourceNodes
-      .filter((node) => node.amount > 0 && !reservedResourceNodes.has(node.id))
+      .filter((node) =>
+        node.amount > 0 &&
+        !reservedResourceNodes.has(node.id) &&
+        !occupiedPositions.has(`${node.position.x},${node.position.y}`)
+      )
       .map((node) => ({
         node,
         distance: manhattanDistance(actor.position, node.position)
