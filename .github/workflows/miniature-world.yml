@@ -32,5 +32,10 @@ jobs:
         run: npx --yes npm@11.21.3 --version
       - name: Install dependencies with npm 11
         run: npx --yes npm@11.21.3 install --no-audit --no-fund
+      - name: Emit generated lockfile for review
+        run: |
+          printf '%s\n' 'LOCKFILE_BASE64_BEGIN'
+          base64 -w0 package-lock.json
+          printf '\n%s\n' 'LOCKFILE_BASE64_END'
       - run: npm test
       - run: npm run build
