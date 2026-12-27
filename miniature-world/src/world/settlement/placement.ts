@@ -1,5 +1,7 @@
 import { isWalkable, type Building, type GridPosition, type WorldMap } from "../model";
 
+export const MAX_BUILDERS_PER_PROJECT = 3;
+
 /** Deterministic cardinal work stations around a building footprint. */
 export function getConstructionWorkPositions(
   map: WorldMap,
