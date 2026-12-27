@@ -150,64 +150,57 @@ describe("feasible action candidate generation", () => {
   });
 
   it("does not offer social actions to residents separated by an unreachable terrain barrier", () => {
-    let selected:
-      | { context: DecisionContext; targetId: string }
-      | undefined;
+    const base = makeContext(9118);
+    const actor = {
+      ...base.actor,
+      needs: { ...base.actor.needs, community: 10, belonging: 10 },
+      relationships: [],
+      memories: []
+    };
+    const wallX = Math.max(actor.position.x, base.storage.position.x) + 1;
+    const targetCell = base.map.cells.find((cell) =>
+      cell.x > wallX &&
+      cell.walkable &&
+      Math.abs(cell.x - actor.position.x) +
+        Math.abs(cell.y - actor.position.y) <= 8 &&
+      (cell.x !== base.storage.position.x || cell.y !== base.storage.position.y)
+    );
+    expect(targetCell).toBeDefined();
 
-    for (let seed = 1; seed <= 120 && selected === undefined; seed += 1) {
-      const base = makeContext(seed);
-      const actor = base.actor;
-      const minimumWallX = Math.max(actor.position.x, base.storage.position.x) + 1;
-      for (let wallX = minimumWallX; wallX < Math.min(base.map.width - 1, actor.position.x + 7); wallX += 1) {
-        if (base.population.some((person) => person.position.x === wallX)) continue;
-        const target = base.population.find((person) =>
-          person.id !== actor.id &&
-          person.position.x > wallX &&
-          Math.abs(person.position.x - actor.position.x) +
-            Math.abs(person.position.y - actor.position.y) <= 8
-        );
-        if (!target) continue;
+    const map = {
+      ...base.map,
+      cells: base.map.cells.map((cell) =>
+        cell.x === wallX
+          ? { ...cell, terrain: "rock" as const, walkable: false, buildable: false }
+          : cell
+      )
+    };
+    const target = {
+      ...base.population.find((person) => person.id !== actor.id)!,
+      position: { x: targetCell!.x, y: targetCell!.y },
+      needs: {
+        ...base.population.find((person) => person.id !== actor.id)!.needs,
+        energy: 80
+      },
+      schedule: {
+        ...base.population.find((person) => person.id !== actor.id)!.schedule,
+        restStartTick: 100,
+        restDurationTicks: 20
+      },
+      relationships: [],
+      memories: []
+    };
+    const context: DecisionContext = {
+      ...base,
+      map,
+      resourceNodes: [],
+      actor,
+      population: [actor, target]
+    };
 
-        const map = {
-          ...base.map,
-          cells: base.map.cells.map((cell) =>
-            cell.x === wallX
-              ? { ...cell, terrain: "rock" as const, walkable: false, buildable: false }
-              : cell
-          )
-        };
-        const population = base.population.map((person) =>
-          person.id === target.id
-            ? {
-                ...person,
-                needs: { ...person.needs, energy: 80 },
-                schedule: { ...person.schedule, restStartTick: 100, restDurationTicks: 20 }
-              }
-            : person
-        );
-        const actorInPopulation = population.find((person) => person.id === actor.id)!;
-        selected = {
-          context: {
-            ...base,
-            map,
-            resourceNodes: [],
-            actor: actorInPopulation,
-            population
-          },
-          targetId: target.id
-        };
-        break;
-      }
-    }
-
-    expect(selected).toBeDefined();
-    expect(findPath(
-      selected!.context.map,
-      selected!.context.actor.position,
-      selected!.context.population.find((person) => person.id === selected!.targetId)!.position
-    )).toBeNull();
-    expect(buildActionOptions(selected!.context).some((option) =>
-      option.kind === "socialize" && option.target?.inhabitantId === selected!.targetId
+    expect(findPath(map, actor.position, target.position)).toBeNull();
+    expect(buildActionOptions(context).some((option) =>
+      option.kind === "socialize" && option.target?.inhabitantId === target.id
     )).toBe(false);
   });
 
