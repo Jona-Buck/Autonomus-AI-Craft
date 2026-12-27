@@ -259,7 +259,7 @@ describe("complete world sessions and snapshots", () => {
       world.resourceNodes,
       world.storage,
       world.buildings
-    )).toThrow(/Active construction action must match an assigned active project and site/);
+    )).toThrow(/Active construction action must reserve a unique, free adjacent work station/);
     expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 
