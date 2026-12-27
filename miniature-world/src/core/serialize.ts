@@ -211,6 +211,9 @@ export function validateWorldStateV2(input: unknown): asserts input is Version2W
   if (state.schemaVersion !== 2) {
     throw new RangeError("Unsupported version-2 world schema");
   }
+  if ("resourceNodes" in state || "storage" in state) {
+    throw new RangeError("Version-2 saves cannot contain version-4 economy fields");
+  }
   validateWorldEnvelope(state);
 
   if (state.map === null) {
@@ -255,6 +258,9 @@ export function validateWorldStateV3(input: unknown): asserts input is Version3W
   const state = input;
   if (state.schemaVersion !== 3) {
     throw new RangeError("Unsupported version-3 world schema");
+  }
+  if ("resourceNodes" in state || "storage" in state) {
+    throw new RangeError("Version-3 saves cannot contain version-4 economy fields");
   }
   validateWorldEnvelope(state);
 
