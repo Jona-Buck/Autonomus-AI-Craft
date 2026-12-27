@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
 import { findPath } from "../src/world/pathfinding";
+import { getConstructionWorkPositions } from "../src/world/settlement/placement";
 import { beginAction } from "../src/world/behavior/execution";
 import type { ScoredAction } from "../src/world/behavior/types";
 import { isWalkable } from "../src/world/model";
@@ -225,7 +226,16 @@ describe("feasible action candidate generation", () => {
       ) &&
       Math.abs(cell.x - helper.position.x) + Math.abs(cell.y - helper.position.y) <= 12 &&
       findPath(world.map!, helper.position, { x: cell.x, y: cell.y }) !== null &&
-      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null
+      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null &&
+      getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
+        .filter((position) =>
+          !world.inhabitants.some((person) =>
+            person.position.x === position.x && person.position.y === position.y
+          ) &&
+          !world.resourceNodes.some((node) =>
+            node.position.x === position.x && node.position.y === position.y
+          )
+        ).length >= 2
     );
     expect(site).toBeDefined();
 
@@ -247,11 +257,22 @@ describe("feasible action candidate generation", () => {
       builderIds: []
     };
     world.setBuildings([...world.buildings, planned]);
+    const workPositions = getConstructionWorkPositions(world.map!, planned).filter((position) =>
+      !world.inhabitants.some((person) =>
+        person.position.x === position.x && person.position.y === position.y
+      ) &&
+      !world.resourceNodes.some((node) =>
+        node.position.x === position.x && node.position.y === position.y
+      )
+    );
+    expect(workPositions.length).toBeGreaterThanOrEqual(2);
+    const builderWorkPosition = workPositions[0];
+    const helperWorkPosition = workPositions[1];
     const build: ScoredAction = {
       option: {
         kind: "build",
         target: {
-          position: planned.position,
+          position: builderWorkPosition,
           inhabitantId: null,
           resourceNodeId: null,
           buildingId: projectId
@@ -297,7 +318,8 @@ describe("feasible action candidate generation", () => {
       option.kind === "help" && option.target?.buildingId === projectId
     );
     expect(help).toBeDefined();
-    expect(help!.target?.position).toEqual(project.position);
+    expect(help!.target?.position).toEqual(helperWorkPosition);
+    expect(help!.target?.position).not.toEqual(builderWorkPosition);
 
     const tired = {
       ...context,
