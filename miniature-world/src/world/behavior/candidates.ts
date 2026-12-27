@@ -1,6 +1,8 @@
 import { ACTION_KINDS, type ActionOption, type DecisionContext } from "./types";
 import { validateActionOption, validateDecisionContext } from "./validation";
 import { isWalkable, type GridPosition } from "../model";
+import { inventoryTotal } from "../economy/validation";
+import { PERSONAL_CARRY_CAPACITY } from "../economy/transactions";
 
 function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -16,6 +18,16 @@ function targetKey(option: ActionOption): string {
   ].join("|");
 }
 
+function actionKindForResource(kind: string): ActionOption["kind"] {
+  switch (kind) {
+    case "food": return "gather-food";
+    case "wood": return "gather-wood";
+    case "stone": return "gather-stone";
+    case "water": return "fetch-water";
+    default: throw new TypeError("Unsupported resource kind");
+  }
+}
+
 /**
  * Builds only actions whose local prerequisites are satisfied.
  * The output order is stable for the same input snapshot and contains no
@@ -24,12 +36,13 @@ function targetKey(option: ActionOption): string {
 export function buildActionOptions(context: DecisionContext): ActionOption[] {
   validateDecisionContext(context);
 
-  const { actor, map, population } = context;
+  const { actor, map, population, resourceNodes, storage } = context;
   const options: ActionOption[] = [];
   const needsSocialContact = actor.needs.community < 85 || actor.needs.belonging < 85;
+  const carried = inventoryTotal(actor.inventory);
+  const storageUsed = inventoryTotal(storage.inventory);
+  const storageFree = Math.max(0, storage.capacity - storageUsed);
 
-  // Need values represent satisfaction: 0 is unmet, 100 is fully satisfied.
-  // Eating is offered only when food is carried and nourishment is not nearly full.
   if (actor.inventory.food > 0 && actor.needs.hunger < 85) {
     options.push({
       kind: "eat",
@@ -39,7 +52,6 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     });
   }
 
-  // Rest is offered when energy has fallen far enough to justify the time.
   if (actor.needs.energy < 82) {
     options.push({
       kind: "rest",
@@ -49,7 +61,70 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     });
   }
 
-  // Social options are limited to nearby inhabitants and never target self.
+  // A full or partly full personal inventory should be moved to shared storage.
+  if (carried > 0 && storageFree > 0) {
+    const distance = manhattanDistance(actor.position, storage.position);
+    options.push({
+      kind: "deposit",
+      target: {
+        position: { ...storage.position },
+        inhabitantId: null,
+        resourceNodeId: null,
+        buildingId: storage.id
+      },
+      durationTicks: Math.max(3, distance * 2 + 3),
+      effort: distance / 10
+    });
+  }
+
+  // Only collect resources that have a genuine short-term use: food for
+  // unsatisfied hunger or material/water below the community's stock targets.
+  if (carried < PERSONAL_CARRY_CAPACITY) {
+    const desiredStock: Record<string, number> = {
+      food: actor.needs.hunger < 80 ? 2 : 8,
+      wood: 12,
+      stone: 8,
+      water: 10
+    };
+    const stock: Record<string, number> = {
+      food: storage.inventory.food,
+      wood: storage.inventory.wood,
+      stone: storage.inventory.stone,
+      water: storage.inventory.water
+    };
+
+    const availableNodes = resourceNodes
+      .filter((node) => node.amount > 0)
+      .map((node) => ({
+        node,
+        distance: manhattanDistance(actor.position, node.position)
+      }))
+      .filter(({ distance }) => distance <= 12)
+      .sort((a, b) => {
+        if (a.distance !== b.distance) return a.distance - b.distance;
+        return a.node.id < b.node.id ? -1 : a.node.id > b.node.id ? 1 : 0;
+      });
+
+    const perKindCount = new Map<string, number>();
+    for (const { node, distance } of availableNodes) {
+      if (stock[node.kind] >= desiredStock[node.kind]) continue;
+      const count = perKindCount.get(node.kind) ?? 0;
+      if (count >= 2) continue;
+      perKindCount.set(node.kind, count + 1);
+      options.push({
+        kind: actionKindForResource(node.kind),
+        target: {
+          position: { ...node.position },
+          inhabitantId: null,
+          resourceNodeId: node.id,
+          buildingId: null
+        },
+        durationTicks: Math.max(4, distance * 2 + 5),
+        effort: 0.35 + distance / 12
+      });
+    }
+  }
+
   if (needsSocialContact) {
     const nearby = population
       .filter((person) => person.id !== actor.id)
@@ -80,7 +155,6 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     }
   }
 
-  // Curiosity produces a small, deterministic shortlist of unexplored cells.
   if (actor.traits.curiosity >= 0.45) {
     const visited = new Set(
       actor.memories
@@ -95,9 +169,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
 
     const destinations = map.cells
       .filter((cell) => {
-        if (!cell.walkable || (cell.x === actor.position.x && cell.y === actor.position.y)) {
-          return false;
-        }
+        if (!cell.walkable || (cell.x === actor.position.x && cell.y === actor.position.y)) return false;
         const key = `${cell.x},${cell.y}`;
         if (visited.has(key) || occupied.has(key)) return false;
         const distance = manhattanDistance(actor.position, cell);
@@ -129,7 +201,6 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     }
   }
 
-  // Idle is a guaranteed fallback so an inhabitant always has a safe option.
   options.push({
     kind: "idle",
     target: null,
@@ -137,9 +208,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     effort: 0
   });
 
-  const kindOrder = new Map<string, number>(
-    ACTION_KINDS.map((kind, index) => [kind, index])
-  );
+  const kindOrder = new Map<string, number>(ACTION_KINDS.map((kind, index) => [kind, index]));
   options.sort((a, b) =>
     (kindOrder.get(a.kind)! - kindOrder.get(b.kind)!) ||
     (targetKey(a) < targetKey(b) ? -1 : targetKey(a) > targetKey(b) ? 1 : 0)
