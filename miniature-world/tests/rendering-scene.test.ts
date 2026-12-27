@@ -12,11 +12,14 @@ describe("Three.js diorama rendering foundation", () => {
     expect(view.camera.aspect).toBeCloseTo(1280 / 720);
     expect(view.camera.fov).toBe(36);
     expect(view.worldRoot.name).toBe("world-render-projection");
-    expect(view.worldRoot.children).toContain(view.placeholderGround);
+    const placeholder = view.placeholderGround;
+    expect(placeholder).not.toBeNull();
+    if (placeholder === null) throw new Error("Initial scene must contain its temporary ground.");
+    expect(view.worldRoot.children).toContain(placeholder);
     expect(view.worldRoot.children).toContain(view.platform);
-    expect(view.placeholderGround.name).toContain("placeholder");
+    expect(placeholder.name).toContain("placeholder");
     expect(view.platform.castShadow).toBe(true);
-    expect(view.placeholderGround.receiveShadow).toBe(true);
+    expect(placeholder.receiveShadow).toBe(true);
 
     const lights = view.scene.children.filter((child) =>
       child instanceof THREE.Light
