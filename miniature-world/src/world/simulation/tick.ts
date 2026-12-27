@@ -11,6 +11,8 @@ import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 import { isAvailableForSocialInteraction } from "../behavior/availability";
 import { MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 import { reserveConstructionMaterials } from "../settlement/transactions";
+import { deriveOperationalSettlement, type OperationalSettlement } from "../settlement/activation";
+import type { SettlementEvent } from "../settlement/events";
 import type { DecisionContext } from "../behavior/types";
 import type {
   EconomyEvent,
@@ -49,6 +51,8 @@ export interface WorldTickResult {
   readonly harvestedUnits: number;
   readonly depositedUnits: number;
   readonly economyEvents: readonly EconomyEvent[];
+  readonly settlementEvents: readonly SettlementEvent[];
+  readonly operationalSettlement: OperationalSettlement;
 }
 
 interface CompletedRecord {
@@ -228,6 +232,7 @@ interface CompletionEffects {
   readonly depositedUnits: number;
   readonly nodes: ResourceNodeState[];
   readonly storage: SharedStorageState;
+  readonly settlementEvents?: readonly SettlementEvent[];
 }
 
 function resolveCompletedAction(
@@ -398,6 +403,7 @@ function resolveCompletedAction(
         throw new RangeError("Completed construction action is not assigned to an active project");
       }
 
+      const contributingBuilderIds = [...project.builderIds].sort(compareIds);
       const remainingBuilders = project.builderIds.filter((id) => id !== actorId);
       const proposedWork = Math.min(
         project.workRequired,
@@ -459,13 +465,26 @@ function resolveCompletedAction(
           project.position
         );
       }
+      const settlementEvents: SettlementEvent[] = completesProject
+        ? [{
+            tick,
+            kind: "building-completed",
+            buildingId: project.id,
+            buildingType: project.type,
+            position: { ...project.position },
+            builderIds: contributingBuilderIds,
+            workCompleted: project.workRequired,
+            message: `The ${project.type} is complete and is now available to the settlement.`
+          }]
+        : [];
       return {
         socialEncounter: false,
         resourceAmountChanged: 0,
         harvestedUnits: 0,
         depositedUnits: 0,
         nodes,
-        storage
+        storage,
+        settlementEvents
       };
     }
   }
@@ -511,6 +530,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
   let harvestedUnits = 0;
   let depositedUnits = 0;
   const economyEvents: EconomyEvent[] = [];
+  const settlementEvents: SettlementEvent[] = [];
 
   for (const record of completedRecords) {
     const actorBeforeCompletion = population.find((person) =>
@@ -534,6 +554,9 @@ export function advanceWorldTick(world: World): WorldTickResult {
     );
     nodes = effects.nodes;
     storage = effects.storage;
+    if (effects.settlementEvents !== undefined) {
+      settlementEvents.push(...effects.settlementEvents);
+    }
     if (effects.socialEncounter) socialEncounters += 1;
     harvestedUnits += effects.harvestedUnits;
     depositedUnits += effects.depositedUnits;
@@ -663,6 +686,16 @@ export function advanceWorldTick(world: World): WorldTickResult {
       }
       storage = reservation.storage;
       buildings[projectIndex] = reservation.building;
+      settlementEvents.push({
+        tick,
+        kind: "building-started",
+        buildingId: reservation.building.id,
+        buildingType: reservation.building.type,
+        position: { ...reservation.building.position },
+        builderId: actor.id,
+        reservedMaterials: { ...reservation.building.reservedMaterials },
+        message: `${actor.name} started constructing a ${reservation.building.type}.`
+      });
     } else if (result.chosen.option.kind === "help") {
       const projectId = result.chosen.option.target?.buildingId;
       const projectIndex = buildings.findIndex((building) =>
@@ -680,6 +713,16 @@ export function advanceWorldTick(world: World): WorldTickResult {
         ...project,
         builderIds: [...project.builderIds, actor.id]
       };
+      settlementEvents.push({
+        tick,
+        kind: "builder-joined",
+        buildingId: project.id,
+        buildingType: project.type,
+        position: { ...project.position },
+        builderId: actor.id,
+        totalBuilders: project.builderIds.length + 1,
+        message: `${actor.name} joined the ${project.type} construction project.`
+      });
     }
     started.push({
       inhabitantId: actor.id,
@@ -697,6 +740,8 @@ export function advanceWorldTick(world: World): WorldTickResult {
     socialEncounters,
     harvestedUnits,
     depositedUnits,
-    economyEvents
+    economyEvents,
+    settlementEvents,
+    operationalSettlement: deriveOperationalSettlement(buildings)
   };
 }
