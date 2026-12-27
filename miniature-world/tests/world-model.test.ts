@@ -17,6 +17,7 @@ import {
   type GridCell,
   type WorldMap
 } from "../src/world/model";
+import { validateWorldMap } from "../src/world/validation";
 
 function makeMap(): WorldMap {
   const width = 8;
@@ -96,5 +97,74 @@ describe("world domain model helpers", () => {
     expect(isResourceType("gold")).toBe(false);
     expect(isBuildingType("shelter")).toBe(true);
     expect(isBuildingType("castle")).toBe(false);
+  });
+});
+
+
+describe("world map validation", () => {
+  it("accepts a structurally valid starter map", () => {
+    expect(() => validateWorldMap(makeMap())).not.toThrow();
+  });
+
+  it("rejects dimensions outside the supported integer range", () => {
+    const tooSmall = { ...makeMap(), width: 7 };
+    const tooLarge = { ...makeMap(), height: 129 };
+    const fractional = { ...makeMap(), width: 8.5 };
+    expect(() => validateWorldMap(tooSmall)).toThrow();
+    expect(() => validateWorldMap(tooLarge)).toThrow();
+    expect(() => validateWorldMap(fractional)).toThrow();
+  });
+
+  it("rejects invalid seeds and unsupported generator versions", () => {
+    expect(() => validateWorldMap({ ...makeMap(), seed: -1 })).toThrow();
+    expect(() => validateWorldMap({ ...makeMap(), seed: 0x1_0000_0000 })).toThrow();
+    expect(() => validateWorldMap({ ...makeMap(), generatorVersion: 999 })).toThrow();
+  });
+
+  it("rejects missing cells and cells in the wrong row-major position", () => {
+    const missing = makeMap();
+    expect(() => validateWorldMap({ ...missing, cells: missing.cells.slice(1) })).toThrow();
+
+    const reordered = makeMap();
+    const cells = [...reordered.cells];
+    [cells[10], cells[11]] = [cells[11], cells[10]];
+    expect(() => validateWorldMap({ ...reordered, cells })).toThrow(/row-major/);
+  });
+
+  it("rejects invalid terrain names and out-of-range elevations", () => {
+    const base = makeMap();
+    const invalidTerrain = [...base.cells];
+    invalidTerrain[10] = { ...invalidTerrain[10], terrain: "lava" as never };
+    expect(() => validateWorldMap({ ...base, cells: invalidTerrain })).toThrow();
+
+    const invalidElevation = [...base.cells];
+    invalidElevation[10] = { ...invalidElevation[10], elevation: Number.NaN };
+    expect(() => validateWorldMap({ ...base, cells: invalidElevation })).toThrow();
+
+    const highElevation = [...base.cells];
+    highElevation[10] = { ...highElevation[10], elevation: 1.1 };
+    expect(() => validateWorldMap({ ...base, cells: highElevation })).toThrow();
+  });
+
+  it("rejects inconsistent terrain passability and buildability flags", () => {
+    const base = makeMap();
+    const waterWalkable = [...base.cells];
+    waterWalkable[0] = { ...waterWalkable[0], walkable: true };
+    expect(() => validateWorldMap({ ...base, cells: waterWalkable })).toThrow(/water/);
+
+    const rockBuildable = [...base.cells];
+    rockBuildable[1] = { ...rockBuildable[1], buildable: true };
+    expect(() => validateWorldMap({ ...base, cells: rockBuildable })).toThrow();
+
+    const grassOnImpassable = [...base.cells];
+    grassOnImpassable[10] = { ...grassOnImpassable[10], walkable: false, buildable: true };
+    expect(() => validateWorldMap({ ...base, cells: grassOnImpassable })).toThrow(/buildable/);
+  });
+
+  it("requires a valid, walkable and buildable settlement origin", () => {
+    const base = makeMap();
+    expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 8, y: 3 } })).toThrow();
+    expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 0, y: 0 } })).toThrow();
+    expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 3.5, y: 3 } })).toThrow();
   });
 });
