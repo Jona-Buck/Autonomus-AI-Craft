@@ -206,6 +206,7 @@ export function validateDecisionContext(value: unknown): asserts value is {
   population: readonly Inhabitant[];
   resourceNodes: readonly import("../economy/types").ResourceNodeState[];
   storage: import("../economy/types").SharedStorageState;
+  buildings: import("../model").Building[];
 } {
   if (!isRecord(value)) throw new TypeError("Decision context must be an object");
   if (!Number.isSafeInteger(value.tick) || (value.tick as number) < 0) {
@@ -222,6 +223,13 @@ export function validateDecisionContext(value: unknown): asserts value is {
   validateInhabitant(value.actor, value.map, value.ticksPerDay as number, value.tick as number);
   validateResourceNodes(value.resourceNodes, value.map, value.tick as number);
   validateSharedStorage(value.storage, value.map);
+  validateBuildings(
+    value.buildings,
+    value.map,
+    value.population as Inhabitant[],
+    value.resourceNodes as import("../economy/types").ResourceNodeState[],
+    value.storage as import("../economy/types").SharedStorageState
+  );
 
   const population = value.population as Inhabitant[];
   const matchingActor = population.find((person) => person.id === (value.actor as Inhabitant).id);
