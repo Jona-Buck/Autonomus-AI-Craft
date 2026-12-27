@@ -247,7 +247,7 @@ describe("deterministic A-star pathfinding", () => {
     }
     expect(costs[4 * map.width + 4]).toBe(Number.POSITIVE_INFINITY);
     expect(() => findReachablePathCosts(
-      makeMap(8, 8, new Map([["1,1", { walkable: false }]])),
+      makeMap(8, 8, new Map([["1,1", { walkable: false, buildable: false }]])),
       start
     )).toThrow(/walkable cell/);
   });
