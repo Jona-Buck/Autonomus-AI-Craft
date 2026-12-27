@@ -10,11 +10,21 @@ function assertNonNegativeInteger(value: number, label: string): void {
   }
 }
 
+function assertInventory(inventory: Inventory, label: string): void {
+  for (const kind of RESOURCE_KINDS) {
+    assertNonNegativeInteger(inventory[kind], `${label}.${kind}`);
+  }
+}
+
 /** Atomically harvests one unit into an inhabitant's personal inventory. */
 export function harvestOne(
   node: ResourceNodeState,
   inventory: Inventory
 ): HarvestResult | null {
+  assertNonNegativeInteger(node.amount, "Resource node amount");
+  assertNonNegativeInteger(node.capacity, "Resource node capacity");
+  assertInventory(inventory, "Personal inventory");
+  if (node.amount > node.capacity) throw new RangeError("Resource node amount exceeds capacity");
   if (node.amount <= 0 || inventoryTotal(inventory) >= PERSONAL_CARRY_CAPACITY) {
     return null;
   }
@@ -35,6 +45,12 @@ export function depositInventory(
   inventory: Inventory,
   storage: SharedStorageState
 ): DepositResult {
+  assertInventory(inventory, "Personal inventory");
+  assertInventory(storage.inventory, "Shared storage inventory");
+  assertNonNegativeInteger(storage.capacity, "Shared storage capacity");
+  if (inventoryTotal(storage.inventory) > storage.capacity) {
+    throw new RangeError("Shared storage inventory exceeds capacity");
+  }
   const free = storage.capacity - inventoryTotal(storage.inventory);
   if (free <= 0) {
     return {
@@ -71,6 +87,7 @@ export function depositInventory(
 
 /** Consumes one carried food unit; no state is changed when none is available. */
 export function consumeFood(inventory: Inventory): Inventory | null {
+  assertInventory(inventory, "Personal inventory");
   if (inventory.food <= 0) return null;
   return { ...inventory, food: inventory.food - 1 };
 }
@@ -92,6 +109,11 @@ export function regenerateResourceNodes(
     if (currentTick < node.lastRegeneratedTick) {
       throw new RangeError("Resource regeneration cannot run backwards in time");
     }
+    assertNonNegativeInteger(node.amount, "Resource node amount");
+    assertNonNegativeInteger(node.capacity, "Resource node capacity");
+    assertNonNegativeInteger(node.regenerationPerDay, "Resource regeneration rate");
+    assertNonNegativeInteger(node.lastRegeneratedTick, "Last resource regeneration tick");
+    if (node.amount > node.capacity) throw new RangeError("Resource node amount exceeds capacity");
     const elapsedTicks = currentTick - node.lastRegeneratedTick;
     const completeDays = Math.floor(elapsedTicks / ticksPerDay);
     if (completeDays === 0) return node;
