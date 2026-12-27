@@ -279,9 +279,14 @@ function validateActionTarget(
       throw new TypeError("Gathering action requires a resource-node reference and its map position");
     }
   } else if (kind === "build") {
-    if ((position === null && buildingId === null) ||
+    if (position === null || inhabitantId !== null ||
+        resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Build action requires only a site position");
+    }
+  } else if (kind === "deposit") {
+    if (position === null || typeof buildingId !== "string" ||
         inhabitantId !== null || resourceNodeId !== null) {
-      throw new TypeError("Build action requires a site position or building reference");
+      throw new TypeError("Deposit action requires the shared storage position and ID");
     }
   } else {
     throw new TypeError(`${kind} action must not contain a target`);
@@ -297,6 +302,7 @@ function expectedActivity(
     case "rest": return "resting";
     case "socialize": return "socializing";
     case "build": return "building";
+    case "deposit": return "working";
     case "eat":
     case "gather-food":
     case "gather-wood":
