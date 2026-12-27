@@ -13,6 +13,9 @@ import { MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 import { reserveConstructionMaterials } from "../settlement/transactions";
 import { deriveOperationalSettlement, type OperationalSettlement } from "../settlement/activation";
 import { assignHomelessResidentsToShelters } from "../settlement/housing";
+import { calculateSettlementDemand, type SettlementDemand } from "../settlement/demand";
+import { createPlannedBuilding } from "../settlement/factory";
+import { evaluateBuildingSites } from "../settlement/site-evaluation";
 import type { SettlementEvent } from "../settlement/events";
 import type { DecisionContext } from "../behavior/types";
 import type {
@@ -54,6 +57,7 @@ export interface WorldTickResult {
   readonly economyEvents: readonly EconomyEvent[];
   readonly settlementEvents: readonly SettlementEvent[];
   readonly operationalSettlement: OperationalSettlement;
+  readonly settlementDemand: SettlementDemand;
 }
 
 interface CompletedRecord {
@@ -762,6 +766,41 @@ export function advanceWorldTick(world: World): WorldTickResult {
     });
   }
 
+  // Reconcile housing demand after this tick's completed builds and
+  // assignments. Only one shelter project may be pending at a time.
+  const prePlanningDemand = calculateSettlementDemand(population, buildings, storage);
+  if (prePlanningDemand.housing.shouldPlanShelter) {
+    const sites = evaluateBuildingSites({
+      map,
+      buildingType: "shelter",
+      demand: prePlanningDemand.housing.priority,
+      storage,
+      resourceNodes: nodes,
+      buildings,
+      inhabitants: population
+    });
+    const bestSite = sites[0];
+    if (bestSite !== undefined) {
+      const project = createPlannedBuilding(
+        world.createId("building"),
+        "shelter",
+        bestSite.position
+      );
+      buildings = [...buildings, project];
+      settlementEvents.push({
+        tick,
+        kind: "building-planned",
+        buildingId: project.id,
+        buildingType: project.type,
+        position: { ...project.position },
+        capacityDeficit: prePlanningDemand.housing.capacityDeficit,
+        housingPriority: prePlanningDemand.housing.priority,
+        message: `The settlement planned a shelter because ${prePlanningDemand.housing.capacityDeficit} residents still lack projected capacity.`
+      });
+    }
+  }
+
+  const settlementDemand = calculateSettlementDemand(population, buildings, storage);
   world.replaceSimulationState(population, nodes, storage, buildings);
   return {
     tick,
@@ -772,6 +811,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
     depositedUnits,
     economyEvents,
     settlementEvents,
-    operationalSettlement: deriveOperationalSettlement(buildings)
+    operationalSettlement: deriveOperationalSettlement(buildings),
+    settlementDemand
   };
 }
