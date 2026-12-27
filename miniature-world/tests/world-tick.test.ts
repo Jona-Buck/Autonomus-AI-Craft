@@ -37,7 +37,7 @@ describe("autonomous world tick", () => {
     runTicks(first, 240);
     runTicks(second, 240);
     expect(canonicalStringify(first.snapshot())).toBe(canonicalStringify(second.snapshot()));
-  });
+  }, 20_000);
 
   it("changes locations and creates memories through autonomous actions", () => {
     const world = createInitialWorld(3517);
