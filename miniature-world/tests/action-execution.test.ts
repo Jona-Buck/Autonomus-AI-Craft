@@ -6,7 +6,7 @@ import { isWalkable, type GridPosition, type Inhabitant } from "../src/world/mod
 import { validateInhabitant } from "../src/world/inhabitants";
 import { beginAction, beginBestAction, advanceActiveAction } from "../src/world/behavior/execution";
 import { decideAction } from "../src/world/behavior/decide";
-import type { DecisionContext, ScoredAction } from "../src/world/behavior/types";
+import type { ActionOption, DecisionContext, ScoredAction } from "../src/world/behavior/types";
 import { canonicalStringify } from "../src/core/serialize";
 
 function findNearbyReachableTarget(
@@ -341,12 +341,13 @@ describe("persisted action execution and movement", () => {
       population: world.inhabitants
     };
     const unreachableExplore = exploreAction({ x: 26, y: 24 }, 4);
-    const expensiveRest: ScoredAction = {
-      option: { kind: "rest", target: null, durationTicks: 50, effort: 10 },
-      score: -10,
-      reason: "A deliberately low-priority safe fallback."
+    const expensiveRest: ActionOption = {
+      kind: "rest",
+      target: null,
+      durationTicks: 50,
+      effort: 10
     };
-    const result = beginBestAction(context, [unreachableExplore, expensiveRest]);
+    const result = beginBestAction(context, [unreachableExplore.option, expensiveRest]);
     expect(result.decision.selected.option.kind).toBe("explore");
     expect(result.chosen.option.kind).toBe("rest");
     expect(result.inhabitant.activeAction?.kind).toBe("rest");
