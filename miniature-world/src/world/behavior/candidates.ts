@@ -7,6 +7,8 @@ import { findPath } from "../pathfinding";
 import { isAvailableForSocialInteraction } from "./availability";
 import { getConstructionWorkPositions, MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 
+export const HELP_PROJECT_COOLDOWN_TICKS = 24;
+
 function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
@@ -262,9 +264,18 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   // builder, the actor has enough energy, and the site is reachable.
   if (actor.needs.energy > 35) {
     for (const project of buildings) {
+      const helpedRecently = actor.memories.some((memory) =>
+        memory.kind === "help-given" &&
+        memory.location !== null &&
+        memory.location.x === project.position.x &&
+        memory.location.y === project.position.y &&
+        context.tick >= memory.tick &&
+        context.tick - memory.tick < HELP_PROJECT_COOLDOWN_TICKS
+      );
       if (project.status !== "under-construction" ||
           project.builderIds.includes(actor.id) ||
-          project.builderIds.length >= MAX_BUILDERS_PER_PROJECT) {
+          project.builderIds.length >= MAX_BUILDERS_PER_PROJECT ||
+          helpedRecently) {
         continue;
       }
       const reservedWorkPositions = new Set(population
