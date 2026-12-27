@@ -274,9 +274,9 @@ function validateActionTarget(
     kind === "gather-food" || kind === "gather-wood" ||
     kind === "gather-stone" || kind === "fetch-water"
   ) {
-    if (typeof resourceNodeId !== "string" ||
-        position !== null || inhabitantId !== null || buildingId !== null) {
-      throw new TypeError("Gathering action requires only a resource-node reference");
+    if (typeof resourceNodeId !== "string" || position === null ||
+        inhabitantId !== null || buildingId !== null) {
+      throw new TypeError("Gathering action requires a resource-node reference and its map position");
     }
   } else if (kind === "build") {
     if ((position === null && buildingId === null) ||
