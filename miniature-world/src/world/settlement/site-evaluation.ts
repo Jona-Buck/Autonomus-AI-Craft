@@ -102,9 +102,24 @@ export function evaluateBuildingSites(
   if (input.demand === 0) return [];
 
   const relevantKinds = RESOURCE_NEEDS[buildingType];
-  const occupied = new Set(inhabitants.map((person) =>
-    `${person.position.x},${person.position.y}`
-  ));
+  const occupied = new Set<string>();
+  for (const person of inhabitants) {
+    occupied.add(`${person.position.x},${person.position.y}`);
+    if (person.targetPosition !== null) {
+      occupied.add(`${person.targetPosition.x},${person.targetPosition.y}`);
+    }
+    const active = person.activeAction;
+    if (active !== null) {
+      if (active.target?.position !== null && active.target?.position !== undefined) {
+        occupied.add(`${active.target.position.x},${active.target.position.y}`);
+      }
+      // A new building must not cut through a route already reserved by an
+      // active resident action; the route remains authoritative until it ends.
+      for (const position of active.path.slice(active.pathIndex)) {
+        occupied.add(`${position.x},${position.y}`);
+      }
+    }
+  }
   const resourceOccupied = new Set(resourceNodes.map((node) =>
     `${node.position.x},${node.position.y}`
   ));
