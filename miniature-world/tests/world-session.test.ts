@@ -5,6 +5,10 @@ import { createInitialWorld } from "../src/world/factory";
 import { generateWorldMap } from "../src/world/map-generator";
 import { createInitialInhabitants } from "../src/world/inhabitants";
 
+function removeActiveAction(person: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(person).filter(([key]) => key !== "activeAction"));
+}
+
 describe("complete world sessions and snapshots", () => {
   it("creates a complete deterministic world from one seed", () => {
     const first = createInitialWorld(1847);
@@ -124,7 +128,9 @@ describe("complete world sessions and snapshots", () => {
     const v2 = {
       ...v3,
       schemaVersion: 2 as const,
-      inhabitants: v3.inhabitants.map(({ activeAction: _activeAction, ...inhabitant }) => inhabitant)
+      inhabitants: v3.inhabitants.map((inhabitant) =>
+        removeActiveAction(inhabitant as unknown as Record<string, unknown>)
+      )
     };
     const restored = World.restore(v2);
     expect(restored.snapshot().schemaVersion).toBe(3);
@@ -144,7 +150,9 @@ describe("complete world sessions and snapshots", () => {
     const v2 = {
       ...source,
       schemaVersion: 2 as const,
-      inhabitants: source.inhabitants.map(({ activeAction: _activeAction, ...inhabitant }) => inhabitant)
+      inhabitants: source.inhabitants.map((inhabitant) =>
+        removeActiveAction(inhabitant as unknown as Record<string, unknown>)
+      )
     };
     const active = v2.inhabitants.map((inhabitant, index) =>
       index === 0 ? { ...inhabitant, activity: "walking", goal: "explore", targetPosition: { x: 10, y: 10 } } : inhabitant
