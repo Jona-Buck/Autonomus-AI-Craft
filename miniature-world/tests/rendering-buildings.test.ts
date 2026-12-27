@@ -108,7 +108,7 @@ describe("domain building model projection", () => {
     expect(projection.group.getObjectByName("building-model-storage-000001")!
       .getObjectByName("storage-lid")).not.toBeUndefined();
     expect(projection.group.getObjectByName("building-model-building-900001")!
-      .getObjectByName("shelter-roof")).not.toBeUndefined();
+      .getObjectByName("shelter-roof-left")).not.toBeUndefined();
     disposeDioramaScene(projection.group);
   });
 
@@ -125,8 +125,8 @@ describe("domain building model projection", () => {
 
     expect(plannedModel.children.map(child => child.name)).toEqual(["planned-footprint"]);
     expect(activeModel.getObjectByName("construction-scaffold")).toBeDefined();
-    expect(activeModel.getObjectByName("gathering-hall-roof")).toBeNull();
-    expect(completeModel.getObjectByName("shelter-roof")).toBeDefined();
+    expect(activeModel.getObjectByName("gathering-hall-roof-left")).toBeUndefined();
+    expect(completeModel.getObjectByName("shelter-roof-left")).toBeDefined();
     expect(activeModel.userData.constructionProgress).toBe(active.constructionProgress);
     disposeDioramaScene(projection.group);
   });
