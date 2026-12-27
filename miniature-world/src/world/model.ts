@@ -207,6 +207,7 @@ export interface Inhabitant {
 export type BuildingStatus = "planned" | "under-construction" | "completed";
 
 export interface Building {
+  readonly schemaVersion: typeof BUILDING_SCHEMA_VERSION;
   readonly id: string;
   readonly type: BuildingType;
   readonly position: GridPosition;
