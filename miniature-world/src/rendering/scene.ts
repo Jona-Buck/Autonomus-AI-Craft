@@ -59,7 +59,8 @@ export function createDioramaScene(width = 1, height = 1): DioramaScene {
     platformMaterial
   );
   platform.name = "temporary-world-platform";
-  platform.position.set(WORLD_CENTER, -1.45, WORLD_CENTER);
+  // Keep the full normalized elevation range above the platform surface.
+  platform.position.set(WORLD_CENTER, -5.45, WORLD_CENTER);
   platform.castShadow = true;
   platform.receiveShadow = true;
   worldRoot.add(platform);
