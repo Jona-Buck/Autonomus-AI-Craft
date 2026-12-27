@@ -335,33 +335,40 @@ export function validateBuildings(
           person.position.y === workPosition.y
         );
       if (!project) {
-        throw new RangeError("Active construction action references a missing building project");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: referenced building project is missing");
       }
       if (project.status !== "under-construction") {
-        throw new RangeError("Active construction action must target a project under construction");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: target project is not under construction");
       }
       if (!project.builderIds.includes(inhabitant.id)) {
-        throw new RangeError("Active construction action resident is not listed as a project builder");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: resident is not listed as a project builder");
       }
       if (workPosition === null || workPosition === undefined) {
-        throw new RangeError("Active construction action must reserve an adjacent work position");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: work position is missing");
       }
       if (!validWorkPositions.some((position) =>
         position.x === workPosition.x && position.y === workPosition.y
       )) {
-        throw new RangeError("Active construction work position must be adjacent and walkable");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: work position is not adjacent and walkable");
       }
       if (buildingPositions.has(workPositionKey)) {
-        throw new RangeError("Active construction work position overlaps a building");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: work position overlaps a building");
       }
       if (nodePositions.has(workPositionKey)) {
-        throw new RangeError("Active construction work position overlaps a resource node");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: work position overlaps a resource node");
       }
       if (workPositionOccupiedByOther) {
-        throw new RangeError("Active construction work position is currently occupied by another resident");
+        const occupyingResident = inhabitants.find((person) =>
+          person.id !== inhabitant.id &&
+          person.position.x === workPosition.x &&
+          person.position.y === workPosition.y
+        )!;
+        throw new RangeError(
+          `Active construction action must reserve a unique, free adjacent work station for its project: occupied by ${occupyingResident.id} at ${workPositionKey}; current action ${occupyingResident.activeAction?.kind ?? "idle"}`
+        );
       }
       if (reservedWorkPositions.has(workPositionKey)) {
-        throw new RangeError("Active construction work position is already reserved by another builder");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project: work position is already reserved by another builder");
       }
       reservedWorkPositions.add(workPositionKey);
     }
