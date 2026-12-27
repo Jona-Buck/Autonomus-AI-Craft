@@ -6,7 +6,7 @@
  * UI inspectors, and the renderer.
  */
 
-export const WORLD_SCHEMA_VERSION = 2 as const;
+export const WORLD_SCHEMA_VERSION = 3 as const;
 export const MAP_GENERATOR_VERSION = 1 as const;
 export const MIN_MAP_SIZE = 8;
 export const MAX_MAP_SIZE = 128;
@@ -140,6 +140,46 @@ export interface DailySchedule {
   readonly daylightPreference: number;
 }
 
+export const INHABITANT_ACTION_KINDS = [
+  "eat",
+  "gather-food",
+  "gather-wood",
+  "gather-stone",
+  "fetch-water",
+  "rest",
+  "socialize",
+  "explore",
+  "build",
+  "idle"
+] as const;
+export type InhabitantActionKind = (typeof INHABITANT_ACTION_KINDS)[number];
+
+export interface InhabitantActionTarget {
+  readonly position: GridPosition | null;
+  readonly inhabitantId: string | null;
+  readonly resourceNodeId: string | null;
+  readonly buildingId: string | null;
+}
+
+/** Persisted action, including deterministic route progress for resume after reload. */
+export interface ActiveActionState {
+  readonly kind: InhabitantActionKind;
+  readonly target: InhabitantActionTarget | null;
+  readonly startedAtTick: number;
+  readonly plannedDurationTicks: number;
+  /** Effective duration may be extended to guarantee at least one tick per path step. */
+  readonly durationTicks: number;
+  readonly elapsedTicks: number;
+  readonly effort: number;
+  readonly score: number;
+  readonly reason: string;
+  /** Full route including origin and destination. */
+  readonly path: readonly GridPosition[];
+  /** Number of route positions already occupied; 0 when there is no route. */
+  readonly pathIndex: number;
+  readonly pathCost: number;
+}
+
 export interface Inhabitant {
   readonly id: string;
   readonly name: string;
@@ -151,6 +191,7 @@ export interface Inhabitant {
   readonly activity: InhabitantActivity;
   readonly goal: string | null;
   readonly targetPosition: GridPosition | null;
+  readonly activeAction: ActiveActionState | null;
   readonly memories: readonly InhabitantMemory[];
   readonly relationships: readonly InhabitantRelationship[];
   readonly schedule: DailySchedule;
