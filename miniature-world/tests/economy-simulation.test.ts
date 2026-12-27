@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
 import { advanceWorldTick } from "../src/world/simulation/tick";
 import { findPath } from "../src/world/pathfinding";
+import { beginAction } from "../src/world/behavior/execution";
+import type { ScoredAction } from "../src/world/behavior/types";
 import type { Inhabitant } from "../src/world/model";
 
 function configurePopulation(
@@ -100,6 +102,98 @@ describe("resource economy in the autonomous simulation", () => {
     expect(harvested).toBe(1);
     expect(world.resourceNodes.find((node) => node.id === nodeId)?.amount).toBe(0);
     expect(world.inhabitants.find((person) => person.id === actorId)?.inventory.food).toBe(1);
+  });
+
+  it("never duplicates the last resource when two active gatherers finish together", () => {
+    let fixture:
+      | { world: ReturnType<typeof createInitialWorld>; nodeId: string; actorIds: [string, string] }
+      | undefined;
+
+    for (let seed = 120; seed < 180 && fixture === undefined; seed += 1) {
+      const world = createInitialWorld(seed);
+      const occupied = new Set(world.inhabitants.map((person) =>
+        `${person.position.x},${person.position.y}`
+      ));
+      const candidate = world.resourceNodes
+        .filter((node) => node.kind === "food" && node.amount > 0 &&
+          !occupied.has(`${node.position.x},${node.position.y}`))
+        .find((node) => {
+          const reachable = world.inhabitants.filter((person) =>
+            findPath(world.map!, person.position, node.position) !== null
+          );
+          return reachable.length >= 2;
+        });
+      if (!candidate) continue;
+      const reachable = world.inhabitants
+        .filter((person) => findPath(world.map!, person.position, candidate.position) !== null)
+        .slice(0, 2);
+      fixture = {
+        world,
+        nodeId: candidate.id,
+        actorIds: [reachable[0].id, reachable[1].id]
+      };
+    }
+
+    expect(fixture).toBeDefined();
+    const world = fixture!.world;
+    const nodeId = fixture!.nodeId;
+    const actorIds = fixture!.actorIds;
+    world.replaceEconomyState(
+      world.resourceNodes.map((node) =>
+        node.id === nodeId ? { ...node, amount: 1 } : { ...node, amount: 0 }
+      ),
+      {
+        ...world.storage!,
+        inventory: { food: 0, wood: 12, stone: 8, water: 10 }
+      }
+    );
+
+    let population = world.inhabitants.map((person) => ({
+      ...person,
+      needs: { ...person.needs, hunger: 100, energy: 100, community: 100, belonging: 100 },
+      traits: { ...person.traits, curiosity: 0 },
+      inventory: { food: 0, wood: 0, stone: 0, water: 0 }
+    }));
+    for (const actorId of actorIds) {
+      const index = population.findIndex((person) => person.id === actorId);
+      const actor = population[index];
+      const node = world.resourceNodes.find((entry) => entry.id === nodeId)!;
+      const action: ScoredAction = {
+        option: {
+          kind: "gather-food",
+          target: {
+            position: node.position,
+            inhabitantId: null,
+            resourceNodeId: node.id,
+            buildingId: null
+          },
+          durationTicks: 80,
+          effort: 0.1
+        },
+        score: 60,
+        reason: "A food source is available and the inhabitant has capacity to carry it."
+      };
+      population[index] = beginAction(
+        actor,
+        action,
+        world.map!,
+        world.clock.currentTick,
+        world.clock.ticksPerDay
+      )!;
+    }
+    world.replaceInhabitants(population);
+
+    let harvested = 0;
+    for (let tick = 0; tick < 80; tick += 1) {
+      harvested += advanceWorldTick(world).harvestedUnits;
+    }
+
+    const remainingPersonalFood = world.inhabitants
+      .filter((person) => actorIds.includes(person.id))
+      .reduce((sum, person) => sum + person.inventory.food, 0);
+    expect(harvested).toBe(1);
+    expect(world.resourceNodes.find((node) => node.id === nodeId)?.amount).toBe(0);
+    expect(remainingPersonalFood).toBe(1);
   });
 
   it("moves personal inventory into shared storage through a completed deposit action", () => {
