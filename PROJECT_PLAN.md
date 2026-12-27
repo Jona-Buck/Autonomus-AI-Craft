@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.5 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.6 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -938,7 +938,7 @@ Abgearbeitete Arbeitspakete:
 
 4. [x] Bewohnerverfügbarkeit, Nähe und Erreichbarkeit für soziale Begegnungen formalisieren.
 5. [ ] Hilfehandlungen mit konkreten Bauprojekten verknüpfen.
-6. [ ] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
+6. [x] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
 7. [ ] Materialbedarf, Materiallieferung, Bauhelfer und Baufortschritt als atomare Zustandsübergänge umsetzen.
 8. [ ] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
 9. [ ] Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
@@ -1351,4 +1351,5 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 - **2026-12-27:** M5.3 abgeschlossen: Mindestabstand, Bewohner-/Ressourcen-/Gebäudebelegung, Bauhelferreferenzen und atomare Siedlungsübergänge; 157 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.4 abgeschlossen: soziale Zielauswahl prüft Verfügbarkeit, Ruhezeiten, Energie, Gegenseitigkeit und A*-Erreichbarkeit; Begegnungsabschluss prüft Verfügbarkeit erneut und ist unabhängig von Tick-Verarbeitungsreihenfolge; 164 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.5 abgeschlossen: typisierte Hilfeaktionen reservieren freie Arbeitsplätze an laufenden Bauprojekten, berücksichtigen Erreichbarkeit, Energie und Helferlimit, erhöhen den Baufortschritt atomar und schreiben Hilfe-Erinnerungen für beide Beteiligten; 166 Tests und Produktionsbuild erfolgreich (CI Run 52133930498).
+- **2026-12-27:** M5.6 abgeschlossen: deterministische Bauplatzbewertung kombiniert bebaubares Gelände und lokale Ebenheit, A*-basierte Materialwege zum Lager, Nähe zur Gemeinschaft, passende Ressourcenvorkommen und aktuellen Siedlungsbedarf; Mehrziel-Pfadkosten werden mit einem einzigen Dijkstra-Durchlauf berechnet; 171 Tests und Produktionsbuild erfolgreich (CI Run 52134856098).
 - Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
