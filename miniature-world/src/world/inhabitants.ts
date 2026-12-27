@@ -267,7 +267,12 @@ function validateActionTarget(
     }
   }
 
-  if (kind === "socialize") {
+  if (kind === "eat") {
+    if (position === null || typeof buildingId !== "string" ||
+        inhabitantId !== null || resourceNodeId !== null) {
+      throw new TypeError("Eat-from-storage action requires the storage position and ID");
+    }
+  } else if (kind === "socialize") {
     if (typeof inhabitantId !== "string" || inhabitantId === selfId || position === null) {
       throw new TypeError("Social action requires another inhabitant and a target position");
     }
