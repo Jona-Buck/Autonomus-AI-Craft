@@ -1029,20 +1029,34 @@ Abgearbeitete Arbeitspakete:
 **Ziel:** Die logische Welt wird als hochwertige 3D-Szene sichtbar.
 
 Arbeitspakete:
-1. Three.js-Szene mit Renderer, Kamera und Licht einrichten.
-2. Terrain aus Kartendaten erzeugen.
-3. Höhen und Geländearten sichtbar unterscheiden.
-4. Wasserfläche und Ufer gestalten.
-5. Vegetation und Felsen platzieren.
-6. Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
-7. Bewohner-Modelle hinzufügen.
-8. Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
-9. Tageslicht mit Weltzeit verbinden.
-10. Auswahl per Raycasting implementieren.
-11. Kamera-Zentrierung und Rückkehr zur Übersicht ergänzen.
-12. Responsive Kamera-Steuerung für Maus und Touch umsetzen.
-13. Lade-, Fehler- und WebGL-Fallback-Zustände integrieren.
-14. Render- und Simulationsdaten strikt voneinander trennen.
+1. [x] Three.js-Szene mit Renderer, Kamera und Licht einrichten.
+2. [ ] Terrain aus Kartendaten erzeugen.
+3. [ ] Höhen und Geländearten sichtbar unterscheiden.
+4. [ ] Wasserfläche und Ufer gestalten.
+5. [ ] Vegetation und Felsen platzieren.
+6. [ ] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
+7. [ ] Bewohner-Modelle hinzufügen.
+8. [ ] Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
+9. [ ] Tageslicht mit Weltzeit verbinden.
+10. [ ] Auswahl per Raycasting implementieren.
+11. [ ] Kamera-Zentrierung und Rückkehr zur Übersicht ergänzen.
+12. [ ] Responsive Kamera-Steuerung für Maus und Touch umsetzen.
+13. [ ] Lade-, Fehler- und WebGL-Fallback-Zustände integrieren.
+14. [ ] Render- und Simulationsdaten strikt voneinander trennen.
+
+**M6.1 — Three.js-Szene, Renderer, Kamera und Licht (Abgeschlossen, CI-verifiziert)**
+
+- [x] Eigenständige Three.js-Szenenfabrik implementiert; Render-Szene und `worldRoot` bleiben getrennt vom autoritativen Simulationszustand.
+- [x] Perspektivische Kamera mit festem 48×48-Weltkoordinatenbezug und robustem Seitenverhältnis eingerichtet.
+- [x] Hemisphere-, Key- und Fill-Light, Fog, Schatten, temporäre Plattform und klar gekennzeichnete Platzhalter-Bodenfläche eingerichtet.
+- [x] WebGLRenderer mit Antialiasing, sRGB-Ausgabe, ACES-Farbtonabbildung und Soft Shadows konfiguriert.
+- [x] ResizeObserver und gebundener Window-Resize-Fallback passen Renderer und Kamera an; Device-Pixel-Ratio ist auf 2 begrenzt.
+- [x] Statische Szene rendert nur beim Start und nach Viewport-Änderungen. Eine kontinuierliche Render-Schleife wird erst benötigt, sobald animierte Inhalte implementiert sind.
+- [x] Fehler bei der WebGL-Initialisierung führen in eine zugängliche statische Fallback-Ansicht und einen sichtbaren Statushinweis.
+- [x] Ressourcenfreigabe für Geometrien, Materialien und Renderer beim Verlassen der Seite ergänzt.
+- [x] Vier gezielte Tests prüfen Szenenaufbau, Beleuchtung, sichere Initialabmessungen, Viewport-Validierung und Pixel-Ratio-Begrenzung.
+
+**CI-Nachweis M6.1:** Workflow `52152957601` (Run 391), Job `161267925201`, Commit `1bd4e21ac090f339285bbee43686860be22f6e55093ea143074d751ce3d96d95`; 213 Tests in 25 Testdateien bestanden, TypeScript-Prüfung (`tsc -b`) und Vite-7.3.8-Produktionsbuild erfolgreich. Die tatsächliche Darstellung wurde noch nicht manuell auf einem Browser-/Mobilgerät visuell abgenommen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
