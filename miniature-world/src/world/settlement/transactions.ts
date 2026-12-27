@@ -1,6 +1,7 @@
 import type { Building } from "../model";
 import type { SharedStorageState } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
+import { getBuildingConstructionSpec, isConstructibleBuildingType } from "./materials";
 
 function assertInventory(inventory: SharedStorageState["inventory"], label: string): void {
   for (const kind of RESOURCE_KINDS) {
@@ -27,17 +28,36 @@ export function reserveConstructionMaterials(
   if (building.status !== "planned") {
     throw new RangeError("Only a planned building can reserve construction materials");
   }
-  if (building.type === "storage") {
-    throw new RangeError("The shared storage fixture cannot be constructed as a new project");
+  if (!isConstructibleBuildingType(building.type)) {
+    throw new RangeError("The shared storage fixture or unknown building type cannot be constructed");
   }
-  if (typeof builderId !== "string" || builderId.length === 0) {
-    throw new TypeError("Construction requires a valid first builder ID");
+  if (!/^building-[0-9]{6,}$/.test(building.id)) {
+    throw new TypeError("Construction project requires a stable building ID");
+  }
+  if (typeof builderId !== "string" || !/^person-[0-9]{6,}$/.test(builderId)) {
+    throw new TypeError("Construction requires a stable builder ID");
+  }
+  const spec = getBuildingConstructionSpec(building.type);
+  if (building.workRequired !== spec.workRequired ||
+      building.capacity !== spec.capacity ||
+      RESOURCE_KINDS.some((kind) =>
+        building.requiredMaterials[kind] !== spec.requiredMaterials[kind]
+      )) {
+    throw new RangeError("Building does not match its canonical construction specification");
+  }
+  if (building.workCompleted !== 0 || building.constructionProgress !== 0 ||
+      RESOURCE_KINDS.some((kind) => building.reservedMaterials[kind] !== 0) ||
+      building.builderIds.length !== 0) {
+    throw new RangeError("A planned building must not already have work or reserved construction state");
   }
   assertInventory(storage.inventory, "Shared storage inventory");
   if (!Number.isSafeInteger(storage.capacity) || storage.capacity < 0) {
     throw new RangeError("Shared storage capacity must be a non-negative safe integer");
   }
   const total = RESOURCE_KINDS.reduce((sum, kind) => sum + storage.inventory[kind], 0);
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError("Shared storage inventory total exceeds the safe integer range");
+  }
   if (total > storage.capacity) {
     throw new RangeError("Shared storage inventory exceeds capacity");
   }
