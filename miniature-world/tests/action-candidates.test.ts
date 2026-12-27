@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
+import { beginAction } from "../src/world/behavior/execution";
+import type { ScoredAction } from "../src/world/behavior/types";
 import { isWalkable } from "../src/world/model";
 import { buildActionOptions } from "../src/world/behavior/candidates";
 import { validateActionOption } from "../src/world/behavior/validation";
@@ -158,6 +160,51 @@ describe("feasible action candidate generation", () => {
     expect(eat!.target?.buildingId).toBe(withSharedFood.storage.id);
     expect(eat!.target?.position).toEqual(withSharedFood.storage.position);
     expect(eat!.durationTicks).toBeGreaterThan(0);
+  });
+
+  it("does not reserve more communal meals than the shared store contains", () => {
+    const base = makeContext(9114);
+    const hungry = withActor(base, {
+      inventory: { ...base.actor.inventory, food: 0 },
+      needs: { ...base.actor.needs, hunger: 0 }
+    });
+    const withOneMeal: DecisionContext = {
+      ...hungry,
+      storage: {
+        ...hungry.storage,
+        inventory: { ...hungry.storage.inventory, food: 1 }
+      }
+    };
+    const other = withOneMeal.population[1];
+    const meal: ScoredAction = {
+      option: {
+        kind: "eat",
+        target: {
+          position: { ...withOneMeal.storage.position },
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: withOneMeal.storage.id
+        },
+        durationTicks: 8,
+        effort: 0.1
+      },
+      score: 80,
+      reason: "This inhabitant reserved the last meal from the shared store."
+    };
+    const activeOther = beginAction(
+      other,
+      meal,
+      withOneMeal.map,
+      withOneMeal.tick,
+      withOneMeal.ticksPerDay
+    );
+    expect(activeOther).not.toBeNull();
+    const population = withOneMeal.population.map((person) =>
+      person.id === activeOther!.id ? activeOther! : person
+    );
+    const actor = population.find((person) => person.id === withOneMeal.actor.id)!;
+    const context: DecisionContext = { ...withOneMeal, actor, population };
+    expect(buildActionOptions(context).some((option) => option.kind === "eat")).toBe(false);
   });
 
   it("offers a gathering action only for a valid available resource node", () => {
