@@ -5,11 +5,9 @@ import {
   type BuildingType,
   type Inhabitant,
   type ResourceInventory,
-  type ResourceNodeState,
-  type SharedStorageState,
   type WorldMap
 } from "../model";
-import type { ResourceNodeState as EconomyResourceNode } from "../economy/types";
+import type { SharedStorageState, ResourceNodeState as EconomyResourceNode } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
