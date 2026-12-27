@@ -310,7 +310,8 @@ function expectedActivity(
 function validateActiveAction(
   value: unknown,
   inhabitant: Record<string, unknown>,
-  map: WorldMap
+  map: WorldMap,
+  currentTick?: number
 ): asserts value is ActiveActionState {
   if (!isRecord(value)) throw new TypeError("Active action must be an object or null");
   if (!(INHABITANT_ACTION_KINDS as readonly unknown[]).includes(value.kind)) {
@@ -341,6 +342,10 @@ function validateActiveAction(
   }
   if (typeof value.reason !== "string" || value.reason.trim().length === 0) {
     throw new TypeError("Active action must preserve a decision explanation");
+  }
+  if (currentTick !== undefined &&
+      (value.startedAtTick as number) + (value.elapsedTicks as number) !== currentTick) {
+    throw new RangeError("Active action elapsed time must match the logical world tick");
   }
   if (!Array.isArray(value.path)) throw new TypeError("Active action path must be an array");
   if (typeof value.pathCost !== "number" || !Number.isFinite(value.pathCost) || value.pathCost < 0) {
@@ -436,7 +441,8 @@ function validateRelationship(value: unknown, selfId: string): void {
 export function validateInhabitant(
   input: unknown,
   map: WorldMap,
-  ticksPerDay: number
+  ticksPerDay: number,
+  currentTick?: number
 ): asserts input is Inhabitant {
   if (!isRecord(input)) throw new TypeError("Inhabitant must be a plain object");
   if (typeof input.id !== "string" || !/^person-[0-9]{6,}$/.test(input.id)) {
@@ -469,7 +475,7 @@ export function validateInhabitant(
       throw new RangeError("An inhabitant without an active action must be idle and have no target");
     }
   } else {
-    validateActiveAction(input.activeAction, input, map);
+    validateActiveAction(input.activeAction, input, map, currentTick);
   }
 
   if (!Array.isArray(input.memories)) throw new TypeError("Inhabitant memories must be an array");
@@ -516,13 +522,14 @@ export function validateInhabitant(
 export function validateInhabitants(
   input: unknown,
   map: WorldMap,
-  ticksPerDay: number
+  ticksPerDay: number,
+  currentTick?: number
 ): asserts input is Inhabitant[] {
   if (!Array.isArray(input)) throw new TypeError("Inhabitants must be an array");
 
   const ids = new Set<string>();
   for (const inhabitant of input) {
-    validateInhabitant(inhabitant, map, ticksPerDay);
+    validateInhabitant(inhabitant, map, ticksPerDay, currentTick);
     if (ids.has(inhabitant.id)) throw new RangeError("Inhabitant IDs must be unique");
     ids.add(inhabitant.id);
   }
