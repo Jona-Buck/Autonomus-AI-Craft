@@ -212,11 +212,17 @@ export function validateBuildings(
     }
     buildingPositions.add(positionKey);
 
-    if (building.status !== "completed" && inhabitants.some((person) =>
-      person.position.x === building.position.x &&
-      person.position.y === building.position.y
-    )) {
-      throw new RangeError("An active building site cannot be occupied by an inhabitant");
+    if (building.status !== "completed" && inhabitants.some((person) => {
+      if (person.position.x !== building.position.x ||
+          person.position.y !== building.position.y) return false;
+      const isAssignedBuilder =
+        building.status === "under-construction" &&
+        building.builderIds.includes(person.id) &&
+        person.activeAction?.kind === "build" &&
+        person.activeAction.target?.buildingId === building.id;
+      return !isAssignedBuilder;
+    })) {
+      throw new RangeError("An active building site cannot be occupied by an unrelated inhabitant");
     }
 
     for (const personId of building.assignedInhabitantIds) {
