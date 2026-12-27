@@ -6,7 +6,7 @@
  * UI inspectors, and the renderer.
  */
 
-export const WORLD_SCHEMA_VERSION = 3 as const;
+export const WORLD_SCHEMA_VERSION = 4 as const;
 export const MAP_GENERATOR_VERSION = 1 as const;
 export const MIN_MAP_SIZE = 8;
 export const MAX_MAP_SIZE = 128;
@@ -150,6 +150,7 @@ export const INHABITANT_ACTION_KINDS = [
   "socialize",
   "explore",
   "build",
+  "deposit",
   "idle"
 ] as const;
 export type InhabitantActionKind = (typeof INHABITANT_ACTION_KINDS)[number];
