@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { World } from "../src/core/world";
 import { canonicalStringify, validateWorldState } from "../src/core/serialize";
 import { createInitialWorld } from "../src/world/factory";
+import { generateWorldMap } from "../src/world/map-generator";
 import { createInitialEconomy } from "../src/world/economy/generator";
 import { validateEconomyState } from "../src/world/economy/validation";
 
@@ -35,16 +36,13 @@ describe("seeded world resource economy", () => {
   });
 
   it("does not consume the world PRNG when generating economy placement", () => {
-    const world = new World(8123);
-    const map = (awaitImportMap => awaitImportMap)(null as never);
-    void map;
-    const first = createInitialWorld(8123);
     const independent = new World(8123);
-    const manualMap = first.map!;
+    const manualMap = generateWorldMap(8123);
     const expectedState = independent.random.getState();
     const economy = createInitialEconomy(independent, manualMap);
     expect(independent.random.getState()).toBe(expectedState);
     expect(economy.nodes.length).toBeGreaterThan(0);
+    expect(economy.storage.position).toEqual(manualMap.settlementOrigin);
   });
 
   it("stores resource nodes and shared storage in version-4 snapshots", () => {
