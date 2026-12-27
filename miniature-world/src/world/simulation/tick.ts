@@ -758,7 +758,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
       shelterNeedAfter: assignment.shelterNeedAfter,
       assignedResidentCount: assignment.assignedResidentCount,
       shelterCapacity: assignment.shelterCapacity,
-      message: `${resident.name} moved into a shelter with capacity ${assignment.shelterCapacity}.`
+      message: `${resident.name} was assigned a place in a shelter with capacity ${assignment.shelterCapacity}.`
     });
   }
 
