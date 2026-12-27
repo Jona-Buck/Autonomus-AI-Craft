@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
-import { findPath } from "../src/world/pathfinding";
+import { findReachablePathCosts } from "../src/world/pathfinding";
 import { getConstructionWorkPositions } from "../src/world/settlement/placement";
 import { createPlannedBuilding } from "../src/world/settlement/factory";
 import { assignHomelessResidentsToShelters } from "../src/world/settlement/housing";
@@ -32,12 +32,17 @@ function freeReachableSite(
     ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
     ...existingBuildings.map((building) => `${building.position.x},${building.position.y}`)
   ]);
-  const resourceCells = new Set(world.resourceNodes.map((node) =>
-    `${node.position.x},${node.position.y}`
+  const blockedPositions = [
+    ...existingBuildings.map((building) => building.position),
+    ...world.resourceNodes.map((node) => node.position)
+  ];
+  const blockedKeys = new Set(blockedPositions.map((position) =>
+    `${position.x},${position.y}`
   ));
-  const buildingCells = new Set(existingBuildings.map((building) =>
-    `${building.position.x},${building.position.y}`
-  ));
+  // One weighted distance field per resident; no repeated A* search per site.
+  const pathFields = residents.map((resident) =>
+    findReachablePathCosts(world.map!, resident.position, blockedPositions)
+  );
 
   const site = world.map!.cells.find((cell) => {
     if (!cell.buildable || occupied.has(`${cell.x},${cell.y}`)) return false;
@@ -45,20 +50,15 @@ function freeReachableSite(
       Math.max(Math.abs(cell.x - building.position.x), Math.abs(cell.y - building.position.y)) < 2
     )) return false;
 
-    const access = getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
-      .filter((position) =>
-        !resourceCells.has(`${position.x},${position.y}`) &&
-        !buildingCells.has(`${position.x},${position.y}`)
-      );
-    return residents.every((resident) => access.some((destination) => {
-      const path = findPath(world.map!, resident.position, destination);
-      return path !== null && path.positions.slice(1).every((position) =>
-        !resourceCells.has(`${position.x},${position.y}`) &&
-        !buildingCells.has(`${position.x},${position.y}`)
-      );
-    }));
+    const access = getConstructionWorkPositions(world.map!, {
+      position: { x: cell.x, y: cell.y }
+    }).filter((position) => !blockedKeys.has(`${position.x},${position.y}`));
+    return pathFields.every((costs) => access.some((position) =>
+      Number.isFinite(costs[position.y * world.map!.width + position.x])
+    ));
   });
-  if (!site) throw new Error("Could not find a reachable free shelter site");
+
+  if (!site) throw new Error("Could not find a free shelter site reachable by all fixture residents");
   return { x: site.x, y: site.y };
 }
 
