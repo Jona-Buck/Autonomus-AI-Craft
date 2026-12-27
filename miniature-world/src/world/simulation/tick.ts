@@ -10,6 +10,7 @@ import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 import type { DecisionContext } from "../behavior/types";
 import type { ResourceNodeState, SharedStorageState } from "../economy/types";
 import {
+  consumeFood,
   depositInventory,
   harvestOne,
   regenerateResourceNodes
@@ -235,16 +236,18 @@ function resolveCompletedAction(
       };
       return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
 
-    case "eat":
-      if (actor.inventory.food <= 0) {
+    case "eat": {
+      const inventory = consumeFood(actor.inventory);
+      if (inventory === null) {
         return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
       }
       population[index] = {
         ...actor,
-        inventory: { ...actor.inventory, food: actor.inventory.food - 1 },
+        inventory,
         needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
       };
       return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+    }
 
     case "socialize":
       return {
