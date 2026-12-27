@@ -206,6 +206,86 @@ describe("feasible action candidate generation", () => {
     )).toBe(false);
   });
 
+  it("offers build only when a planned project's complete material bill is available", () => {
+    const world = createInitialWorld(9121);
+    const actor = world.inhabitants[0];
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      ) &&
+      getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
+        .some((position) =>
+          !world.inhabitants.some((person) =>
+            person.position.x === position.x && person.position.y === position.y
+          ) &&
+          !world.resourceNodes.some((node) =>
+            node.position.x === position.x && node.position.y === position.y
+          )
+        )
+    );
+    expect(site).toBeDefined();
+
+    const projectId = world.createId("building");
+    const planned = {
+      schemaVersion: 1 as const,
+      id: projectId,
+      type: "shelter" as const,
+      position: { x: site!.x, y: site!.y },
+      status: "planned" as const,
+      constructionProgress: 0,
+      workRequired: 20,
+      workCompleted: 0,
+      requiredMaterials: { food: 1, wood: 3, stone: 2, water: 0 },
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    };
+    world.setBuildings([...world.buildings, planned]);
+    const readyActor = {
+      ...actor,
+      needs: { ...actor.needs, hunger: 100, energy: 90, community: 100, belonging: 100 },
+      traits: { ...actor.traits, curiosity: 0, diligence: 1 }
+    };
+    const population = world.inhabitants.map((person) =>
+      person.id === actor.id ? readyActor : person
+    );
+    const context: DecisionContext = {
+      tick: world.clock.currentTick,
+      ticksPerDay: world.clock.ticksPerDay,
+      map: world.map!,
+      actor: readyActor,
+      population,
+      resourceNodes: world.resourceNodes,
+      storage: world.storage!,
+      buildings: world.buildings
+    };
+
+    const shortageContext: DecisionContext = {
+      ...context,
+      storage: {
+        ...context.storage,
+        inventory: { ...context.storage.inventory, stone: 1 }
+      }
+    };
+    expect(buildActionOptions(shortageContext).some((option) =>
+      option.kind === "build" && option.target?.buildingId === projectId
+    )).toBe(false);
+    expect(buildActionOptions(context).some((option) =>
+      option.kind === "build" && option.target?.buildingId === projectId
+    )).toBe(true);
+  });
+
   it("offers help to a reachable active project without duplicating its builder", () => {
     const world = createInitialWorld(9120);
     const helper = world.inhabitants[0];
