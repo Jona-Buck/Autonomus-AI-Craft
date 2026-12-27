@@ -1,4 +1,6 @@
-import type { WorldState } from "./world";
+import type { LegacyWorldState, WorldState } from "./world";
+import { validateInhabitants } from "../world/inhabitants";
+import { validateWorldMap } from "../world/validation";
 
 export function canonicalStringify(value: unknown): string {
   const encoded = JSON.stringify(sortRecursively(value, new Set<object>()));
@@ -75,16 +77,9 @@ export async function canonicalSha256(value: unknown): Promise<string> {
   ).join("");
 }
 
-export function validateWorldState(input: unknown): asserts input is WorldState {
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw new TypeError("World save must be an object");
-  }
-
-  const state = input as Record<string, unknown>;
-  if (state.schemaVersion !== 1) {
-    throw new RangeError("Unsupported world schema version");
-  }
-
+function validateWorldEnvelope(
+  state: Record<string, unknown>
+): void {
   for (const key of ["seed", "tick", "ticksPerDay", "randomState", "nextEntityId"]) {
     if (!Number.isSafeInteger(state[key]) || (state[key] as number) < 0) {
       throw new TypeError(`Invalid world field: ${key}`);
@@ -103,10 +98,63 @@ export function validateWorldState(input: unknown): asserts input is WorldState 
   if ((state.nextEntityId as number) === 0) {
     throw new RangeError("nextEntityId must be positive");
   }
-  if (!Array.isArray(state.inhabitants)) {
-    throw new TypeError("inhabitants must be an array");
+}
+
+/**
+ * Validates an early version-1 core-only save. Such saves had no map and
+ * therefore could not contain inhabitants with map-relative positions.
+ */
+export function validateLegacyWorldState(input: unknown): asserts input is LegacyWorldState {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new TypeError("Legacy world save must be an object");
+  }
+  const state = input as Record<string, unknown>;
+  if (state.schemaVersion !== 1) {
+    throw new RangeError("Unsupported legacy world schema version");
+  }
+  validateWorldEnvelope(state);
+  if (!Array.isArray(state.inhabitants) || state.inhabitants.length !== 0) {
+    throw new RangeError("Legacy saves with inhabitant data cannot be migrated safely");
+  }
+  canonicalStringify(state);
+}
+
+/** Validates the complete version-2 world state before it can be restored. */
+export function validateWorldState(input: unknown): asserts input is WorldState {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new TypeError("World save must be an object");
   }
 
-  // Ensure the complete snapshot is representable before it can be restored.
+  const state = input as Record<string, unknown>;
+  if (state.schemaVersion !== 2) {
+    throw new RangeError("Unsupported world schema version");
+  }
+  validateWorldEnvelope(state);
+
+  if (state.map === null) {
+    if (!Array.isArray(state.inhabitants) || state.inhabitants.length !== 0) {
+      throw new RangeError("A world without a map cannot contain inhabitants");
+    }
+  } else {
+    validateWorldMap(state.map);
+    if (state.map.seed !== state.seed) {
+      throw new RangeError("World and map seeds must match");
+    }
+    validateInhabitants(state.inhabitants, state.map, state.ticksPerDay as number);
+
+    let largestEntitySequence = 0;
+    for (const inhabitant of state.inhabitants) {
+      const sequence = Number(inhabitant.id.slice("person-".length));
+      if (!Number.isSafeInteger(sequence) || sequence <= 0) {
+        throw new RangeError("Inhabitant ID contains an invalid sequence number");
+      }
+      largestEntitySequence = Math.max(largestEntitySequence, sequence);
+    }
+    if ((state.nextEntityId as number) <= largestEntitySequence) {
+      throw new RangeError("nextEntityId must be greater than every saved entity ID");
+    }
+  }
+
+  // Reject unsupported values anywhere in the complete nested save.
   canonicalStringify(state);
 }
