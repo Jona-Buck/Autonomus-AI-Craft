@@ -2,6 +2,7 @@ import type {
   LegacyWorldState,
   Version2WorldState,
   Version3WorldState,
+  Version4WorldState,
   WorldState
 } from "./world";
 import {
@@ -16,6 +17,8 @@ import type {
   ResourceNodeState,
   SharedStorageState
 } from "../world/economy/types";
+import { validateBuildings } from "../world/settlement/validation";
+import type { Building } from "../world/model";
 
 export function canonicalStringify(value: unknown): string {
   const encoded = JSON.stringify(sortRecursively(value, new Set<object>()));
@@ -149,7 +152,8 @@ function validateNextEntitySequence(
   state: Record<string, unknown>,
   inhabitants: readonly unknown[],
   nodes: readonly unknown[] = [],
-  storage: unknown = null
+  storage: unknown = null,
+  buildings: readonly unknown[] = []
 ): void {
   let largestEntitySequence = 0;
   const readSequence = (id: unknown, prefix: string, label: string): number => {
@@ -194,6 +198,15 @@ function validateNextEntitySequence(
     largestEntitySequence = Math.max(
       largestEntitySequence,
       readSequence(storage.id, "storage", "Storage ID")
+    );
+  }
+
+  for (const building of buildings) {
+    if (!isRecord(building)) throw new TypeError("Saved building must be an object");
+    const prefix = building.type === "storage" ? "storage" : "building";
+    largestEntitySequence = Math.max(
+      largestEntitySequence,
+      readSequence(building.id, prefix, "Building ID")
     );
   }
 
@@ -354,14 +367,14 @@ function validateActiveEconomyReferences(
 }
 
 /** Validates the complete current schema, including the local resource economy. */
-export function validateWorldState(input: unknown): asserts input is WorldState {
+export function validateWorldStateV4(input: unknown): asserts input is Version4WorldState {
   if (!isRecord(input)) {
     throw new TypeError("World save must be an object");
   }
 
   const state = input;
   if (state.schemaVersion !== 4) {
-    throw new RangeError("Unsupported world schema version");
+    throw new RangeError("Unsupported version-4 world schema");
   }
   assertAllowedKeys(
     state,
@@ -398,6 +411,67 @@ export function validateWorldState(input: unknown): asserts input is WorldState 
       state.inhabitants,
       state.resourceNodes,
       state.storage
+    );
+  }
+
+  canonicalStringify(state);
+}
+
+/** Validates the complete version-5 snapshot, including settlement buildings. */
+export function validateWorldState(input: unknown): asserts input is WorldState {
+  if (!isRecord(input)) {
+    throw new TypeError("World save must be an object");
+  }
+
+  const state = input;
+  if (state.schemaVersion !== 5) {
+    throw new RangeError("Unsupported world schema version");
+  }
+  assertAllowedKeys(
+    state,
+    [
+      "schemaVersion", "seed", "tick", "ticksPerDay", "randomState", "nextEntityId",
+      "map", "inhabitants", "resourceNodes", "storage", "buildings"
+    ],
+    "Version-5 world save"
+  );
+  validateWorldEnvelope(state);
+
+  if (state.map === null) {
+    if (!Array.isArray(state.inhabitants) || state.inhabitants.length !== 0) {
+      throw new RangeError("A world without a map cannot contain inhabitants");
+    }
+    if (!Array.isArray(state.resourceNodes) || state.resourceNodes.length !== 0 ||
+        state.storage !== null || !Array.isArray(state.buildings) ||
+        state.buildings.length !== 0) {
+      throw new RangeError("A world without a map cannot contain economy or settlement state");
+    }
+  } else {
+    validateWorldMap(state.map);
+    if (state.map.seed !== state.seed) {
+      throw new RangeError("World and map seeds must match");
+    }
+    validateInhabitants(state.inhabitants, state.map, state.ticksPerDay as number, state.tick as number);
+    validateResourceNodes(state.resourceNodes, state.map, state.tick as number);
+    validateSharedStorage(state.storage, state.map);
+    validateActiveEconomyReferences(
+      state.inhabitants,
+      state.resourceNodes,
+      state.storage
+    );
+    validateBuildings(
+      state.buildings,
+      state.map,
+      state.inhabitants,
+      state.resourceNodes,
+      state.storage
+    );
+    validateNextEntitySequence(
+      state,
+      state.inhabitants,
+      state.resourceNodes,
+      state.storage,
+      state.buildings as Building[]
     );
   }
 
