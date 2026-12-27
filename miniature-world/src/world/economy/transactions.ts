@@ -21,6 +21,9 @@ export function harvestOne(
   node: ResourceNodeState,
   inventory: Inventory
 ): HarvestResult | null {
+  if (!(RESOURCE_KINDS as readonly unknown[]).includes(node.kind)) {
+    throw new TypeError("Unsupported resource node kind");
+  }
   assertNonNegativeInteger(node.amount, "Resource node amount");
   assertNonNegativeInteger(node.capacity, "Resource node capacity");
   assertInventory(inventory, "Personal inventory");
