@@ -136,7 +136,10 @@ describe("settlement building domain validation", () => {
       world.storage!
     )).toThrow(/clear tile between them/);
 
-    const resident = world.inhabitants[0];
+    const resident = world.inhabitants.find((person) =>
+      person.position.x !== world.storage!.position.x ||
+      person.position.y !== world.storage!.position.y
+    )!;
     const occupiedMap = {
       ...world.map!,
       cells: world.map!.cells.map((cell) =>
