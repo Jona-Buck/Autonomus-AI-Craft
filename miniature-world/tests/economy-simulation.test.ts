@@ -227,6 +227,157 @@ describe("resource economy in the autonomous simulation", () => {
     expect(world.inhabitants.find((person) => person.id === actorId)?.inventory.food).toBe(0);
   });
 
+  it("routes a hungry inhabitant to shared storage when personal food is empty", () => {
+    const world = createInitialWorld(9273);
+    const actorId = world.inhabitants[0].id;
+    world.replaceEconomyState(world.resourceNodes, {
+      ...world.storage!,
+      inventory: { food: 5, wood: 12, stone: 8, water: 10 }
+    });
+    configurePopulation(world, actorId, (actor) => ({
+      ...actor,
+      needs: { ...actor.needs, hunger: 0, energy: 100, community: 100, belonging: 100 },
+      inventory: { food: 0, wood: 0, stone: 0, water: 0 }
+    }));
+
+    const firstTick = advanceWorldTick(world);
+    const started = firstTick.started.find((entry) => entry.inhabitantId === actorId);
+    expect(started?.kind).toBe("eat");
+    const active = world.inhabitants.find((person) => person.id === actorId)!.activeAction!;
+    expect(active.target?.buildingId).toBe(world.storage!.id);
+    expect(active.target?.position).toEqual(world.storage!.position);
+
+    let completion:
+      | ReturnType<typeof advanceWorldTick>
+      | undefined;
+    for (let count = 0; count < 80 && completion === undefined; count += 1) {
+      const result = advanceWorldTick(world);
+      if (result.completed.some((entry) =>
+        entry.inhabitantId === actorId && entry.kind === "eat"
+      )) completion = result;
+    }
+
+    expect(completion).toBeDefined();
+    expect(world.storage!.inventory.food).toBe(4);
+    const actor = world.inhabitants.find((person) => person.id === actorId)!;
+    expect(actor.inventory.food).toBe(0);
+    expect(actor.needs.hunger).toBeGreaterThan(0);
+    expect(completion!.economyEvents).toContainEqual(expect.objectContaining({
+      kind: "consumed",
+      resourceKind: "food",
+      source: "shared-storage",
+      amount: 1,
+      inhabitantId: actorId
+    }));
+  });
+
+  it("emits gathered and deposited events with exact resource amounts", () => {
+    const world = createInitialWorld(9274);
+    const actorId = world.inhabitants[0].id;
+    const targetNode = world.resourceNodes.find((node) =>
+      node.kind === "wood" && node.amount > 0 &&
+      findPath(world.map!, world.inhabitants[0].position, node.position) !== null
+    );
+    expect(targetNode).toBeDefined();
+    world.replaceEconomyState(
+      world.resourceNodes.map((node) =>
+        node.id === targetNode!.id ? { ...node, amount: 1 } : { ...node, amount: 0 }
+      ),
+      {
+        ...world.storage!,
+        inventory: { food: 8, wood: 12, stone: 8, water: 10 }
+      }
+    );
+    configurePopulation(world, actorId, (actor) => ({
+      ...actor,
+      needs: { ...actor.needs, hunger: 100, energy: 100, community: 100, belonging: 100 }
+    }));
+
+    const first = advanceWorldTick(world);
+    expect(first.started.find((entry) => entry.inhabitantId === actorId)?.kind)
+      .toBe("gather-wood");
+
+    let gathered:
+      | ReturnType<typeof advanceWorldTick>
+      | undefined;
+    for (let count = 0; count < 80 && gathered === undefined; count += 1) {
+      const result = advanceWorldTick(world);
+      if (result.completed.some((entry) =>
+        entry.inhabitantId === actorId && entry.kind === "gather-wood"
+      )) gathered = result;
+    }
+    expect(gathered?.economyEvents).toContainEqual(expect.objectContaining({
+      kind: "gathered",
+      resourceKind: "wood",
+      amount: 1,
+      inhabitantId: actorId
+    }));
+
+    const carriedActor = world.inhabitants.find((person) => person.id === actorId)!;
+    expect(carriedActor.inventory.wood).toBe(1);
+
+    // Directly select a storage deposit to isolate the completion event.
+    const { beginAction } = await import("../src/world/behavior/execution");
+    const { advanceActiveAction } = await import("../src/world/behavior/execution");
+    const { world: isolatedWorld, actor } = { world, actor: carriedActor };
+    const storage = isolatedWorld.storage!;
+    const depositAction: ScoredAction = {
+      option: {
+        kind: "deposit",
+        target: {
+          position: storage.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: storage.id
+        },
+        durationTicks: 1,
+        effort: 0
+      },
+      score: 80,
+      reason: "Deposit collected materials into shared community storage."
+    };
+    const started = beginAction(
+      actor,
+      depositAction,
+      isolatedWorld.map!,
+      isolatedWorld.clock.currentTick,
+      isolatedWorld.clock.ticksPerDay
+    )!;
+    isolatedWorld.replaceInhabitants(isolatedWorld.inhabitants.map((person) =>
+      person.id === actorId ? started : person
+    ));
+    let deposited:
+      | ReturnType<typeof advanceWorldTick>
+      | undefined;
+    for (let count = 0; count < 10 && deposited === undefined; count += 1) {
+      const result = advanceWorldTick(isolatedWorld);
+      if (result.completed.some((entry) =>
+        entry.inhabitantId === actorId && entry.kind === "deposit"
+      )) deposited = result;
+    }
+    expect(deposited?.economyEvents).toContainEqual(expect.objectContaining({
+      kind: "deposited",
+      resourceKind: "wood",
+      amount: 1,
+      inhabitantId: actorId
+    }));
+    void advanceActiveAction;
+  });
+
+  it("emits one low-stock warning per resource at a world-day boundary", () => {
+    const world = createInitialWorld(9275);
+    world.step(world.clock.ticksPerDay - 1);
+    const result = advanceWorldTick(world);
+    const warnings = result.economyEvents.filter((event) => event.kind === "low-stock");
+    expect(warnings.map((event) => event.resourceKind).sort())
+      .toEqual(["food", "stone", "water", "wood"]);
+    for (const warning of warnings) {
+      expect(warning.amount).toBe(0);
+      expect(warning.threshold).toBeGreaterThan(0);
+      expect(warning.message).toMatch(/stock is low/i);
+    }
+  });
+
   it("keeps all resource quantities and storage capacity valid across a multi-day run", () => {
     const world = createInitialWorld(9272);
     for (let tick = 0; tick < 720; tick += 1) {
