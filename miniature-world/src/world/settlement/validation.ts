@@ -334,17 +334,34 @@ export function validateBuildings(
           person.position.x === workPosition.x &&
           person.position.y === workPosition.y
         );
-      if (!project || project.status !== "under-construction" ||
-          !project.builderIds.includes(inhabitant.id) ||
-          workPosition === null || workPosition === undefined ||
-          !validWorkPositions.some((position) =>
-            position.x === workPosition.x && position.y === workPosition.y
-          ) ||
-          buildingPositions.has(workPositionKey) ||
-          nodePositions.has(workPositionKey) ||
-          workPositionOccupiedByOther ||
-          reservedWorkPositions.has(workPositionKey)) {
-        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project");
+      if (!project) {
+        throw new RangeError("Active construction action references a missing building project");
+      }
+      if (project.status !== "under-construction") {
+        throw new RangeError("Active construction action must target a project under construction");
+      }
+      if (!project.builderIds.includes(inhabitant.id)) {
+        throw new RangeError("Active construction action resident is not listed as a project builder");
+      }
+      if (workPosition === null || workPosition === undefined) {
+        throw new RangeError("Active construction action must reserve an adjacent work position");
+      }
+      if (!validWorkPositions.some((position) =>
+        position.x === workPosition.x && position.y === workPosition.y
+      )) {
+        throw new RangeError("Active construction work position must be adjacent and walkable");
+      }
+      if (buildingPositions.has(workPositionKey)) {
+        throw new RangeError("Active construction work position overlaps a building");
+      }
+      if (nodePositions.has(workPositionKey)) {
+        throw new RangeError("Active construction work position overlaps a resource node");
+      }
+      if (workPositionOccupiedByOther) {
+        throw new RangeError("Active construction work position is currently occupied by another resident");
+      }
+      if (reservedWorkPositions.has(workPositionKey)) {
+        throw new RangeError("Active construction work position is already reserved by another builder");
       }
       reservedWorkPositions.add(workPositionKey);
     }
