@@ -6,6 +6,7 @@ import { generateWorldMap } from "../src/world/map-generator";
 import { createInitialInhabitants } from "../src/world/inhabitants";
 import { BUILDING_SCHEMA_VERSION } from "../src/world/model";
 import { beginAction } from "../src/world/behavior/execution";
+import { findPath } from "../src/world/pathfinding";
 import type { ScoredAction } from "../src/world/behavior/types";
 
 function removeActiveAction(person: Record<string, unknown>): Record<string, unknown> {
@@ -79,7 +80,8 @@ describe("complete world sessions and snapshots", () => {
           Math.abs(cell.x - building.position.x),
           Math.abs(cell.y - building.position.y)
         ) >= 2
-      )
+      ) &&
+      findPath(world.map!, world.inhabitants[0].position, { x: cell.x, y: cell.y }) !== null
     );
     expect(site).toBeDefined();
     const shelterId = world.createId("building");
@@ -193,6 +195,14 @@ describe("complete world sessions and snapshots", () => {
       .toBe("under-construction");
     expect(world.inhabitants.find((person) => person.id === actor.id)?.activeAction?.target?.buildingId)
       .toBe(projectId);
+
+    const invalidPlacementId = world.createId("building");
+    const beforeInvalidPlacement = canonicalStringify(world.snapshot());
+    expect(() => world.setBuildings([
+      ...world.buildings,
+      { ...planned, id: invalidPlacementId, position: world.storage!.position }
+    ])).toThrow(/positions must be unique/);
+    expect(canonicalStringify(world.snapshot())).toBe(beforeInvalidPlacement);
 
     const before = canonicalStringify(world.snapshot());
     const brokenPopulation = world.inhabitants.map((person) =>
