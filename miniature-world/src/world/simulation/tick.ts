@@ -237,16 +237,38 @@ function resolveCompletedAction(
       return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
 
     case "eat": {
-      const inventory = consumeFood(actor.inventory);
-      if (inventory === null) {
-        return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+      const carriedFood = consumeFood(actor.inventory);
+      if (carriedFood !== null) {
+        population[index] = {
+          ...actor,
+          inventory: carriedFood,
+          needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
+        };
+        return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
       }
-      population[index] = {
-        ...actor,
-        inventory,
-        needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
-      };
-      return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+
+      // When no food is carried, an eat action with a storage target withdraws
+      // exactly one shared unit only after the inhabitant has reached the store.
+      if (action.target?.buildingId === storage.id && storage.inventory.food > 0) {
+        const updatedStorage: SharedStorageState = {
+          ...storage,
+          inventory: { ...storage.inventory, food: storage.inventory.food - 1 }
+        };
+        population[index] = {
+          ...actor,
+          needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
+        };
+        return {
+          socialEncounter: false,
+          resourceAmountChanged: 1,
+          harvestedUnits: 0,
+          depositedUnits: 0,
+          nodes,
+          storage: updatedStorage
+        };
+      }
+
+      return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
     }
 
     case "socialize":
