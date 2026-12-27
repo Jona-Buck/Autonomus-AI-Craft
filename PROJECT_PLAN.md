@@ -78,9 +78,10 @@ The simulation kernel is authoritative. Rendering and UI are projections. Comman
 - [x] Define product scope, architecture, constraints, and test strategy.
 
 ### M1 — Simulation foundation
-- [ ] Create TypeScript/Vite app shell and reproducible scripts.
-- [ ] Implement seeded PRNG, stable IDs, world clock, and fixed-step kernel.
-- [ ] Add deterministic replay tests and state validation.
+- [x] Create TypeScript/Vite app shell and reproducible scripts.
+- [x] Implement seeded PRNG, world clock, stable IDs, and canonical state serialization.
+- [x] Author deterministic replay tests and state validation.
+- [ ] Verify CI test and production build; fix any failures.
 
 ### M2 — Living inhabitants
 - [ ] Add needs, traits, memories, schedules, goals, and explainable decisions.
