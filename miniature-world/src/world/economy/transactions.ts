@@ -51,7 +51,7 @@ export function depositInventory(
   inventory: Inventory,
   storage: SharedStorageState
 ): DepositResult {
-  assertInventory(inventory, "Personal inventory");
+  assertInventory(inventory, "Personal inventory", true);
   assertInventory(storage.inventory, "Shared storage inventory");
   assertNonNegativeInteger(storage.capacity, "Shared storage capacity");
   if (inventoryTotal(storage.inventory) > storage.capacity) {
@@ -93,7 +93,7 @@ export function depositInventory(
 
 /** Consumes one carried food unit; no state is changed when none is available. */
 export function consumeFood(inventory: Inventory): Inventory | null {
-  assertInventory(inventory, "Personal inventory");
+  assertInventory(inventory, "Personal inventory", true);
   if (inventory.food <= 0) return null;
   return { ...inventory, food: inventory.food - 1 };
 }
