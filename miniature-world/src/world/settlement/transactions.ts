@@ -51,7 +51,7 @@ export function reserveConstructionMaterials(
   }
 
   const nextInventory = {
-    food: storage.inventory.food,
+    food: storage.inventory.food - building.requiredMaterials.food,
     wood: storage.inventory.wood - building.requiredMaterials.wood,
     stone: storage.inventory.stone - building.requiredMaterials.stone,
     water: storage.inventory.water - building.requiredMaterials.water
