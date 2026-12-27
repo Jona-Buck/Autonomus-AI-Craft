@@ -1,0 +1,107 @@
+import type { Inventory } from "../model";
+import { RESOURCE_KINDS, type DepositResult, type ResourceNodeState, type SharedStorageState, type HarvestResult } from "./types";
+import { inventoryTotal } from "./validation";
+
+export const PERSONAL_CARRY_CAPACITY = 6;
+
+function assertNonNegativeInteger(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(`${label} must be a non-negative safe integer`);
+  }
+}
+
+/** Atomically harvests one unit into an inhabitant's personal inventory. */
+export function harvestOne(
+  node: ResourceNodeState,
+  inventory: Inventory
+): HarvestResult | null {
+  if (node.amount <= 0 || inventoryTotal(inventory) >= PERSONAL_CARRY_CAPACITY) {
+    return null;
+  }
+
+  const nextNode: ResourceNodeState = {
+    ...node,
+    amount: node.amount - 1
+  };
+  const nextInventory: Inventory = {
+    ...inventory,
+    [node.kind]: inventory[node.kind] + 1
+  };
+  return { node: nextNode, inventory: nextInventory };
+}
+
+/** Atomically moves as much as possible into shared storage without exceeding capacity. */
+export function depositInventory(
+  inventory: Inventory,
+  storage: SharedStorageState
+): DepositResult {
+  const free = storage.capacity - inventoryTotal(storage.inventory);
+  if (free <= 0) {
+    return {
+      inventory,
+      storage,
+      transferred: 0
+    };
+  }
+
+  let remaining = free;
+  let transferred = 0;
+  const nextInventory = { ...inventory };
+  const nextStorageInventory = { ...storage.inventory };
+
+  for (const kind of RESOURCE_KINDS) {
+    const amount = Math.min(nextInventory[kind], remaining);
+    if (amount <= 0) continue;
+    nextInventory[kind] -= amount;
+    nextStorageInventory[kind] += amount;
+    remaining -= amount;
+    transferred += amount;
+    if (remaining === 0) break;
+  }
+
+  return {
+    inventory: nextInventory,
+    storage: {
+      ...storage,
+      inventory: nextStorageInventory
+    },
+    transferred
+  };
+}
+
+/** Consumes one carried food unit; no state is changed when none is available. */
+export function consumeFood(inventory: Inventory): Inventory | null {
+  if (inventory.food <= 0) return null;
+  return { ...inventory, food: inventory.food - 1 };
+}
+
+/** Applies whole-day node regeneration, retaining fractional elapsed time. */
+export function regenerateResourceNodes(
+  nodes: readonly ResourceNodeState[],
+  currentTick: number,
+  ticksPerDay: number
+): ResourceNodeState[] {
+  if (!Number.isSafeInteger(currentTick) || currentTick < 0) {
+    throw new RangeError("Current tick must be a non-negative safe integer");
+  }
+  if (!Number.isSafeInteger(ticksPerDay) || ticksPerDay <= 0) {
+    throw new RangeError("Ticks per day must be a positive safe integer");
+  }
+
+  return nodes.map((node) => {
+    if (currentTick < node.lastRegeneratedTick) {
+      throw new RangeError("Resource regeneration cannot run backwards in time");
+    }
+    const elapsedTicks = currentTick - node.lastRegeneratedTick;
+    const completeDays = Math.floor(elapsedTicks / ticksPerDay);
+    if (completeDays === 0) return node;
+
+    const regenerated = completeDays * node.regenerationPerDay;
+    const amount = Math.min(node.capacity, node.amount + regenerated);
+    return {
+      ...node,
+      amount,
+      lastRegeneratedTick: node.lastRegeneratedTick + completeDays * ticksPerDay
+    };
+  });
+}
