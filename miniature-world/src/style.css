@@ -1,12 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
-
-:root { font-family: "DM Sans", sans-serif; color: #edf0e7; background: #17251f; font-synthesis: none; }
+:root { font-family: "DM Sans", "Segoe UI", sans-serif; color: #edf0e7; background: #17251f; font-synthesis: none; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 70% 8%, #33483a 0, transparent 38%), #17251f; }
 #app { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 72px 0 28px; }
-.eyebrow, footer, .stage-caption, .world-mark, .status { font-family: "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow, footer, .stage-caption, .world-mark, .status { font-family: "SFMono-Regular", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow { color: #b6c4a4; font-size: 11px; }
-h1 { margin: 18px 0 8px; max-width: 720px; font: 500 clamp(42px, 7vw, 82px)/.98 "Playfair Display", serif; letter-spacing: -.045em; }
+h1 { margin: 18px 0 8px; max-width: 720px; font: 500 clamp(42px, 7vw, 82px)/.98 Georgia, serif; letter-spacing: -.045em; }
 .lede { color: #bac6b9; font-size: 17px; }
 .status { margin-top: 30px; color: #d6dfc6; font-size: 11px; letter-spacing: .06em; }
 .status[data-state="ready"] { color: #c3d99e; }
