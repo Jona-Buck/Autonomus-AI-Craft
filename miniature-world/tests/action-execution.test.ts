@@ -335,6 +335,31 @@ describe("persisted action execution and movement", () => {
     });
     world.setDomainState(map, updatedPopulation);
 
+    // Keep the economy valid on the deliberately altered test map. A node
+    // whose former cell became rock, or is now occupied, moves to the first
+    // deterministic free walkable cell.
+    const reservedNodePositions = new Set<string>([
+      `${world.storage!.position.x},${world.storage!.position.y}`,
+      ...updatedPopulation.map((person) => `${person.position.x},${person.position.y}`)
+    ]);
+    const adjustedNodes = world.resourceNodes.map((node) => {
+      const currentKey = `${node.position.x},${node.position.y}`;
+      const currentCell = map.cells[node.position.y * map.width + node.position.x];
+      if (currentCell.walkable && !reservedNodePositions.has(currentKey)) {
+        reservedNodePositions.add(currentKey);
+        return node;
+      }
+      const replacement = map.cells.find((cell) => {
+        const key = `${cell.x},${cell.y}`;
+        return cell.walkable && !reservedNodePositions.has(key);
+      });
+      if (!replacement) throw new Error("No free walkable cell remains for a resource node");
+      const key = `${replacement.x},${replacement.y}`;
+      reservedNodePositions.add(key);
+      return { ...node, position: { x: replacement.x, y: replacement.y } };
+    });
+    world.replaceEconomyState(adjustedNodes, world.storage!);
+
     const context: DecisionContext = {
       tick: world.clock.currentTick,
       ticksPerDay: world.clock.ticksPerDay,
