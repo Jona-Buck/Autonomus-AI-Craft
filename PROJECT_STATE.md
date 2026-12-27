@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.1 — Define versioned building, shelter, campfire, and construction-project models.
-- **Last completed milestone:** M4 — Resources and basic supply.
-- **Last completed task:** Completed M3 and M4; validated autonomous decisions, movement, resources, food consumption, common storage, resource competition, economy events, and snapshot migration.
-- **Current task:** Build the typed settlement/building domain model and its invariants before implementing construction behavior.
-- **Latest verified CI:** Run 52123244517, job 161172750190 — success; 149 tests passed, TypeScript check passed, production build passed.
-- **Current verified commit:** `0766d2641730abf007b679719bc584d487aa21a81a13b23bf6adc2ac0bff235d`
+- **Current milestone:** M5.3 — Complete building-site spacing, occupancy and reference invariants.
+- **Last completed milestone:** M5.2 — Shared storage integrated as a settlement building; snapshot schema v5 and v4 migration.
+- **Last completed task:** M5.1 versioned building/construction models and strict validators; M5.2 authoritative settlement building state and migration.
+- **Current task:** Define and test minimum building spacing, site occupancy, and atomic placement/assignment updates.
+- **Latest verified CI:** Run 52127633184, job 161186772994 — success; 155 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Current verified commit:** `7ab6d11896f2a952a39f49a1f02acf890cb07977bf66620594b69fc5adab7294`
 
 ## Completed milestones
 
@@ -81,12 +81,12 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 ## Latest verified CI
 
-- Workflow run: **52123244517**
-- Job: **161172750190**
-- Commit: `0766d2641730abf007b679719bc584d487aa21a81a13b23bf6adc2ac0bff235d`
+- Workflow run: **52127633184**
+- Job: **161186772994**
+- Commit: `7ab6d11896f2a952a39f49a1f02acf890cb07977bf66620594b69fc5adab7294`
 - Result: success
-- Test files: 13 passed
-- Tests: **149 passed, 0 failed**
+- Test files: 14 passed
+- Tests: **155 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
 
@@ -94,18 +94,23 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 ### M5 — Social systems and first settlement
 
-1. Define versioned building, shelter, campfire and construction-project models.
-2. Model the existing shared store as part of the settlement.
-3. Validate buildable cells, spacing, building occupancy and project references.
-4. Formalize resident availability and proximity for social encounters.
-5. Add cooperative help actions tied to construction projects.
-6. Evaluate and create suitable building sites.
-7. Model required materials, delivered materials, builders and construction progress.
-8. Complete buildings only when valid material requirements and progress are met.
-9. Activate completed buildings and emit structured construction events.
-10. Assign residents to shelters while respecting capacity.
-11. Derive settlement needs from population, shelter capacity and resource stores.
-12. Test at least one autonomous build from need detection through completed building.
+**Completed M5.1 — Versioned building model**
+- Typed shelter, storage, gathering hall, well and firepit records.
+- Building schema v1, construction status, work counters, materials, capacity, assignments and builders.
+- Strict building and settlement validation with targeted tests.
+
+**Completed M5.2 — Storage as settlement building**
+- Shared storage is represented by one completed storage building and remains synchronized with the economy state.
+- World snapshots use schema v5 and include settlement buildings.
+- Schema-v4 snapshots migrate safely by creating the matching storage building; older supported migrations also produce v5.
+- Building lists are defensively copied and included in atomic world validation.
+
+**Current M5.3 — Building placement and occupancy**
+- Implemented: buildable-cell checks, unique positions, resource-node overlap prevention, exact storage reference, shelter capacity and resident/home consistency, builder ID and active-project reference checks.
+- Remaining: minimum spacing/build zones, unified occupancy reservations, and atomic failure tests for placement and assignment changes.
+
+**Remaining M5**
+- Resident availability/proximity, cooperative help actions, site scoring, material delivery, construction progress/completion, shelter assignments, settlement needs, and a complete autonomous build test.
 
 ### M6 — Three.js diorama
 
@@ -141,14 +146,14 @@ The logical simulation is deterministic and local-first. The latest verified int
 - AgentScript, Flocc and Molen were evaluated as references rather than adopted as core dependencies.
 - UI font stack is local/system-based to avoid a network requirement.
 - GitHub Actions uses actions/checkout@v7 for SHA-256 object-format support and npm 11.21.3 for deterministic installs.
-- Current save schema is v4; future changes require explicit migrations.
+- Current save schema is v5; building records use independent schema v1; future changes require explicit migrations.
 - The project remains isolated on its weekly branch; no direct changes to `main`, `studio-governance` or earlier weekly branches.
 
 ## Exact resume instructions
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.1: define the typed, versioned building and construction domain model.
+3. Continue with M5.3: implement minimum spacing, site occupancy reservations and atomic placement/assignment validation.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
