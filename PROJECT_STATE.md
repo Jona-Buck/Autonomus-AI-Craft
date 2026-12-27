@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.4 — Formalize resident availability, proximity and reachability for social encounters.
-- **Last completed milestone:** M5.3 — Building-site clearance, occupancy, project references and atomic settlement transitions.
-- **Last completed task:** Added minimum Chebyshev spacing, active-site occupancy rules, builder-on-site exception, strict construction target references, and atomic commits for population/economy/buildings.
-- **Current task:** Make social target selection and encounter resolution respect availability and proximity, with deterministic tests.
-- **Latest verified CI:** Run 52128691073, job 161190164874 — success; 157 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Current verified commit:** `ed159f76000f86e960e3b2dc7384bb6b334cca4b315548d77bda5e75ff4d7b9b`
+- **Current milestone:** M5.5 — Cooperative help actions tied to construction projects.
+- **Last completed milestone:** M5.4 — Resident availability, proximity and reachability for social encounters.
+- **Last completed task:** Added schedule-aware social availability, busy-target filtering, reciprocal social commitments, A*-reachable target selection, and encounter-time availability rechecks that are independent of tick processing order.
+- **Current task:** Add a typed help action that joins an existing construction project without duplicating builder assignments or work credit.
+- **Latest verified CI:** Run 52129657633, job 161193244471 — success; 164 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Current verified commit:** `9150581f49943b8a477ad23c8a9a7cfe832b90d62e52f076d15475a95bd2d3e2`
 
 ## Completed milestones
 
@@ -112,11 +112,12 @@ The logical simulation is deterministic and local-first. The latest verified int
 - Builder IDs and active construction action references must agree with the same project and site.
 - Failed placement and combined population/economy/building updates are atomic and leave the prior snapshot unchanged.
 
-**Current M5.4 — Resident availability and social reachability**
-- Define when a resident can be approached, including active work, rest and existing social commitments.
-- Select only nearby, reachable and available social targets.
-- Recheck availability at encounter completion to avoid rewarding an unavailable or departed target.
-- Keep pair resolution symmetric and deterministic; add tests for busy residents, reciprocal social actions and unreachable targets.
+**Completed M5.4 — Resident availability and social reachability**
+- Social targets must be idle, between actions, or already reciprocating the exact interaction.
+- Scheduled rest windows and very low energy make residents unavailable.
+- Candidate selection requires proximity, walkability and a successful A* path.
+- Encounter completion rechecks availability, including same-tick action completion, avoiding action-order bias.
+- Tests cover busy/resting residents, reciprocal commitments, rest windows across midnight, unreachable terrain barriers and encounter-time rejection.
 
 **Remaining M5**
 - Resident availability/proximity, cooperative help actions, site scoring, material delivery, construction progress/completion, shelter assignments, settlement needs, and a complete autonomous build test.
@@ -162,7 +163,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.4: implement resident availability and deterministic social target/encounter validation.
+3. Continue with M5.5: add cooperative help actions that join and contribute to an active construction project.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
