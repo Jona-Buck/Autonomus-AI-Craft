@@ -342,11 +342,12 @@ function validateActiveEconomyReferences(
       }
     }
 
-    if (action.kind === "deposit") {
+    if (action.kind === "deposit" ||
+        (action.kind === "eat" && target.buildingId !== null)) {
       if (target.buildingId !== storage.id || target.position === null ||
           target.position.x !== storage.position.x ||
           target.position.y !== storage.position.y) {
-        throw new RangeError("Active deposit action must target the shared storage");
+        throw new RangeError("Active storage action must target the shared storage");
       }
     }
   }
