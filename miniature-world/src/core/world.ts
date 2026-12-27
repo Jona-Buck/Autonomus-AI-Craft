@@ -217,11 +217,12 @@ export class World {
     this.settlementBuildings = structuredClone(buildings);
   }
 
-  /** Atomically commits the entire simulation population and economy. */
+  /** Atomically commits population, economy and settlement construction state together. */
   replaceSimulationState(
     inhabitants: unknown,
     nodes: unknown,
-    storage: unknown
+    storage: unknown,
+    buildings: unknown = this.settlementBuildings
   ): void {
     if (this.worldMap === null) {
       throw new Error("Cannot replace simulation state without a world map");
@@ -229,13 +230,14 @@ export class World {
     validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
     validateResourceNodes(nodes, this.worldMap, this.clock.currentTick);
     validateSharedStorage(storage, this.worldMap);
-    validateNextId(this.nextId, inhabitants, nodes, storage, this.settlementBuildings);
+    validateBuildings(buildings, this.worldMap, inhabitants as Inhabitant[], nodes as ResourceNodeState[], storage as SharedStorageState);
+    validateNextId(this.nextId, inhabitants, nodes, storage, buildings as Building[]);
     this.assertActionReferences(inhabitants as Inhabitant[], nodes, storage);
-    validateBuildings(this.settlementBuildings, this.worldMap, inhabitants as Inhabitant[], nodes as ResourceNodeState[], storage as SharedStorageState);
 
     this.population = structuredClone(inhabitants);
     this.nodes = structuredClone(nodes);
     this.sharedStorage = structuredClone(storage);
+    this.settlementBuildings = structuredClone(buildings);
   }
 
   /** Replaces dynamic economy data after a simulation transaction. */
