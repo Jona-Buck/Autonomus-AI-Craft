@@ -17,6 +17,7 @@ function makeContext(): DecisionContext {
     map: world.map!,
     resourceNodes: world.resourceNodes,
     storage: world.storage!,
+    buildings: world.buildings,
     actor: population[0],
     population
   };
