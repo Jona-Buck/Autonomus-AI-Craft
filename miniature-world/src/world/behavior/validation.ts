@@ -62,6 +62,11 @@ function validateTarget(value: unknown, kind: ActionKind): asserts value is Acti
   if (kind === "build" && position === null) {
     throw new TypeError("Build action requires a site position");
   }
+  if (kind === "deposit" &&
+      (position === null || buildingId === null ||
+       inhabitantId !== null || resourceNodeId !== null)) {
+    throw new TypeError("Deposit action requires only the shared storage position and ID");
+  }
   if (kind === "deposit" && (position === null || buildingId === null)) {
     throw new TypeError("Deposit action requires the shared storage position and ID");
   }
