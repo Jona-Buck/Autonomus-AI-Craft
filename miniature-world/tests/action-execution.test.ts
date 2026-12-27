@@ -80,6 +80,7 @@ function decisionContext(world: World, actor: Inhabitant): DecisionContext {
     map: world.map!,
     resourceNodes: world.resourceNodes,
     storage: world.storage!,
+    buildings: world.buildings,
     actor: currentActor,
     population
   };
