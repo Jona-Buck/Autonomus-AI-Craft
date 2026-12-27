@@ -234,6 +234,41 @@ describe("feasible action candidate generation", () => {
     expect(action!.target!.position).toEqual(nearby!.position);
   });
 
+  it("offers gathering during a stock shortage and stops when the shared target stock is reached", () => {
+    const base = makeContext(9116);
+    const actorPosition = base.actor.position;
+    const woodNode = base.resourceNodes.find((node) =>
+      node.kind === "wood" && node.amount > 0 &&
+      Math.abs(node.position.x - actorPosition.x) +
+        Math.abs(node.position.y - actorPosition.y) <= 12 &&
+      !base.population.some((person) =>
+        person.position.x === node.position.x && person.position.y === node.position.y
+      )
+    );
+    expect(woodNode).toBeDefined();
+
+    const shortage: DecisionContext = {
+      ...base,
+      storage: {
+        ...base.storage,
+        inventory: { ...base.storage.inventory, food: 8, wood: 0, stone: 8, water: 10 }
+      }
+    };
+    const stocked: DecisionContext = {
+      ...base,
+      storage: {
+        ...base.storage,
+        inventory: { ...base.storage.inventory, food: 8, wood: 12, stone: 8, water: 10 }
+      }
+    };
+    expect(buildActionOptions(shortage).some((option) =>
+      option.kind === "gather-wood" && option.target?.resourceNodeId === woodNode!.id
+    )).toBe(true);
+    expect(buildActionOptions(stocked).some((option) =>
+      option.kind === "gather-wood" && option.target?.resourceNodeId === woodNode!.id
+    )).toBe(false);
+  });
+
   it("offers deposit only when the inhabitant carries resources and storage has room", () => {
     const base = makeContext(9112);
     const carrying = withActor(base, {
