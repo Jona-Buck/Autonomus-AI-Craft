@@ -10,6 +10,7 @@ import {
 } from "../model";
 import type { SharedStorageState, ResourceNodeState as EconomyResourceNode } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
+import { getConstructionWorkPositions } from "./placement";
 
 export const MIN_BUILDING_CHEBYSHEV_DISTANCE = 2;
 
@@ -197,6 +198,7 @@ export function validateBuildings(
   const inhabitantById = new Map(inhabitants.map((person) => [person.id, person]));
   const assignedResidents = new Set<string>();
   const builders = new Map<string, string>();
+  const reservedWorkPositions = new Set<string>();
 
   for (const building of value) {
     validateBuilding(building, map);
@@ -301,14 +303,23 @@ export function validateBuildings(
         throw new RangeError("Construction action must reference a building project");
       }
       const project = (value as Building[]).find((building) => building.id === targetId);
+      const workPosition = active.target?.position;
+      const validWorkPositions = project
+        ? getConstructionWorkPositions(map, project)
+        : [];
+      const workPositionKey = workPosition === null || workPosition === undefined
+        ? ""
+        : `${workPosition.x},${workPosition.y}`;
       if (!project || project.status !== "under-construction" ||
           !project.builderIds.includes(inhabitant.id) ||
-          active.target?.position === null ||
-          active.target?.position === undefined ||
-          active.target.position.x !== project.position.x ||
-          active.target.position.y !== project.position.y) {
-        throw new RangeError("Active construction action must match an assigned active project and site");
+          workPosition === null || workPosition === undefined ||
+          !validWorkPositions.some((position) =>
+            position.x === workPosition.x && position.y === workPosition.y
+          ) ||
+          reservedWorkPositions.has(workPositionKey)) {
+        throw new RangeError("Active construction action must reserve a unique adjacent work station for its project");
       }
+      reservedWorkPositions.add(workPositionKey);
     }
 
     const projectId = builders.get(inhabitant.id);
