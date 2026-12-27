@@ -257,14 +257,20 @@ describe("feasible action candidate generation", () => {
       builderIds: []
     };
     world.setBuildings([...world.buildings, planned]);
-    const workPositions = getConstructionWorkPositions(world.map!, planned).filter((position) =>
-      !world.inhabitants.some((person) =>
-        person.position.x === position.x && person.position.y === position.y
-      ) &&
-      !world.resourceNodes.some((node) =>
-        node.position.x === position.x && node.position.y === position.y
+    const workPositions = getConstructionWorkPositions(world.map!, planned)
+      .filter((position) =>
+        !world.inhabitants.some((person) =>
+          person.position.x === position.x && person.position.y === position.y
+        ) &&
+        !world.resourceNodes.some((node) =>
+          node.position.x === position.x && node.position.y === position.y
+        )
       )
-    );
+      .sort((a, b) =>
+        Math.abs(a.x - helper.position.x) + Math.abs(a.y - helper.position.y) -
+        (Math.abs(b.x - helper.position.x) + Math.abs(b.y - helper.position.y)) ||
+        a.y - b.y || a.x - b.x
+      );
     expect(workPositions.length).toBeGreaterThanOrEqual(2);
     const builderWorkPosition = workPositions[0];
     const helperWorkPosition = workPositions[1];
