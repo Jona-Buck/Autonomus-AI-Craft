@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.7 abgeschlossen und durch CI verifiziert; M5.8 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.8 abgeschlossen und durch CI verifiziert; M5.9 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -940,7 +940,7 @@ Abgearbeitete Arbeitspakete:
 5. [x] Hilfehandlungen mit konkreten Bauprojekten verknüpfen; aktive Projekte begrenzen Helferzahl und reservieren unterschiedliche Arbeitsplätze.
 6. [x] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
 7. [x] Kanonische Materiallisten je Gebäudetyp definieren und validieren; Materialmangel über autonomes Sammeln und Einlagern decken; vollständige Materiallisten atomar reservieren; Baufortschritt und Fertigstellung als gemeinsame Zustandsübergänge committen.
-8. [ ] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
+8. [x] Fertige Gebäude aktivieren und strukturierte Ereignisse ausgeben.
 9. [ ] Bewohner Unterkünften mit Kapazitätsgrenzen zuweisen.
 10. [ ] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten.
 11. [x] Einen vollständigen autonomen Bauablauf vom Materialmangel bis zum fertiggestellten Gebäude Ende-zu-Ende testen.
@@ -960,6 +960,21 @@ Abgearbeitete Arbeitspakete:
 - [x] Ablehnung unvollständiger Materiallisten sowie nicht-kanonischer Material-, Arbeits- oder Kapazitätswerte getestet.
 
 **CI-Nachweis M5.7:** Workflow 52136781314, Job 161216128630, Commit 57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e; 185 Tests in 19 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
+
+**M5.8 — Gebäudeaktivierung und strukturierte Siedlungsereignisse (Abgeschlossen, CI-verifiziert)**
+
+- [x] Abgeleitete Betriebsübersicht implementiert: Nur Gebäude mit Status completed werden als aktive Einrichtungen sichtbar.
+- [x] Aktive Shelter, Gathering Halls, Wells, Firepits und das gemeinsame Storage werden nach stabiler Gebäude-ID sortiert ausgegeben.
+- [x] Shelter-Gesamtkapazität, bereits belegte Plätze und freie Plätze werden ausschließlich aus fertiggestellten Sheltern berechnet.
+- [x] Typisierte Lifecycle-Ereignisse für building-started, builder-joined und building-completed eingeführt.
+- [x] Baubeginn-Ereignis enthält Projekt, Bauart, Position, Builder und vollständig reservierte Materialliste.
+- [x] Helferbeitritt-Ereignis enthält Projekt, Helfer, Bauart, Bauposition und Builderzahl.
+- [x] Fertigstellungsereignis enthält Projekt, Bauart, Position, aktive Builder beim Abschluss, den abschließenden Bewohner und vollständigen Arbeitsfortschritt.
+- [x] Ereignisse werden nur beim tatsächlichen Zustandsübergang erzeugt, in stabiler Reihenfolge ausgegeben und nicht in den persistenten Weltzustand hineinkopiert.
+- [x] Kurze Projekt-Hilfe-Abklingzeit verhindert, dass derselbe Bewohner sich direkt nach Abschluss seiner Hilfe erneut demselben Projekt anschließt.
+- [x] Tests prüfen Aktivierung erst nach Fertigstellung, verfügbare Shelter-Kapazität, genau einmalige Lifecycle-Ereignisse, Helferbeitritt und identische Event-Sequenzen bei gleichem Seed.
+
+**CI-Nachweis M5.8:** Workflow 52137843283, Job 161219568095, Commit 4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa; 189 Tests in 20 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
 
 **Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
