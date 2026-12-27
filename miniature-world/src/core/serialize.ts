@@ -101,6 +101,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function assertAllowedKeys(
+  state: Record<string, unknown>,
+  allowed: readonly string[],
+  label: string
+): void {
+  const permitted = new Set(allowed);
+  const unknown = Object.keys(state).filter((key) => !permitted.has(key));
+  if (unknown.length > 0) {
+    throw new TypeError(`${label} contains unsupported fields: ${unknown.join(", ")}`);
+  }
+}
+
 function validateWorldEnvelope(state: Record<string, unknown>): void {
   for (const key of ["seed", "tick", "ticksPerDay", "randomState", "nextEntityId"]) {
     if (!Number.isSafeInteger(state[key]) || (state[key] as number) < 0) {
@@ -191,6 +203,11 @@ export function validateLegacyWorldState(input: unknown): asserts input is Legac
   if (state.schemaVersion !== 1) {
     throw new RangeError("Unsupported legacy world schema version");
   }
+  assertAllowedKeys(
+    state,
+    ["schemaVersion", "seed", "tick", "ticksPerDay", "randomState", "nextEntityId", "inhabitants"],
+    "Version-1 world save"
+  );
   validateWorldEnvelope(state);
   if (!Array.isArray(state.inhabitants) || state.inhabitants.length !== 0) {
     throw new RangeError("Legacy saves with inhabitant data cannot be migrated safely");
@@ -211,9 +228,11 @@ export function validateWorldStateV2(input: unknown): asserts input is Version2W
   if (state.schemaVersion !== 2) {
     throw new RangeError("Unsupported version-2 world schema");
   }
-  if ("resourceNodes" in state || "storage" in state) {
-    throw new RangeError("Version-2 saves cannot contain version-4 economy fields");
-  }
+  assertAllowedKeys(
+    state,
+    ["schemaVersion", "seed", "tick", "ticksPerDay", "randomState", "nextEntityId", "map", "inhabitants"],
+    "Version-2 world save"
+  );
   validateWorldEnvelope(state);
 
   if (state.map === null) {
@@ -259,9 +278,11 @@ export function validateWorldStateV3(input: unknown): asserts input is Version3W
   if (state.schemaVersion !== 3) {
     throw new RangeError("Unsupported version-3 world schema");
   }
-  if ("resourceNodes" in state || "storage" in state) {
-    throw new RangeError("Version-3 saves cannot contain version-4 economy fields");
-  }
+  assertAllowedKeys(
+    state,
+    ["schemaVersion", "seed", "tick", "ticksPerDay", "randomState", "nextEntityId", "map", "inhabitants"],
+    "Version-3 world save"
+  );
   validateWorldEnvelope(state);
 
   if (state.map === null) {
@@ -330,6 +351,14 @@ export function validateWorldState(input: unknown): asserts input is WorldState 
   if (state.schemaVersion !== 4) {
     throw new RangeError("Unsupported world schema version");
   }
+  assertAllowedKeys(
+    state,
+    [
+      "schemaVersion", "seed", "tick", "ticksPerDay", "randomState", "nextEntityId",
+      "map", "inhabitants", "resourceNodes", "storage"
+    ],
+    "Version-4 world save"
+  );
   validateWorldEnvelope(state);
 
   if (state.map === null) {
