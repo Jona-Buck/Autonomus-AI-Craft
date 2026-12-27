@@ -358,7 +358,7 @@ function validateActiveAction(
     }
   } else {
     const target = value.target as InhabitantActionTarget;
-    if (target.position === null || value.pathIndex < 1) {
+    if (target.position === null || (value.pathIndex as number) < 1) {
       throw new RangeError("A routed action requires a target position and an origin");
     }
     const unique = new Set<string>();
