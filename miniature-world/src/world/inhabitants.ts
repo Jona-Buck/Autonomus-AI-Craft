@@ -243,7 +243,8 @@ function validateActionTarget(
 ): asserts value is InhabitantActionTarget | null {
   const requiresTarget = kind === "socialize" || kind === "explore" ||
     kind === "gather-food" || kind === "gather-wood" ||
-    kind === "gather-stone" || kind === "fetch-water" || kind === "build";
+    kind === "gather-stone" || kind === "fetch-water" ||
+    kind === "build" || kind === "help" || kind === "deposit";
   if (value === null) {
     if (requiresTarget) throw new TypeError(`${kind} action requires a target`);
     return;
