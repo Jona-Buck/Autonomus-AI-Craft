@@ -12,6 +12,8 @@ function makeContext(seed = 1847): DecisionContext {
     tick: world.clock.currentTick,
     ticksPerDay: world.clock.ticksPerDay,
     map: world.map!,
+    resourceNodes: world.resourceNodes,
+    storage: world.storage!,
     actor: population[0],
     population
   };
@@ -121,6 +123,8 @@ describe("feasible action candidate generation", () => {
       tick: world.clock.currentTick,
       ticksPerDay: world.clock.ticksPerDay,
       map: world.map!,
+    resourceNodes: world.resourceNodes,
+    storage: world.storage!,
       actor: { ...population[0], traits: { ...population[0].traits, curiosity: 1 } },
       population: population.map((person, index) =>
         index === 0 ? { ...person, traits: { ...person.traits, curiosity: 1 } } : person
