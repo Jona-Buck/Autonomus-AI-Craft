@@ -41,6 +41,20 @@ describe("resident availability for social encounters", () => {
       world.clock.ticksPerDay,
       actor.id
     )).toBe(false);
+
+    const finishingRest = {
+      ...resting,
+      activeAction: {
+        ...resting.activeAction!,
+        elapsedTicks: resting.activeAction!.durationTicks - 1
+      }
+    };
+    expect(isAvailableForSocialInteraction(
+      finishingRest,
+      resting.activeAction!.startedAtTick + resting.activeAction!.durationTicks,
+      world.clock.ticksPerDay,
+      actor.id
+    )).toBe(true);
   });
 
   it("allows a resident who is already reciprocating this exact social interaction", () => {
