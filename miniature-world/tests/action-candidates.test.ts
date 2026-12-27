@@ -423,6 +423,31 @@ describe("feasible action candidate generation", () => {
     expect(help!.target?.position).toEqual(helperWorkPosition);
     expect(help!.target?.position).not.toEqual(builderWorkPosition);
 
+    const justHelped = {
+      ...helperReady,
+      memories: [
+        ...helperReady.memories,
+        {
+          id: "memory-999998",
+          tick: context.tick,
+          kind: "help-given" as const,
+          summary: "Helped with the shelter construction project.",
+          relatedInhabitantId: null,
+          location: { ...planned.position }
+        }
+      ]
+    };
+    const cooldownContext: DecisionContext = {
+      ...context,
+      actor: justHelped,
+      population: context.population.map((person) =>
+        person.id === helper.id ? justHelped : person
+      )
+    };
+    expect(buildActionOptions(cooldownContext).some((option) =>
+      option.kind === "help" && option.target?.buildingId === projectId
+    )).toBe(false);
+
     const tired = {
       ...context,
       actor: { ...context.actor, needs: { ...context.actor.needs, energy: 35 } },
