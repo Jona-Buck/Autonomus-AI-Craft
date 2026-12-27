@@ -1,8 +1,8 @@
-import type { Inventory } from "../model";
+import { PERSONAL_CARRY_CAPACITY, type Inventory } from "../model";
 import { RESOURCE_KINDS, type DepositResult, type ResourceNodeState, type SharedStorageState, type HarvestResult } from "./types";
 import { inventoryTotal } from "./validation";
 
-export const PERSONAL_CARRY_CAPACITY = 6;
+export { PERSONAL_CARRY_CAPACITY };
 
 function assertNonNegativeInteger(value: number, label: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
@@ -10,9 +10,12 @@ function assertNonNegativeInteger(value: number, label: string): void {
   }
 }
 
-function assertInventory(inventory: Inventory, label: string): void {
+function assertInventory(inventory: Inventory, label: string, enforceCarryCapacity = false): void {
   for (const kind of RESOURCE_KINDS) {
     assertNonNegativeInteger(inventory[kind], `${label}.${kind}`);
+  }
+  if (enforceCarryCapacity && inventoryTotal(inventory) > PERSONAL_CARRY_CAPACITY) {
+    throw new RangeError(`${label} exceeds carry capacity of ${PERSONAL_CARRY_CAPACITY} units`);
   }
 }
 
@@ -26,7 +29,7 @@ export function harvestOne(
   }
   assertNonNegativeInteger(node.amount, "Resource node amount");
   assertNonNegativeInteger(node.capacity, "Resource node capacity");
-  assertInventory(inventory, "Personal inventory");
+  assertInventory(inventory, "Personal inventory", true);
   if (node.amount > node.capacity) throw new RangeError("Resource node amount exceeds capacity");
   if (node.amount <= 0 || inventoryTotal(inventory) >= PERSONAL_CARRY_CAPACITY) {
     return null;
