@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 sowie M5.1 bis M5.10 abgeschlossen und durch CI verifiziert; M5.12 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.3 abgeschlossen und durch CI verifiziert; M6.4 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1031,7 +1031,7 @@ Abgearbeitete Arbeitspakete:
 Arbeitspakete:
 1. [x] Three.js-Szene mit Renderer, Kamera und Licht einrichten.
 2. [x] Terrain aus Kartendaten erzeugen.
-3. [ ] Höhen und Geländearten sichtbar unterscheiden.
+3. [x] Höhen und Geländearten sichtbar unterscheiden.
 4. [ ] Wasserfläche und Ufer gestalten.
 5. [ ] Vegetation und Felsen platzieren.
 6. [ ] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
@@ -1078,6 +1078,18 @@ Arbeitspakete:
 - Kamera funktioniert auf Maus- und Touchgeräten.
 - Rendern verändert keine Simulationsdaten.
 - Der Renderer kann aus einem Snapshot wiederhergestellt werden.
+
+**M6.3 — Höhen und Geländearten sichtbar unterscheiden (Abgeschlossen, CI-verifiziert)**
+
+- [x] Normierte Zellenhöhen werden deterministisch in eine sichtbare 3D-Höhenreliefprojektion übertragen; die Wasserlinie liegt bei Elevation `0.39`, die vertikale Skalierung beträgt `10` Three.js-Einheiten pro normierter Einheit.
+- [x] Jeder Rastereckpunkt verwendet den Mittelwert seiner angrenzenden Kartenzellen. Doppelte Zellvertices erhalten dieselbe Höhe; horizontale und vertikale gemeinsame Kanten bleiben dadurch ohne geometrische Spalten.
+- [x] Geglättete Normalen werden aus demselben gemeinsamen Höhenraster berechnet und auf allen Duplikaten eines Rastereckpunkts identisch verwendet.
+- [x] Fünf klar unterscheidbare, entsättigte Biome-Paletten werden als Vertex-Farben projiziert: Gras, Wald, Wasser, Fels und Sand. Das Material nutzt die Vertex-Farben statt einer globalen Einheitsfarbe.
+- [x] Die Plattform wurde unterhalb des minimal möglichen Terrain-Höhenbereichs positioniert, sodass niedrige Gelände- und Wasserzellen nicht von ihrer Oberfläche verdeckt werden.
+- [x] Sieben gezielte Terrain-Tests prüfen Höhenprojektion, monotone Elevationsabbildung, gemeinsame horizontale und vertikale Höhen/Normalen, alle fünf Terrainarten, Plattformfreiheit, Validierung und Quellkarten-Unverändertheit.
+- [x] Rendering bleibt eine schreibgeschützte Projektion: `WorldMap` wird nicht verändert.
+
+**CI-Nachweis M6.3:** Workflow `52156051406` (Run 396), Job `161277879031`, Code-Commit `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`; 220 Tests in 26 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
 
 ### M7 — Vollständige Bedienoberfläche
 

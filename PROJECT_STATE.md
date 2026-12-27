@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M6 — Erste vollständige 3D-Diorama-Welt.
-- **Current milestone:** M6.3 — Höhen und Geländearten sichtbar unterscheiden.
-- **Last completed milestone:** M6.2 — Terrain aus Kartendaten projizieren.
-- **Last completed task:** Projected each validated row-major WorldMap cell into a flat indexed Three.js surface with deterministic x/z coordinates, UVs, upward normals and computed bounds; added safe validation, idempotent replacement/disposal and tests proving the source map remains unchanged.
-- **Current task:** Add map-derived height relief and visibly distinct terrain types. Preserve shared cell-edge heights, prevent cracks, define deliberate height scaling and terrain palettes, and test that each map cell's elevation/terrain is projected consistently without mutating WorldMap.
-- **Latest verified CI:** Run 52153502599 (run 394), job 161269686518 — success; 217 tests passed across 26 test files, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `ccff95d59c5446e12d9ad157cf50a8b6d174c6c071895120c657533f0cd11ea9`
+- **Current milestone:** M6.4 — Wasserfläche und Ufer gestalten.
+- **Last completed milestone:** M6.3 — Höhen und Geländearten sichtbar unterscheiden.
+- **Last completed task:** Projected normalized map elevations into deterministic 3D relief; adjacent cells share averaged grid-corner heights and identical smooth normals, while all five terrain types receive distinct vertex-color palettes. Added edge-continuity, elevation, biome-coverage, platform-clearance and source-map immutability tests.
+- **Current task:** Implement a distinct water surface and shoreline projection from the existing map data. Keep shore geometry deterministic and separate from authoritative WorldMap/simulation data; cover water boundaries and map immutability with focused tests.
+- **Latest verified CI:** Run 52156051406 (run 396), job 161277879031 — success; 220 tests passed across 26 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`
 - **Plan documentation commit:** `6053aa14289becc304d001daf16e07b6ad0b2c7302c1d9698e1c0c3d6f509cd7`.
 
 ## Completed milestones
@@ -69,12 +69,12 @@
 
 ### Simulation and economy
 
-The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 213 tests in 25 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction and the Three.js scene/camera configuration.
+The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 220 tests in 26 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction and the Three.js scene/camera configuration.
 
 ### Presentation and persistence
 
-- A Three.js WebGL scene now renders the map-derived flat terrain surface from validated row-major WorldMap cells, on a platform, with perspective camera, hemisphere/key/fill lighting, fog, shadows, ResizeObserver and bound window-resize fallback, capped pixel ratio, GPU disposal and static fallback on WebGL initialization failure. It renders on demand rather than running an idle animation loop. Terrain height/biome styling, water, vegetation, inhabitants and buildings are still pending.
-- CI validates scene/geometry structure and camera helpers, but the actual live WebGL image has not yet been visually checked in a real browser or on a physical mobile device.
+- A Three.js WebGL scene now projects validated row-major WorldMap cells into a height-relief terrain. Shared grid-corner heights and normals keep adjacent cells continuous; per-cell vertex colors distinguish grass, forest, water, rock and sand. The Diorama platform sits below the full normalized elevation range. Perspective camera, hemisphere/key/fill lighting, fog, shadows, ResizeObserver and window-resize fallback, capped pixel ratio, GPU disposal and WebGL fallback remain in place. Water surfaces/shoreline, vegetation objects, buildings and residents are still pending.
+- CI validates terrain geometry, shared-edge heights/normals, elevation mapping, all biome colors, scene replacement and map immutability, but the actual live WebGL image has not yet been visually checked in a real browser or on a physical mobile device.
 - Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed buildings are exposed as operational facilities, and construction lifecycle events are structured and deterministic. Resident shelter assignment remains open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
 - Economy and settlement lifecycle events are returned by each logical tick as structured data. A persistent UI event journal is not yet implemented.
@@ -83,15 +83,14 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 ## Latest verified CI
 
-- Workflow run: **52153502599** (run 394)
-- Job: **161269686518**
-- Verified code commit: `ccff95d59c5446e12d9ad157cf50a8b6d174c6c071895120c657533f0cd11ea9`
+- Workflow run: **52156051406** (run 396)
+- Job: **161277879031**
+- Verified code commit: `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`
 - Result: success
 - Test files: 26 passed
-- Tests: **217 passed, 0 failed**
+- Tests: **220 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
-- Follow-up plan documentation commit: `6053aa14289becc304d001daf16e07b6ad0b2c7302c1d9698e1c0c3d6f509cd7`
 
 ## Milestone history and remaining work
 
@@ -193,13 +192,22 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Four terrain-focused tests; CI run 52153502599 passed all 217 tests in 26 files, TypeScript and production build.
 - Visual relief/biome styling remains M6.3; no manual real-browser/mobile visual QA yet.
 
-**Next: M6.3 — Project elevation and terrain types into visible terrain relief.**
+**Next: M6.4 — Add a distinct water surface and shoreline projection.**
 
 - Terrain, water, vegetation, rocks and building rendering.
 - Resident models, movement/idle/work animations, light/time synchronization.
 - Camera, object selection, inspector hooks, touch controls and WebGL fallback.
 - Renderer remains a read-only projection of simulation snapshots.
 
+
+**Completed M6.3 — Terrain elevation and biome rendering**
+- Normalized cell elevation is mapped to vertical relief with waterline 0.39 and scale 10.
+- Each grid corner averages all adjacent cell elevations, preventing cracks at horizontal and vertical cell borders.
+- Duplicate vertices use identical smooth normals computed from the shared height grid.
+- Vertex-color palettes distinguish grass, forest, water, rock and sand; source map is unchanged.
+- Platform top is below the minimum possible projected terrain elevation.
+- Seven targeted terrain tests; CI run 52156051406 passed 220 tests in 26 files, TypeScript build and Vite production build.
+- Manual browser/mobile visual QA remains outstanding.
 ### M7 — User interface
 
 - World-time controls, speed controls, status summaries, resident/building inspector.
@@ -234,7 +242,7 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M6.3: implement a deterministic, crack-free elevation projection and distinct visual material/color mapping for grass, forest, water, rock and sand; add tests for shared-edge height continuity, elevation mapping, biome coverage and source-map immutability.
+3. Continue with M6.4: implement deterministic water surface and shoreline geometry from the map's water cells; add tests for water coverage, boundary continuity and source-map immutability.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve the deterministic simulation as the single source of truth; rendering must be a read-only projection of snapshots.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
