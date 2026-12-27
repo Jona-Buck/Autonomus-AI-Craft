@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.3 abgeschlossen und durch CI verifiziert; M6.4 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.4 abgeschlossen und durch CI verifiziert; M6.5 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1032,7 +1032,7 @@ Arbeitspakete:
 1. [x] Three.js-Szene mit Renderer, Kamera und Licht einrichten.
 2. [x] Terrain aus Kartendaten erzeugen.
 3. [x] Höhen und Geländearten sichtbar unterscheiden.
-4. [ ] Wasserfläche und Ufer gestalten.
+4. [x] Wasserfläche und Ufer gestalten.
 5. [ ] Vegetation und Felsen platzieren.
 6. [ ] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
 7. [ ] Bewohner-Modelle hinzufügen.
@@ -1082,7 +1082,20 @@ Arbeitspakete:
 
 **CI-Nachweis M6.3:** Workflow `52156051406` (Run 396), Job `161277879031`, Code-Commit `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`; 220 Tests in 26 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
 
-**Abgrenzung:** Die Terrainfläche ist derzeit absichtlich eben und einfarbig. Höhenrelief, biomeabhängige Darstellung, Wasser/Ufer und Vegetation gehören zu den folgenden M6-Unterpunkten. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
+**M6.4 — Wasserfläche und Ufer gestalten (Abgeschlossen, CI-verifiziert)**
+
+- [x] Jede validierte Wasserzelle erzeugt eine eigene ebene Wasser-Quadfläche auf einer konstanten Wasserhöhe. Benachbarte Wasserzellen teilen ihre Kanten exakt; es entstehen keine offenen Innenfugen.
+- [x] Wasser erhält ein eigenes physikalisches Material mit zurückhaltender Transparenz, geringer Rauheit und Clearcoat; es bleibt eine vom Terrainmaterial unabhängige Render-Ebene.
+- [x] Für jede innerhalb der Karte liegende Wasser-Land-Grenze wird genau ein Ufer-Quad erzeugt. Zwischen zwei Wasserzellen wird kein doppeltes Innen-Ufer erstellt.
+- [x] Die Landseite des Ufers übernimmt dieselben gemittelten Rastereckhöhen wie das Terrain. Die Ufergeometrie verbindet damit Wasserhöhe und angrenzendes Gelände ohne Änderung der Quelldaten.
+- [x] `projectMapWater` ersetzt alte Wasser-/Uferobjekte sicher, entsorgt deren GPU-Ressourcen und entfernt beide Ebenen, wenn eine Karte keine Wasserzellen mehr enthält.
+- [x] `DioramaRenderer.setTerrain` projiziert Terrain und Wasser/Ufer gemeinsam aus derselben validierten `WorldMap` und rendert anschließend bedarfsgesteuert.
+- [x] Fünf gezielte Tests prüfen Wasserflächenanzahl und -höhe, Uferanzahl an einem 2×2-Teich, Auslassen interner Wassergrenzen, Materialien, Kartenunverändertheit, Wiederholung/Entfernung und ungültige Karten.
+- [x] Die Wasserprojektion bleibt schreibgeschützt und verwendet ausschließlich Kartendaten; Simulationszustand und `WorldMap` werden nicht verändert.
+
+**CI-Nachweis M6.4:** Workflow `52156672638` (Run 397), Job `161279838125`, Code-Commit `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`; 225 Tests in 27 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
+
+**Abgrenzung:** Höhenrelief, biomeabhängige Farben und die separate Wasser-/Uferprojektion sind implementiert und CI-verifiziert. Vegetation, Felsen als eigenständige Objekte sowie Gebäude und Bewohner sind noch offen. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.

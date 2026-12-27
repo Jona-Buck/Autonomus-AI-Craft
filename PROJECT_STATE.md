@@ -2,13 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M6 — Erste vollständige 3D-Diorama-Welt.
-- **Current milestone:** M6.4 — Wasserfläche und Ufer gestalten.
-- **Last completed milestone:** M6.3 — Höhen und Geländearten sichtbar unterscheiden.
-- **Last completed task:** Projected normalized map elevations into deterministic 3D relief; adjacent cells share averaged grid-corner heights and identical smooth normals, while all five terrain types receive distinct vertex-color palettes. Added edge-continuity, elevation, biome-coverage, platform-clearance and source-map immutability tests.
-- **Current task:** Implement a distinct water surface and shoreline projection from the existing map data. Keep shore geometry deterministic and separate from authoritative WorldMap/simulation data; cover water boundaries and map immutability with focused tests.
-- **Latest verified CI:** Run 52156051406 (run 396), job 161277879031 — success; 220 tests passed across 26 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`
-- **Plan documentation commit:** `9f36541b18ebaaf8840a41ed84d1821572c826165ead7282cdc64d7790f27d17`.
+- **Current milestone:** M6.5 — Vegetation und Felsen platzieren.
+- **Last completed milestone:** M6.4 — Wasserfläche und Ufer gestalten.
+- **Last completed task:** Added deterministic flat water quads for water cells and one shoreline quad for every in-bounds water/land boundary. Terrain and littoral share the same interpolated edge heights; repeat projection and maps without water are handled safely.
+- **Current task:** Add deterministic vegetation and rock objects from terrain cells. Tree/rock placement must be reproducible, remain biome-appropriate, use only render-layer objects and leave the authoritative WorldMap unchanged.
+- **Latest verified CI:** Run 52156672638 (run 397), job 161279838125 — success; 225 tests passed across 27 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`
+- **Plan documentation commit:** `b42b0cde05bf01372e6a3b69d03ee0e936a16715ca5ef72f816e4c8a188d4116`.
 
 ## Completed milestones
 
@@ -73,7 +73,7 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 ### Presentation and persistence
 
-- A Three.js WebGL scene now projects validated row-major WorldMap cells into a height-relief terrain. Shared grid-corner heights and normals keep adjacent cells continuous; per-cell vertex colors distinguish grass, forest, water, rock and sand. The Diorama platform sits below the full normalized elevation range. Perspective camera, hemisphere/key/fill lighting, fog, shadows, ResizeObserver and window-resize fallback, capped pixel ratio, GPU disposal and WebGL fallback remain in place. Water surfaces/shoreline, vegetation objects, buildings and residents are still pending.
+- A Three.js WebGL scene projects validated row-major WorldMap cells into height-relief terrain, five biome palettes, a separate water surface and shoreline quads at water/land boundaries. Terrain and shore share interpolated grid-edge heights; all projections are deterministic and read-only. Perspective camera, hemisphere/key/fill lighting, fog, shadows, responsive resize, capped pixel ratio, GPU disposal and WebGL fallback remain in place. Vegetation, separate rock objects, buildings and residents are still pending.
 - CI validates terrain geometry, shared-edge heights/normals, elevation mapping, all biome colors, scene replacement and map immutability, but the actual live WebGL image has not yet been visually checked in a real browser or on a physical mobile device.
 - Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed buildings are exposed as operational facilities, and construction lifecycle events are structured and deterministic. Resident shelter assignment remains open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
@@ -83,12 +83,12 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 ## Latest verified CI
 
-- Workflow run: **52156051406** (run 396)
-- Job: **161277879031**
-- Verified code commit: `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`
+- Workflow run: **52156672638** (run 397)
+- Job: **161279838125**
+- Verified code commit: `4b7de748ee3908d25b6180cb7e836fda901776824ba65c6dbcf74c646de08b49`
 - Result: success
 - Test files: 26 passed
-- Tests: **220 passed, 0 failed**
+- Tests: **225 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
 
@@ -200,7 +200,16 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Platform top is below the minimum possible projected terrain elevation.
 - Seven targeted terrain tests; CI run 52156051406 passed 220 tests in 26 files, TypeScript build and Vite production build.
 - Manual browser/mobile visual QA remains outstanding.
-**Next: M6.4 — Add a distinct water surface and shoreline projection.**
+
+**Completed M6.4 — Water surface and shoreline projection**
+- Each water grid cell projects one flat quad at a shared water height, using an independent transparent water material.
+- Each in-bounds boundary between a water cell and a land cell projects exactly one shoreline quad; internal water/water edges are skipped.
+- Shoreline land endpoints use the same averaged grid-corner elevations as terrain, connecting shoreline and relief consistently.
+- `projectMapWater` replaces and disposes previous water layers and handles maps with no water cells; renderer now projects water with terrain.
+- Five targeted tests; CI run 52156672638 passed 225 tests in 27 files, TypeScript build and Vite production build.
+- Manual browser/mobile visual QA remains outstanding.
+
+**Next: M6.5 — Add deterministic vegetation and rock objects.**
 
 - Terrain, water, vegetation, rocks and building rendering.
 - Resident models, movement/idle/work animations, light/time synchronization.
@@ -242,7 +251,7 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M6.4: implement deterministic water surface and shoreline geometry from the map's water cells; add tests for water coverage, boundary continuity and source-map immutability.
+3. Continue with M6.5: implement deterministic vegetation and rock projections from map terrain cells; add tests for reproducible placements, terrain eligibility, geometry bounds and source-map immutability.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve the deterministic simulation as the single source of truth; rendering must be a read-only projection of snapshots.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
