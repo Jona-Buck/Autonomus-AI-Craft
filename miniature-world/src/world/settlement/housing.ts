@@ -5,7 +5,7 @@ import type {
   WorldMap
 } from "../model";
 import type { ResourceNodeState } from "../economy/types";
-import { findPath } from "../pathfinding";
+import { findReachablePathCosts } from "../pathfinding";
 import { getConstructionWorkPositions } from "./placement";
 
 export interface ShelterAssignment {
@@ -58,43 +58,35 @@ function findReachableShelter(
   buildings: readonly Building[],
   resourceNodes: readonly ResourceNodeState[]
 ): ReachableShelter | null {
-  const blockedBuildingPositions = new Set(
-    buildings
-      .filter((building) => building.id !== resident.homeBuildingId)
-      .map((building) => positionKey(building.position))
-  );
-  const blockedResourcePositions = new Set(
-    resourceNodes.map((node) => positionKey(node.position))
-  );
+  const availableShelters = buildings
+    .map((building, index) => ({ building, index }))
+    .filter(({ building }) =>
+      building.type === "shelter" &&
+      building.status === "completed" &&
+      building.assignedInhabitantIds.length < building.capacity
+    );
+  if (availableShelters.length === 0) return null;
 
+  const blockedPositions = [
+    ...buildings.map((building) => building.position),
+    ...resourceNodes.map((node) => node.position)
+  ];
+  const blockedKeys = new Set(blockedPositions.map(positionKey));
+  const pathCosts = findReachablePathCosts(map, resident.position, blockedPositions);
   const candidates: ReachableShelter[] = [];
-  for (let shelterIndex = 0; shelterIndex < buildings.length; shelterIndex += 1) {
-    const shelter = buildings[shelterIndex];
-    if (shelter.type !== "shelter" || shelter.status !== "completed" ||
-        shelter.assignedInhabitantIds.length >= shelter.capacity) {
-      continue;
-    }
 
+  for (const { building: shelter, index: shelterIndex } of availableShelters) {
     for (const accessPosition of getConstructionWorkPositions(map, shelter)) {
-      const key = positionKey(accessPosition);
-      if (blockedBuildingPositions.has(key) || blockedResourcePositions.has(key)) {
-        continue;
-      }
-
-      const path = findPath(map, resident.position, accessPosition);
-      if (path === null) continue;
-      const crossesObstacle = path.positions.slice(1).some((position) => {
-        const pathKey = positionKey(position);
-        return blockedBuildingPositions.has(pathKey) || blockedResourcePositions.has(pathKey);
-      });
-      if (crossesObstacle) continue;
+      if (blockedKeys.has(positionKey(accessPosition))) continue;
+      const pathCost = pathCosts[accessPosition.y * map.width + accessPosition.x];
+      if (!Number.isFinite(pathCost)) continue;
 
       candidates.push({
         shelterId: shelter.id,
         shelterIndex,
         shelterPosition: { ...shelter.position },
         accessPosition: { ...accessPosition },
-        pathCost: path.totalCost
+        pathCost
       });
     }
   }
