@@ -88,6 +88,22 @@ function createPlacements(map: WorldMap): NaturalPropPlacement[] {
           rotation: unitHash(map.seed, cell.x, cell.y, TREE_SALT + 4) * Math.PI * 2
         });
       }
+
+      // Low undergrowth adds variety below the canopy without filling open plots.
+      if (unitHash(map.seed, cell.x, cell.y, SHRUB_SALT) < SHRUB_DENSITY) {
+        const offsetX = (unitHash(map.seed, cell.x, cell.y, SHRUB_SALT + 1) - 0.5) * 0.5;
+        const offsetZ = (unitHash(map.seed, cell.x, cell.y, SHRUB_SALT + 2) - 0.5) * 0.5;
+        placements.push({
+          kind: "shrub",
+          cellX: cell.x,
+          cellY: cell.y,
+          x: cell.x + offsetX,
+          y: baseY,
+          z: cell.y + offsetZ,
+          scale: 0.72 + unitHash(map.seed, cell.x, cell.y, SHRUB_SALT + 3) * 0.58,
+          rotation: unitHash(map.seed, cell.x, cell.y, SHRUB_SALT + 4) * Math.PI * 2
+        });
+      }
     } else if (cell.terrain === "grass") {
       if (unitHash(map.seed, cell.x, cell.y, SHRUB_SALT) < SHRUB_DENSITY) {
         const offsetX = (unitHash(map.seed, cell.x, cell.y, SHRUB_SALT + 1) - 0.5) * 0.5;
@@ -218,7 +234,7 @@ function createShrubMesh(
   const geometry = new THREE.DodecahedronGeometry(0.26, 1);
   const material = new THREE.MeshStandardMaterial({ color: "#6f9257", roughness: 1 });
   const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
-  mesh.name = "meadow-shrubs";
+  mesh.name = "natural-shrubs";
   placeInstances(mesh, placements, p => {
     const matrix = new THREE.Matrix4();
     matrix.compose(

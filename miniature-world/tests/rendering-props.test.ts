@@ -42,7 +42,8 @@ describe("deterministic natural prop projection", () => {
     for (const placement of props.placements) {
       const cell = byPosition(placement.cellX, placement.cellY);
       if (placement.kind === "tree") expect(cell.terrain).toBe("forest");
-      if (placement.kind === "shrub") expect(cell.terrain).toBe("grass");
+      if (placement.kind === "shrub") expect(["grass", "forest"]).toContain(cell.terrain);
+      expect(cell.buildable).toBe(false);
       if (placement.kind === "rock") expect(["rock", "sand"]).toContain(cell.terrain);
       expect(placement.x).toBeGreaterThanOrEqual(cell.x - 0.5);
       expect(placement.x).toBeLessThanOrEqual(cell.x + 0.5);
@@ -76,7 +77,7 @@ describe("deterministic natural prop projection", () => {
     expect(first.counts).toEqual(repeated.counts);
     expect(canonicalStringify(first.placements)).not.toBe(canonicalStringify(other.placements));
     expect(first.group.children.map(child => child.name).sort()).toEqual(
-      ["forest-tree-lower-canopies", "forest-tree-trunks", "forest-tree-upper-canopies", "meadow-shrubs", "rock-formations"].sort()
+      ["forest-tree-lower-canopies", "forest-tree-trunks", "forest-tree-upper-canopies", "natural-shrubs", "rock-formations"].sort()
     );
 
     disposeDioramaScene(first.group);
