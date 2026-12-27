@@ -46,6 +46,7 @@ const MEMORY_KINDS: readonly InhabitantMemory["kind"][] = [
   "resource-found",
   "resource-consumed",
   "social-encounter",
+  "help-given",
   "help-received",
   "building-completed",
   "place-discovered"
