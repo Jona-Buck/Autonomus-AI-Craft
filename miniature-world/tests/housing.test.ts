@@ -23,23 +23,25 @@ function finishShelter(
 
 function freeReachableSite(
   world: ReturnType<typeof createInitialWorld>,
-  residents = world.inhabitants
+  residents = world.inhabitants,
+  additionalBuildings: readonly Building[] = []
 ): GridPosition {
+  const existingBuildings = [...world.buildings, ...additionalBuildings];
   const occupied = new Set([
     ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
     ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
-    ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ...existingBuildings.map((building) => `${building.position.x},${building.position.y}`)
   ]);
   const resourceCells = new Set(world.resourceNodes.map((node) =>
     `${node.position.x},${node.position.y}`
   ));
-  const buildingCells = new Set(world.buildings.map((building) =>
+  const buildingCells = new Set(existingBuildings.map((building) =>
     `${building.position.x},${building.position.y}`
   ));
 
   const site = world.map!.cells.find((cell) => {
     if (!cell.buildable || occupied.has(`${cell.x},${cell.y}`)) return false;
-    if (world.buildings.some((building) =>
+    if (existingBuildings.some((building) =>
       Math.max(Math.abs(cell.x - building.position.x), Math.abs(cell.y - building.position.y)) < 2
     )) return false;
 
@@ -48,7 +50,7 @@ function freeReachableSite(
         !resourceCells.has(`${position.x},${position.y}`) &&
         !buildingCells.has(`${position.x},${position.y}`)
       );
-    return access.some((destination) => residents.every((resident) => {
+    return residents.every((resident) => access.some((destination) => {
       const path = findPath(world.map!, resident.position, destination);
       return path !== null && path.positions.slice(1).every((position) =>
         !resourceCells.has(`${position.x},${position.y}`) &&
@@ -192,10 +194,7 @@ describe("deterministic resident shelter assignment", () => {
     }));
     const siteA = freeReachableSite(world, residents);
     const shelterA = finishShelter("building-991005", siteA);
-    const siteB = freeReachableSite({
-      ...world,
-      buildings: [...world.buildings, shelterA]
-    } as ReturnType<typeof createInitialWorld>, residents);
+    const siteB = freeReachableSite(world, residents, [shelterA]);
     const shelterB = finishShelter("building-991006", siteB);
     const buildings = [...world.buildings, shelterA, shelterB];
 
