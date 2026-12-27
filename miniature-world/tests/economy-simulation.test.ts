@@ -311,7 +311,7 @@ describe("resource economy in the autonomous simulation", () => {
     );
 
     const actorIds = [world.inhabitants[0].id, world.inhabitants[1].id] as const;
-    let population = world.inhabitants.map((person) => ({
+    let population: Inhabitant[] = world.inhabitants.map((person) => ({
       ...person,
       position: actorIds.includes(person.id) ? { ...storage.position } : person.position,
       needs: {
