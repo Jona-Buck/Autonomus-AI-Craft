@@ -2,13 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.8 — Activate completed buildings and emit structured settlement events.
-- **Last completed milestone:** M5.7 — Canonical construction costs, autonomous material delivery, atomic reservation and end-to-end building completion.
-- **Last completed task:** Added canonical material bills and work requirements for every constructible building type; enforced those bills in building validation and reservation; verified the complete autonomous sequence from a missing wood unit through gathering, storage deposit, full material reservation, construction progress and completed shelter.
-- **Current task:** Add explicit building-completion activation and structured settlement events, preserving atomic state changes and deterministic event ordering.
-- **Latest verified CI:** Run 52136781314, job 161216128630 — success; 185 tests passed across 19 test files, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e`
-- **Documentation commit:** `ac87efeaf072e2020f1f91b2960d7cd285a13a77d68ad4f478ae483c7208083f` (plan/state synchronization only).
+- **Current milestone:** M5.9 — Assign residents to completed shelters with capacity and reachability constraints.
+- **Last completed milestone:** M5.8 — Completed-building activation, operational facility projection and deterministic structured settlement events.
+- **Last completed task:** Added a deterministic operational settlement projection for completed facilities and typed lifecycle events for construction start, builder join and completion. Verified shelter capacity activation, event uniqueness/order, helper cooldown and identical event sequences for identical seeds.
+- **Current task:** Automatically assign residents without a home to reachable completed shelters, prioritizing the most unmet shelter need, enforcing capacity, and updating resident/home references atomically.
+- **Latest verified CI:** Run 52137843283, job 161219568095 — success; 189 tests passed across 20 test files, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa`
+- **Plan synchronization commit:** `67405e80300d93f40d10bd080176d773329f65bc317911f70dd5622ef96e951d`.
 
 ## Completed milestones
 
@@ -69,28 +69,28 @@
 
 ### Simulation and economy
 
-The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 185 tests in 19 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation, resource transactions and competition, social availability, building validation, site scoring, canonical construction bills and the full autonomous material-delivery/build-completion loop.
+The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 189 tests in 20 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, the autonomous construction loop, completed-building activation and settlement event determinism.
 
 ### Presentation and persistence
 
 - The visible page still uses a CSS placeholder illustration; no full Three.js diorama exists yet.
-- Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed-building benefits/events and resident shelter assignment remain open.
+- Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed buildings are exposed as operational facilities, and construction lifecycle events are structured and deterministic. Resident shelter assignment remains open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
-- Economy events are returned by each logical tick as structured data. Dedicated building-completion activation/events and the persistent UI event journal are not yet implemented.
+- Economy and settlement lifecycle events are returned by each logical tick as structured data. A persistent UI event journal is not yet implemented.
 - No complete browser end-to-end, accessibility, performance-profile or physical-device QA has been performed.
 - The world does not continue simulating while the browser is fully closed.
 
 ## Latest verified CI
 
-- Workflow run: **52136781314**
-- Job: **161216128630**
-- Verified code commit: `57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e`
+- Workflow run: **52137843283**
+- Job: **161219568095**
+- Verified code commit: `4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa`
 - Result: success
-- Test files: 19 passed
-- Tests: **185 passed, 0 failed**
+- Test files: 20 passed
+- Tests: **189 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
-- Follow-up documentation-only commit: `ac87efeaf072e2020f1f91b2960d7cd285a13a77d68ad4f478ae483c7208083f`
+- Follow-up plan documentation commit: `67405e80300d93f40d10bd080176d773329f65bc317911f70dd5622ef96e951d`
 
 ## Remaining milestones
 
@@ -143,9 +143,14 @@ The logical simulation is deterministic and local-first. The latest verified int
 - End-to-end test proves material shortage → gather wood → deposit → full reservation → construction progress → completed shelter.
 - CI run 52136781314 proves 185 tests pass, TypeScript passes and the production build succeeds.
 
+**Completed M5.8 — Building activation and settlement events**
+- Operational settlement projection exposes only completed facilities and deterministically lists shelters, gathering halls, wells, firepits and storage.
+- Total, assigned and available shelter capacity is derived from completed shelters only.
+- Typed one-off events report building start, helper join and building completion, including project metadata and builder attribution.
+- Event and operational projections are deterministic for the same world seed and are returned by every logical tick.
+
 **Remaining M5**
-- M5.8: activate completed buildings and emit structured settlement events.
-- M5.9: assign residents to completed shelters with capacity constraints.
+- M5.9: assign residents to completed shelters with capacity and reachability constraints.
 - M5.10: derive settlement demand from population, shelter capacity and resource stock.
 - M5.12: multi-seed, construction competition, migration and long-duration settlement validation.
 
@@ -190,7 +195,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.8: activate completed buildings and emit structured settlement events. Then continue M5.9 shelter assignment, M5.10 settlement demand and M5.12 long-run/multi-seed validation.
+3. Continue with M5.9: automatically assign homeless residents to reachable completed shelters in need-priority order without exceeding capacities. Then continue M5.10 settlement demand and M5.12 long-run/multi-seed validation.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
