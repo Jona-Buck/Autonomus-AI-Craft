@@ -923,16 +923,16 @@ Abgearbeitete Arbeitspakete:
 - [x] Gebäude-, Lager-, Bewohner- und Ressourcenknotenreferenzen gemeinsam validieren.
 - [x] Persistenz, Wiederherstellung, ID-Sequenz und unveränderliche Weltzugriffe testen.
 
-#### M5.3 — Bauplatz-, Belegungs- und Referenzvalidierung <badge color="warning">In Arbeit</badge>
+#### M5.3 — Bauplatz-, Belegungs- und Referenzvalidierung <badge color="success">Abgeschlossen</badge>
 
 - [x] Gebäude müssen auf explizit bebaubaren Kartenfeldern stehen.
 - [x] Doppelte Gebäudepositionen und Überlappungen mit Ressourcenknoten verhindern.
 - [x] Genau ein Siedlungslager verlangen und mit dem Wirtschafts-Lagerzustand synchronisieren.
 - [x] Bewohnerzuordnungen auf fertige Unterkünfte beschränken und Kapazitäten erzwingen.
 - [x] Bauhelfer-IDs und aktive Bauprojekt-Referenzen validieren.
-- [ ] Mindestabstände und Bauzonenregeln definieren und testen.
-- [ ] Belegung durch andere Gebäude, Bewohner, Ressourcen und laufende Bauprojekte konsistent behandeln.
-- [ ] Fehlgeschlagene Platzierungs- und Zuordnungsänderungen atomar zurückweisen.
+- [x] Mindestabstände und Bauzonenregeln definieren und testen (Chebyshev-Abstand von mindestens zwei Feldern).
+- [x] Belegung durch andere Gebäude, Bewohner, Ressourcen und laufende Bauprojekte konsistent behandeln; zugewiesene Bauhelfer dürfen ihr eigenes Projekt betreten.
+- [x] Fehlgeschlagene Platzierungs- und Zuordnungsänderungen atomar zurückweisen; Bewohner, Wirtschaft und Gebäude werden gemeinsam validiert und übernommen.
 
 #### Weitere M5-Arbeitspakete
 
@@ -1348,4 +1348,5 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 - **2026-12-27:** M4 nach deterministischer Ressourcenverteilung, atomaren Sammel-/Lager-/Verbrauchstransaktionen, Konkurrenzschutz, Engpassereignissen und 149 bestandenen Tests sowie erfolgreichem Produktionsbuild abgeschlossen.
 - **2026-12-27:** M5.1 abgeschlossen: versioniertes Gebäude-/Bauprojektmodell und strikte Validatoren; 153 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.2 abgeschlossen: Lager als Siedlungsgebäude, Snapshot-Schema v5 und Migration von Schema 4; 155 Tests und Produktionsbuild erfolgreich.
+- **2026-12-27:** M5.3 abgeschlossen: Mindestabstand, Bewohner-/Ressourcen-/Gebäudebelegung, Bauhelferreferenzen und atomare Siedlungsübergänge; 157 Tests und Produktionsbuild erfolgreich.
 - Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
