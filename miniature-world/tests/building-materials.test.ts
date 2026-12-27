@@ -28,7 +28,7 @@ describe("building construction material bills", () => {
   it("provides independent bill copies so callers cannot mutate canonical costs", () => {
     const first = getBuildingMaterialBill("shelter");
     const second = getBuildingMaterialBill("shelter");
-    first.wood = 999;
+    (first as unknown as { wood: number }).wood = 999;
     expect(second.wood).toBe(4);
     expect(getBuildingMaterialBill("shelter").wood).toBe(4);
   });
