@@ -57,22 +57,23 @@ describe("demand-driven shelter planning", () => {
     const plannedShelter = world.buildings.find((building) =>
       building.id === firstPlan!.buildingId
     )!;
+    const assignedResidentIds = world.inhabitants
+      .slice(0, plannedShelter.capacity)
+      .map((person) => person.id);
     const completedShelter = {
       ...plannedShelter,
       status: "completed" as const,
       constructionProgress: 100,
       workCompleted: plannedShelter.workRequired,
       reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
-      builderIds: []
+      builderIds: [],
+      assignedInhabitantIds: assignedResidentIds
     };
-    const assignedResidents = world.inhabitants.map((person, index) =>
-      index < completedShelter.capacity
+    const assignedResidents = world.inhabitants.map((person) =>
+      assignedResidentIds.includes(person.id)
         ? { ...person, homeBuildingId: completedShelter.id }
         : person
     );
-    completedShelter.assignedInhabitantIds = assignedResidents
-      .filter((person) => person.homeBuildingId === completedShelter.id)
-      .map((person) => person.id);
     world.replaceSimulationState(
       assignedResidents,
       world.resourceNodes,
