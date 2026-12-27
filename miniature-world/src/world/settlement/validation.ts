@@ -11,6 +11,10 @@ import {
 import type { SharedStorageState, ResourceNodeState as EconomyResourceNode } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
 import { getConstructionWorkPositions, MAX_BUILDERS_PER_PROJECT } from "./placement";
+import {
+  getBuildingConstructionSpec,
+  isConstructibleBuildingType
+} from "./materials";
 
 export const MIN_BUILDING_CHEBYSHEV_DISTANCE = 2;
 
@@ -103,6 +107,22 @@ export function validateBuilding(
   validateInventory(value.reservedMaterials, "Building reserved materials");
   const requiredMaterials = value.requiredMaterials as ResourceInventory;
   const reservedMaterials = value.reservedMaterials as ResourceInventory;
+
+  if (type !== "storage") {
+    if (!isConstructibleBuildingType(type)) {
+      throw new TypeError("Building type has no construction specification");
+    }
+    const constructionSpec = getBuildingConstructionSpec(type);
+    if (!sameInventory(requiredMaterials, constructionSpec.requiredMaterials)) {
+      throw new RangeError("Building required materials do not match its canonical construction bill");
+    }
+    if (value.workRequired !== constructionSpec.workRequired) {
+      throw new RangeError("Building work requirement does not match its canonical construction specification");
+    }
+    if (value.capacity !== constructionSpec.capacity) {
+      throw new RangeError("Building capacity does not match its canonical construction specification");
+    }
+  }
 
   const expectedProgress = (value.workRequired as number) === 0
     ? 100
