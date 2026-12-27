@@ -99,8 +99,8 @@ function validateTarget(
 
   if (kind === "build") {
     if (position === null || inhabitantId !== null ||
-        resourceNodeId !== null || buildingId !== null) {
-      throw new TypeError("Build action requires a site position only");
+        resourceNodeId !== null || buildingId === null) {
+      throw new TypeError("Build action requires a project ID and its site position");
     }
     return;
   }
