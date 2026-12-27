@@ -936,7 +936,7 @@ Abgearbeitete Arbeitspakete:
 
 #### Weitere M5-Arbeitspakete
 
-4. [ ] Bewohnerverfügbarkeit, Nähe und Erreichbarkeit für soziale Begegnungen formalisieren.
+4. [x] Bewohnerverfügbarkeit, Nähe und Erreichbarkeit für soziale Begegnungen formalisieren.
 5. [ ] Hilfehandlungen mit konkreten Bauprojekten verknüpfen.
 6. [ ] Bauplätze anhand Gelände, Materialversorgung, Nähe und Siedlungsbedarf bewerten.
 7. [ ] Materialbedarf, Materiallieferung, Bauhelfer und Baufortschritt als atomare Zustandsübergänge umsetzen.
@@ -1349,4 +1349,5 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 - **2026-12-27:** M5.1 abgeschlossen: versioniertes Gebäude-/Bauprojektmodell und strikte Validatoren; 153 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.2 abgeschlossen: Lager als Siedlungsgebäude, Snapshot-Schema v5 und Migration von Schema 4; 155 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.3 abgeschlossen: Mindestabstand, Bewohner-/Ressourcen-/Gebäudebelegung, Bauhelferreferenzen und atomare Siedlungsübergänge; 157 Tests und Produktionsbuild erfolgreich.
+- **2026-12-27:** M5.4 abgeschlossen: soziale Zielauswahl prüft Verfügbarkeit, Ruhezeiten, Energie, Gegenseitigkeit und A*-Erreichbarkeit; Begegnungsabschluss prüft Verfügbarkeit erneut und ist unabhängig von Tick-Verarbeitungsreihenfolge; 164 Tests und Produktionsbuild erfolgreich.
 - Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
