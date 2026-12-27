@@ -140,6 +140,72 @@ describe("feasible action candidate generation", () => {
     );
   });
 
+  it("offers a gathering action only for a valid available resource node", () => {
+    const base = makeContext(9111);
+    const nodes = [...base.resourceNodes].sort((a, b) => {
+      const da = Math.abs(a.position.x - base.actor.position.x) + Math.abs(a.position.y - base.actor.position.y);
+      const db = Math.abs(b.position.x - base.actor.position.x) + Math.abs(b.position.y - base.actor.position.y);
+      return da - db;
+    });
+    const nearby = nodes.find((node) =>
+      node.amount > 0 &&
+      Math.abs(node.position.x - base.actor.position.x) +
+        Math.abs(node.position.y - base.actor.position.y) <= 12
+    );
+    expect(nearby).toBeDefined();
+    const options = buildActionOptions(base);
+    const actionKind = ({
+      food: "gather-food",
+      wood: "gather-wood",
+      stone: "gather-stone",
+      water: "fetch-water"
+    } as const)[nearby!.kind];
+    const action = options.find((option) =>
+      option.kind === actionKind && option.target?.resourceNodeId === nearby!.id
+    );
+    expect(action).toBeDefined();
+    expect(action!.target!.position).toEqual(nearby!.position);
+  });
+
+  it("offers deposit only when the inhabitant carries resources and storage has room", () => {
+    const base = makeContext(9112);
+    const carrying = withActor(base, {
+      inventory: { ...base.actor.inventory, food: 1, wood: 2 }
+    });
+    const deposit = buildActionOptions(carrying).find((option) => option.kind === "deposit");
+    expect(deposit).toBeDefined();
+    expect(deposit!.target?.buildingId).toBe(carrying.storage.id);
+    expect(deposit!.target?.position).toEqual(carrying.storage.position);
+
+    const empty = withActor(base, {
+      inventory: { ...base.actor.inventory, food: 0, wood: 0, stone: 0, water: 0 }
+    });
+    expect(buildActionOptions(empty).some((option) => option.kind === "deposit")).toBe(false);
+
+    const fullStorage: DecisionContext = {
+      ...carrying,
+      storage: {
+        ...carrying.storage,
+        inventory: { food: 30, wood: 30, stone: 30, water: 30 },
+        capacity: 120
+      }
+    };
+    expect(buildActionOptions(fullStorage).some((option) => option.kind === "deposit")).toBe(false);
+  });
+
+  it("does not offer resource collection when personal carry capacity is full", () => {
+    const base = makeContext(9113);
+    const full = withActor(base, {
+      inventory: { food: 2, wood: 2, stone: 1, water: 1 }
+    });
+    const options = buildActionOptions(full);
+    expect(options.some((option) =>
+      option.kind === "gather-food" || option.kind === "gather-wood" ||
+      option.kind === "gather-stone" || option.kind === "fetch-water"
+    )).toBe(false);
+    expect(options.some((option) => option.kind === "deposit")).toBe(true);
+  });
+
   it("rejects a decision context whose actor does not match the population snapshot", () => {
     const context = makeContext();
     const wrongActor = {
