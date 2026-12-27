@@ -312,7 +312,6 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           helpedRecently) {
         continue;
       }
-      const reservedWorkPositions = reservedConstructionWorkPositions;
       const workPosition = getConstructionWorkPositions(map, project)
         .filter((position) => {
           const key = `${position.x},${position.y}`;
