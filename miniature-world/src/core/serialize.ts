@@ -176,7 +176,7 @@ export function validateWorldStateV2(input: unknown): asserts input is Version2W
       return { ...record, activeAction: null };
     });
 
-    validateInhabitants(migratedInhabitants, state.map, state.ticksPerDay as number);
+    validateInhabitants(migratedInhabitants, state.map, state.ticksPerDay as number, state.tick as number);
     validateNextEntitySequence(state, migratedInhabitants as Array<{ id: string }>);
   }
 
@@ -204,7 +204,7 @@ export function validateWorldState(input: unknown): asserts input is WorldState 
     if (state.map.seed !== state.seed) {
       throw new RangeError("World and map seeds must match");
     }
-    validateInhabitants(state.inhabitants, state.map, state.ticksPerDay as number);
+    validateInhabitants(state.inhabitants, state.map, state.ticksPerDay as number, state.tick as number);
     validateNextEntitySequence(state, state.inhabitants);
   }
 
