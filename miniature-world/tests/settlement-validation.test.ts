@@ -23,10 +23,7 @@ function storageBuilding(world: ReturnType<typeof createInitialWorld>): Building
   };
 }
 
-function plannedShelter(
-  world: ReturnType<typeof createInitialWorld>,
-  position: { x: number; y: number }
-): Building {
+function plannedShelter(position: { x: number; y: number }): Building {
   return {
     schemaVersion: BUILDING_SCHEMA_VERSION,
     id: "building-999999",
@@ -65,7 +62,7 @@ describe("settlement building domain validation", () => {
   it("accepts the shared storage fixture and a planned shelter on free buildable land", () => {
     const world = createInitialWorld(4312);
     const store = storageBuilding(world);
-    const shelter = plannedShelter(world, freeBuildableSite(world));
+    const shelter = plannedShelter(freeBuildableSite(world));
 
     expect(() => validateBuilding(store, world.map!)).not.toThrow();
     expect(() => validateBuilding(shelter, world.map!)).not.toThrow();
@@ -88,10 +85,10 @@ describe("settlement building domain validation", () => {
       )
     );
     expect(invalidSite).toBeDefined();
-    const invalid = plannedShelter(world, { x: invalidSite!.x, y: invalidSite!.y });
+    const invalid = plannedShelter({ x: invalidSite!.x, y: invalidSite!.y });
     expect(() => validateBuilding(invalid, world.map!)).toThrow(/buildable map cell/);
 
-    const shelter = plannedShelter(world, freeBuildableSite(world));
+    const shelter = plannedShelter(freeBuildableSite(world));
     const duplicatePosition = { ...shelter, position: store.position };
     expect(() => validateBuildings(
       [store, duplicatePosition],
@@ -104,7 +101,7 @@ describe("settlement building domain validation", () => {
 
   it("rejects invalid construction counters, material reservations and shelter occupancy", () => {
     const world = createInitialWorld(4314);
-    const shelter = plannedShelter(world, freeBuildableSite(world));
+    const shelter = plannedShelter(freeBuildableSite(world));
     expect(() => validateBuilding({
       ...shelter,
       constructionProgress: 35
@@ -132,7 +129,7 @@ describe("settlement building domain validation", () => {
 
   it("requires exactly one shared-storage building matching the economic storage", () => {
     const world = createInitialWorld(4315);
-    const shelter = plannedShelter(world, freeBuildableSite(world));
+    const shelter = plannedShelter(freeBuildableSite(world));
     expect(() => validateBuildings(
       [shelter],
       world.map!,
