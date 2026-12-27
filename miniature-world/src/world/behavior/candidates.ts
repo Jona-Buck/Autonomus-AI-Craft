@@ -5,7 +5,7 @@ import { inventoryTotal } from "../economy/validation";
 import { PERSONAL_CARRY_CAPACITY } from "../economy/transactions";
 import { findPath } from "../pathfinding";
 import { isAvailableForSocialInteraction } from "./availability";
-import { getConstructionWorkPositions } from "../settlement/placement";
+import { getConstructionWorkPositions, MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 
 function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -206,7 +206,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     for (const project of buildings) {
       if (project.status !== "under-construction" ||
           project.builderIds.includes(actor.id) ||
-          project.builderIds.length >= 3) {
+          project.builderIds.length >= MAX_BUILDERS_PER_PROJECT) {
         continue;
       }
       const reservedWorkPositions = new Set(population
@@ -223,6 +223,12 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
         .filter((position) => {
           const key = `${position.x},${position.y}`;
           return !reservedWorkPositions.has(key) &&
+            !resourceNodes.some((node) =>
+              node.position.x === position.x && node.position.y === position.y
+            ) &&
+            !buildings.some((building) =>
+              building.position.x === position.x && building.position.y === position.y
+            ) &&
             !population.some((person) =>
               person.id !== actor.id &&
               person.position.x === position.x &&
