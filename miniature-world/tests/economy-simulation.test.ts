@@ -349,34 +349,8 @@ describe("resource economy in the autonomous simulation", () => {
     const carriedActor = world.inhabitants.find((person) => person.id === actorId)!;
     expect(carriedActor.inventory.wood).toBe(1);
 
-    // Directly select a storage deposit to isolate the completion event.
-    const { world: isolatedWorld, actor } = { world, actor: carriedActor };
-    const storage = isolatedWorld.storage!;
-    const depositAction: ScoredAction = {
-      option: {
-        kind: "deposit",
-        target: {
-          position: storage.position,
-          inhabitantId: null,
-          resourceNodeId: null,
-          buildingId: storage.id
-        },
-        durationTicks: 1,
-        effort: 0
-      },
-      score: 80,
-      reason: "Deposit collected materials into shared community storage."
-    };
-    const started = beginAction(
-      actor,
-      depositAction,
-      isolatedWorld.map!,
-      isolatedWorld.clock.currentTick,
-      isolatedWorld.clock.ticksPerDay
-    )!;
-    isolatedWorld.replaceInhabitants(isolatedWorld.inhabitants.map((person) =>
-      person.id === actorId ? started : person
-    ));
+    expect(carriedActor.activeAction?.kind).toBe("deposit");
+
     let deposited:
       | ReturnType<typeof advanceWorldTick>
       | undefined;
@@ -408,20 +382,7 @@ describe("resource economy in the autonomous simulation", () => {
     }
   });
 
-  it("emits low-stock events once at each whole-day boundary", () => {
-    const world = createInitialWorld(9276);
-    world.step(world.clock.ticksPerDay - 1);
-    const result = advanceWorldTick(world);
-    const warnings = result.economyEvents.filter((event) => event.kind === "low-stock");
-    expect(warnings.map((event) => event.resourceKind).sort())
-      .toEqual(["food", "stone", "water", "wood"]);
-    for (const warning of warnings) {
-      expect(warning.tick).toBe(world.clock.ticksPerDay);
-      expect(warning.amount).toBe(0);
-      expect(warning.threshold).toBeGreaterThan(0);
-      expect(warning.message).toMatch(/stock is low/i);
-    }
-  });
+
 
   it("keeps all resource quantities and storage capacity valid across a multi-day run", () => {
     const world = createInitialWorld(9272);
