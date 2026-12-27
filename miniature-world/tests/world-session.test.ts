@@ -211,7 +211,7 @@ describe("complete world sessions and snapshots", () => {
       world.resourceNodes,
       world.storage,
       world.buildings
-    )).toThrow(/active construction action must match an assigned active project/);
+    )).toThrow(/Active construction action must match an assigned active project/);
     expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 
