@@ -2,12 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.7 — Material requirements, delivery and atomic construction progress.
-- **Last completed milestone:** M5.6 — Terrain-, supply-, community- and demand-aware construction site evaluation.
-- **Last completed task:** Added deterministic site scoring for buildable cells using local elevation roughness, reachable supply paths to storage, nearby relevant resource nodes, resident proximity and current demand. A single Dijkstra distance field evaluates all work stations efficiently.
-- **Current task:** Define material bills per building type, reserve available materials atomically, deliver shortages through autonomous gathering/deposit actions, and ensure work cannot advance before the full bill is secured.
-- **Latest verified CI:** Run 52134856098, job 161209916176 — success; 171 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Current verified commit:** `0a75d6b447093189f765501415c549e28f02c81799257a7562a23368892a8274`
+- **Current milestone:** M5.8 — Activate completed buildings and emit structured settlement events.
+- **Last completed milestone:** M5.7 — Canonical construction costs, autonomous material delivery, atomic reservation and end-to-end building completion.
+- **Last completed task:** Added canonical material bills and work requirements for every constructible building type; enforced those bills in building validation and reservation; verified the complete autonomous sequence from a missing wood unit through gathering, storage deposit, full material reservation, construction progress and completed shelter.
+- **Current task:** Add explicit building-completion activation and structured settlement events, preserving atomic state changes and deterministic event ordering.
+- **Latest verified CI:** Run 52136781314, job 161216128630 — success; 185 tests passed across 19 test files, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e`
+- **Documentation commit:** `ac87efeaf072e2020f1f91b2960d7cd285a13a77d68ad4f478ae483c7208083f` (plan/state synchronization only).
 
 ## Completed milestones
 
@@ -68,27 +69,28 @@
 
 ### Simulation and economy
 
-The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 149 tests in 13 test files. The tests cover world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation, transactions, resource competition, shared food consumption and economy events.
+The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 185 tests in 19 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation, resource transactions and competition, social availability, building validation, site scoring, canonical construction bills and the full autonomous material-delivery/build-completion loop.
 
 ### Presentation and persistence
 
 - The visible page still uses a CSS placeholder illustration; no full Three.js diorama exists yet.
-- There is no building/shelter/campfire construction system yet.
+- Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed-building benefits/events and resident shelter assignment remain open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
-- Economy events are returned by each logical tick as structured data; the persistent UI event journal is not yet implemented.
+- Economy events are returned by each logical tick as structured data. Dedicated building-completion activation/events and the persistent UI event journal are not yet implemented.
 - No complete browser end-to-end, accessibility, performance-profile or physical-device QA has been performed.
 - The world does not continue simulating while the browser is fully closed.
 
 ## Latest verified CI
 
-- Workflow run: **52127633184**
-- Job: **161186772994**
-- Commit: `7ab6d11896f2a952a39f49a1f02acf890cb07977bf66620594b69fc5adab7294`
+- Workflow run: **52136781314**
+- Job: **161216128630**
+- Verified code commit: `57d9faa32a69523caef46ae723c22aa295de2cda107ae70aa0f9abdca177c09e`
 - Result: success
-- Test files: 14 passed
-- Tests: **155 passed, 0 failed**
+- Test files: 19 passed
+- Tests: **185 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
+- Follow-up documentation-only commit: `ac87efeaf072e2020f1f91b2960d7cd285a13a77d68ad4f478ae483c7208083f`
 
 ## Remaining milestones
 
@@ -119,8 +121,33 @@ The logical simulation is deterministic and local-first. The latest verified int
 - Encounter completion rechecks availability, including same-tick action completion, avoiding action-order bias.
 - Tests cover busy/resting residents, reciprocal commitments, rest windows across midnight, unreachable terrain barriers and encounter-time rejection.
 
+**Completed M5.5 — Cooperative construction help**
+- Residents can join reachable projects with a separate, unreserved work station.
+- A project has a strict maximum builder count and cannot assign one resident to multiple projects.
+- Help actions preserve project references and produce reciprocal help memories for the helper and existing builders.
+- Tests cover reachable help, distinct work stations, builder limits and completion with multiple participants.
+
+**Completed M5.6 — Construction site evaluation**
+- Candidate sites are ranked deterministically by terrain suitability, slope/roughness, supply path costs, resident proximity, nearby relevant resources and current demand.
+- Sites must be buildable, reachable from supply, unoccupied, clear of resource nodes and sufficiently separated from existing buildings.
+- One Dijkstra distance field evaluates work stations efficiently without consuming the simulation PRNG.
+
+**Completed M5.7 — Materials, autonomous delivery and construction**
+- Central canonical material bills, work requirements and capacities defined for shelter, gathering hall, well and firepit; permanent shared storage is not constructible.
+- Planned-building factory creates stable IDs, valid positions and canonical construction state.
+- Building validation rejects altered material bills, work requirements or capacities, including imported snapshots.
+- Atomic reservation validates builder/project IDs and requires the complete material bill; an incomplete bill changes neither storage nor project.
+- Resource shortage candidates drive autonomous gathering and deposit; the construction action is not available before the full bill is in shared storage.
+- The world tick reserves the complete bill when a builder starts, links the builder to the project and commits population, economy and buildings atomically.
+- Completed build/help actions advance work deterministically. A building becomes completed only when all required work is done and no builders remain.
+- End-to-end test proves material shortage → gather wood → deposit → full reservation → construction progress → completed shelter.
+- CI run 52136781314 proves 185 tests pass, TypeScript passes and the production build succeeds.
+
 **Remaining M5**
-- Resident availability/proximity, cooperative help actions, site scoring, material delivery, construction progress/completion, shelter assignments, settlement needs, and a complete autonomous build test.
+- M5.8: activate completed buildings and emit structured settlement events.
+- M5.9: assign residents to completed shelters with capacity constraints.
+- M5.10: derive settlement demand from population, shelter capacity and resource stock.
+- M5.12: multi-seed, construction competition, migration and long-duration settlement validation.
 
 ### M6 — Three.js diorama
 
@@ -163,7 +190,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.7: define building material bills, reserve materials atomically, and connect shortages to autonomous gathering and delivery.
+3. Continue with M5.8: activate completed buildings and emit structured settlement events. Then continue M5.9 shelter assignment, M5.10 settlement demand and M5.12 long-run/multi-seed validation.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
