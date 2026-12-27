@@ -137,9 +137,15 @@ function createCompetingBuilderFixture(seed: number): {
       action,
       map,
       world.clock.currentTick,
-      world.clock.ticksPerDay
+      world.clock.ticksPerDay,
+      [
+        selected!.position,
+        ...selected!.builders
+          .filter((other) => other.person.id !== person.id)
+          .map((other) => other.workPosition)
+      ]
     );
-    if (!begun) throw new Error(`Could not route builder ${person.id} to the work site`);
+    if (!begun) throw new Error(`Could not route builder ${person.id} to the work site without crossing the project footprint or another reserved workstation`);
     return begun;
   });
 
