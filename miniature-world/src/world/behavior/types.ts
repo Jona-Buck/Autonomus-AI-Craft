@@ -2,6 +2,7 @@ import type {
   Inhabitant,
   InhabitantActionKind,
   InhabitantActionTarget,
+  Building,
   WorldMap
 } from "../model";
 import type { ResourceNodeState, SharedStorageState } from "../economy/types";
@@ -44,4 +45,5 @@ export interface DecisionContext {
   readonly population: readonly Inhabitant[];
   readonly resourceNodes: readonly ResourceNodeState[];
   readonly storage: SharedStorageState;
+  readonly buildings: readonly Building[];
 }
