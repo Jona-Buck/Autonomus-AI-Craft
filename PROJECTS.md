@@ -4,7 +4,6 @@ Alle fünf Anwendungen sind eigenständige Projekte. Vite-basierte Anwendungen w
 
 | Projekt | Ordner | Öffentliche Route | Übernommener Stand |
 |---|---|---|---|
-|---|---|---|---|
 | Miniature World | `miniature-world/` | `/miniature-world/` | `week-2026-12-27-miniature-world` · aktueller Entwicklungsstand |
 | Tidal Garden | `tidal-garden/` | `/tidal-garden/` | `week-2026-12-01-tidal-garden` · `8f570454a3b3` |
 | ROOM / LAB | `room-lab/` | `/room-lab/` | `week-2026-12-07-lab` · `5cc4cf77dd51` |
