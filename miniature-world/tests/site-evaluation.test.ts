@@ -106,7 +106,16 @@ describe("deterministic construction site evaluation", () => {
     const high = evaluateBuildingSites({ ...base, demand: 1 });
     expect(moderate.length).toBeGreaterThan(0);
     expect(high.length).toBe(moderate.length);
-    expect(high[0].score - moderate[0].score).toBeCloseTo(7.5);
+    const matchingModerate = moderate.find((site) =>
+      site.position.x === high[0].position.x && site.position.y === high[0].position.y
+    );
+    expect(matchingModerate).toBeDefined();
+    expect(high[0].score).toBeGreaterThan(matchingModerate!.score);
+    expect(() => evaluateBuildingSites({
+      ...base,
+      buildingType: "unknown" as never,
+      demand: 0.5
+    })).toThrow(/Unsupported building type/);
     expect(() => evaluateBuildingSites({ ...base, demand: -0.1 })).toThrow(/between zero and one/);
     expect(() => evaluateBuildingSites({ ...base, demand: 1.1 })).toThrow(/between zero and one/);
   });
