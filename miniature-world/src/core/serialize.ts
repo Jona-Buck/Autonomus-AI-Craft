@@ -198,7 +198,7 @@ function validateNextEntitySequence(
   }
 
   if ((state.nextEntityId as number) <= largestEntitySequence) {
-    throw new RangeError("nextEntityId must be greater than every saved entity ID");
+    throw new RangeError("nextEntityId must be greater than every saved entity and memory ID");
   }
 }
 
