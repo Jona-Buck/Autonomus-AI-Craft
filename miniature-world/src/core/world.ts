@@ -3,10 +3,14 @@ import { WorldClock } from "./clock";
 import {
   validateLegacyWorldState,
   validateWorldState,
-  validateWorldStateV2
+  validateWorldStateV2,
+  validateWorldStateV3
 } from "./serialize";
 import { validateInhabitants } from "../world/inhabitants";
 import { validateWorldMap } from "../world/validation";
+import { validateResourceNodes, validateSharedStorage } from "../world/economy/validation";
+import type { ResourceNodeState, SharedStorageState } from "../world/economy/types";
+import { createInitialEconomy } from "../world/economy/generator";
 import type { Inhabitant, WorldMap } from "../world/model";
 
 export interface LegacyWorldState {
@@ -27,10 +31,10 @@ export interface Version2WorldState {
   randomState: number;
   nextEntityId: number;
   map: WorldMap | null;
-  inhabitants: Array<Omit<Inhabitant, "activeAction">>;
+  inhabitants: Array<Record<string, unknown>>;
 }
 
-export interface WorldState {
+export interface Version3WorldState {
   schemaVersion: 3;
   seed: number;
   tick: number;
@@ -41,21 +45,53 @@ export interface WorldState {
   inhabitants: Inhabitant[];
 }
 
+export interface WorldState {
+  schemaVersion: 4;
+  seed: number;
+  tick: number;
+  ticksPerDay: number;
+  randomState: number;
+  nextEntityId: number;
+  map: WorldMap | null;
+  inhabitants: Inhabitant[];
+  resourceNodes: ResourceNodeState[];
+  storage: SharedStorageState | null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function largestEntitySequence(inhabitants: readonly Inhabitant[]): number {
+function largestEntitySequence(
+  inhabitants: readonly Inhabitant[],
+  resourceNodes: readonly ResourceNodeState[] = [],
+  storage: SharedStorageState | null = null
+): number {
   let largest = 0;
   for (const inhabitant of inhabitants) {
-    const personSequence = Number(inhabitant.id.slice("person-".length));
-    largest = Math.max(largest, personSequence);
+    largest = Math.max(largest, Number(inhabitant.id.slice("person-".length)));
     for (const memory of inhabitant.memories) {
-      const memorySequence = Number(memory.id.slice("memory-".length));
-      largest = Math.max(largest, memorySequence);
+      largest = Math.max(largest, Number(memory.id.slice("memory-".length)));
     }
   }
+  for (const node of resourceNodes) {
+    largest = Math.max(largest, Number(node.id.slice("resource-".length)));
+  }
+  if (storage !== null) {
+    largest = Math.max(largest, Number(storage.id.slice("storage-".length)));
+  }
   return largest;
+}
+
+function validateNextId(
+  nextId: number,
+  inhabitants: readonly Inhabitant[],
+  resourceNodes: readonly ResourceNodeState[] = [],
+  storage: SharedStorageState | null = null
+): void {
+  if (nextId <= largestEntitySequence(inhabitants, resourceNodes, storage)) {
+    throw new RangeError("World entity ID sequence would collide with a saved entity or memory ID");
+  }
 }
 
 export class World {
@@ -65,6 +101,8 @@ export class World {
   private nextId = 1;
   private worldMap: WorldMap | null = null;
   private population: Inhabitant[] = [];
+  private nodes: ResourceNodeState[] = [];
+  private sharedStorage: SharedStorageState | null = null;
 
   constructor(seed: number, ticksPerDay = 240) {
     if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
@@ -75,22 +113,47 @@ export class World {
     this.clock = new WorldClock(ticksPerDay);
   }
 
-  /** Replaces the domain state atomically after validating map and population. */
+  /** Validates and atomically installs map and inhabitants. */
   setDomainState(map: unknown, inhabitants: unknown): void {
     validateWorldMap(map);
     if (map.seed !== this.seed) {
       throw new RangeError("World and map seeds must match");
     }
     validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
-    if (this.nextId <= largestEntitySequence(inhabitants)) {
-      throw new RangeError("World entity ID sequence would collide with an inhabitant ID");
-    }
+    validateNextId(this.nextId, inhabitants);
 
+    // Check active action references against the current economy before commit.
+    this.assertActionReferences(inhabitants as Inhabitant[], this.nodes, this.sharedStorage);
     this.worldMap = structuredClone(map);
     this.population = structuredClone(inhabitants);
   }
 
-  /** Atomically replaces the current population after validating all inhabitants and references. */
+  /** Validates and atomically installs resource nodes and shared storage. */
+  setEconomyState(nodes: unknown, storage: unknown): void {
+    if (this.worldMap === null) {
+      if (!Array.isArray(nodes) || nodes.length !== 0 || storage !== null) {
+        throw new RangeError("A world without a map cannot contain resource nodes or storage");
+      }
+      this.nodes = [];
+      this.sharedStorage = null;
+      return;
+    }
+
+    validateResourceNodes(nodes, this.worldMap, this.clock.currentTick);
+    validateSharedStorage(storage, this.worldMap);
+    validateNextId(this.nextId, this.population, nodes, storage);
+    this.assertActionReferences(this.population, nodes, storage);
+
+    this.nodes = structuredClone(nodes);
+    this.sharedStorage = structuredClone(storage);
+  }
+
+  /** Replaces dynamic economy data after a simulation transaction. */
+  replaceEconomyState(nodes: unknown, storage: unknown): void {
+    this.setEconomyState(nodes, storage);
+  }
+
+  /** Replaces the population atomically after validating all current actions. */
   replaceInhabitants(inhabitants: unknown): void {
     if (this.worldMap === null) {
       if (!Array.isArray(inhabitants) || inhabitants.length !== 0) {
@@ -100,13 +163,51 @@ export class World {
       return;
     }
     validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
-    if (this.nextId <= largestEntitySequence(inhabitants)) {
-      throw new RangeError("World entity ID sequence would collide with an inhabitant ID");
-    }
+    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage);
+    this.assertActionReferences(inhabitants as Inhabitant[], this.nodes, this.sharedStorage);
     this.population = structuredClone(inhabitants);
   }
 
-  /** Read-only copies prevent callers from mutating authoritative world data. */
+  private assertActionReferences(
+    inhabitants: readonly Inhabitant[],
+    nodes: readonly ResourceNodeState[],
+    storage: SharedStorageState | null
+  ): void {
+    const nodeById = new Map(nodes.map((node) => [node.id, node]));
+    for (const person of inhabitants) {
+      const action = person.activeAction;
+      if (action === null || action.target === null) continue;
+      const target = action.target;
+      if (target.resourceNodeId !== null) {
+        const node = nodeById.get(target.resourceNodeId);
+        if (!node) throw new RangeError("Active action references an unknown resource node");
+        if (target.position === null ||
+            target.position.x !== node.position.x ||
+            target.position.y !== node.position.y) {
+          throw new RangeError("Active resource action position must match its resource node");
+        }
+        const expectedKind: Record<string, string> = {
+          "gather-food": "food",
+          "gather-wood": "wood",
+          "gather-stone": "stone",
+          "fetch-water": "water"
+        };
+        if (expectedKind[action.kind] !== node.kind) {
+          throw new RangeError("Active gathering action kind does not match the resource node");
+        }
+      }
+      if (action.kind === "deposit") {
+        if (storage === null || target.buildingId !== storage.id ||
+            target.position === null ||
+            target.position.x !== storage.position.x ||
+            target.position.y !== storage.position.y) {
+          throw new RangeError("Active deposit action must target the shared storage");
+        }
+      }
+    }
+  }
+
+  /** Defensive copies keep callers from mutating authoritative world state. */
   get map(): WorldMap | null {
     return this.worldMap === null ? null : structuredClone(this.worldMap);
   }
@@ -115,15 +216,18 @@ export class World {
     return structuredClone(this.population);
   }
 
+  get resourceNodes(): ResourceNodeState[] {
+    return structuredClone(this.nodes);
+  }
+
+  get storage(): SharedStorageState | null {
+    return this.sharedStorage === null ? null : structuredClone(this.sharedStorage);
+  }
+
   get populationCount(): number {
     return this.population.length;
   }
 
-  /**
-   * Restores the deterministic core and the latest supported domain schema.
-   * v1 core-only and idle v2 saves are migrated forward; v2 saves with
-   * activity but no route are rejected rather than silently losing progress.
-   */
   static restore(input: unknown): World {
     if (!isRecord(input)) {
       throw new TypeError("World save must be an object");
@@ -134,6 +238,8 @@ export class World {
       validateLegacyWorldState(input);
     } else if (version === 2) {
       validateWorldStateV2(input);
+    } else if (version === 3) {
+      validateWorldStateV3(input);
     } else {
       validateWorldState(input);
     }
@@ -150,8 +256,25 @@ export class World {
         activeAction: null
       }));
       world.setDomainState(legacy.map, migrated);
+      const economy = createInitialEconomy(world, legacy.map);
+      world.setEconomyState(economy.nodes, economy.storage);
     } else if (version === 3 && input.map !== null) {
-      world.setDomainState(input.map, input.inhabitants);
+      const legacy = input as unknown as Version3WorldState;
+      const incompatible = legacy.inhabitants.find((person) =>
+        person.activeAction !== null &&
+        ["gather-food", "gather-wood", "gather-stone", "fetch-water", "build", "deposit"]
+          .includes(person.activeAction.kind)
+      );
+      if (incompatible) {
+        throw new RangeError("Version-3 saves with active economy actions cannot be migrated safely");
+      }
+      world.setDomainState(legacy.map, legacy.inhabitants);
+      const economy = createInitialEconomy(world, legacy.map);
+      world.setEconomyState(economy.nodes, economy.storage);
+    } else if (version === 4 && input.map !== null) {
+      const current = input as unknown as WorldState;
+      world.setDomainState(current.map, current.inhabitants);
+      world.setEconomyState(current.resourceNodes, current.storage);
     }
     return world;
   }
@@ -174,14 +297,16 @@ export class World {
 
   snapshot(): WorldState {
     return {
-      schemaVersion: 3,
+      schemaVersion: 4,
       seed: this.seed,
       tick: this.clock.currentTick,
       ticksPerDay: this.clock.ticksPerDay,
       randomState: this.random.getState(),
       nextEntityId: this.nextId,
       map: this.map,
-      inhabitants: this.inhabitants
+      inhabitants: this.inhabitants,
+      resourceNodes: this.resourceNodes,
+      storage: this.storage
     };
   }
 }
