@@ -59,9 +59,10 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       .filter(({ person, distance }) =>
         distance > 0 && distance <= 8 && isWalkable(map, person.position)
       )
-      .sort((a, b) =>
-        a.distance - b.distance || a.person.id.localeCompare(b.person.id)
-      );
+      .sort((a, b) => {
+        if (a.distance !== b.distance) return a.distance - b.distance;
+        return a.person.id < b.person.id ? -1 : a.person.id > b.person.id ? 1 : 0;
+      });
 
     for (const { person, distance } of nearby) {
       options.push({
