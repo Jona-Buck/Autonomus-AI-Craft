@@ -169,6 +169,26 @@ export class World {
     this.sharedStorage = structuredClone(storage);
   }
 
+  /** Atomically commits the entire simulation population and economy. */
+  replaceSimulationState(
+    inhabitants: unknown,
+    nodes: unknown,
+    storage: unknown
+  ): void {
+    if (this.worldMap === null) {
+      throw new Error("Cannot replace simulation state without a world map");
+    }
+    validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
+    validateResourceNodes(nodes, this.worldMap, this.clock.currentTick);
+    validateSharedStorage(storage, this.worldMap);
+    validateNextId(this.nextId, inhabitants, nodes, storage);
+    this.assertActionReferences(inhabitants as Inhabitant[], nodes, storage);
+
+    this.population = structuredClone(inhabitants);
+    this.nodes = structuredClone(nodes);
+    this.sharedStorage = structuredClone(storage);
+  }
+
   /** Replaces dynamic economy data after a simulation transaction. */
   replaceEconomyState(nodes: unknown, storage: unknown): void {
     this.setEconomyState(nodes, storage);
