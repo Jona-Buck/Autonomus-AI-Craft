@@ -1,4 +1,6 @@
 import { isGridPosition } from "../model";
+import { validateInhabitant, validateInhabitants } from "../inhabitants";
+import { validateWorldMap } from "../validation";
 import {
   ACTION_KINDS,
   type ActionDecision,
@@ -155,5 +157,18 @@ export function validateDecisionContext(input: unknown): asserts input is Decisi
   }
   if (!Number.isSafeInteger(input.ticksPerDay) || (input.ticksPerDay as number) <= 0) {
     throw new RangeError("Decision context ticksPerDay must be positive");
+  }
+  validateWorldMap(input.map);
+  validateInhabitants(input.population, input.map, input.ticksPerDay as number);
+  validateInhabitant(input.actor, input.map, input.ticksPerDay as number);
+
+  const population = input.population as Array<{ id: string }>;
+  const actor = input.actor as { id: string };
+  const matchingActor = population.find((person) => person.id === actor.id);
+  if (!matchingActor) {
+    throw new RangeError("Decision actor must belong to the supplied population");
+  }
+  if (JSON.stringify(matchingActor) !== JSON.stringify(input.actor)) {
+    throw new RangeError("Decision actor data must match the population snapshot");
   }
 }
