@@ -944,7 +944,7 @@ Abgearbeitete Arbeitspakete:
 9. [x] Bewohner erreichbaren, fertiggestellten Unterkünften mit Kapazitätsgrenzen und Need-Priorisierung zuweisen.
 10. [x] Siedlungsbedarf aus Bevölkerung, Unterkunftskapazität und Vorräten ableiten und daraus begründete Sammel- und Bauziele erzeugen.
 11. [x] Einen vollständigen autonomen Bauablauf vom Materialmangel bis zum fertiggestellten Gebäude Ende-zu-Ende testen.
-12. [ ] Mehrseed-, Konkurrenz-, Migrations- und Mehrtagesprüfungen für den gesamten Siedlungsbau durchführen.
+12. [x] Mehrseed-, Konkurrenz-, Bevölkerungszu-/abgangs- und Mehrtagesprüfungen für den gesamten Siedlungsbau durchführen.
 
 **M5.7 — Materialbedarf und Bauprozess (Abgeschlossen, CI-verifiziert)**
 
@@ -1007,6 +1007,20 @@ Abgearbeitete Arbeitspakete:
 - [x] Tests prüfen Bevölkerungs-/Housing-Defizit, einmalige Projektanlage, keine Doppelplanung, weitere Planung erst nach gefüllter erster Kapazität, Nahrungsziel, Inventarbestand, laufende Sammelaufträge und leere Siedlungen.
 
 **CI-Nachweis M5.10:** Workflow 52145641241, Job 161244496368, Commit 0f310744dea75de1f36988b862a00e18c3d9e0202fb5452d7fc2cc081e565ed5; 206 Tests in 23 Testdateien bestanden, TypeScript-Prüfung und Vite-Produktionsbuild erfolgreich.
+
+**M5.12 — Mehrseed-, Konkurrenz-, Bevölkerungswechsel- und Mehrtagesvalidierung (Abgeschlossen, CI-verifiziert)**
+
+- [x] Vollständige Siedlungen mit drei Seeds (`1847`, `0x5eed1234`, `0xffffffff`) über jeweils zwei logische Tage simuliert.
+- [x] Für jeden Seed zwei unabhängig erzeugte Welten tickweise verglichen; Tick-Ergebnisse und kanonische Snapshots stimmen exakt überein.
+- [x] In regelmäßigen Abständen und am Laufende vollständige Snapshot-/Domänenvalidierung ausgeführt; Ressourcenmengen, Kapazitäten, Baufortschritt und Builder-Referenzen bleiben gültig.
+- [x] Bewohnerankunft über neue globale IDs und eine neue, gültige Bewohnerinstanz geprüft; Beziehungen und Erinnerungsreferenzen werden konsistent angelegt.
+- [x] Bewohnerabgang über atomare Zustandsübernahme geprüft; verwaiste Beziehungs- und Erinnerungsreferenzen werden entfernt. Eine absichtlich doppelte ID wird abgewiesen, ohne den vorherigen Snapshot zu verändern.
+- [x] Zwei konkurrierende Bauhelfer auf unterschiedlichen, reservierten Arbeitsstationen für drei weitere Seeds geprüft; Projektfortschritt ist monoton, Builder-Zahl bleibt begrenzt, Referenzen bleiben synchron und genau ein Fertigstellungsereignis entsteht.
+- [x] Start-Routen der Bauhelfer berücksichtigen Baufläche und jeweils andere reservierte Arbeitsstation; dadurch wird ein Weg durch die aktive Baufläche verhindert.
+- [x] Vorhandenen Ende-zu-Ende-Test des autonomen Bauens vom Materialmangel bis zur Fertigstellung beibehalten.
+- [x] Klar abgegrenzt: Bevölkerungszu- und -abgänge sind als validierte, atomare Zustandsübergänge getestet. Ein autonomes Migrations-/Einwanderungsverhalten ist kein implementiertes Feature und wird nicht behauptet.
+
+**CI-Nachweis M5.12:** Workflow `52152356700` (Run 389), Job `161265985614`, Commit `5dfc79294bd77ba993796f266a333453c7bb979c10483c2c415c73130bd3ccaa`; 209 Tests in 24 Testdateien bestanden, TypeScript-Prüfung (`tsc -b`) und Vite-7.3.8-Produktionsbuild erfolgreich.
 
 **Abnahme M5:** Bewohner erkennen und besuchen andere Bewohner; wiederholte Interaktion verändert Beziehungen nachvollziehbar; Unterkünfte haben Kapazität und gültige Zuordnungen; Bauprojekte können nur mit gültigem Material und Standort fertiggestellt werden; die Siedlung errichtet mindestens ein Gebäude selbstständig.
 
