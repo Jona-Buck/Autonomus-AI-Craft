@@ -131,6 +131,22 @@ describe("complete world sessions and snapshots", () => {
     expect(world.inhabitants[0].name).not.toBe("tampered");
   });
 
+  it("commits population and economy atomically when any resource component is invalid", () => {
+    const world = createInitialWorld(10031);
+    world.step(5);
+    const before = canonicalStringify(world.snapshot());
+    const invalidNodes = world.resourceNodes.map((node, index) =>
+      index === 0 ? { ...node, amount: node.capacity + 1 } : node
+    );
+
+    expect(() => world.replaceSimulationState(
+      world.inhabitants,
+      invalidNodes,
+      world.storage
+    )).toThrow(/capacity/);
+    expect(canonicalStringify(world.snapshot())).toBe(before);
+  });
+
   it("does not replace existing domain state when a new state fails validation", () => {
     const world = createInitialWorld(99);
     const before = canonicalStringify(world.snapshot());
