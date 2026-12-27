@@ -1,30 +1,15 @@
 import type {
   GridPosition,
   Inhabitant,
+  InhabitantActionKind,
+  InhabitantActionTarget,
   WorldMap
 } from "../model";
+import { INHABITANT_ACTION_KINDS } from "../model";
 
-export const ACTION_KINDS = [
-  "eat",
-  "gather-food",
-  "gather-wood",
-  "gather-stone",
-  "fetch-water",
-  "rest",
-  "socialize",
-  "explore",
-  "build",
-  "idle"
-] as const;
-
-export type ActionKind = (typeof ACTION_KINDS)[number];
-
-export interface ActionTarget {
-  readonly position: GridPosition | null;
-  readonly inhabitantId: string | null;
-  readonly resourceNodeId: string | null;
-  readonly buildingId: string | null;
-}
+export const ACTION_KINDS = INHABITANT_ACTION_KINDS;
+export type ActionKind = InhabitantActionKind;
+export type ActionTarget = InhabitantActionTarget;
 
 export interface ActionOption {
   readonly kind: ActionKind;
