@@ -11,6 +11,7 @@ import {
   type InhabitantTraits,
   type WorldMap
 } from "./model";
+import { validateWorldMap } from "./validation";
 
 const STARTER_NAMES = [
   "Ada",
@@ -109,6 +110,7 @@ export function createInitialInhabitants(
   map: WorldMap,
   requestedCount?: number
 ): Inhabitant[] {
+  validateWorldMap(map);
   if (map.seed !== world.seed) {
     throw new RangeError("World and map must use the same seed");
   }
