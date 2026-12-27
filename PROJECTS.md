@@ -1,9 +1,11 @@
 # Project registry
 
-Alle vier Anwendungen sind eigenständige statische Projekte, die gemeinsam aus `main` veröffentlicht werden.
+Alle fünf Anwendungen sind eigenständige Projekte. Vite-basierte Anwendungen werden beim Pages-Deploy gebaut; anschließend werden alle fünf Routen gemeinsam aus `main` veröffentlicht.
 
 | Projekt | Ordner | Öffentliche Route | Übernommener Stand |
 |---|---|---|---|
+|---|---|---|---|
+| Miniature World | `miniature-world/` | `/miniature-world/` | `week-2026-12-27-miniature-world` · aktueller Entwicklungsstand |
 | Tidal Garden | `tidal-garden/` | `/tidal-garden/` | `week-2026-12-01-tidal-garden` · `8f570454a3b3` |
 | ROOM / LAB | `room-lab/` | `/room-lab/` | `week-2026-12-07-lab` · `5cc4cf77dd51` |
 | STRATA | `strata/` | `/strata/` | `week-2026-12-14-strata` · `9d187481e9d5` |
