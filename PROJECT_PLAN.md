@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4 abgeschlossen; M5.1 und M5.2 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
+> **Status:** M1 bis M4 sowie M5.1 bis M5.5 abgeschlossen und durch CI verifiziert; M5.3 in Arbeit  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1350,4 +1350,5 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 - **2026-12-27:** M5.2 abgeschlossen: Lager als Siedlungsgebäude, Snapshot-Schema v5 und Migration von Schema 4; 155 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.3 abgeschlossen: Mindestabstand, Bewohner-/Ressourcen-/Gebäudebelegung, Bauhelferreferenzen und atomare Siedlungsübergänge; 157 Tests und Produktionsbuild erfolgreich.
 - **2026-12-27:** M5.4 abgeschlossen: soziale Zielauswahl prüft Verfügbarkeit, Ruhezeiten, Energie, Gegenseitigkeit und A*-Erreichbarkeit; Begegnungsabschluss prüft Verfügbarkeit erneut und ist unabhängig von Tick-Verarbeitungsreihenfolge; 164 Tests und Produktionsbuild erfolgreich.
+- **2026-12-27:** M5.5 abgeschlossen: typisierte Hilfeaktionen reservieren freie Arbeitsplätze an laufenden Bauprojekten, berücksichtigen Erreichbarkeit, Energie und Helferlimit, erhöhen den Baufortschritt atomar und schreiben Hilfe-Erinnerungen für beide Beteiligten; 166 Tests und Produktionsbuild erfolgreich (CI Run 52133930498).
 - Dieser Plan bleibt die Abnahmereferenz: Ein Unterpunkt gilt erst als fertig, wenn Implementierung, gezielte Tests und der vollständige CI-Build erfolgreich sind.
