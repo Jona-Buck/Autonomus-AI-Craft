@@ -38,7 +38,7 @@ export function beginAction(
   currentTick: number,
   ticksPerDay: number
 ): Inhabitant | null {
-  validateInhabitant(inhabitant, map, ticksPerDay);
+  validateInhabitant(inhabitant, map, ticksPerDay, currentTick);
   validateScoredAction(scoredAction);
   if (inhabitant.activeAction !== null) {
     throw new Error("An inhabitant must finish or cancel its active action before starting another");
@@ -98,9 +98,13 @@ export function beginAction(
 export function advanceActiveAction(
   inhabitant: Inhabitant,
   map: WorldMap,
-  ticksPerDay: number
+  ticksPerDay: number,
+  currentTick: number
 ): ActionProgressResult {
-  validateInhabitant(inhabitant, map, ticksPerDay);
+  if (!Number.isSafeInteger(currentTick) || currentTick < 0) {
+    throw new RangeError("Current logical tick must be a non-negative safe integer");
+  }
+  validateInhabitant(inhabitant, map, ticksPerDay, activeTickBefore(currentTick));
   const active = inhabitant.activeAction;
   if (active === null) {
     return { inhabitant, completedAction: null };
@@ -127,7 +131,7 @@ export function advanceActiveAction(
       targetPosition: null,
       activeAction: null
     };
-    validateInhabitant(completed, map, ticksPerDay);
+    validateInhabitant(completed, map, ticksPerDay, currentTick);
     return { inhabitant: completed, completedAction: active };
   }
 
@@ -143,6 +147,6 @@ export function advanceActiveAction(
     activity: activityFor(active.kind, moving),
     activeAction: updatedAction
   };
-  validateInhabitant(updated, map, ticksPerDay);
+  validateInhabitant(updated, map, ticksPerDay, currentTick);
   return { inhabitant: updated, completedAction: null };
 }
