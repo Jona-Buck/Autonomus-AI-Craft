@@ -90,7 +90,9 @@ function scoreOne(context: DecisionContext, option: ActionOption): ScoredAction 
     case "eat": {
       const unmetHunger = 100 - actor.needs.hunger;
       score = 16 + unmetHunger * 0.78 - durationPenalty - effortPenalty;
-      reason = `Food is available and the hunger need is only ${actor.needs.hunger}/100 satisfied.`;
+      reason = option.target?.buildingId !== null && option.target?.buildingId !== undefined
+        ? `Shared food is available at the settlement store; hunger is ${actor.needs.hunger}/100 satisfied.`
+        : `Carried food is available and hunger is ${actor.needs.hunger}/100 satisfied.`;
       break;
     }
     case "rest": {
