@@ -97,10 +97,10 @@ function validateTarget(
     return;
   }
 
-  if (kind === "build") {
+  if (kind === "build" || kind === "help") {
     if (position === null || inhabitantId !== null ||
         resourceNodeId !== null || buildingId === null) {
-      throw new TypeError("Build action requires a project ID and its site position");
+      throw new TypeError("Construction action requires a project ID and its site position");
     }
     return;
   }
