@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M6 — Erste vollständige 3D-Diorama-Welt.
-- **Current milestone:** M6.7 — Bewohnermodelle hinzufügen.
-- **Last completed milestone:** M6.6 — Gebäudemodelle hinzufügen.
-- **Last completed task:** Added validated low-poly render models for the five domain building types, with distinct planned, under-construction and completed appearances. Scene metadata retains building IDs/types/statuses for later selection; initial world buildings now feed the renderer.
-- **Current task:** Add simple, readable resident models for every current inhabitant. Keep stable resident IDs in scene metadata, derive position from simulation snapshots, and test population changes, deterministic projection, replacement and source-state immutability.
-- **Latest verified CI:** Run 52158602570 (run 403), job 161285977574 — success; 236 tests passed across 29 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `f92548463548afad5d5233a58e75fd536f78d0280ed6aad90ce741c708d690e3`
+- **Current milestone:** M6.8 — Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
+- **Last completed milestone:** M6.7 — Bewohnermodelle hinzufügen.
+- **Last completed task:** Added validated, deterministic low-poly inhabitant figures linked to stable resident IDs. Models use actual grid positions and shared terrain heights, carry activity/name/goal/home metadata and can be reprojected independently through `setInhabitants`.
+- **Current task:** Implement lightweight, demand-driven movement and activity animations for residents and visual feedback for ongoing work. Keep simulation ticks authoritative; animation must be a pure visual response to state/time and must pause when rendering is idle.
+- **Latest verified CI:** Run 52159277002 (run 405), job 161288136408 — success; 241 tests passed across 30 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `a79a06e27e3c1c2e704da1c380ff319f4a701bb0fb1f0f55046358c0316eec49`
 - **Plan documentation commit:** `f0821d18598025c2f757fda15fc445c118689ebd2267932afb73d659c1049f1a`.
 
 ## Completed milestones
@@ -69,11 +69,11 @@
 
 ### Simulation and economy
 
-The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 236 tests in 29 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction, Three.js scene/camera configuration, terrain/water projection, deterministic vegetation/rock placement and low-poly building projection.
+The logical simulation remains deterministic and local-first. The latest verified integrated CI run passed 241 tests in 30 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment, demand-driven housing/resource planning, multi-seed multi-day replay, validated population arrival/departure, competing construction, Three.js scene/camera configuration, terrain/water/biome projection, deterministic vegetation/rock placement, all five building render models and resident-figure projection.
 
 ### Presentation and persistence
 
-- A Three.js WebGL scene projects validated row-major WorldMap cells into height-relief terrain, five biome palettes, separate water/shore layers and deterministic natural props. Instanced trees, undergrowth and rocks stay on biome-eligible non-buildable cells. Five low-poly building models now project domain records, including planned outlines, partial construction/scaffolds and completed details; `main.ts` passes the initial world's real building list. Every layer is replaceable and disposed independently, with scene metadata preserving IDs for later selection. Resident models, animations and interactive camera/selection are still pending.
+- A Three.js WebGL scene projects validated row-major WorldMap cells into height-relief terrain, five biome palettes, separate water/shore layers and deterministic natural props. Five low-poly building models project all domain types and construction states. Each current inhabitant now has an individual low-poly figure at its actual map position, with stable identity/name/goal/home metadata and a six-state activity marker. The renderer can update the resident layer independently through `setInhabitants` without rebuilding terrain or buildings. Movement/activity animations, daylight, camera/selection and touch controls are still pending.
 - CI validates terrain geometry, shared-edge heights/normals, elevation mapping, all biome colors, scene replacement and map immutability, but the actual live WebGL image has not yet been visually checked in a real browser or on a physical mobile device.
 - Autonomous first-stage construction is implemented and tested from material shortage through completed shelter. Completed buildings are exposed as operational facilities, and construction lifecycle events are structured and deterministic. Resident shelter assignment remains open.
 - No IndexedDB autosave or user-facing save/load/import/export UI yet.
@@ -83,12 +83,12 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 ## Latest verified CI
 
-- Workflow run: **52158602570** (run 403)
-- Job: **161285977574**
-- Verified code commit: `f92548463548afad5d5233a58e75fd536f78d0280ed6aad90ce741c708d690e3`
+- Workflow run: **52159277002** (run 405)
+- Job: **161288136408**
+- Verified code commit: `a79a06e27e3c1c2e704da1c380ff319f4a701bb0fb1f0f55046358c0316eec49`
 - Result: success
 - Test files: 26 passed
-- Tests: **236 passed, 0 failed**
+- Tests: **241 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
 
@@ -223,10 +223,18 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Group and mesh metadata retain building ID/type/status for the next selection/inspector milestone.
 - `projectMapBuildings` replaces and disposes prior resources; main initial scene now includes `world.buildings`.
 - Five targeted tests; CI run 52158602570 passed 236 tests in 29 files, TypeScript and Vite production build.
+
+**Completed M6.7 — Deterministic resident model projection**
+- One low-poly humanoid render group is created per validated inhabitant, with legs, torso, arms, neck, head, hair, eyes and an activity marker.
+- Clothing/hair/skin palette and idle facing direction are deterministic from the resident ID; grid position and shared terrain center elevation come from the authoritative map position.
+- Render metadata preserves inhabitant ID/name, activity, active-action kind, goal and home building ID; child meshes carry the inhabitant ID.
+- Six activity states have distinct marker colors; `projectMapInhabitants` replaces/disposes prior figures and handles an empty population.
+- Main initial scene binds `world.inhabitants`; renderer exposes `setInhabitants` to replace residents independently after later simulation ticks.
+- Five targeted tests; CI run 52159277002 passed 241 tests in 30 files, TypeScript and Vite production build.
 - Manual browser/mobile visual QA remains outstanding.
 - Manual browser/mobile visual QA remains outstanding.
 
-**Next: M6.7 — Add readable resident models linked to inhabitant IDs.**
+**Next: M6.8 — Add resident movement, idle, gathering and construction animations.**
 
 - Terrain, water, vegetation, rocks and building rendering.
 - Resident models, movement/idle/work animations, light/time synchronization.
@@ -268,7 +276,7 @@ The logical simulation remains deterministic and local-first. The latest verifie
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M6.7: create one deterministic, readable render model per current inhabitant; preserve stable inhabitant IDs in render metadata and test population changes and source-state immutability.
+3. Continue with M6.8: add lightweight movement, idle, gathering and construction animations as pure visual projections of simulation state/time; keep animation frame-driven and pause when the scene has no active motion.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve the deterministic simulation as the single source of truth; rendering must be a read-only projection of snapshots.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.

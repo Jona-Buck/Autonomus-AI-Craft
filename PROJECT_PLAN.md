@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.6 abgeschlossen und durch CI verifiziert; M6.7 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.7 abgeschlossen und durch CI verifiziert; M6.8 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1035,7 +1035,7 @@ Arbeitspakete:
 4. [x] Wasserfläche und Ufer gestalten.
 5. [x] Vegetation und Felsen platzieren.
 6. [x] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
-7. [ ] Bewohner-Modelle hinzufügen.
+7. [x] Bewohner-Modelle hinzufügen.
 8. [ ] Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
 9. [ ] Tageslicht mit Weltzeit verbinden.
 10. [ ] Auswahl per Raycasting implementieren.
@@ -1122,7 +1122,20 @@ Arbeitspakete:
 
 **CI-Nachweis M6.6:** Workflow `52158602570` (Run 403), Job `161285977574`, Code-Commit `f92548463548afad5d5233a58e75fd536f78d0280ed6aad90ce741c708d690e3`; 236 Tests in 29 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
 
-**Abgrenzung:** Höhenrelief, biomeabhängige Farben, Wasser/Ufer, deterministische Naturobjekte und die fünf Gebäudemodelle sind CI-verifiziert. Bewohnermodelle, Animationen und manuelle visuelle Abnahme in einem echten Browser oder auf einem Mobilgerät sind noch offen.
+**M6.7 — Bewohnermodelle hinzufügen (Abgeschlossen, CI-verifiziert)**
+
+- [x] Für jeden validierten `Inhabitant` entsteht eine eigenständige, kompakte Low-Poly-Figur aus Beinen, Körper, Armen, Hals, Kopf, Haaren, Augen und Aktivitätsmarker.
+- [x] Kleidung, Haut-/Haarfarben und Ausgangsrichtung werden stabil aus der Bewohner-ID abgeleitet; gleichbleibende Populationen erzeugen gleiche Renderdaten.
+- [x] Die Figuren stehen auf den tatsächlichen Rasterpositionen der Bewohner und erhalten dieselbe gemittelte Terrain-Zellhöhe wie Gebäude und Naturobjekte.
+- [x] Aktivitätsmarker unterscheiden sechs Domain-Aktivitäten (idle, walking, working, resting, socializing und building); ID, Name, Aktivität, aktionsbezogene Metadaten, Ziel und Heimatgebäude bleiben in `userData` erhalten.
+- [x] `projectMapInhabitants` validiert die Population, ersetzt alte Figuren sicher und gibt frühere GPU-Ressourcen frei; leere Populationen werden korrekt dargestellt.
+- [x] `DioramaRenderer.setTerrain` bindet die Startpopulation ein. `setInhabitants` aktualisiert Bewohner separat anhand eines neuen Simulationsstands, ohne Terrain, Wasser, Naturobjekte oder Gebäude erneut aufzubauen.
+- [x] Fünf gezielte Tests prüfen vollständige Population, ID-Zuordnung, Position/Höhe, deterministische Projektion, Aktivitätsfarben, Ersatz/Leerzustand, ungültige Datensätze und Unverändertheit der Simulationsdaten.
+- [x] Bewohnerfiguren sind reine Renderobjekte und werden nicht in `WorldMap` oder `Inhabitant` zurückgeschrieben.
+
+**CI-Nachweis M6.7:** Workflow `52159277002` (Run 405), Job `161288136408`, Code-Commit `a79a06e27e3c1c2e704da1c380ff319f4a701bb0fb1f0f55046358c0316eec49`; 241 Tests in 30 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
+
+**Abgrenzung:** Terrain, Wasser/Ufer, Naturobjekte, fünf Gebäudemodelle und Bewohnermodelle sind CI-verifiziert. Bewegungs-/Arbeitsanimationen, Tageslicht/Weltzeit, Auswahl/Interaktion, Kamera-Bedienung sowie manuelle visuelle Abnahme in einem echten Browser oder auf einem Mobilgerät sind noch offen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
