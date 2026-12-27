@@ -151,10 +151,10 @@ describe("complete world sessions and snapshots", () => {
       schemaVersion: 2 as const,
       inhabitants: v3.inhabitants.map((inhabitant) =>
         removeActiveAction(inhabitant as unknown as Record<string, unknown>)
-      ),
-      resourceNodes: undefined,
-      storage: undefined
+      )
     };
+    delete (v2 as unknown as Record<string, unknown>).resourceNodes;
+    delete (v2 as unknown as Record<string, unknown>).storage;
     const restored = World.restore(v2);
     expect(restored.snapshot().schemaVersion).toBe(4);
     expect(restored.snapshot().tick).toBe(v2.tick);
