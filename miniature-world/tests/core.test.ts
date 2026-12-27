@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 import { SeededRandom } from "../src/core/random";
 import { WorldClock } from "../src/core/clock";
 import { World } from "../src/core/world";
-import { canonicalStringify, validateWorldState } from "../src/core/serialize";
+import {
+  canonicalSha256,
+  canonicalStringify,
+  validateWorldState
+} from "../src/core/serialize";
 
 describe("deterministic foundation", () => {
   it("replays the same random sequence from the same seed", () => {
     const a = new SeededRandom(42), b = new SeededRandom(42);
-    expect(Array.from({ length: 20 }, () => a.next())).toEqual(Array.from({ length: 20 }, () => b.next()));
+    expect(Array.from({ length: 20 }, () => a.next())).toEqual(
+      Array.from({ length: 20 }, () => b.next())
+    );
   });
 
   it("restores PRNG state exactly", () => {
@@ -65,7 +71,43 @@ describe("deterministic foundation", () => {
     expect(() => validateWorldState({ ...state, ticksPerDay: 0 })).toThrow();
   });
 
-  it("rejects non-finite canonical state", () => {
+  it("rejects non-finite and non-JSON canonical state", () => {
     expect(() => canonicalStringify({ value: Number.NaN })).toThrow();
+    expect(() => canonicalStringify({ value: undefined })).toThrow();
+    expect(() => canonicalStringify({ value: 1n })).toThrow();
+    const circular: { self?: unknown } = {};
+    circular.self = circular;
+    expect(() => canonicalStringify(circular)).toThrow();
+  });
+
+  it("restores clock, PRNG state and the entity ID sequence exactly", () => {
+    const world = new World(912, 32);
+    world.random.next();
+    world.createId("building");
+    world.step(89);
+    const saved = world.snapshot();
+    const expectedNextRandom = world.random.next();
+    const expectedNextId = world.createId();
+
+    const restored = World.restore(saved);
+    expect(canonicalStringify(restored.snapshot())).toBe(canonicalStringify(saved));
+    expect(restored.random.next()).toBe(expectedNextRandom);
+    expect(restored.createId()).toBe(expectedNextId);
+  });
+
+  it("rejects invalid snapshots before restoring a world", () => {
+    const state = new World(1847).snapshot();
+    expect(() => World.restore({ ...state, randomState: -1 })).toThrow();
+    expect(() => World.restore({ ...state, nextEntityId: 0 })).toThrow();
+    expect(() => World.restore({ ...state, inhabitants: undefined })).toThrow();
+  });
+
+  it("creates identical SHA-256 hashes for equivalent canonical objects", async () => {
+    const first = await canonicalSha256({ b: 2, a: 1 });
+    const reordered = await canonicalSha256({ a: 1, b: 2 });
+    const changed = await canonicalSha256({ a: 1, b: 3 });
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+    expect(first).toBe(reordered);
+    expect(first).not.toBe(changed);
   });
 });
