@@ -6,7 +6,7 @@
  * UI inspectors, and the renderer.
  */
 
-export const WORLD_SCHEMA_VERSION = 4 as const;
+export const WORLD_SCHEMA_VERSION = 5 as const;
 export const BUILDING_SCHEMA_VERSION = 1 as const;
 export const MAP_GENERATOR_VERSION = 1 as const;
 export const MIN_MAP_SIZE = 8;
