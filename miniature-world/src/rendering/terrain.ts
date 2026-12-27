@@ -119,7 +119,6 @@ export function createTerrainGeometry(map: WorldMap): THREE.BufferGeometry {
     const top = cell.y;
     const bottom = cell.y + 1;
     const vertex = cellIndex * 4;
-    const positionOffset = vertex * 3;
     const uvOffset = vertex * 2;
     const color = new THREE.Color(TERRAIN_PALETTE[cell.terrain]);
 
