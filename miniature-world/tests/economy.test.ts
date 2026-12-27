@@ -3,6 +3,7 @@ import type { Inventory } from "../src/world/model";
 import type { ResourceNodeState, SharedStorageState } from "../src/world/economy/types";
 import {
   consumeFood,
+  consumeStoredFood,
   depositInventory,
   harvestOne,
   PERSONAL_CARRY_CAPACITY,
@@ -104,6 +105,20 @@ describe("atomic resource transactions", () => {
     expect(consumeFood(carried)).toEqual({ food: 1, wood: 1, stone: 3, water: 0 });
     expect(consumeFood({ ...carried, food: 0 })).toBeNull();
     expect(carried.food).toBe(2);
+  });
+
+  it("withdraws one food unit from shared storage atomically", () => {
+    const stocked = storage({
+      inventory: { food: 2, wood: 3, stone: 1, water: 4 }
+    });
+    const first = consumeStoredFood(stocked);
+    expect(first?.inventory).toEqual({ food: 1, wood: 3, stone: 1, water: 4 });
+    expect(stocked.inventory.food).toBe(2);
+
+    const second = consumeStoredFood(first!);
+    expect(second?.inventory.food).toBe(0);
+    expect(consumeStoredFood(second!)).toBeNull();
+    expect(second!.inventory.food).toBe(0);
   });
 
   it("regenerates only complete days and retains partial elapsed time", () => {
