@@ -1,0 +1,148 @@
+import { describe, expect, it } from "vitest";
+import { World } from "../src/core/world";
+import { createInitialWorld } from "../src/world/factory";
+import { isWalkable } from "../src/world/model";
+import { buildActionOptions } from "../src/world/behavior/candidates";
+import { validateActionOption } from "../src/world/behavior/validation";
+import type { DecisionContext } from "../src/world/behavior/types";
+
+function makeContext(seed = 1847): DecisionContext {
+  const world = createInitialWorld(seed);
+  const population = world.inhabitants;
+  return {
+    tick: world.clock.currentTick,
+    ticksPerDay: world.clock.ticksPerDay,
+    map: world.map!,
+    actor: population[0],
+    population
+  };
+}
+
+function withActor(
+  context: DecisionContext,
+  overrides: Partial<DecisionContext["actor"]>
+): DecisionContext {
+  const actor = { ...context.actor, ...overrides };
+  const population = context.population.map((person) =>
+    person.id === actor.id ? actor : person
+  );
+  return { ...context, actor, population };
+}
+
+describe("feasible action candidate generation", () => {
+  it("always supplies a valid idle fallback", () => {
+    const options = buildActionOptions(makeContext());
+    expect(options.some((option) => option.kind === "idle")).toBe(true);
+    for (const option of options) expect(() => validateActionOption(option)).not.toThrow();
+  });
+
+  it("offers rest when energy is low and omits it when energy is already high", () => {
+    const base = makeContext();
+    const lowEnergy = withActor(base, {
+      needs: { ...base.actor.needs, energy: 30 }
+    });
+    const highEnergy = withActor(base, {
+      needs: { ...base.actor.needs, energy: 99 }
+    });
+    expect(buildActionOptions(lowEnergy).some((option) => option.kind === "rest")).toBe(true);
+    expect(buildActionOptions(highEnergy).some((option) => option.kind === "rest")).toBe(false);
+  });
+
+  it("offers eating only when food is available and hunger is relevant", () => {
+    const base = makeContext();
+    const empty = withActor(base, {
+      needs: { ...base.actor.needs, hunger: 10 }
+    });
+    const stocked = withActor(base, {
+      needs: { ...base.actor.needs, hunger: 10 },
+      inventory: { ...base.actor.inventory, food: 2 }
+    });
+    const satisfied = withActor(base, {
+      needs: { ...base.actor.needs, hunger: 99 },
+      inventory: { ...base.actor.inventory, food: 2 }
+    });
+    expect(buildActionOptions(empty).some((option) => option.kind === "eat")).toBe(false);
+    expect(buildActionOptions(stocked).some((option) => option.kind === "eat")).toBe(true);
+    expect(buildActionOptions(satisfied).some((option) => option.kind === "eat")).toBe(false);
+  });
+
+  it("offers social actions only for other inhabitants when social needs are low", () => {
+    const base = makeContext();
+    const lowSocial = withActor(base, {
+      needs: { ...base.actor.needs, community: 10, belonging: 10 }
+    });
+    const fullSocial = withActor(base, {
+      needs: { ...base.actor.needs, community: 100, belonging: 100 }
+    });
+    const socialOptions = buildActionOptions(lowSocial).filter((option) => option.kind === "socialize");
+    expect(socialOptions.length).toBeGreaterThan(0);
+    expect(socialOptions.every((option) =>
+      option.target?.inhabitantId !== lowSocial.actor.id
+    )).toBe(true);
+    expect(buildActionOptions(fullSocial).some((option) => option.kind === "socialize")).toBe(false);
+  });
+
+  it("offers exploration only for curious inhabitants and free walkable places", () => {
+    const base = makeContext();
+    const curious = withActor(base, {
+      traits: { ...base.actor.traits, curiosity: 1 }
+    });
+    const uncurious = withActor(base, {
+      traits: { ...base.actor.traits, curiosity: 0.1 }
+    });
+    const explore = buildActionOptions(curious).filter((option) => option.kind === "explore");
+    expect(explore.length).toBeGreaterThan(0);
+    expect(buildActionOptions(uncurious).some((option) => option.kind === "explore")).toBe(false);
+    for (const option of explore) {
+      expect(option.target?.position).not.toBeNull();
+      expect(isWalkable(curious.map, option.target!.position!)).toBe(true);
+      expect(option.target?.inhabitantId).toBeNull();
+    }
+  });
+
+  it("does not target the actor's current cell or cells occupied by another inhabitant", () => {
+    const context = withActor(makeContext(), {
+      traits: { ...makeContext().actor.traits, curiosity: 1 }
+    });
+    const explore = buildActionOptions(context).filter((option) => option.kind === "explore");
+    const occupied = new Set(context.population.map((person) =>
+      `${person.position.x},${person.position.y}`
+    ));
+    for (const option of explore) {
+      const position = option.target!.position!;
+      expect(occupied.has(`${position.x},${position.y}`)).toBe(false);
+      expect(position).not.toEqual(context.actor.position);
+    }
+  });
+
+  it("is deterministic, stable-ordered, and does not consume simulation randomness", () => {
+    const world = createInitialWorld(7821);
+    const population = world.inhabitants;
+    const context: DecisionContext = {
+      tick: world.clock.currentTick,
+      ticksPerDay: world.clock.ticksPerDay,
+      map: world.map!,
+      actor: { ...population[0], traits: { ...population[0].traits, curiosity: 1 } },
+      population: population.map((person, index) =>
+        index === 0 ? { ...person, traits: { ...person.traits, curiosity: 1 } } : person
+      )
+    };
+    const before = world.random.getState();
+    const first = buildActionOptions(context);
+    const second = buildActionOptions(context);
+    expect(first).toEqual(second);
+    expect(world.random.getState()).toBe(before);
+    expect(first.map((option) => option.kind)).toEqual(
+      [...first].map((option) => option.kind)
+    );
+  });
+
+  it("rejects a decision context whose actor does not match the population snapshot", () => {
+    const context = makeContext();
+    const wrongActor = {
+      ...context.actor,
+      name: "Different state for same actor"
+    };
+    expect(() => buildActionOptions({ ...context, actor: wrongActor })).toThrow(/match the population/);
+  });
+});
