@@ -7,6 +7,7 @@ import type {
 } from "../model";
 import type { World } from "../../core/world";
 import { advanceActiveAction, beginBestAction } from "../behavior/execution";
+import { isAvailableForSocialInteraction } from "../behavior/availability";
 import type { DecisionContext } from "../behavior/types";
 import type {
   EconomyEvent,
@@ -162,6 +163,9 @@ function resolveSocialEncounter(
   const actor = population[actorIndex];
   const other = population[otherIndex];
   if (manhattanDistance(actor.position, other.position) > 1) return false;
+  if (!isAvailableForSocialInteraction(other, tick, world.clock.ticksPerDay, actorId)) {
+    return false;
+  }
 
   const pairKey = compareIds(actorId, otherId) < 0
     ? `${actorId}|${otherId}`
