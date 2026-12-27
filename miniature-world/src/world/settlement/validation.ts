@@ -10,7 +10,7 @@ import {
 } from "../model";
 import type { SharedStorageState, ResourceNodeState as EconomyResourceNode } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
-import { getConstructionWorkPositions } from "./placement";
+import { getConstructionWorkPositions, MAX_BUILDERS_PER_PROJECT } from "./placement";
 
 export const MIN_BUILDING_CHEBYSHEV_DISTANCE = 2;
 
@@ -174,6 +174,9 @@ export function validateBuilding(
     throw new RangeError("Only completed shelters may have assigned residents");
   }
 
+  if (value.builderIds.length > MAX_BUILDERS_PER_PROJECT) {
+    throw new RangeError("Construction project exceeds its maximum builder count");
+  }
   const builders = new Set<string>();
   for (const id of value.builderIds) {
     if (!isId(id, "person")) throw new TypeError("Builder ID is invalid");
@@ -304,14 +307,24 @@ export function validateBuildings(
       const workPositionKey = workPosition === null || workPosition === undefined
         ? ""
         : `${workPosition.x},${workPosition.y}`;
+      const workPositionOccupiedByOther = workPosition !== null &&
+        workPosition !== undefined &&
+        inhabitants.some((person) =>
+          person.id !== inhabitant.id &&
+          person.position.x === workPosition.x &&
+          person.position.y === workPosition.y
+        );
       if (!project || project.status !== "under-construction" ||
           !project.builderIds.includes(inhabitant.id) ||
           workPosition === null || workPosition === undefined ||
           !validWorkPositions.some((position) =>
             position.x === workPosition.x && position.y === workPosition.y
           ) ||
+          buildingPositions.has(workPositionKey) ||
+          nodePositions.has(workPositionKey) ||
+          workPositionOccupiedByOther ||
           reservedWorkPositions.has(workPositionKey)) {
-        throw new RangeError("Active construction action must reserve a unique adjacent work station for its project");
+        throw new RangeError("Active construction action must reserve a unique, free adjacent work station for its project");
       }
       reservedWorkPositions.add(workPositionKey);
     }
