@@ -57,14 +57,10 @@ export class DioramaRenderer {
     this.observeContainer();
   }
 
-  /** Starts the render loop. The simulation itself is never advanced here. */
+  /** Draws the initial frame; continuous rendering is deferred until animation exists. */
   start(): void {
     if (this.disposed) return;
-    this.renderer.setAnimationLoop(this.renderFrame);
-  }
-
-  stop(): void {
-    this.renderer.setAnimationLoop(null);
+    this.renderFrame();
   }
 
   resize(): void {
@@ -79,17 +75,17 @@ export class DioramaRenderer {
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(Math.round(bounds.width), Math.round(bounds.height), false);
     updateCameraViewport(this.view.camera, bounds.width, bounds.height);
+    this.renderFrame();
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    this.stop();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
 
     if (this.listeningToWindow && typeof window !== "undefined") {
-      window.removeEventListener("resize", this.resize);
+      window.removeEventListener("resize", this.handleWindowResize);
       this.listeningToWindow = false;
     }
 
@@ -97,6 +93,8 @@ export class DioramaRenderer {
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
+
+  private readonly handleWindowResize = (): void => this.resize();
 
   private readonly renderFrame = (): void => {
     if (this.disposed) return;
@@ -111,7 +109,7 @@ export class DioramaRenderer {
     }
 
     if (typeof window !== "undefined") {
-      window.addEventListener("resize", this.resize);
+      window.addEventListener("resize", this.handleWindowResize);
       this.listeningToWindow = true;
     }
   }
