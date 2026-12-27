@@ -118,14 +118,22 @@ describe("resource economy in the autonomous simulation", () => {
         .filter((node) => node.kind === "food" && node.amount > 0 &&
           !occupied.has(`${node.position.x},${node.position.y}`))
         .find((node) => {
-          const reachable = world.inhabitants.filter((person) =>
-            findPath(world.map!, person.position, node.position) !== null
-          );
+          const reachable = world.inhabitants.filter((person) => {
+            const distance = Math.abs(person.position.x - node.position.x) +
+              Math.abs(person.position.y - node.position.y);
+            const path = findPath(world.map!, person.position, node.position);
+            return distance <= 12 && path !== null && path.positions.length <= 80;
+          });
           return reachable.length >= 2;
         });
       if (!candidate) continue;
       const reachable = world.inhabitants
-        .filter((person) => findPath(world.map!, person.position, candidate.position) !== null)
+        .filter((person) => {
+          const distance = Math.abs(person.position.x - candidate.position.x) +
+            Math.abs(person.position.y - candidate.position.y);
+          const path = findPath(world.map!, person.position, candidate.position);
+          return distance <= 12 && path !== null && path.positions.length <= 80;
+        })
         .slice(0, 2);
       fixture = {
         world,
