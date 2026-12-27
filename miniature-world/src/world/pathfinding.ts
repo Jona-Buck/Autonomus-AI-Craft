@@ -251,7 +251,8 @@ export function findPath(
  */
 export function findReachablePathCosts(
   map: WorldMap,
-  start: GridPosition
+  start: GridPosition,
+  blockedPositions: readonly GridPosition[] = []
 ): Float64Array {
   validateWorldMap(map);
   if (!isGridPosition(start) || !isInsideMap(map, start)) {
@@ -262,7 +263,19 @@ export function findReachablePathCosts(
     throw new RangeError("Path start must be on a walkable cell");
   }
 
+  if (!Array.isArray(blockedPositions)) {
+    throw new TypeError("Blocked path positions must be an array");
+  }
   const totalCells = map.width * map.height;
+  const blocked = new Uint8Array(totalCells);
+  for (const position of blockedPositions) {
+    if (!isGridPosition(position) || !isInsideMap(map, position)) {
+      throw new RangeError("Every blocked path position must be inside the map");
+    }
+    const blockedIndex = indexOf(map.width, position);
+    if (blockedIndex !== indexOf(map.width, start)) blocked[blockedIndex] = 1;
+  }
+
   const costs = new Float64Array(totalCells);
   costs.fill(Number.POSITIVE_INFINITY);
   const closed = new Uint8Array(totalCells);
@@ -290,7 +303,7 @@ export function findReachablePathCosts(
       const nextIndex = indexOf(map.width, nextPosition);
       if (closed[nextIndex] === 1) continue;
       const nextCell = map.cells[nextIndex];
-      if (!nextCell.walkable) continue;
+      if (!nextCell.walkable || blocked[nextIndex] === 1) continue;
 
       const nextCost = costs[currentIndex] + movementCost(currentCell, nextCell);
       if (nextCost + STALE_EPSILON >= costs[nextIndex]) continue;
