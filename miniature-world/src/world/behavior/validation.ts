@@ -1,16 +1,20 @@
-import { isGridPosition } from "../model";
-import { validateInhabitant, validateInhabitants } from "../inhabitants";
-import { validateWorldMap } from "../validation";
-import { validateResourceNodes, validateSharedStorage } from "../economy/validation";
 import {
   ACTION_KINDS,
   type ActionDecision,
-  type ActionKind,
   type ActionOption,
-  type ActionTarget,
-  type DecisionContext,
   type ScoredAction
 } from "./types";
+import {
+  isGridPosition,
+  type Inhabitant,
+  type WorldMap
+} from "../model";
+import { validateInhabitant, validateInhabitants } from "../inhabitants";
+import { validateWorldMap } from "../validation";
+import {
+  validateResourceNodes,
+  validateSharedStorage
+} from "../economy/validation";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
@@ -18,102 +22,115 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
-function isActionKind(value: unknown): value is ActionKind {
-  return typeof value === "string" && (ACTION_KINDS as readonly string[]).includes(value);
-}
+function validateTarget(
+  value: unknown,
+  kind: ActionOption["kind"]
+): void {
+  const targetRequired = kind === "socialize" || kind === "explore" ||
+    kind === "gather-food" || kind === "gather-wood" ||
+    kind === "gather-stone" || kind === "fetch-water" ||
+    kind === "build" || kind === "deposit";
 
-function validateTarget(value: unknown, kind: ActionKind): asserts value is ActionTarget | null {
   if (value === null) {
-    if (kind === "socialize" || kind === "explore" ||
-        kind === "gather-food" || kind === "gather-wood" ||
-        kind === "gather-stone" || kind === "fetch-water" ||
-        kind === "build") {
-      throw new TypeError(`${kind} action requires a target`);
-    }
+    if (targetRequired) throw new TypeError(`${kind} action requires a target`);
     return;
   }
   if (!isRecord(value)) throw new TypeError("Action target must be an object or null");
 
-  const { position, inhabitantId, resourceNodeId, buildingId } = value;
+  const position = value.position;
+  const inhabitantId = value.inhabitantId;
+  const resourceNodeId = value.resourceNodeId;
+  const buildingId = value.buildingId;
+
   if (position !== null && !isGridPosition(position)) {
-    throw new TypeError("Action target position must contain non-negative integer coordinates or null");
+    throw new TypeError("Action target position must be an integer grid position or null");
   }
   for (const [field, fieldValue] of [
     ["inhabitantId", inhabitantId],
     ["resourceNodeId", resourceNodeId],
     ["buildingId", buildingId]
   ] as const) {
-    if (fieldValue !== null && (typeof fieldValue !== "string" || fieldValue.trim().length === 0)) {
+    if (fieldValue !== null &&
+        (typeof fieldValue !== "string" || fieldValue.trim().length === 0)) {
       throw new TypeError(`Action target ${field} must be a non-empty string or null`);
     }
   }
 
-  if (kind === "socialize" && (inhabitantId === null || position === null)) {
-    throw new TypeError("Socialize action requires a target inhabitant and map position");
-  }
-  if (kind === "explore" && position === null) {
-    throw new TypeError("Explore action requires a target position");
-  }
-  if ((kind === "gather-food" || kind === "gather-wood" ||
-       kind === "gather-stone" || kind === "fetch-water") &&
-      (resourceNodeId === null || position === null)) {
-    throw new TypeError(`${kind} action requires a resource node ID and map position`);
-  }
-  if (kind === "build" && position === null) {
-    throw new TypeError("Build action requires a site position");
-  }
-  if (kind === "deposit" &&
-      (position === null || buildingId === null ||
-       inhabitantId !== null || resourceNodeId !== null)) {
-    throw new TypeError("Deposit action requires only the shared storage position and ID");
-  }
-  if (kind === "deposit" && (position === null || buildingId === null)) {
-    throw new TypeError("Deposit action requires the shared storage position and ID");
-  }
-  if ((kind === "eat" || kind === "rest" || kind === "idle") && value !== null) {
-    throw new TypeError(`${kind} action must not contain a target`);
+  if (kind === "socialize") {
+    if (position === null || inhabitantId === null ||
+        resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Socialize action requires an inhabitant ID and position only");
+    }
+    return;
   }
 
-  if (kind !== "socialize" && inhabitantId !== null) {
-    throw new TypeError("Only social actions may target an inhabitant");
+  if (kind === "explore") {
+    if (position === null || inhabitantId !== null ||
+        resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Explore action requires a position only");
+    }
+    return;
   }
-  if (kind !== "gather-food" && kind !== "gather-wood" &&
-      kind !== "gather-stone" && kind !== "fetch-water" &&
-      resourceNodeId !== null) {
-    throw new TypeError("Only resource actions may target a resource node");
+
+  if (kind === "gather-food" || kind === "gather-wood" ||
+      kind === "gather-stone" || kind === "fetch-water") {
+    if (position === null || resourceNodeId === null ||
+        inhabitantId !== null || buildingId !== null) {
+      throw new TypeError(`${kind} action requires a resource node ID and position only`);
+    }
+    return;
   }
-  if (kind !== "build" && kind !== "deposit" && buildingId !== null) {
-    throw new TypeError("Only build and deposit actions may target a building");
+
+  if (kind === "build") {
+    if (position === null || inhabitantId !== null ||
+        resourceNodeId !== null || buildingId !== null) {
+      throw new TypeError("Build action requires a site position only");
+    }
+    return;
   }
+
+  if (kind === "deposit") {
+    if (position === null || buildingId === null ||
+        inhabitantId !== null || resourceNodeId !== null) {
+      throw new TypeError("Deposit action requires the shared storage position and ID only");
+    }
+    return;
+  }
+
+  throw new TypeError(`${kind} action must not contain a target`);
 }
 
-export function validateActionOption(input: unknown): asserts input is ActionOption {
-  if (!isRecord(input)) throw new TypeError("Action option must be a plain object");
-  if (!isActionKind(input.kind)) throw new TypeError("Unsupported action kind");
-  if (!Number.isSafeInteger(input.durationTicks) || (input.durationTicks as number) <= 0) {
+export function validateActionOption(value: unknown): asserts value is ActionOption {
+  if (!isRecord(value)) throw new TypeError("Action option must be an object");
+  if (!(ACTION_KINDS as readonly unknown[]).includes(value.kind)) {
+    throw new TypeError("Unsupported action kind");
+  }
+  validateTarget(value.target, value.kind as ActionOption["kind"]);
+
+  if (!Number.isSafeInteger(value.durationTicks) || (value.durationTicks as number) <= 0) {
     throw new RangeError("Action duration must be a positive safe integer");
   }
-  if (typeof input.effort !== "number" || !Number.isFinite(input.effort) || input.effort < 0) {
+  if (typeof value.effort !== "number" || !Number.isFinite(value.effort) || value.effort < 0) {
     throw new RangeError("Action effort must be finite and non-negative");
   }
-  validateTarget(input.target, input.kind);
 }
 
-export function validateScoredAction(input: unknown): asserts input is ScoredAction {
-  if (!isRecord(input)) throw new TypeError("Scored action must be a plain object");
-  validateActionOption(input.option);
-  if (typeof input.score !== "number" || !Number.isFinite(input.score)) {
-    throw new RangeError("Action score must be finite");
+export function validateScoredAction(value: unknown): asserts value is ScoredAction {
+  if (!isRecord(value)) throw new TypeError("Scored action must be an object");
+  validateActionOption(value.option);
+  if (typeof value.score !== "number" || !Number.isFinite(value.score) ||
+      value.score < -100 || value.score > 100) {
+    throw new RangeError("Action score must be finite and between -100 and 100");
   }
-  if (typeof input.reason !== "string" || input.reason.trim().length === 0) {
-    throw new TypeError("Scored action must include an explanation");
+  if (typeof value.reason !== "string" || value.reason.trim().length === 0) {
+    throw new TypeError("Action decision reason must be a non-empty string");
   }
 }
 
-function optionKey(action: ScoredAction): string {
-  const target = action.option.target;
+function optionIdentity(option: ActionOption): string {
+  const target = option.target;
   return [
-    action.option.kind,
+    option.kind,
     target?.inhabitantId ?? "",
     target?.resourceNodeId ?? "",
     target?.buildingId ?? "",
@@ -121,79 +138,80 @@ function optionKey(action: ScoredAction): string {
   ].join("|");
 }
 
-export function validateActionDecision(input: unknown): asserts input is ActionDecision {
-  if (!isRecord(input)) throw new TypeError("Action decision must be a plain object");
-  if (!Number.isSafeInteger(input.tick) || (input.tick as number) < 0) {
+export function validateActionDecision(value: unknown): asserts value is ActionDecision {
+  if (!isRecord(value)) throw new TypeError("Action decision must be an object");
+  if (!Number.isSafeInteger(value.tick) || (value.tick as number) < 0) {
     throw new RangeError("Decision tick must be a non-negative safe integer");
   }
-  if (typeof input.actorId !== "string" || !/^person-[0-9]{6,}$/.test(input.actorId)) {
-    throw new TypeError("Decision actor must use the stable person-ID format");
+  if (typeof value.actorId !== "string" || value.actorId.trim().length === 0) {
+    throw new TypeError("Decision actor ID must be a non-empty string");
   }
-  validateScoredAction(input.selected);
-  if (!Array.isArray(input.alternatives)) {
+  validateScoredAction(value.selected);
+  if (!Array.isArray(value.alternatives)) {
     throw new TypeError("Decision alternatives must be an array");
   }
 
-  const seen = new Set<string>([optionKey(input.selected as ScoredAction)]);
+  const identities = new Set<string>();
+  const all = [value.selected, ...value.alternatives] as unknown[];
   let previousScore = Number.POSITIVE_INFINITY;
-  for (const alternative of input.alternatives) {
-    validateScoredAction(alternative);
-    const action = alternative as ScoredAction;
-    if (action.option.target?.inhabitantId === input.actorId) {
-      throw new RangeError("An inhabitant cannot socialize with itself");
+  for (const item of all) {
+    validateScoredAction(item);
+    const scored = item as ScoredAction;
+    const identity = optionIdentity(scored.option);
+    if (identities.has(identity)) {
+      throw new RangeError("Decision actions must have unique identities");
     }
-    if (action.score > previousScore) {
-      throw new RangeError("Action alternatives must be ordered by descending score");
+    identities.add(identity);
+    if (scored.score > previousScore) {
+      throw new RangeError("Decision actions must be ordered from highest to lowest score");
     }
-    previousScore = action.score;
-    const key = optionKey(action);
-    if (seen.has(key)) throw new RangeError("Decision must not contain duplicate action options");
-    seen.add(key);
-  }
-
-  const selected = input.selected as ScoredAction;
-  if (selected.option.target?.inhabitantId === input.actorId) {
-    throw new RangeError("An inhabitant cannot select itself as a social target");
-  }
-  if (input.alternatives.some((alternative) =>
-    (alternative as ScoredAction).score > selected.score
-  )) {
-    throw new RangeError("Selected action must have the highest score");
+    previousScore = scored.score;
   }
 }
 
-export function validateDecisionContext(input: unknown): asserts input is DecisionContext {
-  if (!isRecord(input)) throw new TypeError("Decision context must be a plain object");
-  if (!Number.isSafeInteger(input.tick) || (input.tick as number) < 0) {
-    throw new RangeError("Decision context tick must be a non-negative safe integer");
+export function validateDecisionContext(value: unknown): asserts value is {
+  tick: number;
+  ticksPerDay: number;
+  map: WorldMap;
+  actor: Inhabitant;
+  population: readonly Inhabitant[];
+  resourceNodes: readonly import("../economy/types").ResourceNodeState[];
+  storage: import("../economy/types").SharedStorageState;
+} {
+  if (!isRecord(value)) throw new TypeError("Decision context must be an object");
+  if (!Number.isSafeInteger(value.tick) || (value.tick as number) < 0) {
+    throw new RangeError("Decision tick must be a non-negative safe integer");
   }
-  if (!Number.isSafeInteger(input.ticksPerDay) || (input.ticksPerDay as number) <= 0) {
-    throw new RangeError("Decision context ticksPerDay must be positive");
+  if (!Number.isSafeInteger(value.ticksPerDay) || (value.ticksPerDay as number) <= 0) {
+    throw new RangeError("Decision ticksPerDay must be a positive safe integer");
   }
-  validateWorldMap(input.map);
-  validateInhabitants(input.population, input.map, input.ticksPerDay as number, input.tick as number);
-  validateInhabitant(input.actor, input.map, input.ticksPerDay as number, input.tick as number);
-  validateResourceNodes(input.resourceNodes, input.map, input.tick as number);
-  validateSharedStorage(input.storage, input.map);
+  validateWorldMap(value.map);
+  if (!Array.isArray(value.population)) {
+    throw new TypeError("Decision population must be an array");
+  }
+  validateInhabitants(value.population, value.map, value.ticksPerDay as number, value.tick as number);
+  validateInhabitant(value.actor, value.map, value.ticksPerDay as number, value.tick as number);
+  validateResourceNodes(value.resourceNodes, value.map, value.tick as number);
+  validateSharedStorage(value.storage, value.map);
 
-  const population = input.population as Array<{ id: string }>;
-  const actor = input.actor as { id: string };
-  const matchingActor = population.find((person) => person.id === actor.id);
+  const population = value.population as Inhabitant[];
+  const matchingActor = population.find((person) => person.id === (value.actor as Inhabitant).id);
   if (!matchingActor) {
-    throw new RangeError("Decision actor must belong to the supplied population");
+    throw new RangeError("Decision actor must exist in the population snapshot");
   }
-  if (JSON.stringify(matchingActor) !== JSON.stringify(input.actor)) {
+  if (JSON.stringify(matchingActor) !== JSON.stringify(value.actor)) {
     throw new RangeError("Decision actor data must match the population snapshot");
   }
 
-  const nodes = input.resourceNodes as Array<{ id: string; kind: string; position: { x: number; y: number } }>;
-  const storage = input.storage as { id: string; position: { x: number; y: number } };
+  const nodes = value.resourceNodes as Array<{ id: string; kind: string; position: { x: number; y: number } }>;
+  const storage = value.storage as { id: string; position: { x: number; y: number } };
   const nodesById = new Map(nodes.map((node) => [node.id, node]));
-  for (const person of population as Array<{ activeAction: { kind: string; target: { resourceNodeId: string | null; buildingId: string | null; position: { x: number; y: number } | null } | null } | null }>) {
+  for (const person of population) {
     const action = person.activeAction;
     if (action?.target?.resourceNodeId !== null && action?.target?.resourceNodeId !== undefined) {
       const node = nodesById.get(action.target.resourceNodeId);
-      if (!node || action.target.position?.x !== node.position.x || action.target.position?.y !== node.position.y) {
+      if (!node || action.target.position?.x !== node.position.x ||
+          action.target.position?.y !== node.position.y) {
         throw new RangeError("Decision population contains an action with an invalid resource target");
       }
     }
