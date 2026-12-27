@@ -157,6 +157,18 @@ describe("typed action model", () => {
       durationTicks: 1,
       effort: 0
     })).toThrow(/site position/);
+    expect(() => validateActionOption({
+      kind: "deposit",
+      target: { position: null, inhabitantId: null, resourceNodeId: null, buildingId: "storage-000001" },
+      durationTicks: 1,
+      effort: 0
+    })).toThrow(/shared storage/);
+    expect(() => validateActionOption({
+      kind: "deposit",
+      target: { position: { x: 2, y: 3 }, inhabitantId: null, resourceNodeId: null, buildingId: "storage-000001" },
+      durationTicks: 1,
+      effort: 0
+    })).not.toThrow();
   });
 
   it("rejects malformed or contradictory target references", () => {
