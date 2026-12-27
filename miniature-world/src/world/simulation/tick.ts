@@ -400,6 +400,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
   let population = world.inhabitants.sort((a, b) => compareIds(a.id, b.id));
   let nodes = regenerateResourceNodes(world.resourceNodes, tick, ticksPerDay);
   let storage = currentStorage;
+  let buildings = world.buildings;
 
   const completedRecords: CompletedRecord[] = [];
   for (const person of population) {
@@ -548,7 +549,8 @@ export function advanceWorldTick(world: World): WorldTickResult {
       actor,
       population,
       resourceNodes: nodes,
-      storage
+      storage,
+      buildings
     };
     const result = beginBestAction(context);
     population[index] = result.inhabitant;
@@ -560,7 +562,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
     });
   }
 
-  world.replaceSimulationState(population, nodes, storage);
+  world.replaceSimulationState(population, nodes, storage, buildings);
   return {
     tick,
     started,
