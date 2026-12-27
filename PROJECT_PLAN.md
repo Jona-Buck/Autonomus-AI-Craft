@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.5 abgeschlossen und durch CI verifiziert; M6.6 ist der nächste Arbeitsschritt  
+> **Status:** M1 bis M4, M5.1 bis M5.10, M5.12 sowie M6.1 bis M6.6 abgeschlossen und durch CI verifiziert; M6.7 ist der nächste Arbeitsschritt  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -1034,7 +1034,7 @@ Arbeitspakete:
 3. [x] Höhen und Geländearten sichtbar unterscheiden.
 4. [x] Wasserfläche und Ufer gestalten.
 5. [x] Vegetation und Felsen platzieren.
-6. [ ] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
+6. [x] Gebäude-Modelle erstellen oder aus einfachen eigenen Geometrien aufbauen.
 7. [ ] Bewohner-Modelle hinzufügen.
 8. [ ] Lauf-, Ruhe-, Sammel- und Bauanimationen erstellen.
 9. [ ] Tageslicht mit Weltzeit verbinden.
@@ -1109,7 +1109,20 @@ Arbeitspakete:
 
 **CI-Nachweis M6.5:** Workflow `52157687188` (Run 401), Job `161283048441`, Code-Commit `a2cef50529ee1dea13fdd3bf4db9739da50716ea0400a9464fed9d91f344694f`; 231 Tests in 28 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
 
-**Abgrenzung:** Höhenrelief, biomeabhängige Farben, Wasser/Ufer und die deterministischen Naturobjekte sind implementiert und CI-verifiziert. Gebäude und Bewohner sind noch offen. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
+**M6.6 — Gebäudemodelle erstellen und Bauzustände darstellen (Abgeschlossen, CI-verifiziert)**
+
+- [x] Alle fünf Domain-Typen erhalten eigene Low-Poly-Modelle: Unterkunft, Lager, Versammlungshalle, Brunnen und Feuerstelle. Die Formen werden aus eigenen Three.js-Grundgeometrien erstellt, ohne externe Modellabhängigkeiten.
+- [x] `planned` zeigt nur einen klaren Fußabdruck/Umriss des Bauplatzes; `under-construction` zeigt den proportionalen Baukörper und ein Gerüst; `completed` ergänzt die vollständigen Dächer, Deckel, Brunnenaufbauten bzw. Glutdetails.
+- [x] Modelle werden aus validierten `Building`-Datensätzen projiziert. Standort und Höhe kommen aus Rasterkoordinaten und derselben gemittelten Terrain-Zellhöhe; eine stabile ID-basierte Vierteldrehung bleibt reproduzierbar.
+- [x] Jedes Modell und seine Meshes tragen Gebäude-ID, Typ und Status in `userData`, sodass spätere Raycasting-Auswahl und Inspektoren die Domain-Entität zuordnen können.
+- [x] `projectMapBuildings` ersetzt die vorherige Modellgruppe und entsorgt Geometrien/Materialien; leere Gebäudelisten ergeben eine leere gültige Gruppe.
+- [x] `DioramaRenderer.setTerrain` projiziert Gebäude zusammen mit Terrain, Wasser und Naturobjekten; `main.ts` übergibt die tatsächlichen `world.buildings` der Startwelt, einschließlich des gemeinsamen Lagers.
+- [x] Fünf gezielte Tests prüfen fünf Typen, drei Bauzustände, Höhen/Koordinaten/Reproduzierbarkeit, ungültige/überlappende Bauplätze, Austausch und Quellzustands-Unverändertheit.
+- [x] Die Projektion bleibt schreibgeschützt und verwendet ausschließlich die übergebenen Gebäude-Datensätze; Gebäude-Renderobjekte werden nicht in die Simulation zurückgeschrieben.
+
+**CI-Nachweis M6.6:** Workflow `52158602570` (Run 403), Job `161285977574`, Code-Commit `f92548463548afad5d5233a58e75fd536f78d0280ed6aad90ce741c708d690e3`; 236 Tests in 29 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
+
+**Abgrenzung:** Höhenrelief, biomeabhängige Farben, Wasser/Ufer, deterministische Naturobjekte und die fünf Gebäudemodelle sind CI-verifiziert. Bewohnermodelle, Animationen und manuelle visuelle Abnahme in einem echten Browser oder auf einem Mobilgerät sind noch offen.
 
 **Abnahme:**
 - Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
