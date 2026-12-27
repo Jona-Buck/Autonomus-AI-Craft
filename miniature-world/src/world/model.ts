@@ -6,7 +6,7 @@
  * UI inspectors, and the renderer.
  */
 
-export const WORLD_SCHEMA_VERSION = 4 as const;
+export const WORLD_SCHEMA_VERSION = 5 as const;
 export const MAP_GENERATOR_VERSION = 1 as const;
 export const MIN_MAP_SIZE = 8;
 export const MAX_MAP_SIZE = 128;
@@ -117,6 +117,7 @@ export interface InhabitantMemory {
     | "resource-found"
     | "resource-consumed"
     | "social-encounter"
+    | "help-given"
     | "help-received"
     | "building-completed"
     | "place-discovered";
@@ -154,6 +155,7 @@ export const INHABITANT_ACTION_KINDS = [
   "socialize",
   "explore",
   "build",
+  "help",
   "deposit",
   "idle"
 ] as const;
@@ -202,13 +204,26 @@ export interface Inhabitant {
   readonly schedule: DailySchedule;
 }
 
+export type BuildingStatus = "planned" | "under-construction" | "completed";
+
 export interface Building {
   readonly id: string;
   readonly type: BuildingType;
   readonly position: GridPosition;
+  readonly status: BuildingStatus;
+  /** Integer percentage in the inclusive range 0..100. */
   readonly constructionProgress: number;
+  readonly workRequired: number;
+  readonly workCompleted: number;
+  /** Required construction bill. */
+  readonly requiredMaterials: ResourceInventory;
+  /** Materials already reserved from shared storage for this project. */
+  readonly reservedMaterials: ResourceInventory;
+  /** Maximum residents for shelters; zero for other building types. */
   readonly capacity: number;
   readonly assignedInhabitantIds: readonly string[];
+  /** Residents currently contributing construction work. */
+  readonly builderIds: readonly string[];
 }
 
 export interface ResourceNode {
@@ -241,6 +256,11 @@ export function isBuildingType(value: unknown): value is BuildingType {
   return typeof value === "string" &&
     (BUILDING_TYPES as readonly string[]).includes(value);
 }
+
+export function isBuildingStatus(value: unknown): value is BuildingStatus {
+  return value === "planned" || value === "under-construction" || value === "completed";
+}
+
 
 export function isGridPosition(value: unknown): value is GridPosition {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
