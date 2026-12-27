@@ -115,7 +115,9 @@ function terrainCost(cell: GridCell): number {
 }
 
 function movementCost(from: GridCell, to: GridCell): number {
-  const uphillAndSlope = Math.abs(to.elevation - from.elevation) * 1.5;
+  // Steep terrain is meaningfully slower than a modest detour around a ridge.
+  // The minimum edge cost remains 1, so Manhattan distance stays admissible.
+  const uphillAndSlope = Math.abs(to.elevation - from.elevation) * 4;
   return terrainCost(to) + uphillAndSlope;
 }
 
