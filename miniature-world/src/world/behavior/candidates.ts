@@ -68,6 +68,20 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       .map((person) => `${person.position.x},${person.position.y}`)
   );
 
+  const reservedConstructionWorkPositions = new Set(
+    population
+      .filter((person) =>
+        person.id !== actor.id &&
+        (person.activeAction?.kind === "build" || person.activeAction?.kind === "help") &&
+        person.activeAction.target?.position !== null &&
+        person.activeAction.target?.position !== undefined
+      )
+      .map((person) => {
+        const position = person.activeAction!.target!.position!;
+        return `${position.x},${position.y}`;
+      })
+  );
+
   if (actor.needs.hunger < 85) {
     if (actor.inventory.food > 0) {
       options.push({
@@ -385,6 +399,18 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     (targetKey(a) < targetKey(b) ? -1 : targetKey(a) > targetKey(b) ? 1 : 0)
   );
 
-  for (const option of options) validateActionOption(option);
-  return options;
+  const pathSafeOptions = reservedConstructionWorkPositions.size === 0
+    ? options
+    : options.filter((option) => {
+        const target = option.target?.position;
+        if (target === null || target === undefined) return true;
+        const path = findPath(map, actor.position, target);
+        if (path === null) return false;
+        return !path.positions.slice(1).some((position) =>
+          reservedConstructionWorkPositions.has(`${position.x},${position.y}`)
+        );
+      });
+
+  for (const option of pathSafeOptions) validateActionOption(option);
+  return pathSafeOptions;
 }
