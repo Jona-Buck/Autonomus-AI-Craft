@@ -307,7 +307,9 @@ export function advanceWorldTick(world: World): WorldTickResult {
       ticksPerDay,
       map,
       actor,
-      population
+      population,
+      resourceNodes: world.resourceNodes,
+      storage: world.storage!
     };
     const result = beginBestAction(context);
     population[index] = result.inhabitant;
