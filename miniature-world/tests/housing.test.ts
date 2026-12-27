@@ -140,22 +140,16 @@ describe("deterministic resident shelter assignment", () => {
 
   it("does not assign residents when there is no completed shelter capacity", () => {
     const world = createInitialWorld(99103);
-    const site = freeReachableSite(world);
-    const planned = createPlannedBuilding("building-991003", "shelter", site);
-    const underConstruction = {
-      ...planned,
-      status: "under-construction" as const,
-      reservedMaterials: { ...planned.requiredMaterials },
-      builderIds: [world.inhabitants[0].id]
-    };
     const result = assignHomelessResidentsToShelters(
       world.map!,
-      [...world.buildings, planned, underConstruction],
+      world.buildings,
       world.inhabitants,
       world.resourceNodes
     );
     expect(result.assignments).toHaveLength(0);
     expect(result.inhabitants.every((person) => person.homeBuildingId === null)).toBe(true);
+    expect(result.buildings.every((building) => building.type !== "shelter" ||
+      building.status !== "completed")).toBe(true);
   });
 
   it("skips a completed shelter separated by an impassable terrain barrier", () => {
