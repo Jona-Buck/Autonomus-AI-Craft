@@ -161,3 +161,40 @@ export function advanceActiveAction(
   validateInhabitant(updated, map, ticksPerDay, currentTick);
   return { inhabitant: updated, completedAction: null };
 }
+
+
+export interface BegunActionResult {
+  /** The original ranking, including any infeasible higher-ranked candidates. */
+  readonly decision: ActionDecision;
+  /** The highest-ranked candidate that could actually be started. */
+  readonly chosen: ScoredAction;
+  readonly inhabitant: Inhabitant;
+}
+
+/**
+ * Selects the best action that is executable now. If the highest-scoring
+ * candidate has become unreachable, the engine tries the next ranked option
+ * rather than leaving the inhabitant trapped on an impossible goal.
+ */
+export function beginBestAction(
+  context: DecisionContext,
+  options?: readonly ActionOption[]
+): BegunActionResult {
+  const decision = decideAction(context, options);
+  const ranked = [decision.selected, ...decision.alternatives];
+
+  for (const candidate of ranked) {
+    const inhabitant = beginAction(
+      context.actor,
+      candidate,
+      context.map,
+      context.tick,
+      context.ticksPerDay
+    );
+    if (inhabitant !== null) {
+      return { decision, chosen: candidate, inhabitant };
+    }
+  }
+
+  throw new Error(`No executable action or fallback is available for ${context.actor.id}`);
+}
