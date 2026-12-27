@@ -78,6 +78,8 @@ function decisionContext(world: World, actor: Inhabitant): DecisionContext {
     tick: world.clock.currentTick,
     ticksPerDay: world.clock.ticksPerDay,
     map: world.map!,
+    resourceNodes: world.resourceNodes,
+    storage: world.storage!,
     actor: currentActor,
     population
   };
