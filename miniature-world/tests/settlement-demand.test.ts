@@ -96,23 +96,25 @@ describe("deterministic settlement demand", () => {
 
   it("stops housing demand when completed shelter capacity covers the population", () => {
     const world = createInitialWorld(10104);
-    const residents = world.inhabitants.map((person, index) => ({
-      ...person,
-      homeBuildingId: index < 4 ? "building-101004" : "building-101005"
-    }));
-    const first = completedShelter(
-      "building-101004",
-      18,
-      residents.slice(0, 4).map((person) => person.id)
-    );
-    const second = completedShelter(
-      "building-101005",
-      24,
-      residents.slice(4).map((person) => person.id)
-    );
+    const shelters: Building[] = [];
+    const residents: Inhabitant[] = [];
+    for (let start = 0, index = 0; start < world.inhabitants.length; start += 4, index += 1) {
+      const group = world.inhabitants.slice(start, start + 4);
+      const shelterId = `building-${(101004 + index).toString().padStart(6, "0")}`;
+      const shelter = completedShelter(
+        shelterId,
+        18 + index * 6,
+        group.map((person) => person.id)
+      );
+      shelters.push(shelter);
+      residents.push(...group.map((person) => ({
+        ...person,
+        homeBuildingId: shelterId
+      })));
+    }
     const demand = calculateSettlementDemand(
       residents,
-      [...world.buildings, first, second],
+      [...world.buildings, ...shelters],
       world.storage!
     );
 
