@@ -193,9 +193,16 @@ describe("autonomous construction material delivery and progress", () => {
     let constructionCompletions = 0;
     let reservedBillAtStart = false;
     let completed = false;
+    const settlementEvents: Array<
+      ReturnType<typeof advanceWorldTick>["settlementEvents"][number]
+    > = [];
+    let completedOperationalSnapshot:
+      | ReturnType<typeof advanceWorldTick>["operationalSettlement"]
+      | undefined;
 
     for (let tick = 0; tick < 600; tick += 1) {
       const result = advanceWorldTick(world);
+      settlementEvents.push(...result.settlementEvents);
 
       if (result.completed.some((entry) =>
         entry.inhabitantId === actorId && entry.kind === "gather-wood"
@@ -247,6 +254,7 @@ describe("autonomous construction material delivery and progress", () => {
       const current = world.buildings.find((building) => building.id === projectId)!;
       if (current.status === "completed") {
         completed = true;
+        completedOperationalSnapshot = result.operationalSettlement;
         expect(current.constructionProgress).toBe(100);
         expect(current.workCompleted).toBe(current.workRequired);
         expect(current.reservedMaterials).toEqual({ food: 0, wood: 0, stone: 0, water: 0 });
@@ -261,6 +269,31 @@ describe("autonomous construction material delivery and progress", () => {
     expect(reservedBillAtStart).toBe(true);
     expect(constructionCompletions).toBe(5);
     expect(completed).toBe(true);
+    const startedEvents = settlementEvents.filter((event) =>
+      event.kind === "building-started" && event.buildingId === projectId
+    );
+    const completedEvents = settlementEvents.filter((event) =>
+      event.kind === "building-completed" && event.buildingId === projectId
+    );
+    expect(startedEvents).toHaveLength(1);
+    expect(startedEvents[0]).toMatchObject({
+      kind: "building-started",
+      buildingType: "shelter",
+      builderId: actorId,
+      reservedMaterials: bill
+    });
+    expect(completedEvents).toHaveLength(1);
+    expect(completedEvents[0]).toMatchObject({
+      kind: "building-completed",
+      buildingType: "shelter",
+      builderIds: [actorId],
+      workCompleted: 20
+    });
+    expect(completedOperationalSnapshot?.completedBuildingIds).toContain(projectId);
+    expect(completedOperationalSnapshot?.completedShelters.map((shelter) => shelter.id))
+      .toContain(projectId);
+    expect(completedOperationalSnapshot?.totalShelterCapacity).toBe(4);
+    expect(completedOperationalSnapshot?.availableShelterPlaces).toBe(4);
     expect(world.inhabitants.find((person) => person.id === actorId)!.memories.some((memory) =>
       memory.kind === "building-completed" && memory.summary.includes("shelter")
     )).toBe(true);
