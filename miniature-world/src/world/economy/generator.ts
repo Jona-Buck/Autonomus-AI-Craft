@@ -71,7 +71,9 @@ export function createInitialEconomy(
   world: World,
   map: WorldMap
 ): { nodes: ResourceNodeState[]; storage: SharedStorageState } {
-  const usedPositions = new Set<string>();
+  const usedPositions = new Set<string>([
+    `${map.settlementOrigin.x},${map.settlementOrigin.y}`
+  ]);
   const nodes: ResourceNodeState[] = [];
 
   for (const kind of ["food", "wood", "stone", "water"] as const) {
