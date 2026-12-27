@@ -15,6 +15,8 @@ function makeContext(): DecisionContext {
     tick: world.clock.currentTick,
     ticksPerDay: world.clock.ticksPerDay,
     map: world.map!,
+    resourceNodes: world.resourceNodes,
+    storage: world.storage!,
     actor: population[0],
     population
   };
