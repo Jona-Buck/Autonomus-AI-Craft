@@ -210,6 +210,29 @@ describe("inhabitant validation", () => {
     expect(() => validateInhabitant(updated[0], map, world.clock.ticksPerDay)).not.toThrow();
   });
 
+  it("requires globally unique, sequence-valid memory IDs", () => {
+    const { map, world, inhabitants } = createFixture(1847, 8);
+    const memory = {
+      id: "memory-000020",
+      tick: 1,
+      kind: "place-discovered" as const,
+      summary: "Found a quiet meadow.",
+      relatedInhabitantId: null,
+      location: map.settlementOrigin
+    };
+    const duplicate = [...inhabitants];
+    duplicate[0] = { ...duplicate[0], memories: [memory] };
+    duplicate[1] = { ...duplicate[1], memories: [memory] };
+    expect(() => validateInhabitants(duplicate, map, world.clock.ticksPerDay)).toThrow(/unique across/);
+
+    const malformed = [...inhabitants];
+    malformed[0] = {
+      ...inhabitants[0],
+      memories: [{ ...memory, id: "not-an-id" }]
+    };
+    expect(() => validateInhabitants(malformed, map, world.clock.ticksPerDay)).toThrow(/stable memory-ID/);
+  });
+
   it("rejects invalid schedules, memory locations and unknown memory references", () => {
     const { map, world, inhabitants } = createFixture(1847, 8);
     const badSchedule = [...inhabitants];
