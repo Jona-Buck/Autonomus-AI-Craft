@@ -46,10 +46,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function largestEntitySequence(inhabitants: readonly Inhabitant[]): number {
-  return inhabitants.reduce((largest, inhabitant) => {
-    const sequence = Number(inhabitant.id.slice("person-".length));
-    return Math.max(largest, sequence);
-  }, 0);
+  let largest = 0;
+  for (const inhabitant of inhabitants) {
+    const personSequence = Number(inhabitant.id.slice("person-".length));
+    largest = Math.max(largest, personSequence);
+    for (const memory of inhabitant.memories) {
+      const memorySequence = Number(memory.id.slice("memory-".length));
+      largest = Math.max(largest, memorySequence);
+    }
+  }
+  return largest;
 }
 
 export class World {
