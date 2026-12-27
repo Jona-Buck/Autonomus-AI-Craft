@@ -2,11 +2,10 @@
 
 - **Project:** Miniature World
 - **Branch:** `week-2026-12-27-miniature-world`
-- **Baseline:** `main` at `69f0858e5a42bbda575228f753acf97b7e2c14a6e9d995509ba083dbc9552a2b`
 - **Current phase:** 4 — Initial project setup / 5 — Core implementation.
 - **Current milestone:** M1 — Simulation foundation.
-- **Last completed task:** Created the TypeScript/Vite application shell, deterministic PRNG, logical world clock, stable entity IDs, canonical JSON serializer, save-state validation, initial responsive visual shell, deterministic tests, and an isolated GitHub Actions workflow.
-- **Current task:** Monitor GitHub Actions run `52028562609` (job `160869223824`) and correct any compile/test failures it reports.
+- **Last completed task:** Created the TypeScript/Vite application shell, deterministic PRNG, logical world clock, stable entity IDs, canonical JSON serializer, save-state validation, initial responsive visual shell, deterministic tests, and an isolated GitHub Actions workflow. Corrected the workflow checkout to explicitly use the weekly branch.
+- **Current task:** Verify the new CI run after commit `c2ee0a9db0eccd70416a7eabd25d65574a296db7bdf7c2e395549188be1b727e`.
 - **Next task:** Once M1 is green, implement inhabitants as explicit domain entities with traits, needs, inventories, and memory; add invariant tests before social/economic behavior.
 
 ## Completed features
@@ -19,13 +18,15 @@
 - Initial responsive visual shell; no external font/network dependency.
 - Nine deterministic foundation tests authored.
 - Dedicated Node 22 GitHub Actions workflow for test and production build.
+- CI checkout now explicitly targets `week-2026-12-27-miniature-world` instead of relying on the event SHA.
 
 ## In development
-- M1 verification: GitHub Actions run has not appeared in the connector lookup yet; no tests/build are claimed as executed.
+- M1 verification: original run `52028562609` failed at checkout; a workflow correction was committed as `c2ee0a9d`.
+- New workflow run for the correction was not yet visible in the Actions lookup at the time of this update.
 - Three.js rendering is not yet implemented; the current stage illustration is a CSS placeholder.
 
 ## Remaining tasks
-1. Confirm CI trigger and pass npm test + npm run build; fix all failures.
+1. Confirm the new CI run starts and passes npm test + npm run build; fix any failures.
 2. Add world-state restore round-trip and explicit fixed-step API if required by tests.
 3. M2 inhabitant behavior, needs, traits, memory, resource accounting, and social model.
 4. M3 Three.js diorama and user interaction.
@@ -33,15 +34,15 @@
 6. M5 worker, performance, QA, and documentation.
 
 ## Known bugs and limitations
-- No local execution environment was used in this run; package installation, Vitest, and TypeScript build remain unverified.
-- CI workflow run `52028562609` is now active; job `verify` (`160869223824`) has started. Checkout was in progress at the last inspection; install, tests, and build are still pending.
+- Package installation, Vitest, and TypeScript build remain unverified.
+- Original run `52028562609` failed before setup-node, install, tests, and build.
 - The current visual is a static CSS placeholder, not a 3D world.
 - No inhabitants or simulation economy exist yet.
 
 ## Test results
 - Nine unit tests authored for deterministic random replay, PRNG restoration, seed bounds, clock boundaries, invalid time steps, stable IDs, deterministic world replay, schema validation, and canonical JSON validation.
-- **Execution status: IN PROGRESS / NOT YET VERIFIED.** Run `52028562609` is active. No passing-test count is claimed until the job finishes.
-- Research references and architectural decisions remain in `PROJECT_PLAN.md`.
+- **Execution status: NOT YET VERIFIED.** No passing-test count is claimed.
+- The CI checkout correction is committed; await the associated workflow run.
 
 ## Important technical decisions
 - Selected from `IDEAS.md` on `studio-governance`: “Miniature World – eine autonom wachsende Miniaturwelt”.
@@ -52,7 +53,7 @@
 - UI font stack is local/system-based to avoid a network requirement.
 
 ## Current blockers
-- Waiting for run `52028562609` to complete installation, Vitest, and TypeScript/Vite production build.
+- Waiting for the new CI run after commit `c2ee0a9d`.
 - Native device testing is a later release requirement.
 
 ## Exact resume instructions
