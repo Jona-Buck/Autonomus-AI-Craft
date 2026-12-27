@@ -232,7 +232,7 @@ describe("complete world sessions and snapshots", () => {
       world.buildings
     );
     expect(world.inhabitants.find((person) => person.id === actor.id)?.position)
-      .toEqual(planned.position);
+      .toEqual(workPosition);
 
     const invalidPlacementId = world.createId("building");
     const beforeInvalidPlacement = canonicalStringify(world.snapshot());
