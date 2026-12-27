@@ -104,8 +104,16 @@ export function advanceActiveAction(
   if (!Number.isSafeInteger(currentTick) || currentTick < 0) {
     throw new RangeError("Current logical tick must be a non-negative safe integer");
   }
-  validateInhabitant(inhabitant, map, ticksPerDay, activeTickBefore(currentTick));
   const active = inhabitant.activeAction;
+  if (active !== null && currentTick === 0) {
+    throw new RangeError("Advance the world clock before progressing an active action");
+  }
+  validateInhabitant(
+    inhabitant,
+    map,
+    ticksPerDay,
+    active === null ? currentTick : currentTick - 1
+  );
   if (active === null) {
     return { inhabitant, completedAction: null };
   }
