@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
 import { createPlannedBuilding } from "../src/world/settlement/factory";
 import { deriveOperationalSettlement } from "../src/world/settlement/activation";
-import type { Building, BuildingType } from "../src/world/model";
+import type { Building } from "../src/world/model";
 
 function finish(building: Building, assigned: readonly string[] = []): Building {
   return {
