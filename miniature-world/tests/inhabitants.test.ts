@@ -210,6 +210,17 @@ describe("inhabitant validation", () => {
     expect(() => validateInhabitant(updated[0], map, world.clock.ticksPerDay)).not.toThrow();
   });
 
+  it("rejects personal inventories above the shared six-unit carry capacity", () => {
+    const { map, world, inhabitants } = createFixture(1847, 8);
+    const overweight = [...inhabitants];
+    overweight[0] = {
+      ...inhabitants[0],
+      inventory: { food: 4, wood: 2, stone: 1, water: 0 }
+    };
+    expect(() => validateInhabitants(overweight, map, world.clock.ticksPerDay))
+      .toThrow(/carry capacity of 6 units/);
+  });
+
   it("requires globally unique, sequence-valid memory IDs", () => {
     const { map, world, inhabitants } = createFixture(1847, 8);
     const memory = {
