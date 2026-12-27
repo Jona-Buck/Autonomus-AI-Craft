@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** M1 abgeschlossen und CI verifiziert; als Nächstes folgt M2 — Weltmodell und Bewohnerdaten  
+> **Status:** M1 und M2 abgeschlossen und durch CI verifiziert; als Nächstes folgt M3 — Entscheidungen, Tätigkeiten und Bewegung  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -758,7 +758,7 @@ Arbeitspakete:
 
 **Abnahme:** Scope, Architektur, Risiken und Release-Kriterien sind dokumentiert.
 
-### M1 — Technische Grundlage zuverlässig machen <badge color="success">Abgeschlossen</badge>
+### M1 — Technische Grundlage zuverlässig machen (Abgeschlossen)
 
 **Ziel:** Eine stabile und nachweislich testbare Entwicklungsbasis.
 
@@ -799,29 +799,47 @@ Abgearbeitete Arbeitspakete:
 
 **Nicht Teil von M1 und weiterhin offen:** Bewohnerverhalten, Kartenmodell, Ressourcenökonomie, Three.js-Rendering und Benutzeroberfläche. Diese Funktionen gehören zu M2 ff. und werden nicht als vorhanden ausgegeben.
 
-### M2 — Weltmodell und Bewohnerdaten
+### M2 — Weltmodell und Bewohnerdaten (Abgeschlossen)
 
 **Ziel:** Die Welt enthält echte, validierte Bewohner statt eines leeren Arrays.
 
-Arbeitspakete:
-1. Typen für Welt, Karte, Position, Bewohner, Gebäude und Ressourcen definieren.
-2. Stabile IDs für alle Entitäten implementieren.
-3. Bewohner mit Namen und Startmerkmalen erzeugen.
-4. Eigenschaftsmodell implementieren.
-5. Bedürfniswerte und Veränderungsregeln implementieren.
-6. Inventare und Kapazitätsgrenzen hinzufügen.
-7. Ereignismodell mit Zeit, Typ, Ort und Beteiligten ergänzen.
-8. Erinnerungen als begrenzte Ereignisreferenzen speichern.
-9. Beziehungsmodell für Bewohnerpaare hinzufügen.
-10. Tagesrhythmen als erste Aktivitätspräferenzen modellieren.
-11. Alle Zustände serialisierbar und validierbar halten.
+**Ergebnis:** M2 wurde am 27.12.2026 implementiert und durch GitHub Actions verifiziert. Die Anwendung kann eine reproduzierbare 48×48-Tal-/Inselkarte und 8–12 unterschiedliche Bewohner erzeugen. Karte und Bevölkerung sind Teil eines versionierten Welt-Snapshots und können vollständig restauriert werden.
 
-**Abnahme:**
-- Eine Welt startet mit 8–12 unterschiedlichen Bewohnern.
-- Jeder Bewohner besitzt gültige Bedürfnisse, Merkmale und ID.
-- Werte bleiben innerhalb ihrer Grenzen.
-- Erzeugung desselben Seeds ergibt dieselben Bewohner.
-- Bewohnerdaten überstehen Speichern und Wiederherstellen.
+Abgearbeitete Arbeitspakete:
+1. [x] Typisierte Domänenmodelle für Position, Rasterzelle, Karte, Eigenschaften, Bedürfnisse, Inventar, Tätigkeit, Erinnerung, Beziehung, Tagesplan, Bewohner, Gebäude und Ressourcenknoten angelegt.
+2. [x] Stabile, fortlaufende Entitäts-IDs aus dem Weltkern verwendet; Bewohner erhalten eindeutige person-IDs.
+3. [x] Strenge Kartenvalidierung für Seed, Generatorversion, Mindest-/Maximalmaße, Zellenanzahl, Reihenfolge, Koordinaten, Höhen, Geländetypen, Begehbarkeit, Bebaubarkeit und Siedlungsstartpunkt implementiert.
+4. [x] Reproduzierbaren Seed-Generator für eine 48×48-Standardkarte implementiert. Die Karte enthält Höhenvariation, Wasser, Sand, Fels, Wald, Gras und eine abgeflachte Startwiese.
+5. [x] Deterministischen Startbevölkerungs-Generator für 8–12 Bewohner gebaut. Startpositionen sind verschieden und begehbar; Namen, Merkmale, Bedürfnisse und Tagesrhythmen kommen aus dem Welt-PRNG.
+6. [x] Validierung für Bewohnerdaten ergänzt: Traits, Needs, Inventar, Position, Aktivität, Zielposition, Erinnerungen, Beziehungen und Tagesplan.
+7. [x] Populationsvalidierung ergänzt: eindeutige IDs, keine Selbstbeziehungen, eindeutige Beziehungseinträge und gültige Querverweise auf existierende Bewohner.
+8. [x] Bewohnerfabrik validiert die Karte vor Verbrauch von PRNG-Zustand oder Entitäts-IDs; Fehler lassen den Weltkern unverändert.
+9. [x] Welt-Snapshot auf Schema-Version 2 erweitert. Er enthält Seed, Zeit, PRNG-Zustand, nächste ID, vollständige Karte und Bewohnerpopulation.
+10. [x] Weltwiederherstellung erweitert. Karte, Bewohner, Zeit, Zufallsfolge und ID-Sequenz werden wiederhergestellt.
+11. [x] Sichere Migration von frühen v1-Kern-Speicherständen ohne Bewohnerdaten auf v2 implementiert; v1-Dateien mit nicht validierbaren Bewohnern werden abgewiesen.
+12. [x] Mulberry32-Zustand nach jeder Ziehung auf 32 Bit normalisiert. Ein Langlauftest mit 10.000 Ziehungen bestätigt gültigen, exakt restaurierbaren Zustand.
+13. [x] Determinismus-, Karten-, Bewohner-, Validierungs-, Snapshot-, Migrations- und Restore-Tests ergänzt.
+
+**Nachweis aus GitHub Actions:**
+- Workflow-Lauf: 52102513772
+- Job: 161106523080
+- Ergebnis: success
+- Tests: 52 passed, 4 Testdateien bestanden
+- TypeScript-Prüfung: erfolgreich
+- Produktionsbuild: Vite 7.3.8 erfolgreich
+
+**Abnahmekriterien — alle erfüllt:**
+- [x] Eine Welt erzeugt eine vollständige 48×48-Karte und 8–12 Bewohner.
+- [x] Bewohner besitzen gültige Eigenschaften, Bedürfnisse, Inventare, Erinnerungen, Beziehungen und Tagespläne.
+- [x] Koordinaten und Bewohnerpositionen werden auf Kartengültigkeit und Begehbarkeit geprüft.
+- [x] Gleicher Seed erzeugt dieselbe Karte und Bevölkerung.
+- [x] Unterschiedliche Seeds erzeugen unterschiedliche Weltzustände.
+- [x] Weltzustand kann inklusive Karte und Population gespeichert und restauriert werden.
+- [x] PRNG-Folge und nächste Entitäts-ID werden exakt fortgesetzt.
+- [x] Frühere v1-Kernstände werden kontrolliert migriert oder sicher abgewiesen.
+- [x] Alle automatisierten Tests und der Produktionsbuild bestehen.
+
+**Noch nicht Teil von M2:** Bewohner treffen noch keine autonomen Entscheidungen, laufen noch keine Pfade ab und sammeln/verbrauchen noch keine Ressourcen. Das sind die nachfolgenden Meilensteine M3 und M4.
 
 ### M3 — Entscheidungen, Tätigkeiten und Bewegung
 
@@ -1224,59 +1242,69 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 
 ### Nachweislich im Branch vorhanden
 
-- TypeScript-/Vite-App-Shell.
-- Seed-basierter Mulberry32-Zufallsgenerator mit speicherbarem Zustand.
-- Logische Weltuhr mit 240 Ticks pro Tag als Standard.
-- Stabile, fortlaufende Entitäts-IDs.
-- Kanonische JSON-Serialisierung mit strenger Validierung.
-- SHA-256-Hash des kanonischen Weltzustands.
-- Version-1-Snapshot-Validierung.
-- Exakte Weltwiederherstellung inklusive Tick, PRNG-Zustand und ID-Fortsetzung.
-- Responsive CSS-Grundgestaltung mit statischer Platzhalter-Insel.
-- 12 automatisierte Unit-Tests; in GitHub Actions erfolgreich ausgeführt.
-- npm package.json mit festgelegter npm-Version und gezielter esbuild-Skriptfreigabe.
-- Committete package-lock.json (Lockfile-Version 3; 105 Paketeinträge).
-- GitHub Actions mit SHA-256-fähigem Checkout, npm ci, Tests und Produktionsbuild.
-- Vollständiger Produkt- und Umsetzungsplan.
+**Technische Grundlage**
+- TypeScript-/Vite-App-Shell und Three.js-Abhängigkeit.
+- SHA-256-kompatibler GitHub-Actions-Checkout.
+- npm 11.21.3 und reproduzierbare Installation aus package-lock.json.
+- CI mit npm ci, Vitest, TypeScript-Prüfung und Vite-Produktionsbuild.
+- Seed-basierter Mulberry32-PRNG mit 32-Bit-normalisiertem, restaurierbarem Zustand.
+- Logische Weltuhr, stabile ID-Sequenz, kanonische JSON-Serialisierung und SHA-256-State-Hash.
+- Snapshot-Schema v2, v1-Kernmigration und exakte Wiederherstellung.
+
+**Weltmodell**
+- Typisierte Welt-, Karten-, Raster-, Positions-, Terrain-, Bewohner-, Gebäude- und Ressourcendatenmodelle.
+- Kartenvalidator mit Grenzen und Invarianten.
+- Seed-basierte 48×48-Tal-/Inselkarte mit Wasser, Strand, Fels, Wald, Gras und Startwiese.
+- 8–12 deterministisch erzeugte Bewohner.
+- Traits, Needs, Inventare, Tagesrhythmen, Erinnerungen und Beziehungen.
+- Strenge Bewohner- und Populationsvalidierung mit Querverweisen.
+- Welt-Snapshot enthält komplette Karte und Bewohnerpopulation.
+
+**Qualitätssicherung**
+- 52 automatisierte Tests in vier Testdateien.
+- Letzter maßgeblicher CI-Lauf 52102513772 erfolgreich.
+- TypeScript-Prüfung und Produktionsbuild erfolgreich.
 
 ### Noch nicht implementiert
 
-- Typisiertes Karten-/Geländemodell und Seed-basierte Kartenwelt.
-- Bewohner-Datenmodell mit Eigenschaften und dynamischen Bedürfnissen.
-- Inventare, Ressourcen, Gebäude und Beziehungen als echte Domänendaten.
-- Navigation, Wegfindung und Bewegung.
-- Entscheidungs- und Handlungssystem.
-- Ressourcenwirtschaft und Siedlungswachstum.
-- Three.js-Szene, Kamera, Modelle und Animationen.
+- Autonome Entscheidungen und ausführbare Tätigkeiten.
+- A*-Wegfindung und tatsächliche Bewegung.
+- Bedürfnisdynamik über Welt-Ticks.
+- Ressourcenquellen, Sammeln, Verbrauch und gemeinschaftliches Lager.
+- Soziale Begegnungen, Beziehungen im Lauf der Simulation und Erinnerungsereignisse.
+- Gebäudeplatzierung, Baufortschritt und Siedlungswachstum.
+- Three.js-Diorama, Kamera, Modelle, Animationen und Picking.
 - Inspector, Zeitsteuerung und Ereignisprotokoll.
-- IndexedDB-Speicherung der vollständigen Simulation.
-- Worker-Kommunikation.
-- Browser-End-to-End-, Barrierefreiheits- und Langzeittests.
+- IndexedDB, Autosave, Import/Export und spätere Save-Migrationen.
+- Worker, Browser-End-to-End-, Barrierefreiheits-, Performance- und Langzeittests.
+- Fertige veröffentlichte Anwendung und Dashboard-Link.
 
 ### CI- und Buildstatus
 
-Der jüngste maßgebliche Projekt-CI-Lauf 52101450786 ist erfolgreich:
+Der jüngste maßgebliche Projekt-CI-Lauf 52102513772 ist erfolgreich:
 - actions/checkout@v7 erkennt das SHA-256-Repositoryformat.
 - npm 11.21.3 installiert über npm ci aus der committed Lockdatei.
-- 12 von 12 Tests bestehen.
-- TypeScript-Prüfung und Vite-Produktionsbuild bestehen.
+- 52 von 52 Tests bestehen.
+- TypeScript-Prüfung und Vite 7.3.8 Produktionsbuild bestehen.
 
-Der frühere SHA-256-Checkoutfehler und der npm-10.9.9-Peer-Resolverfehler sind damit behoben. Der grüne CI-Lauf belegt nur den aktuellen technischen Unterbau, nicht die noch nicht implementierten Spielfunktionen.
+### Nächste konkrete Reihenfolge — M3
 
-### Nächste konkrete Reihenfolge — M2
+1. Action-/Goal-Datenmodell definieren und versionierbar machen.
+2. Kandidaten für erreichbare Tätigkeiten aufbauen.
+3. Ungültige Aktionen vor dem Scoring entfernen.
+4. Bedürfnis- und Trait-gewichtetes, erklärbares Scoring implementieren.
+5. Deterministische Tie-Breaker und Zielhalte-Regeln ergänzen.
+6. A*-Pfadfindung mit reproduzierbarer Nachbarschaftsreihenfolge implementieren.
+7. Laufweg und Fortschritt als logischen Zustand speichern.
+8. Bewohner pro Tick bewegen und unerreichbare Ziele kontrolliert behandeln.
+9. Ruhe- und soziale Handlungen samt nachvollziehbaren Begründungen ausführen.
+10. Mehrtägige deterministische Simulationstests und Deadlock-Suche durchführen.
 
-1. Typisierte Domänenmodelle für World, Map, GridCell, Position, Inhabitant, Building und Resource definieren.
-2. Kartenvalidierung, Koordinaten- und Begehbarkeitsregeln erstellen.
-3. Reproduzierbaren Seed-Map-Generator für die kleine Tal-/Inselwelt implementieren.
-4. Bewohner-Datentypen, Traits, Needs, Inventories und Ausgangszustände ergänzen.
-5. Startpopulation aus demselben Seed deterministisch erzeugen.
-6. Snapshot-Schema so erweitern, dass Karte und Bewohner vollständig persistiert und restauriert werden.
-7. Invarianten und Tests für alle neuen Domänenobjekte ergänzen.
-
-**Arbeitsregel:** M2 wird erst als abgeschlossen markiert, wenn die Abnahmekriterien im Plan anhand erfolgreicher Tests nachgewiesen sind. Danach geht es zu M3. Keine Dekoration als Ersatz für funktionierende Simulation.
+**Arbeitsregel:** M3 wird erst als abgeschlossen markiert, wenn alle Abnahmekriterien mit erfolgreichen Tests belegt sind. Erst danach folgt M4.
 
 ## 17. Änderungsverlauf
 
 - **2026-12-27:** Vollständiger Produkt- und Umsetzungsplan auf Basis des vorhandenen Codes und des bisherigen Produktkonzepts ausgearbeitet.
 - **2026-12-27:** M1 nach erfolgreichem SHA-256-Checkout, reproduzierbarer npm-ci-Installation, 12 bestandenen Tests, erfolgreichem Produktionsbuild, Snapshot-Restore und kanonischem SHA-256-Hash abgeschlossen.
+- **2026-12-27:** M2 nach erfolgreicher Karten- und Bewohnerimplementierung, Snapshot-Schema v2, v1-Kernmigration sowie 52 bestandenen Tests und erfolgreichem Produktionsbuild abgeschlossen.
 - Dieser Plan beschreibt das Ziel und die geplante Reihenfolge. Er ist kein Nachweis, dass die aufgeführten Funktionen bereits implementiert oder getestet wurden.
