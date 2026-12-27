@@ -2,11 +2,12 @@
 
 - **Project:** Miniature World
 - **Branch:** week-2026-12-27-miniature-world
-- **Current phase:** M1 — Technical foundation, currently blocked by CI checkout.
-- **Current milestone:** M1 — Reliable simulation foundation and verified CI.
-- **Last completed task:** Expanded PROJECT_PLAN.md into the complete product, architecture, milestone, test, performance, risk, release, and acceptance plan. Commit: fc0c5c29400178f85c8c544c2efc48309bb452c3ac1a27a56ed2cc0927927eb4.
-- **Current task:** Resolve the GitHub Actions checkout error where the runner reports mismatched algorithms: client sha1; server sha256.
-- **Next task:** Get CI through checkout, dependency installation, all tests, and production build. Then implement world-state restore and deterministic replay hashing before M2.
+- **Current phase:** M2 — World model and inhabitant data.
+- **Current milestone:** M2 — Typed world, map, and inhabitant domain models.
+- **Last completed milestone:** M1 — Technical foundation, fully verified.
+- **Last completed task:** SHA-256-compatible checkout, pinned npm 11.21.3 installer, committed npm lockfile, reproducible npm ci, 12 passing tests, successful production build, strict canonical JSON validation, SHA-256 state hash, and exact snapshot restore.
+- **Current task:** M2.1 — Define typed domain models for World, Map, GridCell, Position, Inhabitant, Building, and Resource.
+- **Next task:** Implement map-coordinate, terrain, and passability invariants, then deterministic seeded map generation.
 
 ## Completed features
 
@@ -14,50 +15,66 @@
 - Seeded Mulberry32 PRNG with explicit restorable state.
 - Fixed logical clock with day/tick calculations and validated stepping.
 - World seed validation and stable sequential entity IDs.
-- Canonical JSON serialization with sorted object keys and rejection of non-finite/unrepresentable values.
-- Version-1 world snapshot validation, including seed, PRNG, tick, and identifier bounds.
+- Canonical JSON serialization with stable sorted keys.
+- Canonical JSON rejection of non-finite numbers, undefined/functions/symbols/bigint, circular references, sparse arrays, and non-plain objects.
+- SHA-256 hash of canonical state using Web Crypto.
+- Version-1 world snapshot validation.
+- Exact World.restore() support for clock tick, PRNG state, next entity ID, and cloned inhabitant data.
 - Initial responsive visual shell; no external font/network dependency.
-- Nine deterministic foundation tests authored.
-- Dedicated Node 22 GitHub Actions workflow for test and production build.
-- Workflow checkout explicitly targets week-2026-12-27-miniature-world instead of relying on the event SHA.
-- Comprehensive PROJECT_PLAN.md written and committed.
+- Twelve deterministic foundation tests.
+- npm packageManager pinned to npm@11.21.3.
+- package-lock.json committed (lockfileVersion 3; 105 package entries).
+- esbuild install script explicitly approved only for esbuild@0.28.2.
+- GitHub Actions uses actions/checkout@v7, which correctly detects the repository's SHA-256 object format.
+- CI installs from the committed lockfile with npm ci.
+- Successful CI run 52101450786; verify job 161103092948.
+- Verified CI outcome: 12 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
 
 ## In development
 
-- M1 CI checkout: the explicit weekly-branch ref fixed the earlier invalid-remote-ref error, but the next run fails with a Git object-format mismatch.
-- CI run 52094950458, job 161082268053: failed during actions/checkout with "mismatched algorithms: client sha1; server sha256".
-- The failure occurs before setup-node, dependency installation, tests, and build.
-- Three.js rendering is not implemented; the current stage illustration is a CSS placeholder.
-- No inhabitants, behavior system, resource economy, or settlement simulation exists yet.
+- M2.1 typed domain model design and implementation.
+- Current CSS stage is still a static placeholder; Three.js rendering is not implemented.
+- No inhabitant behavior, resource economy, relationships, or settlement simulation exists yet.
 
 ## Remaining tasks
 
-1. Diagnose and fix the SHA-1/SHA-256 object-format mismatch in GitHub Actions; verify the remote repository format and runner Git configuration rather than guessing.
-2. Run npm install from a committed lockfile strategy, npm test, and npm run build in CI.
-3. Add validated world-state restoration and deterministic state hashing/replay tests.
-4. Implement typed world/map/inhabitant domain models.
-5. Implement needs, action selection, navigation, and movement.
-6. Implement resources, inventories, relationships, buildings, and settlement growth.
-7. Implement the Three.js diorama, camera, selection, and object rendering.
-8. Implement inspector, time controls, event log, and responsive UI.
-9. Implement IndexedDB saves, versioned migrations, and JSON import/export.
-10. Add browser, long-run, accessibility, and performance tests.
-11. Publish only after all V1 acceptance gates pass and integrate the project through a reviewed pull request.
+### M2 — World model and inhabitants
+1. Define typed domain models for world, map, grid cells, positions, terrain, inhabitants, buildings, and resources.
+2. Add strict validation for map dimensions, coordinates, terrain values, passability, and entity references.
+3. Build a deterministic seeded starter map.
+4. Add inhabitant traits, needs, inventories, memory, relationships, and schedules as typed models.
+5. Generate 8–12 stable inhabitants from a seed.
+6. Extend snapshot/restore schema to include complete map and inhabitant state.
+7. Add invariant, determinism, and restore tests for every new model.
+
+### Later milestones
+- M3: Explainable decisions, actions, navigation, and movement.
+- M4: Resource sources, gathering, inventories, storage, and consumption.
+- M5: Social behavior, relationships, buildings, and settlement growth.
+- M6: Three.js diorama, terrain, buildings, inhabitants, camera, and selection.
+- M7: Time controls, inspector, event log, and responsive UI.
+- M8: IndexedDB persistence, versioned migrations, JSON import/export.
+- M9: Multi-seed long-run tests, balance, profiling, worker execution if justified.
+- M10: Documentation, accessibility/browser QA, Pages integration, and dashboard route.
 
 ## Known bugs and limitations
 
-- GitHub Actions checkout currently fails due to a client SHA-1 / server SHA-256 object-format mismatch.
-- Package installation, Vitest execution, and TypeScript production build remain unverified.
-- The nine authored tests have not yet been executed successfully in CI.
-- Current visual is a static CSS placeholder, not a 3D world.
-- No inhabitants or simulation economy exist yet.
-- V1 is local-first; the world does not continue simulating while the browser is fully closed.
+- The visible world illustration remains CSS only; no real 3D scene yet.
+- The world snapshot currently contains an empty inhabitant array because the inhabitant domain model has not yet been implemented.
+- The state schema is version 1; future schema expansions require explicit migrations.
+- The world is local-first and does not continue simulating while the browser is fully closed.
+- No full browser-level or mobile-device QA has been performed.
 
 ## Test results
 
-- Nine unit tests are authored for deterministic random replay, PRNG restoration, seed bounds, clock boundaries, invalid time steps, stable IDs, deterministic world replay, schema validation, and canonical JSON validation.
-- **Execution status: NOT VERIFIED.** No passing-test count or successful build is claimed.
-- CI run 52094950458 failed before tests and build were reached.
+- CI run: 52101450786.
+- Job: 161103092948.
+- **Test files:** 1 passed.
+- **Tests:** 12 passed, 0 failed.
+- **TypeScript:** tsc -b passed.
+- **Production build:** Vite 7.3.8 passed.
+- **Dependency install:** npm 11.21.3 ci from committed package-lock.json passed.
+- This is verified evidence for M1 only; it is not evidence that M2+ features are implemented.
 
 ## Important technical decisions
 
@@ -69,19 +86,21 @@
 - UI font stack is local/system-based to avoid a network requirement.
 - V1 starts with a small valley/island map, 8–12 inhabitants, five needs, four resources, and a compact settlement.
 - Project remains isolated on its weekly branch; no direct main changes.
+- GitHub Actions uses actions/checkout@v7 for SHA-256 object-format support.
+- CI uses Node 22 and npm 11.21.3 for deterministic dependency installation.
 
 ## Current blockers
 
-- GitHub Actions checkout: client sha1; server sha256.
-- Tests and production build cannot be evaluated until checkout works.
-- Native device testing is a later release requirement.
+- No blocking M1/CI issue remains.
+- M2 domain models are not yet implemented.
+- Native device testing remains a release requirement.
 
 ## Exact resume instructions
 
 1. Read PROJECT_STATE.md and PROJECT_PLAN.md.
-2. Inspect branch head, workflow runs, and the exact checkout error.
-3. Resolve the object-format mismatch with a verified solution.
-4. Confirm real npm test and npm run build results; do not infer them from deployment status.
-5. Implement world-state restore and replay hashing before beginning M2.
+2. Inspect branch head and workflow runs before changing code.
+3. Continue with M2.1: typed domain models for world, map, position, inhabitant, building, and resource.
+4. Implement tests and validation with each domain model; maintain deterministic state and snapshot compatibility.
+5. Keep PROJECT_STATE.md and PROJECT_PLAN.md aligned with proven implementation and test results.
 6. Continue only on week-2026-12-27-miniature-world.
 7. Do not touch main, studio-governance, or prior weekly branches.
