@@ -249,7 +249,7 @@ describe("feasible action candidate generation", () => {
       constructionProgress: 0,
       workRequired: 20,
       workCompleted: 0,
-      requiredMaterials: { food: 1, wood: 3, stone: 2, water: 0 },
+      requiredMaterials: { food: 0, wood: 4, stone: 2, water: 0 },
       reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
       capacity: 4,
       assignedInhabitantIds: [],
@@ -273,7 +273,7 @@ describe("feasible action candidate generation", () => {
       resourceNodes: world.resourceNodes,
       storage: {
         ...world.storage!,
-        inventory: { food: 1, wood: 3, stone: 2, water: 0 }
+        inventory: { food: 0, wood: 4, stone: 2, water: 0 }
       },
       buildings: world.buildings
     };
@@ -327,7 +327,7 @@ describe("feasible action candidate generation", () => {
     expect(site).toBeDefined();
 
     const projectId = world.createId("building");
-    const required = { food: 0, wood: 2, stone: 1, water: 0 };
+    const required = { food: 0, wood: 4, stone: 2, water: 0 };
     const planned = {
       schemaVersion: 1 as const,
       id: projectId,
