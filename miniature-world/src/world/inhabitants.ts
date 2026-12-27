@@ -4,6 +4,7 @@ import {
   isInsideMap,
   isWalkable,
   INHABITANT_ACTION_KINDS,
+  PERSONAL_CARRY_CAPACITY,
   type ActiveActionState,
   type GridPosition,
   type Inhabitant,
@@ -195,10 +196,18 @@ function validateNeeds(value: unknown): asserts value is InhabitantNeeds {
 
 function validateInventory(value: unknown): void {
   if (!isRecord(value)) throw new TypeError("Inhabitant inventory must be an object");
+  let total = 0;
   for (const key of ["food", "wood", "stone", "water"]) {
     if (!Number.isSafeInteger(value[key]) || (value[key] as number) < 0) {
       throw new RangeError(`Inventory ${key} must be a non-negative safe integer`);
     }
+    total += value[key] as number;
+  }
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError("Personal inventory total exceeds the safe integer range");
+  }
+  if (total > PERSONAL_CARRY_CAPACITY) {
+    throw new RangeError(`Personal inventory exceeds carry capacity of ${PERSONAL_CARRY_CAPACITY} units`);
   }
 }
 
