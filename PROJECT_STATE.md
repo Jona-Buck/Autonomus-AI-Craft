@@ -2,12 +2,12 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.5 — Cooperative help actions tied to construction projects.
-- **Last completed milestone:** M5.4 — Resident availability, proximity and reachability for social encounters.
-- **Last completed task:** Added schedule-aware social availability, busy-target filtering, reciprocal social commitments, A*-reachable target selection, and encounter-time availability rechecks that are independent of tick processing order.
-- **Current task:** Add a typed help action that joins an existing construction project without duplicating builder assignments or work credit.
-- **Latest verified CI:** Run 52129657633, job 161193244471 — success; 164 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Current verified commit:** `9150581f49943b8a477ad23c8a9a7cfe832b90d62e52f076d15475a95bd2d3e2`
+- **Current milestone:** M5.6 — Evaluate construction sites by terrain, supply access and settlement needs.
+- **Last completed milestone:** M5.5 — Cooperative help actions tied to construction projects.
+- **Last completed task:** Added typed help actions with unique work-station reservations, reachability and energy checks, a three-builder limit, atomic work-progress updates, and help-given/help-received memories.
+- **Current task:** Score buildable sites deterministically using terrain suitability, distance to shared materials and settlement demand; test that poor or unreachable sites are rejected.
+- **Latest verified CI:** Run 52133930498, job 161207007638 — success; 166 tests passed, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Current verified commit:** `33b0ac4c464c16f152c107d52f77dc4deda0a1a8b598f9128fe016283824fe79`
 
 ## Completed milestones
 
@@ -163,7 +163,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.5: add cooperative help actions that join and contribute to an active construction project.
+3. Continue with M5.6: score candidate building sites using terrain suitability, material access and settlement needs.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
