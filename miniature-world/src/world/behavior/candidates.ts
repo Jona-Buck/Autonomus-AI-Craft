@@ -38,7 +38,7 @@ function actionKindForResource(kind: string): ActionOption["kind"] {
 export function buildActionOptions(context: DecisionContext): ActionOption[] {
   validateDecisionContext(context);
 
-  const { actor, map, population, resourceNodes, storage } = context;
+  const { actor, map, population, resourceNodes, storage, buildings } = context;
   const options: ActionOption[] = [];
   const needsSocialContact = actor.needs.community < 85 || actor.needs.belonging < 85;
   const carried = inventoryTotal(actor.inventory);
@@ -195,6 +195,33 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
         },
         durationTicks: 5 + distance,
         effort: distance / 8
+      });
+    }
+  }
+
+  // Join an active construction project only when it has room for another
+  // builder, the actor has enough energy, and the site is reachable.
+  if (actor.needs.energy > 35) {
+    for (const project of buildings) {
+      if (project.status !== "under-construction" ||
+          project.builderIds.includes(actor.id) ||
+          project.builderIds.length >= 3) {
+        continue;
+      }
+      const distance = manhattanDistance(actor.position, project.position);
+      if (distance > 12 || findPath(map, actor.position, project.position) === null) {
+        continue;
+      }
+      options.push({
+        kind: "help",
+        target: {
+          position: { ...project.position },
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: project.id
+        },
+        durationTicks: Math.max(6, distance * 2 + 8),
+        effort: 0.45 + distance / 15
       });
     }
   }
