@@ -7,6 +7,13 @@ import type {
 } from "../model";
 import type { World } from "../../core/world";
 import { advanceActiveAction, beginBestAction } from "../behavior/execution";
+import type { DecisionContext } from "../behavior/types";
+import type { ResourceNodeState, SharedStorageState } from "../economy/types";
+import {
+  depositInventory,
+  harvestOne,
+  regenerateResourceNodes
+} from "../economy/transactions";
 
 export interface StartedActionSummary {
   readonly inhabitantId: string;
@@ -18,6 +25,7 @@ export interface StartedActionSummary {
 export interface CompletedActionSummary {
   readonly inhabitantId: string;
   readonly kind: ActiveActionState["kind"];
+  readonly resourceAmountChanged?: number;
 }
 
 export interface WorldTickResult {
@@ -25,6 +33,8 @@ export interface WorldTickResult {
   readonly started: readonly StartedActionSummary[];
   readonly completed: readonly CompletedActionSummary[];
   readonly socialEncounters: number;
+  readonly harvestedUnits: number;
+  readonly depositedUnits: number;
 }
 
 interface CompletedRecord {
@@ -72,8 +82,6 @@ function addMemory(
   };
   return {
     ...inhabitant,
-    // Preserve a bounded recent history. A future history system can archive
-    // older memories without allowing the local save file to grow forever.
     memories: [...inhabitant.memories, memory].slice(-40)
   };
 }
@@ -109,6 +117,23 @@ function updateRelationship(
     : [...inhabitant.relationships, updated];
 
   return { ...inhabitant, relationships };
+}
+
+function applyNeedDrift(person: Inhabitant): Inhabitant {
+  const activeKind = person.activeAction?.kind ?? null;
+  const energyLoss = activeKind === "rest" ? 0 :
+    activeKind === null || activeKind === "idle" ? 0.004 : 0.012;
+
+  return {
+    ...person,
+    needs: {
+      ...person.needs,
+      hunger: clampNeed(person.needs.hunger - 0.035),
+      energy: clampNeed(person.needs.energy - energyLoss),
+      community: clampNeed(person.needs.community - 0.003),
+      belonging: clampNeed(person.needs.belonging - 0.002)
+    }
+  };
 }
 
 function resolveSocialEncounter(
@@ -179,14 +204,25 @@ function resolveSocialEncounter(
   return true;
 }
 
+interface CompletionEffects {
+  readonly socialEncounter: boolean;
+  readonly resourceAmountChanged: number;
+  readonly harvestedUnits: number;
+  readonly depositedUnits: number;
+  readonly nodes: ResourceNodeState[];
+  readonly storage: SharedStorageState;
+}
+
 function resolveCompletedAction(
   world: World,
   population: Inhabitant[],
+  nodes: ResourceNodeState[],
+  storage: SharedStorageState,
   actorId: string,
   action: ActiveActionState,
   tick: number,
   resolvedSocialPairs: Set<string>
-): boolean {
+): CompletionEffects {
   const index = population.findIndex((person) => person.id === actorId);
   if (index < 0) throw new RangeError("Completed action actor is missing from the world");
   const actor = population[index];
@@ -197,26 +233,35 @@ function resolveCompletedAction(
         ...actor,
         needs: { ...actor.needs, energy: clampNeed(actor.needs.energy + 30) }
       };
-      return false;
+      return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
 
     case "eat":
-      if (actor.inventory.food <= 0) return false;
+      if (actor.inventory.food <= 0) {
+        return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+      }
       population[index] = {
         ...actor,
         inventory: { ...actor.inventory, food: actor.inventory.food - 1 },
         needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
       };
-      return false;
+      return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
 
     case "socialize":
-      return resolveSocialEncounter(
-        world,
-        population,
-        actorId,
-        action,
-        tick,
-        resolvedSocialPairs
-      );
+      return {
+        socialEncounter: resolveSocialEncounter(
+          world,
+          population,
+          actorId,
+          action,
+          tick,
+          resolvedSocialPairs
+        ),
+        resourceAmountChanged: 0,
+        harvestedUnits: 0,
+        depositedUnits: 0,
+        nodes,
+        storage
+      };
 
     case "explore": {
       const location = action.target?.position ?? actor.position;
@@ -229,40 +274,82 @@ function resolveCompletedAction(
         null,
         location
       );
-      return false;
+      return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
     }
-
-    case "idle":
-      return false;
 
     case "gather-food":
     case "gather-wood":
     case "gather-stone":
-    case "fetch-water":
-    case "build":
-      throw new Error(
-        `Action ${action.kind} cannot complete before its resource/building system is implemented`
+    case "fetch-water": {
+      const nodeId = action.target?.resourceNodeId;
+      if (nodeId === null || nodeId === undefined) {
+        throw new Error("Completed gathering action has no resource-node target");
+      }
+      const nodeIndex = nodes.findIndex((candidate) => candidate.id === nodeId);
+      if (nodeIndex < 0) throw new RangeError("Completed gathering action references a missing resource node");
+      const harvested = harvestOne(nodes[nodeIndex], actor.inventory);
+      if (harvested === null) {
+        return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+      }
+      nodes[nodeIndex] = harvested.node;
+      population[index] = addMemory(
+        world,
+        { ...actor, inventory: harvested.inventory },
+        tick,
+        "resource-found",
+        `Collected one unit of ${nodes[nodeIndex].kind}.`,
+        null,
+        nodes[nodeIndex].position
       );
+      return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 1, depositedUnits: 0, nodes, storage };
+    }
+
+    case "deposit": {
+      const result = depositInventory(actor.inventory, storage);
+      if (result.transferred > 0) {
+        population[index] = {
+          ...actor,
+          inventory: result.inventory
+        };
+      }
+      return {
+        socialEncounter: false,
+        resourceAmountChanged: result.transferred,
+        harvestedUnits: 0,
+        depositedUnits: result.transferred,
+        nodes,
+        storage: result.storage
+      };
+    }
+
+    case "idle":
+      return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
+
+    case "build":
+      throw new Error("Building actions cannot complete before M5 construction systems are implemented");
   }
 }
 
 /**
- * Advances the local world by exactly one logical tick. Movement, action
- * completion, social encounters and new decisions follow a fixed stable order.
- * This stage deliberately does not decay needs; M4 introduces food/water supply
- * before long-term survival pressure is enabled.
+ * Advances the local world by exactly one logical tick. Existing actions move
+ * first, their effects are resolved in stable ID order, and newly idle
+ * inhabitants then choose the best executable action. Resource nodes
+ * regenerate on complete world-day boundaries; harvests and deposits commit
+ * atomically through the World boundary.
  */
 export function advanceWorldTick(world: World): WorldTickResult {
   const map: WorldMap | null = world.map;
   if (map === null) throw new Error("Cannot simulate a world before a map has been created");
+  const currentStorage = world.storage;
+  if (currentStorage === null) throw new Error("World economy has no shared storage");
 
   world.step(1);
   const tick = world.clock.currentTick;
   const ticksPerDay = world.clock.ticksPerDay;
   let population = world.inhabitants.sort((a, b) => compareIds(a.id, b.id));
+  let nodes = regenerateResourceNodes(world.resourceNodes, tick, ticksPerDay);
+  let storage = currentStorage;
 
-  // Phase 1: advance all existing actions from the previous tick. Capture the
-  // completed action before it is cleared from the inhabitant state.
   const completedRecords: CompletedRecord[] = [];
   for (const person of population) {
     if (person.activeAction === null) continue;
@@ -276,40 +363,51 @@ export function advanceWorldTick(world: World): WorldTickResult {
     }
   }
 
-  // Phase 2: resolve completion effects against the post-movement population.
   const resolvedSocialPairs = new Set<string>();
+  const completed: CompletedActionSummary[] = [];
   let socialEncounters = 0;
+  let harvestedUnits = 0;
+  let depositedUnits = 0;
+
   for (const record of completedRecords) {
-    if (resolveCompletedAction(
+    const effects = resolveCompletedAction(
       world,
       population,
+      nodes,
+      storage,
       record.inhabitantId,
       record.action,
       tick,
       resolvedSocialPairs
-    )) {
-      socialEncounters += 1;
-    }
+    );
+    nodes = effects.nodes;
+    storage = effects.storage;
+    if (effects.socialEncounter) socialEncounters += 1;
+    harvestedUnits += effects.harvestedUnits;
+    depositedUnits += effects.depositedUnits;
+    completed.push({
+      inhabitantId: record.inhabitantId,
+      kind: record.action.kind,
+      resourceAmountChanged: effects.resourceAmountChanged
+    });
   }
 
-  // Validate and commit the progressed world before any new decision is made.
-  world.replaceInhabitants(population);
+  // Need drift is logical-time-based, never frame-rate-based.
+  population = population.map(applyNeedDrift);
 
-  // Phase 3: idle inhabitants choose and start their best reachable action.
-  // Stable ID order makes simultaneous choices reproducible and predictable.
   const started: StartedActionSummary[] = [];
   for (let index = 0; index < population.length; index += 1) {
     const actor = population[index];
     if (actor.activeAction !== null) continue;
 
-    const context = {
+    const context: DecisionContext = {
       tick,
       ticksPerDay,
       map,
       actor,
       population,
-      resourceNodes: world.resourceNodes,
-      storage: world.storage!
+      resourceNodes: nodes,
+      storage
     };
     const result = beginBestAction(context);
     population[index] = result.inhabitant;
@@ -321,14 +419,13 @@ export function advanceWorldTick(world: World): WorldTickResult {
     });
   }
 
-  world.replaceInhabitants(population);
+  world.replaceSimulationState(population, nodes, storage);
   return {
     tick,
     started,
-    completed: completedRecords.map(({ inhabitantId, action }) => ({
-      inhabitantId,
-      kind: action.kind
-    })),
-    socialEncounters
+    completed,
+    socialEncounters,
+    harvestedUnits,
+    depositedUnits
   };
 }
