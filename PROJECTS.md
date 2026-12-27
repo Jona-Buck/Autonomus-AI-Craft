@@ -20,3 +20,10 @@ Alle vier Anwendungen sind eigenständige statische Projekte, die gemeinsam aus 
 ## Model / QA limitations
 
 Tidal Garden has not demonstrated long-term ecosystem stability; this remains documented in its project state. ROOM / LAB is a finite-order shoebox image-source instrument, not a calibrated room-acoustics solver. STRATA is an educational terrain model, not a calibrated geomorphology forecast. Spatial Audio's manual headphone, browser and assistive-technology checks are still subject to the limitations described in its QA documentation.
+
+
+## In Entwicklung
+
+| Projekt | Entwicklungsordner | Branch | Öffentliche Route |
+|---|---|---|---|
+| Miniature World | `miniature-world/` | `week-2026-12-27-miniature-world` | Noch nicht veröffentlicht; wird nach Fertigstellung in das zentrale Pages-Deployment übernommen. |
