@@ -25,6 +25,17 @@ describe("deterministic foundation", () => {
     expect(rng.next()).toBe(expected);
   });
 
+  it("keeps PRNG state in uint32 and restores after a long sequence", () => {
+    const rng = new SeededRandom(0xfffffff0);
+    for (let index = 0; index < 10_000; index += 1) rng.next();
+    const saved = rng.getState();
+    expect(saved).toBeGreaterThanOrEqual(0);
+    expect(saved).toBeLessThanOrEqual(0xffffffff);
+    const expected = Array.from({ length: 20 }, () => rng.next());
+    rng.setState(saved);
+    expect(Array.from({ length: 20 }, () => rng.next())).toEqual(expected);
+  });
+
   it("rejects seeds outside the unsigned 32-bit range", () => {
     expect(() => new World(-1)).toThrow();
     expect(() => new World(0x1_0000_0000)).toThrow();
