@@ -93,7 +93,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       if (active.target?.position !== null && active.target?.position !== undefined) {
         reservedRoutePositions.add(`${active.target.position.x},${active.target.position.y}`);
       }
-      for (const step of active.path.slice(active.pathIndex)) {
+      for (const step of active.path) {
         reservedRoutePositions.add(`${step.x},${step.y}`);
       }
     }
@@ -312,20 +312,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           helpedRecently) {
         continue;
       }
-      const reservedWorkPositions = new Set(population
-        .filter((person) =>
-          (person.activeAction?.kind === "build" || person.activeAction?.kind === "help") &&
-          person.activeAction.target?.buildingId === project.id &&
-          person.activeAction.target.position !== null
-        )
-        .map((person) => {
-          const position = person.activeAction!.target!.position!;
-          return `${position.x},${position.y}`;
-        }));
+      const reservedWorkPositions = reservedConstructionWorkPositions;
       const workPosition = getConstructionWorkPositions(map, project)
         .filter((position) => {
           const key = `${position.x},${position.y}`;
-          return !reservedWorkPositions.has(key) &&
+          return !reservedRoutePositions.has(key) &&
             !resourceNodes.some((node) =>
               node.position.x === position.x && node.position.y === position.y
             ) &&
@@ -346,14 +337,12 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           // A work station is one tile beyond the project footprint.
           // Its path may not cross another builder's reserved work station.
           if (distance > 13) return false;
-          const blockedHelpPositions = [
-            ...activeBuildingPathObstacles,
-            ...[...reservedWorkPositions].map((key) => {
-              const [x, y] = key.split(",").map(Number);
-              return { x, y };
-            })
-          ];
-          return findPath(map, actor.position, position, blockedHelpPositions) !== null;
+          return findPath(
+            map,
+            actor.position,
+            position,
+            [...activeBuildingPathObstacles, ...reservedRouteGridPositions]
+          ) !== null;
         })
         .sort((a, b) =>
           a.distance - b.distance ||
