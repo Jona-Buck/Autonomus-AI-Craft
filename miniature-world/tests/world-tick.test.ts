@@ -124,7 +124,7 @@ describe("autonomous world tick", () => {
       )
     )!;
     const projectId = world.createId("building");
-    const bill = { food: 1, wood: 2, stone: 1, water: 1 };
+    const bill = { food: 0, wood: 4, stone: 2, water: 0 };
     const planned = {
       schemaVersion: 1 as const,
       id: projectId,
@@ -226,7 +226,7 @@ describe("autonomous world tick", () => {
     expect(site).toBeDefined();
 
     const projectId = world.createId("building");
-    const required = { food: 0, wood: 2, stone: 1, water: 0 };
+    const required = { food: 0, wood: 4, stone: 2, water: 0 };
     const planned = {
       schemaVersion: 1 as const,
       id: projectId,
