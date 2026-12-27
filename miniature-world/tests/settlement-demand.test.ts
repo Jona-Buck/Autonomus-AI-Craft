@@ -4,7 +4,7 @@ import { createPlannedBuilding } from "../src/world/settlement/factory";
 import { calculateSettlementDemand } from "../src/world/settlement/demand";
 import { beginAction } from "../src/world/behavior/execution";
 import type { ScoredAction } from "../src/world/behavior/types";
-import type { Building, Inhabitant } from "../src/world/model";
+import type { Building } from "../src/world/model";
 
 function plannedShelter(id: string, x: number): Building {
   return createPlannedBuilding(id, "shelter", { x, y: 8 });
