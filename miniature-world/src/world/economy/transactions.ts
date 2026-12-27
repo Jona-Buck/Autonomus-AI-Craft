@@ -118,7 +118,12 @@ export function regenerateResourceNodes(
     const completeDays = Math.floor(elapsedTicks / ticksPerDay);
     if (completeDays === 0) return node;
 
-    const regenerated = completeDays * node.regenerationPerDay;
+    const remainingCapacity = node.capacity - node.amount;
+    const daysUntilFull = node.regenerationPerDay === 0
+      ? Number.POSITIVE_INFINITY
+      : Math.ceil(remainingCapacity / node.regenerationPerDay);
+    const effectiveDays = Math.min(completeDays, daysUntilFull);
+    const regenerated = effectiveDays * node.regenerationPerDay;
     const amount = Math.min(node.capacity, node.amount + regenerated);
     return {
       ...node,
