@@ -214,9 +214,15 @@ describe("autonomous construction material delivery and progress", () => {
         entry.inhabitantId === actorId && entry.kind === "deposit"
       )) {
         deposited = true;
-        expect(world.storage!.inventory.wood).toBe(4);
         expect(world.inhabitants.find((person) => person.id === actorId)?.inventory.wood)
           .toBe(0);
+        // Delivery and construction reservation can occur in the same logical
+        // tick. The full bill must be reserved even if it is no longer visible
+        // as free stock in the shared store after this tick commits.
+        const deliveredProject = world.buildings.find((building) => building.id === projectId)!;
+        expect(deliveredProject.status).toBe("under-construction");
+        expect(deliveredProject.reservedMaterials).toEqual(bill);
+        expect(world.storage!.inventory.wood).toBe(0);
       }
 
       if (result.started.some((entry) =>
