@@ -115,7 +115,7 @@ export function evaluateBuildingSites(
       }
       // A new building must not cut through a route already reserved by an
       // active resident action; the route remains authoritative until it ends.
-      for (const position of active.path.slice(active.pathIndex)) {
+      for (const position of active.path) {
         occupied.add(`${position.x},${position.y}`);
       }
     }
