@@ -193,7 +193,7 @@ describe("typed action model", () => {
       },
       durationTicks: 1,
       effort: 0
-    })).toThrow(/Only social actions/);
+    })).toThrow(/must not contain a target/);
     expect(() => validateActionOption({
       kind: "explore",
       target: {
@@ -204,7 +204,7 @@ describe("typed action model", () => {
       },
       durationTicks: 1,
       effort: 0
-    })).toThrow(/Only resource actions/);
+    })).toThrow(/Explore action requires a position only/);
   });
 
   it("rejects non-finite scores and missing explanations", () => {
