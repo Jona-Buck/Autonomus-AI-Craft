@@ -4,6 +4,7 @@ import { canonicalSha256, canonicalStringify, validateLegacyWorldState, validate
 import { createInitialWorld } from "../src/world/factory";
 import { generateWorldMap } from "../src/world/map-generator";
 import { createInitialInhabitants } from "../src/world/inhabitants";
+import { BUILDING_SCHEMA_VERSION } from "../src/world/model";
 
 function removeActiveAction(person: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(person).filter(([key]) => key !== "activeAction"));
@@ -49,6 +50,60 @@ describe("complete world sessions and snapshots", () => {
     expect(restored.clock.currentTick).toBe(snapshot.tick);
     expect(restored.map).toEqual(snapshot.map);
     expect(restored.inhabitants).toEqual(snapshot.inhabitants);
+  });
+
+  it("stores the shared store as a settlement building and persists planned shelters", () => {
+    const world = createInitialWorld(5682);
+    const initial = world.snapshot();
+    expect(initial.schemaVersion).toBe(5);
+    expect(initial.buildings).toHaveLength(1);
+    expect(initial.buildings[0]).toMatchObject({
+      id: initial.storage!.id,
+      type: "storage",
+      status: "completed",
+      constructionProgress: 100
+    });
+
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      `${world.storage!.position.x},${world.storage!.position.y}`
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable && !occupied.has(`${cell.x},${cell.y}`)
+    );
+    expect(site).toBeDefined();
+    const shelterId = world.createId("building");
+    world.setBuildings([
+      ...world.buildings,
+      {
+        schemaVersion: BUILDING_SCHEMA_VERSION,
+        id: shelterId,
+        type: "shelter",
+        position: { x: site!.x, y: site!.y },
+        status: "planned",
+        constructionProgress: 0,
+        workRequired: 16,
+        workCompleted: 0,
+        requiredMaterials: { food: 0, wood: 2, stone: 1, water: 0 },
+        reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+        capacity: 4,
+        assignedInhabitantIds: [],
+        builderIds: []
+      }
+    ]);
+
+    const saved = world.snapshot();
+    expect(saved.buildings).toHaveLength(2);
+    const restored = World.restore(saved);
+    expect(restored.buildings).toEqual(saved.buildings);
+    expect(canonicalStringify(restored.snapshot())).toBe(canonicalStringify(saved));
+
+    const exposed = world.buildings;
+    exposed[0] = { ...exposed[0], type: "firepit" };
+    expect(world.buildings[0].type).toBe("storage");
+    expect(() => validateWorldState({ ...saved, buildings: [] }))
+      .toThrow(/exactly one shared-storage building/);
   });
 
   it("creates stable state hashes before and after restoring a complete world", async () => {
