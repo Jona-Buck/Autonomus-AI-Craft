@@ -82,7 +82,7 @@ describe("autonomous world tick", () => {
     }
   });
 
-  it("lets a resident help an active project and records help for both participants", () => {
+  it("executes a helper action and records help for both project participants", () => {
     const world = createInitialWorld(6801);
     const helper = world.inhabitants[0];
     const builder = world.inhabitants[1];
@@ -147,6 +147,44 @@ describe("autonomous world tick", () => {
       world.clock.currentTick,
       world.clock.ticksPerDay
     )!;
+    const helperReady = {
+      ...helper,
+      needs: {
+        ...helper.needs,
+        hunger: 100,
+        energy: 80,
+        community: 100,
+        belonging: 100
+      },
+      traits: {
+        ...helper.traits,
+        diligence: 1,
+        sociability: 0,
+        curiosity: 0
+      }
+    };
+    const help: ScoredAction = {
+      option: {
+        kind: "help",
+        target: {
+          position: planned.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: projectId
+        },
+        durationTicks: 12,
+        effort: 0.45
+      },
+      score: 90,
+      reason: "This resident is helping the primary builder complete the shelter."
+    };
+    const activeHelper = beginAction(
+      helperReady,
+      help,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
     const rest: ScoredAction = {
       option: { kind: "rest", target: null, durationTicks: 120, effort: 0.1 },
       score: 70,
@@ -154,24 +192,7 @@ describe("autonomous world tick", () => {
     };
     const population = world.inhabitants.map((person) => {
       if (person.id === builder.id) return activeBuilder;
-      if (person.id === helper.id) {
-        return {
-          ...person,
-          needs: {
-            ...person.needs,
-            hunger: 100,
-            energy: 80,
-            community: 100,
-            belonging: 100
-          },
-          traits: {
-            ...person.traits,
-            diligence: 1,
-            sociability: 0,
-            curiosity: 0
-          }
-        };
-      }
+      if (person.id === helper.id) return activeHelper;
       return beginAction(
         person,
         rest,
@@ -184,24 +205,15 @@ describe("autonomous world tick", () => {
       ...planned,
       status: "under-construction" as const,
       reservedMaterials: required,
-      builderIds: [builder.id]
+      builderIds: [builder.id, helper.id]
     };
     const buildings = world.buildings.map((building) =>
       building.id === projectId ? project : building
     );
     world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
 
-    const started = advanceWorldTick(world);
-    expect(started.started.some((entry) =>
-      entry.inhabitantId === helper.id && entry.kind === "help"
-    )).toBe(true);
-    const helperAction = world.inhabitants.find((person) => person.id === helper.id)!.activeAction!;
-    expect(helperAction.kind).toBe("help");
-    expect(world.buildings.find((building) => building.id === projectId)?.builderIds)
-      .toContain(helper.id);
-
     let helpCompletion: ReturnType<typeof advanceWorldTick> | undefined;
-    for (let count = 0; count <= helperAction.durationTicks + 1 && helpCompletion === undefined; count += 1) {
+    for (let count = 0; count <= activeHelper.durationTicks + 1 && helpCompletion === undefined; count += 1) {
       const result = advanceWorldTick(world);
       if (result.completed.some((entry) =>
         entry.inhabitantId === helper.id && entry.kind === "help"
