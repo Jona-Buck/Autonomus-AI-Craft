@@ -136,6 +136,27 @@ describe("typed action model", () => {
     })).toThrow(/site position/);
   });
 
+  it("requires routable targets and rejects unnecessary target objects", () => {
+    expect(() => validateActionOption({
+      kind: "rest",
+      target: { position: null, inhabitantId: null, resourceNodeId: null, buildingId: null },
+      durationTicks: 1,
+      effort: 0
+    })).toThrow(/must not contain a target/);
+    expect(() => validateActionOption({
+      kind: "gather-wood",
+      target: { position: null, inhabitantId: null, resourceNodeId: "resource-000001", buildingId: null },
+      durationTicks: 1,
+      effort: 0
+    })).toThrow(/map position/);
+    expect(() => validateActionOption({
+      kind: "build",
+      target: { position: null, inhabitantId: null, resourceNodeId: null, buildingId: "building-000001" },
+      durationTicks: 1,
+      effort: 0
+    })).toThrow(/site position/);
+  });
+
   it("rejects malformed or contradictory target references", () => {
     expect(() => validateActionOption({
       kind: "socialize",
