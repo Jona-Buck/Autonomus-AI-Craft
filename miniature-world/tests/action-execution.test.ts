@@ -107,7 +107,7 @@ describe("persisted action execution and movement", () => {
     expect(started!.goal).toBe("explore");
     expect(started!.targetPosition).toEqual(target);
     expect(canonicalStringify(actor)).toBe(original);
-    expect(() => validateInhabitant(started, world.map!, world.clock.ticksPerDay, 0)).not.toThrow();
+    expect(() => validateInhabitant(started!, world.map!, world.clock.ticksPerDay, 0)).not.toThrow();
   });
 
   it("advances one deterministic route position at the correct elapsed tick", () => {
