@@ -1,7 +1,9 @@
 import type { WorldState } from "./world";
 
 export function canonicalStringify(value: unknown): string {
-  return JSON.stringify(sortRecursively(value));
+  const encoded = JSON.stringify(sortRecursively(value));
+  if (encoded === undefined) throw new TypeError("Value cannot be represented as canonical JSON");
+  return encoded;
 }
 
 function sortRecursively(value: unknown): unknown {
@@ -27,6 +29,9 @@ export function validateWorldState(input: unknown): asserts input is WorldState 
       throw new TypeError(`Invalid world field: ${key}`);
     }
   }
+  if ((state.seed as number) > 0xffffffff) throw new RangeError("Seed exceeds unsigned 32-bit range");
+  if ((state.randomState as number) > 0xffffffff) throw new RangeError("Invalid PRNG state");
   if ((state.ticksPerDay as number) === 0) throw new RangeError("ticksPerDay must be positive");
+  if ((state.nextEntityId as number) === 0) throw new RangeError("nextEntityId must be positive");
   if (!Array.isArray(state.inhabitants)) throw new TypeError("inhabitants must be an array");
 }
