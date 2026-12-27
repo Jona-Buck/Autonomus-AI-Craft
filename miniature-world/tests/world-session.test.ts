@@ -175,10 +175,10 @@ describe("complete world sessions and snapshots", () => {
       schemaVersion: 2 as const,
       inhabitants: source.inhabitants.map((inhabitant) =>
         removeActiveAction(inhabitant as unknown as Record<string, unknown>)
-      ),
-      resourceNodes: undefined,
-      storage: undefined
+      )
     };
+    delete (v2 as unknown as Record<string, unknown>).resourceNodes;
+    delete (v2 as unknown as Record<string, unknown>).storage;
     const active = v2.inhabitants.map((inhabitant, index) =>
       index === 0 ? { ...inhabitant, activity: "walking", goal: "explore", targetPosition: { x: 10, y: 10 } } : inhabitant
     );
