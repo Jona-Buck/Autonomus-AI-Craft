@@ -187,6 +187,14 @@ describe("typed action model", () => {
     })).toThrow(/duplicate/);
   });
 
+  it("rejects a selected action that scores below an alternative", () => {
+    const decision = validDecision();
+    expect(() => validateActionDecision({
+      ...decision,
+      selected: scored("rest", 10, "Lower than alternative.")
+    })).toThrow(/highest score/);
+  });
+
   it("rejects self-targeting and invalid decision metadata", () => {
     const decision = validDecision();
     const selfTarget = {
