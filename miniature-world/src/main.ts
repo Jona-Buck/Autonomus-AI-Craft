@@ -1,15 +1,16 @@
 import "./style.css";
-import { World } from "./core/world";
 import { canonicalStringify } from "./core/serialize";
+import { createInitialWorld } from "./world/factory";
 
-const world = new World(1847);
+const world = createInitialWorld(1847);
 world.step(1);
 
 const status = document.querySelector<HTMLElement>("#status");
 if (status) {
-  status.textContent = `Weltkern bereit · Tag ${world.clock.day} · Tick ${world.clock.currentTick}`;
+  status.textContent =
+    `Welt bereit · Tag ${world.clock.day} · ${world.populationCount} Bewohner`;
   status.dataset.state = "ready";
 }
 
 document.documentElement.dataset.worldReady = "true";
-console.info("Miniature World core initialized", canonicalStringify(world.snapshot()));
+console.info("Miniature World domain initialized", canonicalStringify(world.snapshot()));
