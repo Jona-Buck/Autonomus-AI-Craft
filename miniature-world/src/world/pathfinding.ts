@@ -150,7 +150,8 @@ function reconstructPath(
 export function findPath(
   map: WorldMap,
   start: GridPosition,
-  goal: GridPosition
+  goal: GridPosition,
+  blockedPositions: readonly GridPosition[] = []
 ): PathResult | null {
   validateWorldMap(map);
   if (!isGridPosition(start) || !isInsideMap(map, start)) {
@@ -160,12 +161,24 @@ export function findPath(
     throw new RangeError("Path goal must be an integer position inside the map");
   }
 
-  const startCell = map.cells[indexOf(map.width, start)];
-  const goalCell = map.cells[indexOf(map.width, goal)];
-  if (!startCell.walkable || !goalCell.walkable) return null;
-
+  if (!Array.isArray(blockedPositions)) {
+    throw new TypeError("Blocked path positions must be an array");
+  }
+  const totalCells = map.width * map.height;
+  const blocked = new Uint8Array(totalCells);
   const startIndex = indexOf(map.width, start);
+  for (const position of blockedPositions) {
+    if (!isGridPosition(position) || !isInsideMap(map, position)) {
+      throw new RangeError("Every blocked path position must be inside the map");
+    }
+    const blockedIndex = indexOf(map.width, position);
+    if (blockedIndex !== startIndex) blocked[blockedIndex] = 1;
+  }
+
+  const startCell = map.cells[startIndex];
+  const goalCell = map.cells[indexOf(map.width, goal)];
   const goalIndex = indexOf(map.width, goal);
+  if (!startCell.walkable || !goalCell.walkable || blocked[goalIndex] === 1) return null;
   if (startIndex === goalIndex) {
     return { positions: [{ x: start.x, y: start.y }], totalCost: 0, expandedNodes: 0 };
   }
@@ -222,7 +235,7 @@ export function findPath(
       if (closed[nextIndex] === 1) continue;
 
       const nextCell = map.cells[nextIndex];
-      if (!nextCell.walkable) continue;
+      if (!nextCell.walkable || blocked[nextIndex] === 1) continue;
 
       const tentativeG = gScore[currentIndex] + movementCost(currentCell, nextCell);
       if (tentativeG + STALE_EPSILON >= gScore[nextIndex]) continue;
