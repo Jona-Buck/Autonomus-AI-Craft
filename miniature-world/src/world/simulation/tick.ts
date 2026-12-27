@@ -473,6 +473,7 @@ function resolveCompletedAction(
             buildingType: project.type,
             position: { ...project.position },
             builderIds: contributingBuilderIds,
+            completedBy: actorId,
             workCompleted: project.workRequired,
             message: `The ${project.type} is complete and is now available to the settlement.`
           }]
