@@ -2,7 +2,8 @@ import type { ActiveActionState, Inhabitant, InhabitantActivity, WorldMap } from
 import { findPath } from "../pathfinding";
 import { validateInhabitant } from "../inhabitants";
 import { validateScoredAction } from "./validation";
-import type { ScoredAction } from "./types";
+import { decideAction } from "./decide";
+import type { ActionDecision, ActionOption, DecisionContext, ScoredAction } from "./types";
 
 export interface ActionProgressResult {
   readonly inhabitant: Inhabitant;
