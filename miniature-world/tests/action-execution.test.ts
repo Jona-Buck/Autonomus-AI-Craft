@@ -339,6 +339,8 @@ describe("persisted action execution and movement", () => {
       tick: world.clock.currentTick,
       ticksPerDay: world.clock.ticksPerDay,
       map,
+      resourceNodes: world.resourceNodes,
+      storage: world.storage!,
       actor: world.inhabitants[0],
       population: world.inhabitants
     };
