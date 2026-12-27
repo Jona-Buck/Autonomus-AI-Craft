@@ -295,21 +295,6 @@ describe("autonomous world tick", () => {
         curiosity: 0
       }
     };
-    const help: ScoredAction = {
-      option: {
-        kind: "help",
-        target: {
-          position: helperWorkPosition,
-          inhabitantId: null,
-          resourceNodeId: null,
-          buildingId: projectId
-        },
-        durationTicks: 12,
-        effort: 0.45
-      },
-      score: 90,
-      reason: "This resident is helping the primary builder complete the shelter."
-    };
     const rest: ScoredAction = {
       option: { kind: "rest", target: null, durationTicks: 120, effort: 0.1 },
       score: 70,
