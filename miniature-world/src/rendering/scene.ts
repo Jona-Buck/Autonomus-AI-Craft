@@ -3,7 +3,8 @@ import { createTerrainMesh } from "./terrain";
 import { createWaterMeshes, type WaterMeshes } from "./water";
 import { createWorldProps, type WorldProps } from "./props";
 import { createBuildingModels, type BuildingProjection } from "./buildings";
-import type { Building } from "../world/model";
+import { createResidentModels, type ResidentProjection } from "./residents";
+import type { Building, Inhabitant } from "../world/model";
 import type { WorldMap } from "../world/model";
 
 export interface DioramaScene {
@@ -147,6 +148,24 @@ export function projectMapBuildings(
 ): BuildingProjection {
   const projection = createBuildingModels(map, buildings);
   const previous = view.worldRoot.getObjectByName("map-building-models");
+  if (previous !== undefined) {
+    view.worldRoot.remove(previous);
+    disposeDioramaScene(previous);
+  }
+  view.worldRoot.add(projection.group);
+  return projection;
+}
+
+/** Projects the current validated population into replaceable resident figures. */
+export function projectMapInhabitants(
+  view: DioramaScene,
+  map: WorldMap,
+  inhabitants: readonly Inhabitant[],
+  ticksPerDay = 240,
+  currentTick?: number
+): ResidentProjection {
+  const projection = createResidentModels(map, inhabitants, ticksPerDay, currentTick);
+  const previous = view.worldRoot.getObjectByName("map-resident-models");
   if (previous !== undefined) {
     view.worldRoot.remove(previous);
     disposeDioramaScene(previous);

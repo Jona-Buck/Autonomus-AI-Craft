@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { projectMapTerrain, projectMapWater, projectMapProps, projectMapBuildings, createDioramaScene, disposeDioramaScene } from "./scene";
-import type { Building, WorldMap } from "../world/model";
+import { projectMapTerrain, projectMapWater, projectMapProps, projectMapBuildings, projectMapInhabitants, createDioramaScene, disposeDioramaScene } from "./scene";
+import type { Building, Inhabitant, WorldMap } from "../world/model";
 
 const MAX_DEVICE_PIXEL_RATIO = 2;
 
@@ -31,6 +31,9 @@ export class DioramaRenderer {
   private resizeObserver: ResizeObserver | null = null;
   private listeningToWindow = false;
   private disposed = false;
+  private currentMap: WorldMap | null = null;
+  private currentTicksPerDay = 240;
+  private currentTick = 0;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -57,12 +60,36 @@ export class DioramaRenderer {
     this.observeContainer();
   }
 
-  setTerrain(map: WorldMap, buildings: readonly Building[] = []): void {
+  setTerrain(
+    map: WorldMap,
+    buildings: readonly Building[] = [],
+    inhabitants: readonly Inhabitant[] = [],
+    ticksPerDay = 240,
+    currentTick = 0
+  ): void {
     if (this.disposed) return;
+    this.currentMap = map;
+    this.currentTicksPerDay = ticksPerDay;
+    this.currentTick = currentTick;
     projectMapTerrain(this.view, map);
     projectMapWater(this.view, map);
     projectMapProps(this.view, map);
     projectMapBuildings(this.view, map, buildings);
+    projectMapInhabitants(this.view, map, inhabitants, ticksPerDay, currentTick);
+    this.renderFrame();
+  }
+
+  /** Reprojects live inhabitants after a simulation tick without rebuilding terrain. */
+  setInhabitants(inhabitants: readonly Inhabitant[], currentTick = this.currentTick): void {
+    if (this.disposed || this.currentMap === null) return;
+    this.currentTick = currentTick;
+    projectMapInhabitants(
+      this.view,
+      this.currentMap,
+      inhabitants,
+      this.currentTicksPerDay,
+      currentTick
+    );
     this.renderFrame();
   }
 
