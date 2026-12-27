@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createTerrainMesh } from "./terrain";
+import { createWaterMeshes, type WaterMeshes } from "./water";
 import type { WorldMap } from "../world/model";
 
 export interface DioramaScene {
@@ -104,6 +105,23 @@ export function projectMapTerrain(view: DioramaScene, map: WorldMap): THREE.Mesh
 
   view.worldRoot.add(terrain);
   return terrain;
+}
+
+/** Replaces the water and littoral layers with a projection of the validated map. */
+export function projectMapWater(view: DioramaScene, map: WorldMap): WaterMeshes {
+  const projection = createWaterMeshes(map);
+
+  for (const name of ["map-water-surface", "map-shoreline"]) {
+    const previous = view.worldRoot.getObjectByName(name);
+    if (previous instanceof THREE.Mesh) {
+      view.worldRoot.remove(previous);
+      disposeObjectResources(previous);
+    }
+  }
+
+  if (projection.surface !== null) view.worldRoot.add(projection.surface);
+  if (projection.shoreline !== null) view.worldRoot.add(projection.shoreline);
+  return projection;
 }
 
 function disposeObjectResources(object: THREE.Object3D): void {
