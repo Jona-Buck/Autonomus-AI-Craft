@@ -6,6 +6,7 @@ import { PERSONAL_CARRY_CAPACITY } from "../economy/transactions";
 import { findPath } from "../pathfinding";
 import { isAvailableForSocialInteraction } from "./availability";
 import { getConstructionWorkPositions, MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
+import { calculateSettlementDemand } from "../settlement/demand";
 
 export const HELP_PROJECT_COOLDOWN_TICKS = 24;
 
@@ -119,27 +120,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   // Only collect resources that have a genuine short-term use: food for
   // unsatisfied hunger or material/water below the community's stock targets.
   if (carried < PERSONAL_CARRY_CAPACITY && storageFree > 0) {
-    const desiredStock: Record<string, number> = {
-      food: actor.needs.hunger < 80 ? 2 : 8,
-      wood: 12,
-      stone: 8,
-      water: 10
-    };
-    for (const project of buildings) {
-      if (project.status !== "planned") continue;
-      for (const kind of ["food", "wood", "stone", "water"] as const) {
-        desiredStock[kind] = Math.max(
-          desiredStock[kind],
-          project.requiredMaterials[kind]
-        );
-      }
-    }
-    const stock: Record<string, number> = {
-      food: storage.inventory.food + actor.inventory.food,
-      wood: storage.inventory.wood + actor.inventory.wood,
-      stone: storage.inventory.stone + actor.inventory.stone,
-      water: storage.inventory.water + actor.inventory.water
-    };
+    const settlementDemand = calculateSettlementDemand(
+      population,
+      buildings,
+      storage
+    );
 
     const availableNodes = resourceNodes
       .filter((node) =>
@@ -159,7 +144,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
 
     const perKindCount = new Map<string, number>();
     for (const { node, distance } of availableNodes) {
-      if (stock[node.kind] >= desiredStock[node.kind]) continue;
+      if (settlementDemand.resources[node.kind].shortage <= 0) continue;
       const count = perKindCount.get(node.kind) ?? 0;
       if (count >= 2) continue;
       perKindCount.set(node.kind, count + 1);
