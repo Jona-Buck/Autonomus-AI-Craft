@@ -287,6 +287,7 @@ describe("autonomous construction material delivery and progress", () => {
       kind: "building-completed",
       buildingType: "shelter",
       builderIds: [actorId],
+      completedBy: actorId,
       workCompleted: 20
     });
     expect(completedOperationalSnapshot?.completedBuildingIds).toContain(projectId);
