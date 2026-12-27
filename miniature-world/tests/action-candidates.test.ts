@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
+import { findPath } from "../src/world/pathfinding";
 import { beginAction } from "../src/world/behavior/execution";
 import type { ScoredAction } from "../src/world/behavior/types";
 import { isWalkable } from "../src/world/model";
@@ -235,30 +236,50 @@ describe("feasible action candidate generation", () => {
   });
 
   it("offers gathering during a stock shortage and stops when the shared target stock is reached", () => {
-    const base = makeContext(9116);
-    const actorPosition = base.actor.position;
-    const woodNode = base.resourceNodes.find((node) =>
-      node.kind === "wood" && node.amount > 0 &&
-      Math.abs(node.position.x - actorPosition.x) +
-        Math.abs(node.position.y - actorPosition.y) <= 12 &&
-      !base.population.some((person) =>
-        person.position.x === node.position.x && person.position.y === node.position.y
-      )
-    );
+    let base: DecisionContext | undefined;
+    let woodNode: DecisionContext["resourceNodes"][number] | undefined;
+
+    for (let seed = 1; seed <= 120 && base === undefined; seed += 1) {
+      const candidateContext = makeContext(seed);
+      const actorPosition = candidateContext.actor.position;
+      const occupied = new Set(candidateContext.population.map((person) =>
+        `${person.position.x},${person.position.y}`
+      ));
+      const candidateNode = candidateContext.resourceNodes
+        .filter((node) =>
+          node.kind === "wood" &&
+          node.amount > 0 &&
+          Math.abs(node.position.x - actorPosition.x) +
+            Math.abs(node.position.y - actorPosition.y) <= 12 &&
+          !occupied.has(`${node.position.x},${node.position.y}`) &&
+          findPath(candidateContext.map, actorPosition, node.position) !== null
+        )
+        .sort((a, b) => {
+          const da = Math.abs(a.position.x - actorPosition.x) + Math.abs(a.position.y - actorPosition.y);
+          const db = Math.abs(b.position.x - actorPosition.x) + Math.abs(b.position.y - actorPosition.y);
+          return da - db || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        })[0];
+      if (candidateNode) {
+        base = candidateContext;
+        woodNode = candidateNode;
+      }
+    }
+
+    expect(base).toBeDefined();
     expect(woodNode).toBeDefined();
 
     const shortage: DecisionContext = {
-      ...base,
+      ...base!,
       storage: {
-        ...base.storage,
-        inventory: { ...base.storage.inventory, food: 8, wood: 0, stone: 8, water: 10 }
+        ...base!.storage,
+        inventory: { ...base!.storage.inventory, food: 8, wood: 0, stone: 8, water: 10 }
       }
     };
     const stocked: DecisionContext = {
-      ...base,
+      ...base!,
       storage: {
-        ...base.storage,
-        inventory: { ...base.storage.inventory, food: 8, wood: 12, stone: 8, water: 10 }
+        ...base!.storage,
+        inventory: { ...base!.storage.inventory, food: 8, wood: 12, stone: 8, water: 10 }
       }
     };
     expect(buildActionOptions(shortage).some((option) =>
