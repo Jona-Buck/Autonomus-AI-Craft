@@ -2,13 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.10 — Derive settlement needs from population, shelter capacity and resource stock.
-- **Last completed milestone:** M5.9 — Deterministic resident assignment to completed reachable shelters, with need priority and capacity constraints.
-- **Last completed task:** Added automatic assignment of homeless residents to reachable completed shelters, ordered by unsatisfied shelter need and stable ID. Assignments atomically update homeBuildingId and shelter assignedInhabitantIds, respect capacity, increase shelter satisfaction and emit a typed shelter-assigned event.
-- **Current task:** Define a deterministic settlement-demand model from resident needs, shelter capacity and stored resources; use it to create only justified construction/resource goals.
-- **Latest verified CI:** Run 52139222983, job 161223973407 — success; 194 tests passed across 21 test files, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44`
-- **Plan synchronization commit:** `aed92dba5f52ebdf7da459dfe68f4868bad014661bb3f1c2c096e098d836fdc9`.
+- **Current milestone:** M5.12 — Multi-seed, construction competition, population migration and long-duration settlement validation.
+- **Last completed milestone:** M5.10 — Deterministic demand-driven housing planning and resource-stock goals.
+- **Last completed task:** Added a pure deterministic settlement-demand model; housing demand now includes completed and pending shelter capacity, food reserves scale with population hunger, wood/stone goals follow canonical construction bills, and current stock includes shared storage, resident inventories and in-flight harvests. The world plans at most one justified shelter project and emits a typed planning event.
+- **Current task:** Stress-test the complete settlement across multiple seeds, competing builders, population departures/arrivals and multi-day runs; keep all invariants and replay determinism intact.
+- **Latest verified CI:** Run 52145641241, job 161244496368 — success; 206 tests passed across 23 test files, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `0f310744dea75de1f36988b862a00e18c3d9e0202fb5452d7fc2cc081e565ed5`
+- **Plan documentation commit:** `265a49933fd57b1ee37e0ce6c3a6f3cd6a68eb59692a3dc797ac69cbb0eb7eb1`.
 
 ## Completed milestones
 
@@ -69,7 +69,7 @@
 
 ### Simulation and economy
 
-The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 194 tests in 21 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism and resident shelter assignment.
+The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 206 tests in 23 test files. Coverage includes world generation, action models, candidate generation, scoring, obstacle-aware A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism, resident shelter assignment and demand-driven housing/resource planning.
 
 ### Presentation and persistence
 
@@ -82,15 +82,15 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 ## Latest verified CI
 
-- Workflow run: **52139222983**
-- Job: **161223973407**
-- Verified code commit: `d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44`
+- Workflow run: **52145641241**
+- Job: **161244496368**
+- Verified code commit: `0f310744dea75de1f36988b862a00e18c3d9e0202fb5452d7fc2cc081e565ed5`
 - Result: success
-- Test files: 21 passed
-- Tests: **194 passed, 0 failed**
+- Test files: 23 passed
+- Tests: **206 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
-- Follow-up project plan documentation commit: `aed92dba5f52ebdf7da459dfe68f4868bad014661bb3f1c2c096e098d836fdc9`
+- Follow-up plan documentation commit: `265a49933fd57b1ee37e0ce6c3a6f3cd6a68eb59692a3dc797ac69cbb0eb7eb1`
 
 ## Remaining milestones
 
@@ -159,9 +159,18 @@ The logical simulation is deterministic and local-first. The latest verified int
 - New shelters may receive residents in the same logical tick in which construction completes.
 - CI run 52139222983 proves 194 tests pass, TypeScript passes and production build succeeds.
 
+**Completed M5.10 — Demand-driven settlement planning**
+- Pure deterministic demand model covers projected housing capacity and all four resource kinds.
+- Housing pressure includes population, existing home references, completed shelter capacity and planned/under-construction shelter commitments.
+- Only one shelter is planned at a time; a new project is created only when the projected population capacity is insufficient and a legal ranked site exists.
+- Food reserve targets scale with population and average hunger. Wood/stone targets follow the complete bills for planned projects or the next justified shelter; reserved construction materials are excluded from additional collection demand.
+- Shared storage, personal inventories and in-flight harvest actions are aggregated as current stock. Water has no artificial target before water consumption is represented in resident needs.
+- Resident resource candidates use calculated shortages rather than fixed pauschal thresholds.
+- Tick results expose the recalculated settlement demand and typed building-planned event.
+- CI run 52145641241 proves 206 tests pass, TypeScript passes and production build succeeds.
+
 **Remaining M5**
-- M5.10: derive settlement demand from population, shelter capacity and resource stock.
-- M5.12: multi-seed, construction competition, migration and long-duration settlement validation.
+- M5.12: multi-seed, construction competition, population arrivals/departures and long-duration settlement validation.
 
 ### M6 — Three.js diorama
 
@@ -204,7 +213,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.10: derive settlement demand from population, shelter capacity, and stored resource stock; use deterministic thresholds and hysteresis to avoid building oscillation. Then complete M5.12 long-run/multi-seed validation.
+3. Continue with M5.12: exercise the full settlement across multiple seeds and construction competitors, apply population arrival/departure scenarios through validated world-state replacement, and run multi-day invariant/replay checks. Clearly separate tested migration state transitions from an autonomous migration mechanic, which is not yet implemented.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
