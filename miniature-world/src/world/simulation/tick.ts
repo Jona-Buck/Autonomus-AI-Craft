@@ -10,6 +10,7 @@ import type { World } from "../../core/world";
 import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 import { isAvailableForSocialInteraction } from "../behavior/availability";
 import { MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
+import { reserveConstructionMaterials } from "../settlement/transactions";
 import type { DecisionContext } from "../behavior/types";
 import type {
   EconomyEvent,
@@ -644,17 +645,36 @@ export function advanceWorldTick(world: World): WorldTickResult {
     };
     const result = beginBestAction(context);
     population[index] = result.inhabitant;
-    if (result.chosen.option.kind === "build" || result.chosen.option.kind === "help") {
+    if (result.chosen.option.kind === "build") {
+      const projectId = result.chosen.option.target?.buildingId;
+      const projectIndex = buildings.findIndex((building) =>
+        building.id === projectId && building.status === "planned"
+      );
+      if (projectIndex < 0) {
+        throw new RangeError("Chosen build action references no planned project");
+      }
+      const reservation = reserveConstructionMaterials(
+        storage,
+        buildings[projectIndex],
+        actor.id
+      );
+      if (reservation === null) {
+        throw new RangeError("Chosen build action no longer has a complete material bill");
+      }
+      storage = reservation.storage;
+      buildings[projectIndex] = reservation.building;
+    } else if (result.chosen.option.kind === "help") {
       const projectId = result.chosen.option.target?.buildingId;
       const projectIndex = buildings.findIndex((building) =>
         building.id === projectId && building.status === "under-construction"
       );
       if (projectIndex < 0) {
-        throw new RangeError("Chosen construction action references no active project");
+        throw new RangeError("Chosen help action references no active project");
       }
       const project = buildings[projectIndex];
-      if (project.builderIds.includes(actor.id) || project.builderIds.length >= MAX_BUILDERS_PER_PROJECT) {
-        throw new RangeError("Construction project cannot accept another builder");
+      if (project.builderIds.includes(actor.id) ||
+          project.builderIds.length >= MAX_BUILDERS_PER_PROJECT) {
+        throw new RangeError("Construction project cannot accept another helper");
       }
       buildings[projectIndex] = {
         ...project,
