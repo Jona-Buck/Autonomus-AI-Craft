@@ -42,10 +42,6 @@ function makeMap(
   };
 }
 
-function key(position: GridPosition): string {
-  return `${position.x},${position.y}`;
-}
-
 function expectCardinalPath(path: readonly GridPosition[]): void {
   for (let index = 1; index < path.length; index += 1) {
     const distance =
