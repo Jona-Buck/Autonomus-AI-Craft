@@ -510,7 +510,7 @@ describe("autonomous world tick", () => {
     expect(completionsA).toEqual(completionsB);
     expect(settlementEventsA).toEqual(settlementEventsB);
     const eventKeys = settlementEventsA.map((event) =>
-      `${event.tick}|${event.kind}|${event.buildingId}|${"builderId" in event ? event.builderId : ""}`
+      `${event.tick}|${event.kind}|${"buildingId" in event ? event.buildingId : ""}|${"builderId" in event ? event.builderId : ""}|${"residentId" in event ? event.residentId : ""}`
     );
     expect(new Set(eventKeys).size).toBe(eventKeys.length);
   });
