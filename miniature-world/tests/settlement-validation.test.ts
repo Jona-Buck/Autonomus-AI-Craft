@@ -154,7 +154,7 @@ describe("settlement building domain validation", () => {
       world.inhabitants,
       world.resourceNodes,
       world.storage!
-    )).toThrow(/occupied by an inhabitant/);
+    )).toThrow(/occupied by an unrelated inhabitant/);
   });
 
   it("rejects invalid construction counters, material reservations and shelter occupancy", () => {
