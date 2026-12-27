@@ -6,9 +6,7 @@ import type {
   WorldMap
 } from "../model";
 import type { World } from "../../core/world";
-import { advanceActiveAction, beginAction } from "../behavior/execution";
-import { decideAction } from "../behavior/decide";
-import type { ScoredAction } from "../behavior/types";
+import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 
 export interface StartedActionSummary {
   readonly inhabitantId: string;
@@ -311,29 +309,13 @@ export function advanceWorldTick(world: World): WorldTickResult {
       actor,
       population
     };
-    const decision = decideAction(context);
-    const ranked: ScoredAction[] = [decision.selected, ...decision.alternatives];
-    let updated: Inhabitant | null = null;
-    let selected: ScoredAction | null = null;
-
-    for (const candidate of ranked) {
-      updated = beginAction(actor, candidate, map, tick, ticksPerDay);
-      if (updated !== null) {
-        selected = candidate;
-        break;
-      }
-    }
-
-    if (updated === null || selected === null) {
-      throw new Error(`No executable fallback action could be started for ${actor.id}`);
-    }
-
-    population[index] = updated;
+    const result = beginBestAction(context);
+    population[index] = result.inhabitant;
     started.push({
       inhabitantId: actor.id,
-      kind: selected.option.kind,
-      reason: selected.reason,
-      score: selected.score
+      kind: result.chosen.option.kind,
+      reason: result.chosen.reason,
+      score: result.chosen.score
     });
   }
 
