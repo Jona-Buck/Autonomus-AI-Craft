@@ -57,13 +57,28 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       .map((person) => `${person.position.x},${person.position.y}`)
   );
 
-  if (actor.inventory.food > 0 && actor.needs.hunger < 85) {
-    options.push({
-      kind: "eat",
-      target: null,
-      durationTicks: 3,
-      effort: 0.05
-    });
+  if (actor.needs.hunger < 85) {
+    if (actor.inventory.food > 0) {
+      options.push({
+        kind: "eat",
+        target: null,
+        durationTicks: 3,
+        effort: 0.05
+      });
+    } else if (storage.inventory.food > 0) {
+      const distance = manhattanDistance(actor.position, storage.position);
+      options.push({
+        kind: "eat",
+        target: {
+          position: { ...storage.position },
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: storage.id
+        },
+        durationTicks: Math.max(3, distance * 2 + 3),
+        effort: distance / 10
+      });
+    }
   }
 
   if (actor.needs.energy < 82) {
