@@ -204,8 +204,8 @@ function validateInventory(value: unknown): void {
 
 function validateMemory(value: unknown, map: WorldMap): asserts value is InhabitantMemory {
   if (!isRecord(value)) throw new TypeError("Inhabitant memory must be an object");
-  if (typeof value.id !== "string" || value.id.length === 0) {
-    throw new TypeError("Memory ID must be a non-empty string");
+  if (typeof value.id !== "string" || !/^memory-[0-9]{6,}$/.test(value.id)) {
+    throw new TypeError("Memory ID must use the stable memory-ID format");
   }
   if (!Number.isSafeInteger(value.tick) || (value.tick as number) < 0) {
     throw new RangeError("Memory tick must be a non-negative safe integer");
@@ -534,7 +534,14 @@ export function validateInhabitants(
     ids.add(inhabitant.id);
   }
 
+  const globalMemoryIds = new Set<string>();
   for (const inhabitant of input) {
+    for (const memory of inhabitant.memories) {
+      if (globalMemoryIds.has(memory.id)) {
+        throw new RangeError("Memory IDs must be unique across the entire population");
+      }
+      globalMemoryIds.add(memory.id);
+    }
     for (const relationship of inhabitant.relationships) {
       if (!ids.has(relationship.otherInhabitantId)) {
         throw new RangeError("Relationship references an unknown inhabitant");
