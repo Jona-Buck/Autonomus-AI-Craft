@@ -155,7 +155,6 @@ export const INHABITANT_ACTION_KINDS = [
   "socialize",
   "explore",
   "build",
-  "help",
   "deposit",
   "idle"
 ] as const;
