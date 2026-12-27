@@ -459,7 +459,7 @@ function resolveCompletedAction(
       }
       return {
         socialEncounter: false,
-        resourceAmountChanged: CONSTRUCTION_WORK_PER_ACTION,
+        resourceAmountChanged: 0,
         harvestedUnits: 0,
         depositedUnits: 0,
         nodes,
