@@ -111,6 +111,7 @@ function addResidentMesh(
   mesh.receiveShadow = true;
   mesh.userData.inhabitantId = group.userData.inhabitantId;
   mesh.userData.inhabitantName = group.userData.inhabitantName;
+  mesh.userData.animationBaseY = y;
   group.add(mesh);
   return mesh;
 }
@@ -133,22 +134,25 @@ function createResidentModel(
   group.userData.activeActionKind = inhabitant.activeAction?.kind ?? null;
   group.userData.goal = inhabitant.goal;
   group.userData.homeBuildingId = inhabitant.homeBuildingId;
+  group.userData.animationPhase = (hashText(inhabitant.id, 0x7f4a) % 6283) / 1000;
 
   const coat = paletteColor(COAT_PALETTE, inhabitant.id, 0x1441);
   const skin = paletteColor(SKIN_PALETTE, inhabitant.id, 0x2813);
   const hair = paletteColor(HAIR_PALETTE, inhabitant.id, 0x3a15);
 
   // Compact low-poly humanoid: legs, torso, arms, neck, head and simple hair.
-  for (const x of [-0.052, 0.052]) {
-    addResidentMesh(
+  for (const [index, x] of [-0.052, 0.052].entries()) {
+    const leg = addResidentMesh(
       group,
-      "resident-leg",
+      index === 0 ? "resident-leg-left" : "resident-leg-right",
       new THREE.CylinderGeometry(0.032, 0.04, 0.19, 6),
       makeMaterial("#554d45"),
       x,
       0.105,
       0
     );
+    leg.userData.animationSide = index === 0 ? -1 : 1;
+    leg.userData.animationBaseRotationZ = leg.rotation.z;
   }
 
   addResidentMesh(
@@ -164,7 +168,7 @@ function createResidentModel(
   for (const side of [-1, 1]) {
     const arm = addResidentMesh(
       group,
-      "resident-arm",
+      side < 0 ? "resident-arm-left" : "resident-arm-right",
       new THREE.CylinderGeometry(0.026, 0.035, 0.21, 6),
       makeMaterial(coat),
       side * 0.135,
@@ -172,6 +176,8 @@ function createResidentModel(
       0
     );
     arm.rotation.z = side * -0.32;
+    arm.userData.animationSide = side;
+    arm.userData.animationBaseRotationZ = arm.rotation.z;
   }
 
   addResidentMesh(

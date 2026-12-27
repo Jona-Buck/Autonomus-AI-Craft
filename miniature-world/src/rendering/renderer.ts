@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { projectMapTerrain, projectMapWater, projectMapProps, projectMapBuildings, projectMapInhabitants, createDioramaScene, disposeDioramaScene } from "./scene";
+import { hasActiveResidentAnimations, updateResidentAnimations } from "./animation";
 import type { Building, Inhabitant, WorldMap } from "../world/model";
 
 const MAX_DEVICE_PIXEL_RATIO = 2;
@@ -34,6 +35,8 @@ export class DioramaRenderer {
   private currentMap: WorldMap | null = null;
   private currentTicksPerDay = 240;
   private currentTick = 0;
+  private started = false;
+  private animationFrame: number | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -77,6 +80,7 @@ export class DioramaRenderer {
     projectMapBuildings(this.view, map, buildings);
     projectMapInhabitants(this.view, map, inhabitants, ticksPerDay, currentTick);
     this.renderFrame();
+    this.syncAnimationLoop();
   }
 
   /** Reprojects live inhabitants after a simulation tick without rebuilding terrain. */
@@ -91,11 +95,14 @@ export class DioramaRenderer {
       currentTick
     );
     this.renderFrame();
+    this.syncAnimationLoop();
   }
 
   start(): void {
     if (this.disposed) return;
+    this.started = true;
     this.renderFrame();
+    this.syncAnimationLoop();
   }
 
   resize(): void {
@@ -116,6 +123,8 @@ export class DioramaRenderer {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.started = false;
+    this.cancelAnimationLoop();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
 
@@ -127,6 +136,46 @@ export class DioramaRenderer {
     disposeDioramaScene(this.view.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  private readonly handleAnimationFrame = (timestampMs: number): void => {
+    this.animationFrame = null;
+    if (this.disposed || !this.started) return;
+
+    const residents = this.view.worldRoot.getObjectByName("map-resident-models");
+    const active = residents !== undefined &&
+      updateResidentAnimations(residents, timestampMs / 1000);
+
+    this.renderFrame();
+    if (active && typeof requestAnimationFrame !== "undefined") {
+      this.animationFrame = requestAnimationFrame(this.handleAnimationFrame);
+    }
+  };
+
+  private syncAnimationLoop(): void {
+    const residents = this.view.worldRoot.getObjectByName("map-resident-models");
+    const shouldAnimate =
+      this.started &&
+      !this.disposed &&
+      residents !== undefined &&
+      hasActiveResidentAnimations(residents) &&
+      typeof requestAnimationFrame !== "undefined";
+
+    if (!shouldAnimate) {
+      this.cancelAnimationLoop();
+      return;
+    }
+    if (this.animationFrame === null) {
+      this.animationFrame = requestAnimationFrame(this.handleAnimationFrame);
+    }
+  }
+
+  private cancelAnimationLoop(): void {
+    if (this.animationFrame === null) return;
+    if (typeof cancelAnimationFrame !== "undefined") {
+      cancelAnimationFrame(this.animationFrame);
+    }
+    this.animationFrame = null;
   }
 
   private readonly handleWindowResize = (): void => this.resize();
