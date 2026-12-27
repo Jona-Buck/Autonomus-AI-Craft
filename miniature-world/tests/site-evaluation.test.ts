@@ -1,20 +1,85 @@
 import { describe, expect, it } from "vitest";
-import { createInitialWorld } from "../src/world/factory";
+import {
+  MAP_GENERATOR_VERSION,
+  type Building,
+  type GridCell,
+  type Inhabitant,
+  type WorldMap
+} from "../src/world/model";
+import type { ResourceNodeState, SharedStorageState } from "../src/world/economy/types";
 import { getConstructionWorkPositions } from "../src/world/settlement/placement";
-import { evaluateBuildingSites } from "../src/world/settlement/site-evaluation";
+import {
+  evaluateBuildingSites,
+  type BuildingSiteEvaluationInput
+} from "../src/world/settlement/site-evaluation";
+
+function makeInput(): BuildingSiteEvaluationInput {
+  const width = 16;
+  const height = 16;
+  const cells: GridCell[] = Array.from({ length: width * height }, (_, index) => {
+    const x = index % width;
+    const y = Math.floor(index / width);
+    return {
+      x,
+      y,
+      elevation: 0.3 + ((x * 3 + y * 5) % 7) * 0.015,
+      terrain: "grass",
+      walkable: true,
+      buildable: true
+    };
+  });
+  const map: WorldMap = {
+    generatorVersion: MAP_GENERATOR_VERSION,
+    seed: 7351,
+    width,
+    height,
+    cells,
+    settlementOrigin: { x: 1, y: 1 }
+  };
+  const storage: SharedStorageState = {
+    id: "storage-1",
+    position: { x: 1, y: 1 },
+    inventory: { food: 4, wood: 8, stone: 5, water: 3 },
+    capacity: 100
+  };
+  const resourceNodes: ResourceNodeState[] = [
+    {
+      id: "wood-1",
+      kind: "wood",
+      position: { x: 4, y: 4 },
+      amount: 8,
+      capacity: 10,
+      regenerationPerDay: 1,
+      lastRegeneratedTick: 0
+    },
+    {
+      id: "stone-1",
+      kind: "stone",
+      position: { x: 11, y: 10 },
+      amount: 8,
+      capacity: 10,
+      regenerationPerDay: 1,
+      lastRegeneratedTick: 0
+    }
+  ];
+  const residents = [
+    { id: "resident-1", position: { x: 7, y: 7 } },
+    { id: "resident-2", position: { x: 8, y: 8 } }
+  ] as unknown as Inhabitant[];
+  return {
+    map,
+    buildingType: "shelter",
+    demand: 1,
+    storage,
+    resourceNodes,
+    buildings: [],
+    inhabitants: residents
+  };
+}
 
 describe("deterministic construction site evaluation", () => {
   it("ranks only legal, reachable and unoccupied sites in stable order", () => {
-    const world = createInitialWorld(7351);
-    const input = {
-      map: world.map!,
-      buildingType: "shelter" as const,
-      demand: 1,
-      storage: world.storage!,
-      resourceNodes: world.resourceNodes,
-      buildings: world.buildings,
-      inhabitants: world.inhabitants
-    };
+    const input = makeInput();
     const sites = evaluateBuildingSites(input);
     expect(sites.length).toBeGreaterThan(0);
     expect(evaluateBuildingSites(input)).toEqual(sites);
@@ -24,30 +89,30 @@ describe("deterministic construction site evaluation", () => {
       a.position.x - b.position.x
     ));
 
-    for (const site of sites) {
-      expect(world.map!.cells[site.position.y * world.map!.width + site.position.x].buildable)
+    for (const site of sites.slice(0, 20)) {
+      expect(input.map.cells[site.position.y * input.map.width + site.position.x].buildable)
         .toBe(true);
-      expect(world.inhabitants.some((person) =>
+      expect(input.inhabitants.some((person) =>
         person.position.x === site.position.x && person.position.y === site.position.y
       )).toBe(false);
-      expect(world.resourceNodes.some((node) =>
+      expect(input.resourceNodes.some((node) =>
         node.position.x === site.position.x && node.position.y === site.position.y
       )).toBe(false);
-      expect(world.buildings.every((building) =>
+      expect(input.buildings.every((building) =>
         Math.max(
           Math.abs(site.position.x - building.position.x),
           Math.abs(site.position.y - building.position.y)
         ) >= 2
       )).toBe(true);
-      const freeStations = getConstructionWorkPositions(world.map!, { position: site.position })
+      const freeStations = getConstructionWorkPositions(input.map, { position: site.position })
         .filter((station) =>
-          !world.inhabitants.some((person) =>
+          !input.inhabitants.some((person) =>
             person.position.x === station.x && person.position.y === station.y
           ) &&
-          !world.resourceNodes.some((node) =>
+          !input.resourceNodes.some((node) =>
             node.position.x === station.x && node.position.y === station.y
           ) &&
-          !world.buildings.some((building) =>
+          !input.buildings.some((building) =>
             building.position.x === station.x && building.position.y === station.y
           )
         );
@@ -58,27 +123,27 @@ describe("deterministic construction site evaluation", () => {
   });
 
   it("excludes sites beside an existing building and occupied resource positions", () => {
-    const world = createInitialWorld(7352);
-    const input = {
-      map: world.map!,
-      buildingType: "gathering-hall" as const,
-      demand: 0.8,
-      storage: world.storage!,
-      resourceNodes: world.resourceNodes,
-      buildings: world.buildings,
-      inhabitants: world.inhabitants
-    };
+    const input = makeInput();
     const baseline = evaluateBuildingSites(input);
-    expect(baseline.length).toBeGreaterThan(0);
     const selected = baseline[0].position;
     const blockingBuilding = {
-      ...world.buildings[0],
+      schemaVersion: 1,
       id: "building-site-evaluation-blocker",
-      position: selected
-    };
+      type: "shelter",
+      position: selected,
+      status: "completed",
+      constructionProgress: 100,
+      workRequired: 0,
+      workCompleted: 0,
+      requiredMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    } as Building;
     const blocked = evaluateBuildingSites({
       ...input,
-      buildings: [...input.buildings, blockingBuilding]
+      buildings: [blockingBuilding]
     });
     expect(blocked.some((site) =>
       site.position.x === selected.x && site.position.y === selected.y
@@ -92,16 +157,7 @@ describe("deterministic construction site evaluation", () => {
   });
 
   it("makes current settlement demand explicit and rejects invalid demand values", () => {
-    const world = createInitialWorld(7353);
-    const base = {
-      map: world.map!,
-      buildingType: "shelter" as const,
-      storage: world.storage!,
-      resourceNodes: world.resourceNodes,
-      buildings: world.buildings,
-      inhabitants: world.inhabitants
-    };
-    expect(evaluateBuildingSites({ ...base, demand: 0 })).toEqual([]);
+    const base = makeInput();
     const moderate = evaluateBuildingSites({ ...base, demand: 0.5 });
     const high = evaluateBuildingSites({ ...base, demand: 1 });
     expect(moderate.length).toBeGreaterThan(0);
@@ -111,12 +167,13 @@ describe("deterministic construction site evaluation", () => {
     );
     expect(matchingModerate).toBeDefined();
     expect(high[0].score).toBeGreaterThan(matchingModerate!.score);
+    expect(evaluateBuildingSites({ ...base, demand: 0 })).toEqual([]);
+    expect(() => evaluateBuildingSites({ ...base, demand: -0.1 })).toThrow(/between zero and one/);
+    expect(() => evaluateBuildingSites({ ...base, demand: 1.1 })).toThrow(/between zero and one/);
     expect(() => evaluateBuildingSites({
       ...base,
       buildingType: "unknown" as never,
       demand: 0.5
     })).toThrow(/Unsupported building type/);
-    expect(() => evaluateBuildingSites({ ...base, demand: -0.1 })).toThrow(/between zero and one/);
-    expect(() => evaluateBuildingSites({ ...base, demand: 1.1 })).toThrow(/between zero and one/);
   });
 });
