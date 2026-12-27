@@ -116,6 +116,23 @@ describe("deterministic A-star pathfinding", () => {
     expectCardinalPath(result!.positions);
   });
 
+  it("routes around explicitly blocked settlement cells without trapping its start", () => {
+    const map = makeMap();
+    const start = { x: 1, y: 3 };
+    const goal = { x: 5, y: 3 };
+    const blocked = { x: 3, y: 3 };
+    const result = findPath(map, start, goal, [blocked]);
+
+    expect(result).not.toBeNull();
+    expect(result!.positions).not.toContainEqual(blocked);
+    expect(result!.totalCost).toBeGreaterThan(findPath(map, start, goal)!.totalCost);
+    expectCardinalPath(result!.positions);
+    expect(findPath(map, start, blocked, [blocked])).toBeNull();
+    expect(findPath(map, blocked, goal, [blocked])).not.toBeNull();
+    expect(() => findPath(map, start, goal, [{ x: 99, y: 99 }]))
+      .toThrow(/inside the map/);
+  });
+
   it("never moves diagonally or visits non-walkable cells", () => {
     const map = makeMap(8, 8, new Map([
       ["3,2", { terrain: "water", walkable: false, buildable: false }],
