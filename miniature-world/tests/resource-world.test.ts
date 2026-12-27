@@ -3,6 +3,8 @@ import { World } from "../src/core/world";
 import { canonicalStringify, validateWorldState } from "../src/core/serialize";
 import { createInitialWorld } from "../src/world/factory";
 import { generateWorldMap } from "../src/world/map-generator";
+import { beginAction } from "../src/world/behavior/execution";
+import type { ScoredAction } from "../src/world/behavior/types";
 import { createInitialEconomy } from "../src/world/economy/generator";
 import { validateEconomyState } from "../src/world/economy/validation";
 
@@ -93,6 +95,48 @@ describe("seeded world resource economy", () => {
     expect(restored.resourceNodes.length).toBeGreaterThan(0);
     expect(restored.storage).not.toBeNull();
     expect(restored.random.getState()).toBe(v3.randomState);
+  });
+
+  it("rejects a legacy v3 save containing an active eat-from-storage route", () => {
+    const world = createInitialWorld(8129);
+    const actor = world.inhabitants[0];
+    const storage = world.storage!;
+    const meal: ScoredAction = {
+      option: {
+        kind: "eat",
+        target: {
+          position: storage.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: storage.id
+        },
+        durationTicks: 8,
+        effort: 0.1
+      },
+      score: 75,
+      reason: "Shared food is available but the legacy format cannot preserve its pantry."
+    };
+    const active = beginAction(
+      actor,
+      meal,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const snapshot = world.snapshot();
+    const v3 = {
+      schemaVersion: 3 as const,
+      seed: snapshot.seed,
+      tick: snapshot.tick,
+      ticksPerDay: snapshot.ticksPerDay,
+      randomState: snapshot.randomState,
+      nextEntityId: snapshot.nextEntityId,
+      map: snapshot.map,
+      inhabitants: snapshot.inhabitants.map((person) =>
+        person.id === active.id ? active : person
+      )
+    };
+    expect(() => World.restore(v3)).toThrow(/active economy actions cannot be migrated safely/);
   });
 
   it("rejects malformed or out-of-range resource data before restoring a world", () => {
