@@ -86,7 +86,7 @@ export function beginAction(
     targetPosition: target?.position === undefined ? null : target.position,
     activeAction
   };
-  validateInhabitant(updated, map, ticksPerDay);
+  validateInhabitant(updated, map, ticksPerDay, currentTick);
   return updated;
 }
 
@@ -140,7 +140,10 @@ export function advanceActiveAction(
       activeAction: null
     };
     validateInhabitant(completed, map, ticksPerDay, currentTick);
-    return { inhabitant: completed, completedAction: active };
+    return {
+      inhabitant: completed,
+      completedAction: { ...active, elapsedTicks, pathIndex }
+    };
   }
 
   const updatedAction: ActiveActionState = {
