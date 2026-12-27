@@ -1,0 +1,48 @@
+import { SeededRandom } from "./random";
+import { WorldClock } from "./clock";
+
+export interface WorldState {
+  schemaVersion: 1;
+  seed: number;
+  tick: number;
+  ticksPerDay: number;
+  randomState: number;
+  nextEntityId: number;
+  inhabitants: [];
+}
+
+export class World {
+  readonly random: SeededRandom;
+  readonly clock: WorldClock;
+  private nextId = 1;
+  readonly seed: number;
+
+  constructor(seed: number, ticksPerDay = 240) {
+    this.seed = seed;
+    this.random = new SeededRandom(seed);
+    this.clock = new WorldClock(ticksPerDay);
+  }
+
+  createId(prefix = "person"): string {
+    if (!/^[a-z][a-z0-9-]*$/.test(prefix)) throw new TypeError("Invalid entity prefix");
+    const id = `${prefix}-${this.nextId.toString().padStart(6, "0")}`;
+    this.nextId += 1;
+    return id;
+  }
+
+  step(steps = 1): void {
+    this.clock.advance(steps);
+  }
+
+  snapshot(): WorldState {
+    return {
+      schemaVersion: 1,
+      seed: this.seed,
+      tick: this.clock.currentTick,
+      ticksPerDay: this.clock.ticksPerDay,
+      randomState: this.random.getState(),
+      nextEntityId: this.nextId,
+      inhabitants: []
+    };
+  }
+}
