@@ -275,6 +275,9 @@ describe("autonomous construction material delivery and progress", () => {
     const completedEvents = settlementEvents.filter((event) =>
       event.kind === "building-completed" && event.buildingId === projectId
     );
+    const shelterAssignedEvents = settlementEvents.filter((event) =>
+      event.kind === "shelter-assigned" && event.shelterId === projectId
+    );
     expect(startedEvents).toHaveLength(1);
     expect(startedEvents[0]).toMatchObject({
       kind: "building-started",
@@ -294,7 +297,15 @@ describe("autonomous construction material delivery and progress", () => {
     expect(completedOperationalSnapshot?.completedShelters.map((shelter) => shelter.id))
       .toContain(projectId);
     expect(completedOperationalSnapshot?.totalShelterCapacity).toBe(4);
-    expect(completedOperationalSnapshot?.availableShelterPlaces).toBe(4);
+    expect(completedOperationalSnapshot?.assignedShelterPlaces).toBe(4);
+    expect(completedOperationalSnapshot?.availableShelterPlaces).toBe(0);
+    expect(shelterAssignedEvents).toHaveLength(4);
+    const completedShelter = world.buildings.find((building) => building.id === projectId)!;
+    expect(completedShelter.assignedInhabitantIds).toHaveLength(4);
+    for (const residentId of completedShelter.assignedInhabitantIds) {
+      expect(world.inhabitants.find((person) => person.id === residentId)?.homeBuildingId)
+        .toBe(projectId);
+    }
     expect(world.inhabitants.find((person) => person.id === actorId)!.memories.some((memory) =>
       memory.kind === "building-completed" && memory.summary.includes("shelter")
     )).toBe(true);
