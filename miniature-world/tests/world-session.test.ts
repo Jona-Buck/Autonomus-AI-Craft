@@ -196,6 +196,33 @@ describe("complete world sessions and snapshots", () => {
     expect(world.inhabitants.find((person) => person.id === actor.id)?.activeAction?.target?.buildingId)
       .toBe(projectId);
 
+    const actorAtSite = {
+      ...world.inhabitants.find((person) => person.id === actor.id)!,
+      position: planned.position,
+      activity: "idle" as const,
+      goal: null,
+      targetPosition: null,
+      activeAction: null
+    };
+    const workingOnSite = beginAction(
+      actorAtSite,
+      buildAction,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const onSitePopulation = world.inhabitants.map((person) =>
+      person.id === actor.id ? workingOnSite : person
+    );
+    world.replaceSimulationState(
+      onSitePopulation,
+      world.resourceNodes,
+      world.storage,
+      world.buildings
+    );
+    expect(world.inhabitants.find((person) => person.id === actor.id)?.position)
+      .toEqual(planned.position);
+
     const invalidPlacementId = world.createId("building");
     const beforeInvalidPlacement = canonicalStringify(world.snapshot());
     expect(() => world.setBuildings([
