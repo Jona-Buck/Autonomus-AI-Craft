@@ -6,7 +6,7 @@
 - **Current phase:** 4 — Initial project setup / 5 — Core implementation.
 - **Current milestone:** M1 — Simulation foundation.
 - **Last completed task:** Created the TypeScript/Vite application shell, deterministic PRNG, logical world clock, stable entity IDs, canonical JSON serializer, save-state validation, initial responsive visual shell, deterministic tests, and an isolated GitHub Actions workflow.
-- **Current task:** Obtain a real CI result for the new project workflow and correct any compile/test failures it reports.
+- **Current task:** Monitor GitHub Actions run `52028562609` (job `160869223824`) and correct any compile/test failures it reports.
 - **Next task:** Once M1 is green, implement inhabitants as explicit domain entities with traits, needs, inventories, and memory; add invariant tests before social/economic behavior.
 
 ## Completed features
@@ -34,13 +34,13 @@
 
 ## Known bugs and limitations
 - No local execution environment was used in this run; package installation, Vitest, and TypeScript build remain unverified.
-- CI workflow file is present on the weekly branch, but the commit lookup returned no workflow run and the commit status endpoint returned no status checks at inspection time.
+- CI workflow run `52028562609` is now active; job `verify` (`160869223824`) has started. Checkout was in progress at the last inspection; install, tests, and build are still pending.
 - The current visual is a static CSS placeholder, not a 3D world.
 - No inhabitants or simulation economy exist yet.
 
 ## Test results
 - Nine unit tests authored for deterministic random replay, PRNG restoration, seed bounds, clock boundaries, invalid time steps, stable IDs, deterministic world replay, schema validation, and canonical JSON validation.
-- **Execution status: NOT YET VERIFIED.** No passing-test count is claimed.
+- **Execution status: IN PROGRESS / NOT YET VERIFIED.** Run `52028562609` is active. No passing-test count is claimed until the job finishes.
 - Research references and architectural decisions remain in `PROJECT_PLAN.md`.
 
 ## Important technical decisions
@@ -52,7 +52,7 @@
 - UI font stack is local/system-based to avoid a network requirement.
 
 ## Current blockers
-- Waiting for the first CI run or a manual execution environment to verify installation, tests, and build.
+- Waiting for run `52028562609` to complete installation, Vitest, and TypeScript/Vite production build.
 - Native device testing is a later release requirement.
 
 ## Exact resume instructions
