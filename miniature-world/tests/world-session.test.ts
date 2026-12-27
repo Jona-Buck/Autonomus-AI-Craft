@@ -67,10 +67,17 @@ describe("complete world sessions and snapshots", () => {
     const occupied = new Set([
       ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
       ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
-      `${world.storage!.position.x},${world.storage!.position.y}`
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
     ]);
     const site = world.map!.cells.find((cell) =>
-      cell.buildable && !occupied.has(`${cell.x},${cell.y}`)
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      )
     );
     expect(site).toBeDefined();
     const shelterId = world.createId("building");
