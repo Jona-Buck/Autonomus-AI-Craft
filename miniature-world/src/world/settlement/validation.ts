@@ -11,6 +11,8 @@ import {
 import type { SharedStorageState, ResourceNodeState as EconomyResourceNode } from "../economy/types";
 import { RESOURCE_KINDS } from "../economy/types";
 
+export const MIN_BUILDING_CHEBYSHEV_DISTANCE = 2;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
@@ -52,6 +54,15 @@ export function validateBuilding(
   if (!isRecord(value)) throw new TypeError("Building must be a plain object");
   if (value.schemaVersion !== BUILDING_SCHEMA_VERSION) {
     throw new RangeError("Unsupported building schema version");
+  }
+  const allowedFields = new Set([
+    "schemaVersion", "id", "type", "position", "status", "constructionProgress",
+    "workRequired", "workCompleted", "requiredMaterials", "reservedMaterials",
+    "capacity", "assignedInhabitantIds", "builderIds"
+  ]);
+  const unknownFields = Object.keys(value).filter((key) => !allowedFields.has(key));
+  if (unknownFields.length > 0) {
+    throw new TypeError(`Building contains unsupported fields: ${unknownFields.join(", ")}`);
   }
 
   const type = value.type;
@@ -131,6 +142,10 @@ export function validateBuilding(
     throw new TypeError("Building builders must be an array");
   }
 
+  if (type !== "storage" && (value.workRequired as number) <= 0) {
+    throw new RangeError("A non-storage building must require positive construction work");
+  }
+
   if (type === "storage") {
     if (value.status !== "completed" || value.capacity !== 0 ||
         value.assignedInhabitantIds.length !== 0 ||
@@ -197,6 +212,13 @@ export function validateBuildings(
     }
     buildingPositions.add(positionKey);
 
+    if (inhabitants.some((person) =>
+      person.position.x === building.position.x &&
+      person.position.y === building.position.y
+    )) {
+      throw new RangeError("A building site cannot be occupied by an inhabitant");
+    }
+
     for (const personId of building.assignedInhabitantIds) {
       if (!inhabitantById.has(personId)) {
         throw new RangeError("Building assignment references an unknown inhabitant");
@@ -215,6 +237,18 @@ export function validateBuildings(
         throw new RangeError("A builder cannot work on multiple projects at once");
       }
       builders.set(builderId, building.id);
+    }
+  }
+
+  const allBuildings = value as Building[];
+  for (let left = 0; left < allBuildings.length; left += 1) {
+    for (let right = left + 1; right < allBuildings.length; right += 1) {
+      const a = allBuildings[left].position;
+      const b = allBuildings[right].position;
+      const distance = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+      if (distance < MIN_BUILDING_CHEBYSHEV_DISTANCE) {
+        throw new RangeError("Buildings must have at least one clear tile between them");
+      }
     }
   }
 
@@ -265,8 +299,12 @@ export function validateBuildings(
       }
       const project = (value as Building[]).find((building) => building.id === targetId);
       if (!project || project.status !== "under-construction" ||
-          !project.builderIds.includes(inhabitant.id)) {
-        throw new RangeError("Active construction action must match an assigned active project");
+          !project.builderIds.includes(inhabitant.id) ||
+          active.target?.position === null ||
+          active.target?.position === undefined ||
+          active.target.position.x !== project.position.x ||
+          active.target.position.y !== project.position.y) {
+        throw new RangeError("Active construction action must match an assigned active project and site");
       }
     }
 
