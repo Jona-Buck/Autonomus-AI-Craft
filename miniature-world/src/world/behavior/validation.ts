@@ -47,19 +47,22 @@ function validateTarget(value: unknown, kind: ActionKind): asserts value is Acti
     }
   }
 
-  if (kind === "socialize" && inhabitantId === null) {
-    throw new TypeError("Socialize action requires a target inhabitant");
+  if (kind === "socialize" && (inhabitantId === null || position === null)) {
+    throw new TypeError("Socialize action requires a target inhabitant and map position");
   }
   if (kind === "explore" && position === null) {
     throw new TypeError("Explore action requires a target position");
   }
   if ((kind === "gather-food" || kind === "gather-wood" ||
        kind === "gather-stone" || kind === "fetch-water") &&
-      resourceNodeId === null) {
-    throw new TypeError(`${kind} action requires a resource node ID`);
+      (resourceNodeId === null || position === null)) {
+    throw new TypeError(`${kind} action requires a resource node ID and map position`);
   }
-  if (kind === "build" && position === null && buildingId === null) {
-    throw new TypeError("Build action requires a site position or building ID");
+  if (kind === "build" && position === null) {
+    throw new TypeError("Build action requires a site position");
+  }
+  if ((kind === "eat" || kind === "rest" || kind === "idle") && value !== null) {
+    throw new TypeError(`${kind} action must not contain a target`);
   }
 
   if (kind !== "socialize" && inhabitantId !== null) {
