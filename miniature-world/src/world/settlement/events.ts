@@ -4,6 +4,17 @@ import type {
   ResourceInventory
 } from "../model";
 
+export interface BuildingPlannedEvent {
+  readonly tick: number;
+  readonly kind: "building-planned";
+  readonly buildingId: string;
+  readonly buildingType: BuildingType;
+  readonly position: GridPosition;
+  readonly capacityDeficit: number;
+  readonly housingPriority: number;
+  readonly message: string;
+}
+
 export interface BuildingStartedEvent {
   readonly tick: number;
   readonly kind: "building-started";
@@ -55,6 +66,7 @@ export interface ShelterAssignedEvent {
 }
 
 export type SettlementEvent =
+  | BuildingPlannedEvent
   | BuildingStartedEvent
   | BuilderJoinedEvent
   | BuildingCompletedEvent
