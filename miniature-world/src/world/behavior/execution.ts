@@ -1,4 +1,4 @@
-import type { ActiveActionState, Inhabitant, InhabitantActivity, WorldMap } from "../model";
+import type { ActiveActionState, GridPosition, Inhabitant, InhabitantActivity, WorldMap } from "../model";
 import { findPath } from "../pathfinding";
 import { validateInhabitant } from "../inhabitants";
 import { validateScoredAction } from "./validation";
@@ -39,7 +39,8 @@ export function beginAction(
   scoredAction: ScoredAction,
   map: WorldMap,
   currentTick: number,
-  ticksPerDay: number
+  ticksPerDay: number,
+  blockedPositions: readonly GridPosition[] = []
 ): Inhabitant | null {
   validateInhabitant(inhabitant, map, ticksPerDay, currentTick);
   validateScoredAction(scoredAction);
@@ -56,7 +57,7 @@ export function beginAction(
   let pathCost = 0;
 
   if (target?.position !== null && target?.position !== undefined) {
-    const result = findPath(map, inhabitant.position, target.position);
+    const result = findPath(map, inhabitant.position, target.position, blockedPositions);
     if (!result) return null;
     path = result.positions;
     pathCost = result.totalCost;
@@ -185,6 +186,19 @@ export function beginBestAction(
 ): BegunActionResult {
   const decision = decideAction(context, options);
   const ranked = [decision.selected, ...decision.alternatives];
+  const blockedPositions: GridPosition[] = [
+    ...context.buildings
+      .filter((building) => building.status !== "completed")
+      .map((building) => building.position),
+    ...context.population
+      .filter((person) =>
+        person.id !== context.actor.id &&
+        (person.activeAction?.kind === "build" || person.activeAction?.kind === "help") &&
+        person.activeAction.target?.position !== null &&
+        person.activeAction.target?.position !== undefined
+      )
+      .map((person) => person.activeAction!.target!.position!)
+  ];
 
   for (const candidate of ranked) {
     const inhabitant = beginAction(
@@ -192,7 +206,8 @@ export function beginBestAction(
       candidate,
       context.map,
       context.tick,
-      context.ticksPerDay
+      context.ticksPerDay,
+      blockedPositions
     );
     if (inhabitant !== null) {
       return { decision, chosen: candidate, inhabitant };
