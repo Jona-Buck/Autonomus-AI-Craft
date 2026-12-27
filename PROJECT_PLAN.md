@@ -1070,15 +1070,6 @@ Arbeitspakete:
 
 **CI-Nachweis M6.2:** Workflow `52153502599` (Run 394), Job `161269686518`, Commit `ccff95d59c5446e12d9ad157cf50a8b6d174c6c071895120c657533f0cd11ea9`; 217 Tests in 26 Testdateien bestanden, TypeScript-Prüfung (`tsc -b`) und Vite-7.3.8-Produktionsbuild erfolgreich.
 
-**Abgrenzung:** Die Terrainfläche ist derzeit absichtlich eben und einfarbig. Höhenrelief, biomeabhängige Darstellung, Wasser/Ufer und Vegetation gehören zu den folgenden M6-Unterpunkten. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
-
-**Abnahme:**
-- Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
-- Auswahl funktioniert für Bewohner und Gebäude.
-- Kamera funktioniert auf Maus- und Touchgeräten.
-- Rendern verändert keine Simulationsdaten.
-- Der Renderer kann aus einem Snapshot wiederhergestellt werden.
-
 **M6.3 — Höhen und Geländearten sichtbar unterscheiden (Abgeschlossen, CI-verifiziert)**
 
 - [x] Normierte Zellenhöhen werden deterministisch in eine sichtbare 3D-Höhenreliefprojektion übertragen; die Wasserlinie liegt bei Elevation `0.39`, die vertikale Skalierung beträgt `10` Three.js-Einheiten pro normierter Einheit.
@@ -1090,6 +1081,15 @@ Arbeitspakete:
 - [x] Rendering bleibt eine schreibgeschützte Projektion: `WorldMap` wird nicht verändert.
 
 **CI-Nachweis M6.3:** Workflow `52156051406` (Run 396), Job `161277879031`, Code-Commit `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`; 220 Tests in 26 Testdateien bestanden, `tsc -b` und Vite-7.3.8-Produktionsbuild erfolgreich. Die manuelle visuelle Abnahme in einem echten Browser und auf einem Mobilgerät steht weiterhin aus.
+
+**Abgrenzung:** Die Terrainfläche ist derzeit absichtlich eben und einfarbig. Höhenrelief, biomeabhängige Darstellung, Wasser/Ufer und Vegetation gehören zu den folgenden M6-Unterpunkten. Die echte WebGL-Darstellung ist durch CI strukturell getestet, aber noch nicht manuell in einem Browser oder auf einem Mobilgerät visuell abgenommen.
+
+**Abnahme:**
+- Eine Welt mit Karte, Gebäuden und Bewohnern wird vollständig dargestellt.
+- Auswahl funktioniert für Bewohner und Gebäude.
+- Kamera funktioniert auf Maus- und Touchgeräten.
+- Rendern verändert keine Simulationsdaten.
+- Der Renderer kann aus einem Snapshot wiederhergestellt werden.
 
 ### M7 — Vollständige Bedienoberfläche
 

@@ -8,7 +8,7 @@
 - **Current task:** Implement a distinct water surface and shoreline projection from the existing map data. Keep shore geometry deterministic and separate from authoritative WorldMap/simulation data; cover water boundaries and map immutability with focused tests.
 - **Latest verified CI:** Run 52156051406 (run 396), job 161277879031 — success; 220 tests passed across 26 test files, `tsc -b` passed, Vite 7.3.8 production build passed.
 - **Verified code commit:** `6ca8523da215c5413fddee8db4bd08941fdd9426e584d8f5d111fc8ac12dbf71`
-- **Plan documentation commit:** `6053aa14289becc304d001daf16e07b6ad0b2c7302c1d9698e1c0c3d6f509cd7`.
+- **Plan documentation commit:** `9f36541b18ebaaf8840a41ed84d1821572c826165ead7282cdc64d7790f27d17`.
 
 ## Completed milestones
 
@@ -192,14 +192,6 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Four terrain-focused tests; CI run 52153502599 passed all 217 tests in 26 files, TypeScript and production build.
 - Visual relief/biome styling remains M6.3; no manual real-browser/mobile visual QA yet.
 
-**Next: M6.4 — Add a distinct water surface and shoreline projection.**
-
-- Terrain, water, vegetation, rocks and building rendering.
-- Resident models, movement/idle/work animations, light/time synchronization.
-- Camera, object selection, inspector hooks, touch controls and WebGL fallback.
-- Renderer remains a read-only projection of simulation snapshots.
-
-
 **Completed M6.3 — Terrain elevation and biome rendering**
 - Normalized cell elevation is mapped to vertical relief with waterline 0.39 and scale 10.
 - Each grid corner averages all adjacent cell elevations, preventing cracks at horizontal and vertical cell borders.
@@ -208,6 +200,14 @@ The logical simulation remains deterministic and local-first. The latest verifie
 - Platform top is below the minimum possible projected terrain elevation.
 - Seven targeted terrain tests; CI run 52156051406 passed 220 tests in 26 files, TypeScript build and Vite production build.
 - Manual browser/mobile visual QA remains outstanding.
+**Next: M6.4 — Add a distinct water surface and shoreline projection.**
+
+- Terrain, water, vegetation, rocks and building rendering.
+- Resident models, movement/idle/work animations, light/time synchronization.
+- Camera, object selection, inspector hooks, touch controls and WebGL fallback.
+- Renderer remains a read-only projection of simulation snapshots.
+
+
 ### M7 — User interface
 
 - World-time controls, speed controls, status summaries, resident/building inspector.
