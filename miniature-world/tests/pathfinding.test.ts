@@ -6,7 +6,7 @@ import {
   type TerrainType,
   type WorldMap
 } from "../src/world/model";
-import { findPath } from "../src/world/pathfinding";
+import { findPath, findReachablePathCosts } from "../src/world/pathfinding";
 import { generateWorldMap } from "../src/world/map-generator";
 
 type CellOverride = Partial<Pick<GridCell, "terrain" | "elevation" | "walkable" | "buildable">>;
@@ -223,6 +223,33 @@ describe("deterministic A-star pathfinding", () => {
         }
       }
     }
+  });
+
+  it("computes one deterministic weighted distance field matching A* route costs", () => {
+    const map = makeMap(8, 8, new Map([
+      ["4,0", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,1", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,2", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,3", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,4", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,5", { terrain: "rock", walkable: false, buildable: false }],
+      ["4,6", { terrain: "rock", walkable: false, buildable: false }]
+    ]));
+    const start = { x: 1, y: 1 };
+    const costs = findReachablePathCosts(map, start);
+    expect(costs[start.y * map.width + start.x]).toBe(0);
+
+    const goals = [{ x: 6, y: 2 }, { x: 6, y: 6 }, { x: 2, y: 7 }];
+    for (const goal of goals) {
+      const path = findPath(map, start, goal);
+      expect(path).not.toBeNull();
+      expect(costs[goal.y * map.width + goal.x]).toBeCloseTo(path!.totalCost);
+    }
+    expect(costs[4 * map.width + 4]).toBe(Number.POSITIVE_INFINITY);
+    expect(() => findReachablePathCosts(
+      makeMap(8, 8, new Map([["1,1", { walkable: false }]])),
+      start
+    )).toThrow(/walkable cell/);
   });
 
   it("returns the same path and cost for identical requests", () => {
