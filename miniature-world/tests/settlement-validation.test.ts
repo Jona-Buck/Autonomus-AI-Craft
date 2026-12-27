@@ -48,11 +48,18 @@ function freeBuildableSite(
   const occupied = new Set([
     ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
     ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
-    `${world.storage!.position.x},${world.storage!.position.y}`,
+    ...world.buildings.map((building) => `${building.position.x},${building.position.y}`),
     ...additionallyOccupied.map((position) => `${position.x},${position.y}`)
   ]);
   const cell = world.map!.cells.find((candidate) =>
-    candidate.buildable && !occupied.has(`${candidate.x},${candidate.y}`)
+    candidate.buildable &&
+    !occupied.has(`${candidate.x},${candidate.y}`) &&
+    world.buildings.every((building) =>
+      Math.max(
+        Math.abs(candidate.x - building.position.x),
+        Math.abs(candidate.y - building.position.y)
+      ) >= 2
+    )
   );
   if (!cell) throw new Error("Seeded map did not produce a free buildable cell");
   return { x: cell.x, y: cell.y };
@@ -97,6 +104,59 @@ describe("settlement building domain validation", () => {
       world.resourceNodes,
       world.storage!
     )).toThrow(/positions must be unique/);
+  });
+
+  it("rejects building sites within the clearance ring or occupied by a resident", () => {
+    const world = createInitialWorld(4317);
+    const store = storageBuilding(world);
+    const origin = world.storage!.position;
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`)
+    ]);
+    const neighbor = [
+      { x: origin.x + 1, y: origin.y },
+      { x: origin.x - 1, y: origin.y },
+      { x: origin.x, y: origin.y + 1 },
+      { x: origin.x, y: origin.y - 1 }
+    ].find((position) =>
+      position.x >= 0 && position.y >= 0 &&
+      position.x < world.map!.width && position.y < world.map!.height &&
+      !occupied.has(`${position.x},${position.y}`)
+    );
+    expect(neighbor).toBeDefined();
+    const nearMap = {
+      ...world.map!,
+      cells: world.map!.cells.map((cell) =>
+        cell.x === neighbor!.x && cell.y === neighbor!.y
+          ? { ...cell, terrain: "grass" as const, walkable: true, buildable: true }
+          : cell
+      )
+    };
+    expect(() => validateBuildings(
+      [store, plannedShelter(neighbor!)],
+      nearMap,
+      world.inhabitants,
+      world.resourceNodes,
+      world.storage!
+    )).toThrow(/clear tile between them/);
+
+    const resident = world.inhabitants[0];
+    const occupiedMap = {
+      ...world.map!,
+      cells: world.map!.cells.map((cell) =>
+        cell.x === resident.position.x && cell.y === resident.position.y
+          ? { ...cell, terrain: "grass" as const, walkable: true, buildable: true }
+          : cell
+      )
+    };
+    expect(() => validateBuildings(
+      [store, plannedShelter(resident.position)],
+      occupiedMap,
+      world.inhabitants,
+      world.resourceNodes,
+      world.storage!
+    )).toThrow(/occupied by an inhabitant/);
   });
 
   it("rejects invalid construction counters, material reservations and shelter occupancy", () => {
