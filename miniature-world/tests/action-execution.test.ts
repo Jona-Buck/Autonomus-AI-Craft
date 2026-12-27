@@ -255,6 +255,8 @@ describe("persisted action execution and movement", () => {
     )!;
     const badIndex: Inhabitant = {
       ...started,
+      position: started.activeAction!.path[1],
+      activity: "walking",
       activeAction: { ...started.activeAction!, pathIndex: 2 }
     };
     expect(() => validateInhabitant(badIndex, world.map!, world.clock.ticksPerDay, 0))
