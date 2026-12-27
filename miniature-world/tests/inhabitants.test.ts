@@ -50,6 +50,19 @@ describe("starter inhabitant generation", () => {
     expect(() => createInitialInhabitants(new World(1), generateWorldMap(2))).toThrow(/same seed/);
   });
 
+  it("rejects an invalid map before consuming random state or entity IDs", () => {
+    const world = new World(1847);
+    const map = generateWorldMap(1847);
+    const malformedMap = {
+      ...map,
+      cells: map.cells.slice(1)
+    } as never;
+    const randomState = world.random.getState();
+    expect(() => createInitialInhabitants(world, malformedMap)).toThrow(/cell count/);
+    expect(world.random.getState()).toBe(randomState);
+    expect(world.createId()).toBe("person-000001");
+  });
+
   it("gives every starter a complete personality, need, inventory, and schedule", () => {
     const { world, map, inhabitants } = createFixture(42, 8);
     for (const person of inhabitants) {
