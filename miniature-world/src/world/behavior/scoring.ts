@@ -24,17 +24,19 @@ function manhattanDistance(a: GridPosition, b: GridPosition): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-function targetKey(option: ActionOption): string {
+function optionIdentity(option: ActionOption): string {
   const target = option.target;
   return [
     option.kind,
     target?.inhabitantId ?? "",
     target?.resourceNodeId ?? "",
     target?.buildingId ?? "",
-    target?.position ? `${target.position.y},${target.position.x}` : "",
-    option.durationTicks.toString(),
-    option.effort.toString()
+    target?.position ? `${target.position.y},${target.position.x}` : ""
   ].join("|");
+}
+
+function tieBreakKey(option: ActionOption): string {
+  return `${optionIdentity(option)}|${option.durationTicks}|${option.effort}`;
 }
 
 /** Stable FNV-1a tie key. This does not consume the simulation PRNG. */
@@ -166,7 +168,7 @@ export function scoreActionOptions(
   const seen = new Set<string>();
   for (const option of options) {
     validateActionOption(option);
-    const key = targetKey(option);
+    const key = optionIdentity(option);
     if (seen.has(key)) throw new RangeError("Action options must be unique before scoring");
     seen.add(key);
   }
@@ -175,9 +177,11 @@ export function scoreActionOptions(
     .map((option) => scoreOne(context, option))
     .sort((a, b) => {
       if (a.score !== b.score) return b.score - a.score;
-      const hashA = tieBreakHash(context.map.seed, context.actor.id, targetKey(a.option));
-      const hashB = tieBreakHash(context.map.seed, context.actor.id, targetKey(b.option));
+      const keyA = tieBreakKey(a.option);
+      const keyB = tieBreakKey(b.option);
+      const hashA = tieBreakHash(context.map.seed, context.actor.id, keyA);
+      const hashB = tieBreakHash(context.map.seed, context.actor.id, keyB);
       if (hashA !== hashB) return hashA - hashB;
-      return codepointCompare(targetKey(a.option), targetKey(b.option));
+      return codepointCompare(keyA, keyB);
     });
 }
