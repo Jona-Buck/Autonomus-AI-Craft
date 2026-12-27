@@ -259,7 +259,7 @@ describe("complete world sessions and snapshots", () => {
       world.resourceNodes,
       world.storage,
       world.buildings
-    )).toThrow(/active building site cannot be occupied by an unrelated inhabitant/);
+    )).toThrow(/Active construction action must match an assigned active project and site/);
     expect(canonicalStringify(world.snapshot())).toBe(before);
   });
 
