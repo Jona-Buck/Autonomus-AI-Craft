@@ -1,4 +1,5 @@
 import {
+  BUILDING_SCHEMA_VERSION,
   isBuildable,
   isGridPosition,
   type Building,
@@ -49,6 +50,9 @@ export function validateBuilding(
   map: WorldMap
 ): asserts value is Building {
   if (!isRecord(value)) throw new TypeError("Building must be a plain object");
+  if (value.schemaVersion !== BUILDING_SCHEMA_VERSION) {
+    throw new RangeError("Unsupported building schema version");
+  }
 
   const type = value.type;
   const validTypes: readonly BuildingType[] = [
