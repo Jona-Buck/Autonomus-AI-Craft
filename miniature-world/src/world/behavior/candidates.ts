@@ -227,6 +227,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
             building.position.x === position.x && building.position.y === position.y
           ) &&
           !population.some((person) =>
+            person.id !== actor.id &&
             person.position.x === position.x && person.position.y === position.y
           )
         )
