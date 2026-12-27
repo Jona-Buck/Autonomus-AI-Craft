@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createTerrainMesh } from "./terrain";
 import { createWaterMeshes, type WaterMeshes } from "./water";
+import { createWorldProps, type WorldProps } from "./props";
 import type { WorldMap } from "../world/model";
 
 export interface DioramaScene {
@@ -124,6 +125,18 @@ export function projectMapWater(view: DioramaScene, map: WorldMap): WaterMeshes 
   return projection;
 }
 
+/** Adds deterministic natural props derived from the validated map biomes. */
+export function projectMapProps(view: DioramaScene, map: WorldMap): WorldProps {
+  const projection = createWorldProps(map);
+  const previous = view.worldRoot.getObjectByName("map-natural-props");
+  if (previous !== undefined) {
+    view.worldRoot.remove(previous);
+    disposeDioramaScene(previous);
+  }
+  view.worldRoot.add(projection.group);
+  return projection;
+}
+
 function disposeObjectResources(object: THREE.Object3D): void {
   const mesh = object as THREE.Mesh;
   if (mesh.geometry) mesh.geometry.dispose();
@@ -133,6 +146,6 @@ function disposeObjectResources(object: THREE.Object3D): void {
   }
 }
 
-export function disposeDioramaScene(scene: THREE.Scene): void {
-  scene.traverse(disposeObjectResources);
+export function disposeDioramaScene(root: THREE.Object3D): void {
+  root.traverse(disposeObjectResources);
 }

@@ -1,0 +1,119 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { canonicalStringify } from "../src/core/serialize";
+import { createDioramaScene, disposeDioramaScene, projectMapProps, projectMapTerrain } from "../src/rendering/scene";
+import { createWorldProps } from "../src/rendering/props";
+import { generateWorldMap } from "../src/world/map-generator";
+
+describe("deterministic natural prop projection", () => {
+  it("places trees, meadow shrubs and rocks only on matching terrain types", () => {
+    const map = generateWorldMap(1847, 48, 48);
+    const props = createWorldProps(map);
+    const byPosition = (x: number, y: number) => map.cells[y * map.width + x];
+
+    expect(props.counts.trees).toBeGreaterThan(0);
+    expect(props.counts.shrubs).toBeGreaterThan(0);
+    expect(props.counts.rocks).toBeGreaterThan(0);
+    expect(props.placements).toHaveLength(
+      props.counts.trees + props.counts.shrubs + props.counts.rocks
+    );
+
+    for (const placement of props.placements) {
+      const cell = byPosition(placement.cellX, placement.cellY);
+      if (placement.kind === "tree") expect(cell.terrain).toBe("forest");
+      if (placement.kind === "shrub") expect(cell.terrain).toBe("grass");
+      if (placement.kind === "rock") expect(cell.terrain).toBe("rock");
+      expect(placement.x).toBeGreaterThanOrEqual(cell.x - 0.5);
+      expect(placement.x).toBeLessThanOrEqual(cell.x + 0.5);
+      expect(placement.z).toBeGreaterThanOrEqual(cell.y - 0.5);
+      expect(placement.z).toBeLessThanOrEqual(cell.y + 0.5);
+      expect(placement.y).toBeGreaterThan(-5);
+      expect(placement.scale).toBeGreaterThan(0);
+      expect(placement.rotation).toBeGreaterThanOrEqual(0);
+      expect(placement.rotation).toBeLessThan(Math.PI * 2);
+    }
+
+    props.group.traverse(object => {
+      if (object instanceof THREE.InstancedMesh) {
+        expect(object.count).toBeGreaterThan(0);
+        expect(object.castShadow).toBe(true);
+        expect(object.instanceMatrix.usage).toBe(THREE.StaticDrawUsage);
+      }
+    });
+    disposeDioramaScene(props.group);
+  });
+
+  it("repeats exact placements for the same map seed and changes distribution for another seed", () => {
+    const firstMap = generateWorldMap(1847, 48, 48);
+    const repeatedMap = generateWorldMap(1847, 48, 48);
+    const otherMap = generateWorldMap(99213, 48, 48);
+    const first = createWorldProps(firstMap);
+    const repeated = createWorldProps(repeatedMap);
+    const other = createWorldProps(otherMap);
+
+    expect(canonicalStringify(first.placements)).toBe(canonicalStringify(repeated.placements));
+    expect(first.counts).toEqual(repeated.counts);
+    expect(canonicalStringify(first.placements)).not.toBe(canonicalStringify(other.placements));
+    expect(first.group.children.map(child => child.name).sort()).toEqual(
+      ["forest-tree-lower-canopies", "forest-tree-trunks", "forest-tree-upper-canopies", "meadow-shrubs", "rock-formations"].sort()
+    );
+
+    disposeDioramaScene(first.group);
+    disposeDioramaScene(repeated.group);
+    disposeDioramaScene(other.group);
+  });
+
+  it("does not mutate the source map or include props in the domain model", () => {
+    const map = generateWorldMap(4381, 48, 48);
+    const before = canonicalStringify(map);
+    const props = createWorldProps(map);
+
+    expect(canonicalStringify(map)).toBe(before);
+    expect(Object.keys(map)).not.toContain("props");
+    expect(props.group.name).toBe("map-natural-props");
+
+    disposeDioramaScene(props.group);
+  });
+
+  it("replaces previous natural prop instances and safely handles maps with no eligible biomes", () => {
+    const view = createDioramaScene(800, 600);
+    const map = generateWorldMap(1847, 48, 48);
+    projectMapTerrain(view, map);
+    const first = projectMapProps(view, map);
+    expect(view.worldRoot.getObjectByName("map-natural-props")).toBe(first.group);
+
+    const second = projectMapProps(view, map);
+    expect(second.group).not.toBe(first.group);
+    expect(view.worldRoot.children.filter(child =>
+      child.name === "map-natural-props"
+    )).toHaveLength(1);
+
+    const settlementIndex = map.settlementOrigin.y * map.width + map.settlementOrigin.x;
+    const noEligibleBiomes = {
+      ...map,
+      cells: map.cells.map((cell, index) => {
+        if (index === settlementIndex) {
+          return {...cell, terrain:"grass" as const, walkable:true, buildable:true};
+        }
+        const isWater = cell.terrain === "water";
+        return {
+          ...cell,
+          terrain: isWater ? "water" as const : "sand" as const,
+          walkable: !isWater,
+          buildable: false
+        };
+      })
+    };
+    const empty = projectMapProps(view, noEligibleBiomes);
+    expect(empty.placements).toHaveLength(0);
+    expect(empty.counts).toEqual({trees:0,shrubs:0,rocks:0});
+    expect(empty.group.children).toHaveLength(0);
+    disposeDioramaScene(view.scene);
+  });
+
+  it("rejects malformed or reordered map data before creating any props", () => {
+    const map = generateWorldMap(1847, 12, 12);
+    const malformed = {...map, cells:[...map.cells].reverse()};
+    expect(() => createWorldProps(malformed)).toThrow(/row-major/);
+  });
+});
