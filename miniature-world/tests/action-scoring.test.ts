@@ -253,8 +253,9 @@ describe("explainable action scoring", () => {
       tick: world.clock.currentTick,
       ticksPerDay: world.clock.ticksPerDay,
       map: world.map!,
-    resourceNodes: world.resourceNodes,
-    storage: world.storage!,
+      resourceNodes: world.resourceNodes,
+      storage: world.storage!,
+      buildings: world.buildings,
       actor: population[0],
       population
     };
