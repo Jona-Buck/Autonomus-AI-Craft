@@ -61,7 +61,7 @@ export function validateResourceNodes(
     if (ids.has(node.id)) throw new RangeError("Resource node IDs must be unique");
     ids.add(node.id);
     const key = `${node.position.x},${node.position.y}`;
-    if (positions.has(key)) throw new RangeError("Only one resource node may occupy a map position");
+    if (positions.has(key)) throw new RangeError("Resource node positions must be unique");
     positions.add(key);
   }
 }
