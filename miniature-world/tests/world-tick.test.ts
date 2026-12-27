@@ -310,13 +310,6 @@ describe("autonomous world tick", () => {
       score: 90,
       reason: "This resident is helping the primary builder complete the shelter."
     };
-    const activeHelper = beginAction(
-      helperReady,
-      help,
-      world.map!,
-      world.clock.currentTick,
-      world.clock.ticksPerDay
-    )!;
     const rest: ScoredAction = {
       option: { kind: "rest", target: null, durationTicks: 120, effort: 0.1 },
       score: 70,
@@ -324,7 +317,7 @@ describe("autonomous world tick", () => {
     };
     const population = world.inhabitants.map((person) => {
       if (person.id === builder.id) return activeBuilder;
-      if (person.id === helper.id) return activeHelper;
+      if (person.id === helper.id) return helperReady;
       return beginAction(
         person,
         rest,
@@ -337,7 +330,7 @@ describe("autonomous world tick", () => {
       ...planned,
       status: "under-construction" as const,
       reservedMaterials: required,
-      builderIds: [builder.id, helper.id]
+      builderIds: [builder.id]
     };
     const buildings = world.buildings.map((building) =>
       building.id === projectId ? project : building
@@ -345,14 +338,28 @@ describe("autonomous world tick", () => {
     world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
 
     let helpCompletion: ReturnType<typeof advanceWorldTick> | undefined;
-    for (let count = 0; count <= activeHelper.activeAction!.durationTicks + 1 && helpCompletion === undefined; count += 1) {
+    const lifecycleEvents: Array<
+      ReturnType<typeof advanceWorldTick>["settlementEvents"][number]
+    > = [];
+    for (let count = 0; count < 40 && helpCompletion === undefined; count += 1) {
       const result = advanceWorldTick(world);
+      lifecycleEvents.push(...result.settlementEvents);
       if (result.completed.some((entry) =>
         entry.inhabitantId === helper.id && entry.kind === "help"
       )) helpCompletion = result;
     }
 
     expect(helpCompletion).toBeDefined();
+    const joined = lifecycleEvents.filter((event) =>
+      event.kind === "builder-joined" && event.buildingId === projectId
+    );
+    expect(joined).toHaveLength(1);
+    expect(joined[0]).toMatchObject({
+      kind: "builder-joined",
+      buildingType: "shelter",
+      builderId: helper.id,
+      totalBuilders: 2
+    });
     const updatedProject = world.buildings.find((building) => building.id === projectId)!;
     expect(updatedProject.workCompleted).toBe(4);
     expect(updatedProject.status).toBe("under-construction");
