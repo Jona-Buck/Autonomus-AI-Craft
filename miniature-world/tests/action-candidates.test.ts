@@ -140,6 +140,26 @@ describe("feasible action candidate generation", () => {
     );
   });
 
+  it("offers a routed eat action from shared storage when personal food is empty", () => {
+    const base = makeContext(9110);
+    const hungry = withActor(base, {
+      inventory: { ...base.actor.inventory, food: 0 },
+      needs: { ...base.actor.needs, hunger: 0 }
+    });
+    const withSharedFood: DecisionContext = {
+      ...hungry,
+      storage: {
+        ...hungry.storage,
+        inventory: { ...hungry.storage.inventory, food: 2 }
+      }
+    };
+    const eat = buildActionOptions(withSharedFood).find((option) => option.kind === "eat");
+    expect(eat).toBeDefined();
+    expect(eat!.target?.buildingId).toBe(withSharedFood.storage.id);
+    expect(eat!.target?.position).toEqual(withSharedFood.storage.position);
+    expect(eat!.durationTicks).toBeGreaterThan(0);
+  });
+
   it("offers a gathering action only for a valid available resource node", () => {
     const base = makeContext(9111);
     const nodes = [...base.resourceNodes].sort((a, b) => {
