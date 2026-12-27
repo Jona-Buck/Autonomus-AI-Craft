@@ -4,6 +4,7 @@ import {
   validateLegacyWorldState,
   validateWorldState,
   validateWorldStateV2,
+  validateWorldStateV4,
   validateWorldStateV3
 } from "./serialize";
 import { validateInhabitants } from "../world/inhabitants";
@@ -11,7 +12,9 @@ import { validateWorldMap } from "../world/validation";
 import { validateResourceNodes, validateSharedStorage } from "../world/economy/validation";
 import type { ResourceNodeState, SharedStorageState } from "../world/economy/types";
 import { createInitialEconomy } from "../world/economy/generator";
-import type { Inhabitant, WorldMap } from "../world/model";
+import { validateBuildings } from "../world/settlement/validation";
+import { createInitialBuildings } from "../world/settlement/factory";
+import type { Building, Inhabitant, WorldMap } from "../world/model";
 
 export interface LegacyWorldState {
   schemaVersion: 1;
@@ -45,7 +48,7 @@ export interface Version3WorldState {
   inhabitants: Inhabitant[];
 }
 
-export interface WorldState {
+export interface Version4WorldState {
   schemaVersion: 4;
   seed: number;
   tick: number;
@@ -58,6 +61,20 @@ export interface WorldState {
   storage: SharedStorageState | null;
 }
 
+export interface WorldState {
+  schemaVersion: 5;
+  seed: number;
+  tick: number;
+  ticksPerDay: number;
+  randomState: number;
+  nextEntityId: number;
+  map: WorldMap | null;
+  inhabitants: Inhabitant[];
+  resourceNodes: ResourceNodeState[];
+  storage: SharedStorageState | null;
+  buildings: Building[];
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -65,7 +82,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function largestEntitySequence(
   inhabitants: readonly Inhabitant[],
   resourceNodes: readonly ResourceNodeState[] = [],
-  storage: SharedStorageState | null = null
+  storage: SharedStorageState | null = null,
+  buildings: readonly Building[] = []
 ): number {
   let largest = 0;
   for (const inhabitant of inhabitants) {
@@ -80,6 +98,10 @@ function largestEntitySequence(
   if (storage !== null) {
     largest = Math.max(largest, Number(storage.id.slice("storage-".length)));
   }
+  for (const building of buildings) {
+    const prefix = building.type === "storage" ? "storage-" : "building-";
+    largest = Math.max(largest, Number(building.id.slice(prefix.length)));
+  }
   return largest;
 }
 
@@ -87,9 +109,10 @@ function validateNextId(
   nextId: number,
   inhabitants: readonly Inhabitant[],
   resourceNodes: readonly ResourceNodeState[] = [],
-  storage: SharedStorageState | null = null
+  storage: SharedStorageState | null = null,
+  buildings: readonly Building[] = []
 ): void {
-  if (nextId <= largestEntitySequence(inhabitants, resourceNodes, storage)) {
+  if (nextId <= largestEntitySequence(inhabitants, resourceNodes, storage, buildings)) {
     throw new RangeError("World entity ID sequence would collide with a saved entity or memory ID");
   }
 }
@@ -103,6 +126,7 @@ export class World {
   private population: Inhabitant[] = [];
   private nodes: ResourceNodeState[] = [];
   private sharedStorage: SharedStorageState | null = null;
+  private settlementBuildings: Building[] = [];
 
   constructor(seed: number, ticksPerDay = 240) {
     if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
@@ -120,7 +144,10 @@ export class World {
       throw new RangeError("World and map seeds must match");
     }
     validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
-    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage);
+    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage, this.settlementBuildings);
+    if (this.settlementBuildings.length > 0) {
+      validateBuildings(this.settlementBuildings, map, inhabitants as Inhabitant[], this.nodes, this.sharedStorage!);
+    }
 
     // Check active action references against the current economy before commit.
     this.assertActionReferences(inhabitants as Inhabitant[], this.nodes, this.sharedStorage);
@@ -136,37 +163,58 @@ export class World {
       }
       this.nodes = [];
       this.sharedStorage = null;
+      this.settlementBuildings = [];
       return;
     }
 
     validateResourceNodes(nodes, this.worldMap, this.clock.currentTick);
     validateSharedStorage(storage, this.worldMap);
-    validateNextId(this.nextId, this.population, nodes, storage);
+    validateNextId(this.nextId, this.population, nodes, storage, this.settlementBuildings);
     this.assertActionReferences(this.population, nodes, storage);
+    if (this.settlementBuildings.length > 0) {
+      validateBuildings(this.settlementBuildings, this.worldMap, this.population, nodes as ResourceNodeState[], storage as SharedStorageState);
+    }
 
     this.nodes = structuredClone(nodes);
     this.sharedStorage = structuredClone(storage);
   }
 
-  /** Validates and atomically restores map, population, nodes, and storage together. */
+  /** Validates and atomically restores map, population, economy and settlement together. */
   setCompleteState(
     map: unknown,
     inhabitants: unknown,
     nodes: unknown,
-    storage: unknown
+    storage: unknown,
+    buildings: unknown
   ): void {
     validateWorldMap(map);
     if (map.seed !== this.seed) throw new RangeError("World and map seeds must match");
     validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
     validateResourceNodes(nodes, map, this.clock.currentTick);
     validateSharedStorage(storage, map);
-    validateNextId(this.nextId, inhabitants, nodes, storage);
+    validateBuildings(buildings, map, inhabitants as Inhabitant[], nodes as ResourceNodeState[], storage as SharedStorageState);
+    validateNextId(this.nextId, inhabitants, nodes, storage, buildings as Building[]);
     this.assertActionReferences(inhabitants as Inhabitant[], nodes, storage);
 
     this.worldMap = structuredClone(map);
     this.population = structuredClone(inhabitants);
     this.nodes = structuredClone(nodes);
     this.sharedStorage = structuredClone(storage);
+    this.settlementBuildings = structuredClone(buildings);
+  }
+
+  /** Validates and atomically installs settlement buildings. */
+  setBuildings(buildings: unknown): void {
+    if (this.worldMap === null || this.sharedStorage === null) {
+      if (!Array.isArray(buildings) || buildings.length !== 0) {
+        throw new RangeError("A world without a map and shared storage cannot contain buildings");
+      }
+      this.settlementBuildings = [];
+      return;
+    }
+    validateBuildings(buildings, this.worldMap, this.population, this.nodes, this.sharedStorage);
+    validateNextId(this.nextId, this.population, this.nodes, this.sharedStorage, buildings as Building[]);
+    this.settlementBuildings = structuredClone(buildings);
   }
 
   /** Atomically commits the entire simulation population and economy. */
@@ -181,8 +229,9 @@ export class World {
     validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
     validateResourceNodes(nodes, this.worldMap, this.clock.currentTick);
     validateSharedStorage(storage, this.worldMap);
-    validateNextId(this.nextId, inhabitants, nodes, storage);
+    validateNextId(this.nextId, inhabitants, nodes, storage, this.settlementBuildings);
     this.assertActionReferences(inhabitants as Inhabitant[], nodes, storage);
+    validateBuildings(this.settlementBuildings, this.worldMap, inhabitants as Inhabitant[], nodes as ResourceNodeState[], storage as SharedStorageState);
 
     this.population = structuredClone(inhabitants);
     this.nodes = structuredClone(nodes);
@@ -204,8 +253,11 @@ export class World {
       return;
     }
     validateInhabitants(inhabitants, this.worldMap, this.clock.ticksPerDay, this.clock.currentTick);
-    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage);
+    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage, this.settlementBuildings);
     this.assertActionReferences(inhabitants as Inhabitant[], this.nodes, this.sharedStorage);
+    if (this.settlementBuildings.length > 0) {
+      validateBuildings(this.settlementBuildings, this.worldMap, inhabitants as Inhabitant[], this.nodes, this.sharedStorage!);
+    }
     this.population = structuredClone(inhabitants);
   }
 
@@ -266,6 +318,10 @@ export class World {
     return this.sharedStorage === null ? null : structuredClone(this.sharedStorage);
   }
 
+  get buildings(): Building[] {
+    return structuredClone(this.settlementBuildings);
+  }
+
   get populationCount(): number {
     return this.population.length;
   }
@@ -282,6 +338,8 @@ export class World {
       validateWorldStateV2(input);
     } else if (version === 3) {
       validateWorldStateV3(input);
+    } else if (version === 4) {
+      validateWorldStateV4(input);
     } else {
       validateWorldState(input);
     }
@@ -304,6 +362,7 @@ export class World {
       world.setDomainState(legacyMap, migrated);
       const economy = createInitialEconomy(world, legacyMap);
       world.setEconomyState(economy.nodes, economy.storage);
+      world.setBuildings(createInitialBuildings(economy.storage));
     } else if (version === 3 && input.map !== null) {
       const legacy = input as unknown as Version3WorldState;
       const legacyMap = legacy.map;
@@ -325,13 +384,24 @@ export class World {
       world.setDomainState(legacyMap, legacy.inhabitants);
       const economy = createInitialEconomy(world, legacyMap);
       world.setEconomyState(economy.nodes, economy.storage);
+      world.setBuildings(createInitialBuildings(economy.storage));
     } else if (version === 4 && input.map !== null) {
+      const current = input as unknown as Version4WorldState;
+      world.setCompleteState(
+        current.map,
+        current.inhabitants,
+        current.resourceNodes,
+        current.storage,
+        createInitialBuildings(current.storage!)
+      );
+    } else if (version === 5 && input.map !== null) {
       const current = input as unknown as WorldState;
       world.setCompleteState(
         current.map,
         current.inhabitants,
         current.resourceNodes,
-        current.storage
+        current.storage,
+        current.buildings
       );
     }
     return world;
@@ -355,7 +425,7 @@ export class World {
 
   snapshot(): WorldState {
     return {
-      schemaVersion: 4,
+      schemaVersion: 5,
       seed: this.seed,
       tick: this.clock.currentTick,
       ticksPerDay: this.clock.ticksPerDay,
@@ -364,7 +434,8 @@ export class World {
       map: this.map,
       inhabitants: this.inhabitants,
       resourceNodes: this.resourceNodes,
-      storage: this.storage
+      storage: this.storage,
+      buildings: this.buildings
     };
   }
 }
