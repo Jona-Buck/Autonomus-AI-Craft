@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { World } from "../src/core/world";
 import { createInitialWorld } from "../src/world/factory";
 import { isWalkable } from "../src/world/model";
 import { buildActionOptions } from "../src/world/behavior/candidates";
