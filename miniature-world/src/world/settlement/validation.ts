@@ -212,11 +212,11 @@ export function validateBuildings(
     }
     buildingPositions.add(positionKey);
 
-    if (inhabitants.some((person) =>
+    if (building.status !== "completed" && inhabitants.some((person) =>
       person.position.x === building.position.x &&
       person.position.y === building.position.y
     )) {
-      throw new RangeError("A building site cannot be occupied by an inhabitant");
+      throw new RangeError("An active building site cannot be occupied by an inhabitant");
     }
 
     for (const personId of building.assignedInhabitantIds) {
