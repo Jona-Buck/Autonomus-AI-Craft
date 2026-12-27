@@ -5,6 +5,7 @@ import { createInitialWorld } from "../src/world/factory";
 import { validateInhabitants } from "../src/world/inhabitants";
 import { advanceWorldTick } from "../src/world/simulation/tick";
 import { beginAction } from "../src/world/behavior/execution";
+import { findPath } from "../src/world/pathfinding";
 import type { ScoredAction } from "../src/world/behavior/types";
 
 function runTicks(world: World, count: number): void {
@@ -79,6 +80,144 @@ describe("autonomous world tick", () => {
         expect(reciprocal!.affinity).toBe(relationship.affinity);
       }
     }
+  });
+
+  it("lets a resident help an active project and records help for both participants", () => {
+    const world = createInitialWorld(6801);
+    const helper = world.inhabitants[0];
+    const builder = world.inhabitants[1];
+    const occupied = new Set([
+      ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
+      ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
+      ...world.buildings.map((building) => `${building.position.x},${building.position.y}`)
+    ]);
+    const site = world.map!.cells.find((cell) =>
+      cell.buildable &&
+      !occupied.has(`${cell.x},${cell.y}`) &&
+      world.buildings.every((building) =>
+        Math.max(
+          Math.abs(cell.x - building.position.x),
+          Math.abs(cell.y - building.position.y)
+        ) >= 2
+      ) &&
+      Math.abs(cell.x - helper.position.x) + Math.abs(cell.y - helper.position.y) <= 12 &&
+      findPath(world.map!, helper.position, { x: cell.x, y: cell.y }) !== null &&
+      findPath(world.map!, builder.position, { x: cell.x, y: cell.y }) !== null
+    );
+    expect(site).toBeDefined();
+
+    const projectId = world.createId("building");
+    const required = { food: 0, wood: 2, stone: 1, water: 0 };
+    const planned = {
+      schemaVersion: 1 as const,
+      id: projectId,
+      type: "shelter" as const,
+      position: { x: site!.x, y: site!.y },
+      status: "planned" as const,
+      constructionProgress: 0,
+      workRequired: 20,
+      workCompleted: 0,
+      requiredMaterials: required,
+      reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
+      capacity: 4,
+      assignedInhabitantIds: [],
+      builderIds: []
+    };
+    world.setBuildings([...world.buildings, planned]);
+
+    const build: ScoredAction = {
+      option: {
+        kind: "build",
+        target: {
+          position: planned.position,
+          inhabitantId: null,
+          resourceNodeId: null,
+          buildingId: projectId
+        },
+        durationTicks: 120,
+        effort: 0.5
+      },
+      score: 90,
+      reason: "This resident is the primary builder for the shelter project."
+    };
+    const activeBuilder = beginAction(
+      builder,
+      build,
+      world.map!,
+      world.clock.currentTick,
+      world.clock.ticksPerDay
+    )!;
+    const rest: ScoredAction = {
+      option: { kind: "rest", target: null, durationTicks: 120, effort: 0.1 },
+      score: 70,
+      reason: "The resident is resting while the shelter is under construction."
+    };
+    const population = world.inhabitants.map((person) => {
+      if (person.id === builder.id) return activeBuilder;
+      if (person.id === helper.id) {
+        return {
+          ...person,
+          needs: {
+            ...person.needs,
+            hunger: 100,
+            energy: 80,
+            community: 100,
+            belonging: 100
+          },
+          traits: {
+            ...person.traits,
+            diligence: 1,
+            sociability: 0,
+            curiosity: 0
+          }
+        };
+      }
+      return beginAction(
+        person,
+        rest,
+        world.map!,
+        world.clock.currentTick,
+        world.clock.ticksPerDay
+      )!;
+    });
+    const project = {
+      ...planned,
+      status: "under-construction" as const,
+      reservedMaterials: required,
+      builderIds: [builder.id]
+    };
+    const buildings = world.buildings.map((building) =>
+      building.id === projectId ? project : building
+    );
+    world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
+
+    const started = advanceWorldTick(world);
+    expect(started.started.some((entry) =>
+      entry.inhabitantId === helper.id && entry.kind === "help"
+    )).toBe(true);
+    const helperAction = world.inhabitants.find((person) => person.id === helper.id)!.activeAction!;
+    expect(helperAction.kind).toBe("help");
+    expect(world.buildings.find((building) => building.id === projectId)?.builderIds)
+      .toContain(helper.id);
+
+    let helpCompletion: ReturnType<typeof advanceWorldTick> | undefined;
+    for (let count = 0; count <= helperAction.durationTicks + 1 && helpCompletion === undefined; count += 1) {
+      const result = advanceWorldTick(world);
+      if (result.completed.some((entry) =>
+        entry.inhabitantId === helper.id && entry.kind === "help"
+      )) helpCompletion = result;
+    }
+
+    expect(helpCompletion).toBeDefined();
+    const updatedProject = world.buildings.find((building) => building.id === projectId)!;
+    expect(updatedProject.workCompleted).toBe(4);
+    expect(updatedProject.status).toBe("under-construction");
+    expect(world.inhabitants.find((person) => person.id === helper.id)!.memories.some((memory) =>
+      memory.kind === "help-given" && memory.summary.includes("construction project")
+    )).toBe(true);
+    expect(world.inhabitants.find((person) => person.id === builder.id)!.memories.some((memory) =>
+      memory.kind === "help-received" && memory.relatedInhabitantId === helper.id
+    )).toBe(true);
   });
 
   it("does not resolve a social encounter with a resident who is busy resting", () => {
