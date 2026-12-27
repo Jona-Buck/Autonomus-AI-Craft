@@ -1,21 +1,18 @@
 import * as THREE from "three";
+import { createTerrainMesh } from "./terrain";
+import type { WorldMap } from "../world/model";
 
 export interface DioramaScene {
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
   readonly worldRoot: THREE.Group;
-  readonly placeholderGround: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+  placeholderGround: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> | null;
   readonly platform: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
 }
 
 const WORLD_SIZE = 48;
 const WORLD_CENTER = (WORLD_SIZE - 1) / 2;
 
-/**
- * Creates the rendering world independently from the simulation domain.
- * The first pass is deliberately a neutral stage; terrain cells will replace
- * the placeholder ground in the next rendering milestone.
- */
 export function createDioramaScene(width = 1, height = 1): DioramaScene {
   const safeWidth = Number.isFinite(width) && width > 0 ? width : 1;
   const safeHeight = Number.isFinite(height) && height > 0 ? height : 1;
@@ -83,19 +80,40 @@ export function createDioramaScene(width = 1, height = 1): DioramaScene {
   worldRoot.add(placeholderGround);
 
   scene.add(worldRoot);
-
   return { scene, camera, worldRoot, placeholderGround, platform };
 }
 
-/** Releases GPU resources owned by a scene before its renderer is discarded. */
-export function disposeDioramaScene(scene: THREE.Scene): void {
-  scene.traverse((object) => {
-    const mesh = object as THREE.Mesh;
-    if (mesh.geometry) mesh.geometry.dispose();
+/** Replaces the temporary flat ground with a projection of the validated domain map. */
+export function projectMapTerrain(view: DioramaScene, map: WorldMap): THREE.Mesh<
+  THREE.BufferGeometry,
+  THREE.MeshStandardMaterial
+> {
+  const terrain = createTerrainMesh(map);
+  const previousTerrain = view.worldRoot.getObjectByName("map-derived-terrain");
+  if (previousTerrain instanceof THREE.Mesh) {
+    view.worldRoot.remove(previousTerrain);
+    disposeObjectResources(previousTerrain);
+  }
 
-    if (mesh.material) {
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) material.dispose();
-    }
-  });
+  if (view.placeholderGround !== null) {
+    view.worldRoot.remove(view.placeholderGround);
+    disposeObjectResources(view.placeholderGround);
+    view.placeholderGround = null;
+  }
+
+  view.worldRoot.add(terrain);
+  return terrain;
+}
+
+function disposeObjectResources(object: THREE.Object3D): void {
+  const mesh = object as THREE.Mesh;
+  if (mesh.geometry) mesh.geometry.dispose();
+  if (mesh.material) {
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials) material.dispose();
+  }
+}
+
+export function disposeDioramaScene(scene: THREE.Scene): void {
+  scene.traverse(disposeObjectResources);
 }

@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { createDioramaScene, disposeDioramaScene } from "./scene";
+import { projectMapTerrain, createDioramaScene, disposeDioramaScene } from "./scene";
+import type { WorldMap } from "../world/model";
 
 const MAX_DEVICE_PIXEL_RATIO = 2;
 
@@ -8,7 +9,6 @@ export function limitDevicePixelRatio(value: number): number {
   return Math.min(MAX_DEVICE_PIXEL_RATIO, Math.max(1, value));
 }
 
-/** Updates camera projection only for a valid, non-zero viewport. */
 export function updateCameraViewport(
   camera: THREE.PerspectiveCamera,
   width: number,
@@ -57,7 +57,12 @@ export class DioramaRenderer {
     this.observeContainer();
   }
 
-  /** Draws the initial frame; continuous rendering is deferred until animation exists. */
+  setTerrain(map: WorldMap): void {
+    if (this.disposed) return;
+    projectMapTerrain(this.view, map);
+    this.renderFrame();
+  }
+
   start(): void {
     if (this.disposed) return;
     this.renderFrame();

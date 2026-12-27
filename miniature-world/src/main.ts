@@ -24,8 +24,10 @@ let renderer: DioramaRenderer | null = null;
 
 try {
   if (!canvasHost) throw new Error("The world canvas host is missing.");
+  if (!world.map) throw new Error("The generated world has no map.");
 
   renderer = new DioramaRenderer(canvasHost);
+  renderer.setTerrain(world.map);
   renderer.start();
   if (fallback) fallback.hidden = true;
 
@@ -34,7 +36,7 @@ try {
 
   window.addEventListener("pagehide", () => renderer?.dispose(), { once: true });
 } catch (error) {
-  console.warn("Miniature World could not initialize WebGL; showing the static fallback.", error);
+  console.warn("Miniature World could not initialize its 3D view; showing the static fallback.", error);
   if (canvasHost) canvasHost.hidden = true;
   if (fallback) fallback.hidden = false;
   document.documentElement.dataset.renderer = "fallback";
