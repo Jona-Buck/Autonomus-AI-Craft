@@ -9,6 +9,7 @@ import type {
 import type { World } from "../../core/world";
 import { advanceActiveAction, beginBestAction } from "../behavior/execution";
 import { isAvailableForSocialInteraction } from "../behavior/availability";
+import { MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 import type { DecisionContext } from "../behavior/types";
 import type {
   EconomyEvent,
@@ -652,7 +653,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
         throw new RangeError("Chosen construction action references no active project");
       }
       const project = buildings[projectIndex];
-      if (project.builderIds.includes(actor.id) || project.builderIds.length >= 3) {
+      if (project.builderIds.includes(actor.id) || project.builderIds.length >= MAX_BUILDERS_PER_PROJECT) {
         throw new RangeError("Construction project cannot accept another builder");
       }
       buildings[projectIndex] = {
