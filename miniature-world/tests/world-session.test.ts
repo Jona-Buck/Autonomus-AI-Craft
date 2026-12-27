@@ -7,6 +7,7 @@ import { createInitialInhabitants } from "../src/world/inhabitants";
 import { BUILDING_SCHEMA_VERSION } from "../src/world/model";
 import { beginAction } from "../src/world/behavior/execution";
 import { findPath } from "../src/world/pathfinding";
+import { getConstructionWorkPositions } from "../src/world/settlement/placement";
 import type { ScoredAction } from "../src/world/behavior/types";
 
 function removeActiveAction(person: Record<string, unknown>): Record<string, unknown> {
@@ -153,13 +154,23 @@ describe("complete world sessions and snapshots", () => {
       builderIds: []
     };
     world.setBuildings([...world.buildings, planned]);
+    const workPosition = getConstructionWorkPositions(world.map!, planned).find((position) =>
+      !world.inhabitants.some((person) =>
+        person.position.x === position.x && person.position.y === position.y
+      ) &&
+      !world.resourceNodes.some((node) =>
+        node.position.x === position.x && node.position.y === position.y
+      ) &&
+      findPath(world.map!, world.inhabitants[0].position, position) !== null
+    );
+    expect(workPosition).toBeDefined();
 
     const actor = world.inhabitants[0];
     const buildAction: ScoredAction = {
       option: {
         kind: "build",
         target: {
-          position: planned.position,
+          position: workPosition!,
           inhabitantId: null,
           resourceNodeId: null,
           buildingId: projectId
@@ -198,7 +209,7 @@ describe("complete world sessions and snapshots", () => {
 
     const actorAtSite = {
       ...world.inhabitants.find((person) => person.id === actor.id)!,
-      position: planned.position,
+      position: workPosition!,
       activity: "idle" as const,
       goal: null,
       targetPosition: null,
