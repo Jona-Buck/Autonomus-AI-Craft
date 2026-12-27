@@ -310,12 +310,21 @@ describe("feasible action candidate generation", () => {
     );
     world.replaceSimulationState(population, world.resourceNodes, world.storage, buildings);
 
+    const helperReady = {
+      ...world.inhabitants.find((person) => person.id === helper.id)!,
+      needs: {
+        ...world.inhabitants.find((person) => person.id === helper.id)!.needs,
+        energy: 80
+      }
+    };
     const context: DecisionContext = {
       tick: world.clock.currentTick,
       ticksPerDay: world.clock.ticksPerDay,
       map: world.map!,
-      actor: world.inhabitants.find((person) => person.id === helper.id)!,
-      population: world.inhabitants,
+      actor: helperReady,
+      population: world.inhabitants.map((person) =>
+        person.id === helper.id ? helperReady : person
+      ),
       resourceNodes: world.resourceNodes,
       storage: world.storage!,
       buildings: world.buildings
