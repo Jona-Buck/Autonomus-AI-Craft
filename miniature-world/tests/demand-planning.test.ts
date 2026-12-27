@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
 import { advanceWorldTick } from "../src/world/simulation/tick";
+import { createPlannedBuilding } from "../src/world/settlement/factory";
+import { evaluateBuildingSites } from "../src/world/settlement/site-evaluation";
+import type { Building } from "../src/world/model";
 
 describe("demand-driven shelter planning", () => {
   it("plans one shelter when projected capacity is below population", () => {
@@ -99,40 +102,53 @@ describe("demand-driven shelter planning", () => {
   it("does not plan housing when completed shelter capacity already covers the population", () => {
     const world = createInitialWorld(11104);
     const initialPopulation = world.inhabitants;
-    const count = initialPopulation.length;
-    const shelters = [];
-    let remaining = count;
-    let nextX = 12;
-    let sequence = 1;
-
-    while (remaining > 0) {
-      const planned = {
-        schemaVersion: 1 as const,
-        id: `building-${(120000 + sequence).toString().padStart(6, "0")}`,
-        type: "shelter" as const,
-        position: { x: nextX, y: 12 },
-        status: "completed" as const,
-        constructionProgress: 100,
-        workRequired: 20,
-        workCompleted: 20,
-        requiredMaterials: { food: 0, wood: 4, stone: 2, water: 0 },
-        reservedMaterials: { food: 0, wood: 0, stone: 0, water: 0 },
-        capacity: 4,
-        assignedInhabitantIds: [] as string[],
-        builderIds: [] as string[]
-      };
-      shelters.push(planned);
-      nextX += 6;
-      sequence += 1;
-      remaining -= 4;
-    }
-
-    const assignedPopulation = initialPopulation.map((person, index) => {
-      const shelterIndex = Math.floor(index / 4);
-      const shelter = shelters[shelterIndex];
-      shelter.assignedInhabitantIds.push(person.id);
-      return { ...person, homeBuildingId: shelter.id };
+    const requiredShelters = Math.ceil(initialPopulation.length / 4);
+    const sites = evaluateBuildingSites({
+      map: world.map!,
+      buildingType: "shelter",
+      demand: 1,
+      storage: world.storage!,
+      resourceNodes: world.resourceNodes,
+      buildings: world.buildings,
+      inhabitants: initialPopulation
     });
+    const shelters: Building[] = [];
+    for (const site of sites) {
+      if (shelters.length >= requiredShelters) break;
+      if (shelters.some((shelter) =>
+        Math.max(
+          Math.abs(site.position.x - shelter.position.x),
+          Math.abs(site.position.y - shelter.position.y)
+        ) < 2
+      )) continue;
+      const planned = createPlannedBuilding(
+        world.createId("building"),
+        "shelter",
+        site.position
+      );
+      const assignedResidentIds = initialPopulation
+        .slice(shelters.length * 4, shelters.length * 4 + 4)
+        .map((person) => person.id);
+      shelters.push({
+        ...planned,
+        status: "completed",
+        constructionProgress: 100,
+        workCompleted: planned.workRequired,
+        assignedInhabitantIds: assignedResidentIds
+      });
+    }
+    expect(shelters).toHaveLength(requiredShelters);
+
+    const shelterByResident = new Map<string, string>();
+    for (const shelter of shelters) {
+      for (const residentId of shelter.assignedInhabitantIds) {
+        shelterByResident.set(residentId, shelter.id);
+      }
+    }
+    const assignedPopulation = initialPopulation.map((person) => ({
+      ...person,
+      homeBuildingId: shelterByResident.get(person.id) ?? null
+    }));
     world.replaceSimulationState(
       assignedPopulation,
       world.resourceNodes,
