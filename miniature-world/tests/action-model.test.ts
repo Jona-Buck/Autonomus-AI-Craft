@@ -5,7 +5,20 @@ import {
   validateDecisionContext,
   validateScoredAction
 } from "../src/world/behavior/validation";
-import type { ActionDecision, ActionOption, ScoredAction } from "../src/world/behavior/types";
+import type { ActionDecision, ActionOption, ScoredAction, DecisionContext } from "../src/world/behavior/types";
+import { createInitialWorld } from "../src/world/factory";
+
+function makeContext(): DecisionContext {
+  const world = createInitialWorld(1847);
+  const population = world.inhabitants;
+  return {
+    tick: world.clock.currentTick,
+    ticksPerDay: world.clock.ticksPerDay,
+    map: world.map!,
+    actor: population[0],
+    population
+  };
+}
 
 function scored(
   kind: ActionOption["kind"],
@@ -44,7 +57,7 @@ function validDecision(): ActionDecision {
 
 describe("typed action model", () => {
   it("accepts valid context, options, scored actions, and a complete decision", () => {
-    expect(() => validateDecisionContext({ tick: 0, ticksPerDay: 240 })).not.toThrow();
+    expect(() => validateDecisionContext(makeContext())).not.toThrow();
     expect(() => validateActionOption({
       kind: "gather-food",
       target: {
@@ -212,9 +225,12 @@ describe("typed action model", () => {
     expect(() => validateActionDecision({ ...decision, alternatives: null })).toThrow(/alternatives/);
   });
 
-  it("validates decision timing metadata", () => {
-    expect(() => validateDecisionContext({ tick: 10, ticksPerDay: 240 })).not.toThrow();
-    expect(() => validateDecisionContext({ tick: -1, ticksPerDay: 240 })).toThrow();
-    expect(() => validateDecisionContext({ tick: 1, ticksPerDay: 0 })).toThrow();
+  it("validates decision timing and actor membership", () => {
+    const context = makeContext();
+    expect(() => validateDecisionContext(context)).not.toThrow();
+    expect(() => validateDecisionContext({ ...context, tick: -1 })).toThrow();
+    expect(() => validateDecisionContext({ ...context, ticksPerDay: 0 })).toThrow();
+    expect(() => validateDecisionContext({ ...context, population: [] })).toThrow(/population/);
+    expect(() => validateDecisionContext({ tick: 1, ticksPerDay: 240 })).toThrow();
   });
 });
