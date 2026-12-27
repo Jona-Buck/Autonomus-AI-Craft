@@ -53,12 +53,14 @@ describe("seeded world resource economy", () => {
     expect(economy.storage.position).toEqual(manualMap.settlementOrigin);
   });
 
-  it("stores resource nodes and shared storage in version-4 snapshots", () => {
+  it("stores resource nodes and shared storage in version-5 snapshots", () => {
     const world = createInitialWorld(8124);
     const snapshot = world.snapshot();
-    expect(snapshot.schemaVersion).toBe(4);
+    expect(snapshot.schemaVersion).toBe(5);
     expect(snapshot.resourceNodes.length).toBeGreaterThan(0);
     expect(snapshot.storage).not.toBeNull();
+    expect(snapshot.buildings).toHaveLength(1);
+    expect(snapshot.buildings[0].id).toBe(snapshot.storage!.id);
     expect(() => validateWorldState(snapshot)).not.toThrow();
   });
 
@@ -73,7 +75,7 @@ describe("seeded world resource economy", () => {
     expect(restored.random.getState()).toBe(world.random.getState());
   });
 
-  it("migrates idle version-3 snapshots to v4 by deterministic economy generation", () => {
+  it("migrates idle version-3 snapshots to v5 by deterministic economy generation", () => {
     const world = createInitialWorld(8126);
     world.step(29);
     const current = world.snapshot();
@@ -88,7 +90,7 @@ describe("seeded world resource economy", () => {
       inhabitants: current.inhabitants
     };
     const restored = World.restore(v3);
-    expect(restored.snapshot().schemaVersion).toBe(4);
+    expect(restored.snapshot().schemaVersion).toBe(5);
     expect(restored.snapshot().tick).toBe(v3.tick);
     expect(restored.map).toEqual(v3.map);
     expect(restored.inhabitants).toEqual(v3.inhabitants);
