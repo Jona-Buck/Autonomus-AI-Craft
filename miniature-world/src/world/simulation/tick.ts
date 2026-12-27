@@ -16,6 +16,7 @@ import type {
 } from "../economy/types";
 import {
   consumeFood,
+  consumeStoredFood,
   depositInventory,
   harvestOne,
   regenerateResourceNodes
@@ -245,33 +246,48 @@ function resolveCompletedAction(
     case "eat": {
       const carriedFood = consumeFood(actor.inventory);
       if (carriedFood !== null) {
-        population[index] = {
-          ...actor,
-          inventory: carriedFood,
-          needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
-        };
+        population[index] = addMemory(
+          world,
+          {
+            ...actor,
+            inventory: carriedFood,
+            needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
+          },
+          tick,
+          "resource-consumed",
+          "Ate one unit of carried food.",
+          null,
+          actor.position
+        );
         return { socialEncounter: false, resourceAmountChanged: 1, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
       }
 
       // When no food is carried, an eat action with a storage target withdraws
       // exactly one shared unit only after the inhabitant has reached the store.
-      if (action.target?.buildingId === storage.id && storage.inventory.food > 0) {
-        const updatedStorage: SharedStorageState = {
-          ...storage,
-          inventory: { ...storage.inventory, food: storage.inventory.food - 1 }
-        };
-        population[index] = {
-          ...actor,
-          needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
-        };
-        return {
-          socialEncounter: false,
-          resourceAmountChanged: 1,
-          harvestedUnits: 0,
-          depositedUnits: 0,
-          nodes,
-          storage: updatedStorage
-        };
+      if (action.target?.buildingId === storage.id) {
+        const updatedStorage = consumeStoredFood(storage);
+        if (updatedStorage !== null) {
+          population[index] = addMemory(
+            world,
+            {
+              ...actor,
+              needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
+            },
+            tick,
+            "resource-consumed",
+            "Ate one unit of food from shared storage.",
+            null,
+            storage.position
+          );
+          return {
+            socialEncounter: false,
+            resourceAmountChanged: 1,
+            harvestedUnits: 0,
+            depositedUnits: 0,
+            nodes,
+            storage: updatedStorage
+          };
+        }
       }
 
       return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
