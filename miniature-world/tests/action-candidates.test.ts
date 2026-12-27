@@ -224,14 +224,18 @@ describe("feasible action candidate generation", () => {
         ) >= 2
       ) &&
       getConstructionWorkPositions(world.map!, { position: { x: cell.x, y: cell.y } })
-        .some((position) =>
-          !world.inhabitants.some((person) =>
-            person.position.x === position.x && person.position.y === position.y
-          ) &&
-          !world.resourceNodes.some((node) =>
-            node.position.x === position.x && node.position.y === position.y
-          )
-        )
+        .some((position) => {
+          const distance = Math.abs(actor.position.x - position.x) +
+            Math.abs(actor.position.y - position.y);
+          return distance <= 13 &&
+            findPath(world.map!, actor.position, position) !== null &&
+            !world.inhabitants.some((person) =>
+              person.position.x === position.x && person.position.y === position.y
+            ) &&
+            !world.resourceNodes.some((node) =>
+              node.position.x === position.x && node.position.y === position.y
+            );
+        })
     );
     expect(site).toBeDefined();
 
