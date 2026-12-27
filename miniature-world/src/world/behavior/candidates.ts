@@ -28,8 +28,9 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   const options: ActionOption[] = [];
   const needsSocialContact = actor.needs.community < 85 || actor.needs.belonging < 85;
 
-  // Eating is only possible when the inhabitant actually carries food.
-  if (actor.inventory.food > 0 && actor.needs.hunger < 95) {
+  // Need values represent satisfaction: 0 is unmet, 100 is fully satisfied.
+  // Eating is offered only when food is carried and nourishment is not nearly full.
+  if (actor.inventory.food > 0 && actor.needs.hunger < 85) {
     options.push({
       kind: "eat",
       target: null,
