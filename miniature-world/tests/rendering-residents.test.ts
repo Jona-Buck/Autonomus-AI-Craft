@@ -9,7 +9,8 @@ import {
   projectMapTerrain
 } from "../src/rendering/scene";
 import {
-  createResidentModels
+  createResidentModels,
+  RESIDENT_ACTIVITY_COLORS
 } from "../src/rendering/residents";
 import {
   sampleSharedVertexElevation,

@@ -43,7 +43,7 @@ const HAIR_PALETTE = [
   "#514c45"
 ] as const;
 
-const ACTIVITY_COLORS: Readonly<Record<InhabitantActivity, string>> = Object.freeze({
+export const RESIDENT_ACTIVITY_COLORS: Readonly<Record<InhabitantActivity, string>> = Object.freeze({
   idle: "#a7bd9b",
   walking: "#8ebbd0",
   working: "#d4a36a",
@@ -221,14 +221,14 @@ function createResidentModel(
     group,
     "resident-activity-marker",
     new THREE.SphereGeometry(0.036, 7, 5),
-    makeMaterial(ACTIVITY_COLORS[inhabitant.activity], 0.55),
+    makeMaterial(RESIDENT_ACTIVITY_COLORS[inhabitant.activity], 0.55),
     0,
     0.78,
     0
   );
 
   group.userData.coatColor = coat;
-  group.userData.activityColor = ACTIVITY_COLORS[inhabitant.activity];
+  group.userData.activityColor = RESIDENT_ACTIVITY_COLORS[inhabitant.activity];
   return group;
 }
 
