@@ -29,6 +29,11 @@ export interface WorldTickResult {
   readonly socialEncounters: number;
 }
 
+interface CompletedRecord {
+  readonly inhabitantId: string;
+  readonly action: ActiveActionState;
+}
+
 function clampNeed(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
@@ -44,10 +49,7 @@ function compareIds(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-function replacePerson(
-  population: Inhabitant[],
-  updated: Inhabitant
-): void {
+function replacePerson(population: Inhabitant[], updated: Inhabitant): void {
   const index = population.findIndex((person) => person.id === updated.id);
   if (index < 0) throw new RangeError("Cannot update an inhabitant outside the world population");
   population[index] = updated;
@@ -70,10 +72,12 @@ function addMemory(
     relatedInhabitantId,
     location: location === null ? null : { ...location }
   };
-  // Keep the most recent 40 explicit memories. Older history can be
-  // summarized in a later milestone without allowing unbounded save growth.
-  const memories = [...inhabitant.memories, memory].slice(-40);
-  return { ...inhabitant, memories };
+  return {
+    ...inhabitant,
+    // Preserve a bounded recent history. A future history system can archive
+    // older memories without allowing the local save file to grow forever.
+    memories: [...inhabitant.memories, memory].slice(-40)
+  };
 }
 
 function updateRelationship(
@@ -134,24 +138,21 @@ function resolveSocialEncounter(
   if (resolvedPairs.has(pairKey)) return false;
   resolvedPairs.add(pairKey);
 
-  const updatedActorNeeds = {
-    ...actor.needs,
-    community: clampNeed(actor.needs.community + 14),
-    belonging: clampNeed(actor.needs.belonging + 11)
-  };
-  const updatedOtherNeeds = {
-    ...other.needs,
-    community: clampNeed(other.needs.community + 10),
-    belonging: clampNeed(other.needs.belonging + 8)
-  };
-
   let updatedActor: Inhabitant = {
     ...actor,
-    needs: updatedActorNeeds
+    needs: {
+      ...actor.needs,
+      community: clampNeed(actor.needs.community + 14),
+      belonging: clampNeed(actor.needs.belonging + 11)
+    }
   };
   let updatedOther: Inhabitant = {
     ...other,
-    needs: updatedOtherNeeds
+    needs: {
+      ...other.needs,
+      community: clampNeed(other.needs.community + 10),
+      belonging: clampNeed(other.needs.belonging + 8)
+    }
   };
 
   updatedActor = updateRelationship(updatedActor, otherId, tick);
@@ -193,14 +194,14 @@ function resolveCompletedAction(
   const actor = population[index];
 
   switch (action.kind) {
-    case "rest": {
+    case "rest":
       population[index] = {
         ...actor,
         needs: { ...actor.needs, energy: clampNeed(actor.needs.energy + 30) }
       };
       return false;
-    }
-    case "eat": {
+
+    case "eat":
       if (actor.inventory.food <= 0) return false;
       population[index] = {
         ...actor,
@@ -208,7 +209,7 @@ function resolveCompletedAction(
         needs: { ...actor.needs, hunger: clampNeed(actor.needs.hunger + 35) }
       };
       return false;
-    }
+
     case "socialize":
       return resolveSocialEncounter(
         world,
@@ -218,6 +219,7 @@ function resolveCompletedAction(
         tick,
         resolvedSocialPairs
       );
+
     case "explore": {
       const location = action.target?.position ?? actor.position;
       population[index] = addMemory(
@@ -231,8 +233,10 @@ function resolveCompletedAction(
       );
       return false;
     }
+
     case "idle":
       return false;
+
     case "gather-food":
     case "gather-wood":
     case "gather-stone":
@@ -245,14 +249,10 @@ function resolveCompletedAction(
 }
 
 /**
- * Advances the entire local world by exactly one logical tick:
- * 1. Advance existing routes/actions in stable ID order.
- * 2. Resolve completed actions against the post-movement population.
- * 3. Atomically validate the updated population.
- * 4. Select and start new actions for idle inhabitants in stable ID order.
- *
- * Resource gathering, building, and need decay are intentionally deferred
- * to M4/M5; this tick runner only resolves M3's rest/eat/social/explore/idle.
+ * Advances the local world by exactly one logical tick. Movement, action
+ * completion, social encounters and new decisions follow a fixed stable order.
+ * This stage deliberately does not decay needs; M4 introduces food/water supply
+ * before long-term survival pressure is enabled.
  */
 export function advanceWorldTick(world: World): WorldTickResult {
   const map: WorldMap | null = world.map;
@@ -263,39 +263,88 @@ export function advanceWorldTick(world: World): WorldTickResult {
   const ticksPerDay = world.clock.ticksPerDay;
   let population = world.inhabitants.sort((a, b) => compareIds(a.id, b.id));
 
-  const completed: CompletedActionSummary[] = [];
+  // Phase 1: advance all existing actions from the previous tick. Capture the
+  // completed action before it is cleared from the inhabitant state.
+  const completedRecords: CompletedRecord[] = [];
   for (const person of population) {
     if (person.activeAction === null) continue;
     const progress = advanceActiveAction(person, map, ticksPerDay, tick);
     replacePerson(population, progress.inhabitant);
     if (progress.completedAction !== null) {
-      completed.push({
+      completedRecords.push({
         inhabitantId: person.id,
-        kind: progress.completedAction.kind
+        action: progress.completedAction
       });
     }
   }
 
+  // Phase 2: resolve completion effects against the post-movement population.
   const resolvedSocialPairs = new Set<string>();
   let socialEncounters = 0;
-  for (const entry of completed) {
-    const person = population.find((candidate) => candidate.id === entry.inhabitantId)!;
-    const action = person.activeAction;
-    // The active state has been cleared on completion; the detailed completed
-    // action is retained from the progress pass below.
-    void action;
+  for (const record of completedRecords) {
+    if (resolveCompletedAction(
+      world,
+      population,
+      record.inhabitantId,
+      record.action,
+      tick,
+      resolvedSocialPairs
+    )) {
+      socialEncounters += 1;
+    }
   }
 
-  // Resolve effects using the completed action records captured in a separate
-  // deterministic pass. The progress pass leaves a cleared actor, so retain
-  // the action snapshot before advancing any inhabitant.
-  void resolvedSocialPairs;
-  void socialEncounters;
+  // Validate and commit the progressed world before any new decision is made.
+  world.replaceInhabitants(population);
 
+  // Phase 3: idle inhabitants choose and start their best reachable action.
+  // Stable ID order makes simultaneous choices reproducible and predictable.
+  const started: StartedActionSummary[] = [];
+  for (let index = 0; index < population.length; index += 1) {
+    const actor = population[index];
+    if (actor.activeAction !== null) continue;
+
+    const context = {
+      tick,
+      ticksPerDay,
+      map,
+      actor,
+      population
+    };
+    const decision = decideAction(context);
+    const ranked: ScoredAction[] = [decision.selected, ...decision.alternatives];
+    let updated: Inhabitant | null = null;
+    let selected: ScoredAction | null = null;
+
+    for (const candidate of ranked) {
+      updated = beginAction(actor, candidate, map, tick, ticksPerDay);
+      if (updated !== null) {
+        selected = candidate;
+        break;
+      }
+    }
+
+    if (updated === null || selected === null) {
+      throw new Error(`No executable fallback action could be started for ${actor.id}`);
+    }
+
+    population[index] = updated;
+    started.push({
+      inhabitantId: actor.id,
+      kind: selected.option.kind,
+      reason: selected.reason,
+      score: selected.score
+    });
+  }
+
+  world.replaceInhabitants(population);
   return {
     tick,
-    started: [],
-    completed,
-    socialEncounters: 0
+    started,
+    completed: completedRecords.map(({ inhabitantId, action }) => ({
+      inhabitantId,
+      kind: action.kind
+    })),
+    socialEncounters
   };
 }
