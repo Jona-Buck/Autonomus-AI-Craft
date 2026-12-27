@@ -52,7 +52,7 @@ describe("deterministic construction site evaluation", () => {
           )
         );
       expect(freeStations.length).toBeGreaterThan(0);
-      expect(site.supplyPathLength).toBeGreaterThanOrEqual(0);
+      expect(site.supplyPathCost).toBeGreaterThanOrEqual(0);
       expect(site.score).toBeGreaterThan(0);
     }
   });
