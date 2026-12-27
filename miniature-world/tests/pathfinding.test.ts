@@ -7,6 +7,7 @@ import {
   type WorldMap
 } from "../src/world/model";
 import { findPath } from "../src/world/pathfinding";
+import { generateWorldMap } from "../src/world/map-generator";
 
 type CellOverride = Partial<Pick<GridCell, "terrain" | "elevation" | "walkable" | "buildable">>;
 
@@ -51,7 +52,55 @@ function expectCardinalPath(path: readonly GridPosition[]): void {
   }
 }
 
-describe("deterministic A-star pathfinding", () => {
+
+
+function referenceDijkstra(
+  map: WorldMap,
+  start: GridPosition,
+  goal: GridPosition
+): number | null {
+  const size = map.width * map.height;
+  const distance = new Float64Array(size);
+  distance.fill(Number.POSITIVE_INFINITY);
+  const visited = new Uint8Array(size);
+  const startIndex = start.y * map.width + start.x;
+  const goalIndex = goal.y * map.width + goal.x;
+  distance[startIndex] = 0;
+
+  const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
+  while (true) {
+    let current = -1;
+    let best = Number.POSITIVE_INFINITY;
+    for (let index = 0; index < size; index += 1) {
+      if (visited[index] === 0 && distance[index] < best) {
+        best = distance[index];
+        current = index;
+      }
+    }
+    if (current < 0) return null;
+    if (current === goalIndex) return best;
+    visited[current] = 1;
+
+    const x = current % map.width;
+    const y = Math.floor(current / map.width);
+    const from = map.cells[current];
+    for (const [dx, dy] of directions) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= map.width || ny >= map.height) continue;
+      const next = ny * map.width + nx;
+      const to = map.cells[next];
+      if (!to.walkable || visited[next] === 1) continue;
+      const terrainCost = to.terrain === "grass" ? 1 :
+        to.terrain === "sand" ? 1.25 :
+        to.terrain === "forest" ? 1.8 : Number.POSITIVE_INFINITY;
+      const edgeCost = terrainCost + Math.abs(to.elevation - from.elevation) * 4;
+      const candidate = best + edgeCost;
+      if (candidate < distance[next]) distance[next] = candidate;
+    }
+  }
+}
+\ndescribe("deterministic A-star pathfinding", () => {
   it("finds a shortest cardinal path on uniform open terrain", () => {
     const map = makeMap();
     const start = { x: 1, y: 1 };
@@ -149,6 +198,30 @@ describe("deterministic A-star pathfinding", () => {
       totalCost: 0,
       expandedNodes: 0
     });
+  });
+
+  it("matches an independent Dijkstra reference across seeded terrain maps", () => {
+    for (let seed = 1; seed <= 8; seed += 1) {
+      const map = generateWorldMap(seed, 12, 12);
+      const start = map.settlementOrigin;
+      const possibleGoals = map.cells
+        .filter((cell) => cell.walkable &&
+          Math.abs(cell.x - start.x) + Math.abs(cell.y - start.y) >= 3)
+        .sort((a, b) => b.y - a.y || b.x - a.x)
+        .slice(0, 5);
+
+      for (const cell of possibleGoals) {
+        const goal = { x: cell.x, y: cell.y };
+        const expected = referenceDijkstra(map, start, goal);
+        const actual = findPath(map, start, goal);
+        if (expected === null) {
+          expect(actual).toBeNull();
+        } else {
+          expect(actual).not.toBeNull();
+          expect(actual!.totalCost).toBeCloseTo(expected, 8);
+        }
+      }
+    }
   });
 
   it("returns the same path and cost for identical requests", () => {
