@@ -4,6 +4,7 @@ import type {
   InhabitantActionTarget,
   WorldMap
 } from "../model";
+import type { ResourceNodeState, SharedStorageState } from "../economy/types";
 import { INHABITANT_ACTION_KINDS } from "../model";
 
 export const ACTION_KINDS = INHABITANT_ACTION_KINDS;
@@ -41,4 +42,6 @@ export interface DecisionContext {
   readonly map: WorldMap;
   readonly actor: Inhabitant;
   readonly population: readonly Inhabitant[];
+  readonly resourceNodes: readonly ResourceNodeState[];
+  readonly storage: SharedStorageState;
 }
