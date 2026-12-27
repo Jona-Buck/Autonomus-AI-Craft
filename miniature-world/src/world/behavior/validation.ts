@@ -11,6 +11,7 @@ import {
 } from "../model";
 import { validateInhabitant, validateInhabitants } from "../inhabitants";
 import { validateWorldMap } from "../validation";
+import { validateBuildings } from "../settlement/validation";
 import {
   validateResourceNodes,
   validateSharedStorage
@@ -29,7 +30,7 @@ function validateTarget(
   const targetRequired = kind === "socialize" || kind === "explore" ||
     kind === "gather-food" || kind === "gather-wood" ||
     kind === "gather-stone" || kind === "fetch-water" ||
-    kind === "build" || kind === "deposit";
+    kind === "build" || kind === "help" || kind === "deposit";
 
   if (value === null) {
     if (targetRequired) throw new TypeError(`${kind} action requires a target`);
