@@ -18,6 +18,7 @@ import {
   type WorldMap
 } from "../src/world/model";
 import { validateWorldMap } from "../src/world/validation";
+import { generateWorldMap } from "../src/world/map-generator";
 
 function makeMap(): WorldMap {
   const width = 8;
@@ -166,5 +167,43 @@ describe("world map validation", () => {
     expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 8, y: 3 } })).toThrow();
     expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 0, y: 0 } })).toThrow();
     expect(() => validateWorldMap({ ...base, settlementOrigin: { x: 3.5, y: 3 } })).toThrow();
+  });
+});
+
+
+describe("seeded world map generation", () => {
+  it("creates a complete, valid 48×48 map with a safe settlement origin", () => {
+    const map = generateWorldMap(1847);
+    expect(map.width).toBe(48);
+    expect(map.height).toBe(48);
+    expect(map.cells).toHaveLength(48 * 48);
+    expect(() => validateWorldMap(map)).not.toThrow();
+    expect(isWalkable(map, map.settlementOrigin)).toBe(true);
+    expect(isBuildable(map, map.settlementOrigin)).toBe(true);
+  });
+
+  it("generates exactly the same map for the same seed", () => {
+    const first = generateWorldMap(12345);
+    const second = generateWorldMap(12345);
+    expect(first).toEqual(second);
+  });
+
+  it("changes the generated world when the seed changes", () => {
+    expect(generateWorldMap(12345)).not.toEqual(generateWorldMap(54321));
+  });
+
+  it("contains multiple terrain regions rather than a uniform flat grid", () => {
+    const map = generateWorldMap(1847);
+    const terrainTypes = new Set(map.cells.map((cell) => cell.terrain));
+    expect(terrainTypes.size).toBeGreaterThanOrEqual(3);
+    expect(map.cells.some((cell) => cell.terrain === "water")).toBe(true);
+    expect(map.cells.some((cell) => cell.terrain === "grass" && cell.buildable)).toBe(true);
+  });
+
+  it("supports bounded custom dimensions and rejects invalid generation requests", () => {
+    expect(generateWorldMap(7, 8, 12).cells).toHaveLength(96);
+    expect(() => generateWorldMap(-1)).toThrow();
+    expect(() => generateWorldMap(1, 7, 8)).toThrow();
+    expect(() => generateWorldMap(1, 8, 129)).toThrow();
   });
 });
