@@ -140,7 +140,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   );
   options.sort((a, b) =>
     (kindOrder.get(a.kind)! - kindOrder.get(b.kind)!) ||
-    targetKey(a).localeCompare(targetKey(b))
+    (targetKey(a) < targetKey(b) ? -1 : targetKey(a) > targetKey(b) ? 1 : 0)
   );
 
   for (const option of options) validateActionOption(option);
