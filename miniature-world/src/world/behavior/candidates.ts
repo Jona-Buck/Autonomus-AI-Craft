@@ -45,6 +45,11 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
   const storageReserved = population.some((person) =>
     person.id !== actor.id && person.activeAction?.kind === "deposit"
   );
+  const reservedStorageFood = population.filter((person) =>
+    person.id !== actor.id &&
+    person.activeAction?.kind === "eat" &&
+    person.activeAction.target?.buildingId === storage.id
+  ).length;
   const reservedResourceNodes = new Set(
     population
       .filter((person) => person.id !== actor.id)
@@ -65,7 +70,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
         durationTicks: 3,
         effort: 0.05
       });
-    } else if (storage.inventory.food > 0) {
+    } else if (storage.inventory.food > reservedStorageFood) {
       const distance = manhattanDistance(actor.position, storage.position);
       options.push({
         kind: "eat",
