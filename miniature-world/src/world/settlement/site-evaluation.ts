@@ -105,11 +105,11 @@ export function evaluateBuildingSites(
   const occupied = new Set<string>();
   for (const person of inhabitants) {
     occupied.add(`${person.position.x},${person.position.y}`);
-    if (person.targetPosition !== null) {
+    if (person.targetPosition !== null && person.targetPosition !== undefined) {
       occupied.add(`${person.targetPosition.x},${person.targetPosition.y}`);
     }
     const active = person.activeAction;
-    if (active !== null) {
+    if (active !== null && active !== undefined) {
       if (active.target?.position !== null && active.target?.position !== undefined) {
         occupied.add(`${active.target.position.x},${active.target.position.y}`);
       }
