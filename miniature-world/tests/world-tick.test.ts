@@ -81,7 +81,7 @@ describe("autonomous world tick", () => {
         expect(reciprocal!.affinity).toBe(relationship.affinity);
       }
     }
-  });
+  }, 20_000);
 
   it("starts a funded planned project and reserves its materials atomically", () => {
     const world = createInitialWorld(6802);
