@@ -1,5 +1,6 @@
 import type {
   ActiveActionState,
+  Building,
   Inhabitant,
   InhabitantMemory,
   InhabitantRelationship,
@@ -22,6 +23,8 @@ import {
   harvestOne,
   regenerateResourceNodes
 } from "../economy/transactions";
+
+const CONSTRUCTION_WORK_PER_ACTION = 4;
 
 export interface StartedActionSummary {
   readonly inhabitantId: string;
@@ -230,6 +233,7 @@ function resolveCompletedAction(
   population: Inhabitant[],
   nodes: ResourceNodeState[],
   storage: SharedStorageState,
+  buildings: Building[],
   actorId: string,
   action: ActiveActionState,
   tick: number,
@@ -377,7 +381,91 @@ function resolveCompletedAction(
       return { socialEncounter: false, resourceAmountChanged: 0, harvestedUnits: 0, depositedUnits: 0, nodes, storage };
 
     case "build":
-      throw new Error("Building actions cannot complete before M5 construction systems are implemented");
+    case "help": {
+      const projectId = action.target?.buildingId;
+      if (projectId === null || projectId === undefined) {
+        throw new RangeError("Completed construction action has no project ID");
+      }
+      const projectIndex = buildings.findIndex((building) => building.id === projectId);
+      if (projectIndex < 0) {
+        throw new RangeError("Completed construction action references a missing project");
+      }
+      const project = buildings[projectIndex];
+      if (project.status !== "under-construction" ||
+          !project.builderIds.includes(actorId)) {
+        throw new RangeError("Completed construction action is not assigned to an active project");
+      }
+
+      const remainingBuilders = project.builderIds.filter((id) => id !== actorId);
+      const proposedWork = Math.min(
+        project.workRequired,
+        project.workCompleted + CONSTRUCTION_WORK_PER_ACTION
+      );
+      const completesProject = proposedWork >= project.workRequired &&
+        remainingBuilders.length === 0;
+      const workCompleted = completesProject
+        ? project.workRequired
+        : Math.min(project.workRequired - 1, proposedWork);
+      const constructionProgress = completesProject
+        ? 100
+        : Math.floor(workCompleted * 100 / project.workRequired);
+
+      buildings[projectIndex] = {
+        ...project,
+        status: completesProject ? "completed" : "under-construction",
+        workCompleted,
+        constructionProgress,
+        reservedMaterials: completesProject
+          ? { food: 0, wood: 0, stone: 0, water: 0 }
+          : project.reservedMaterials,
+        builderIds: completesProject ? [] : remainingBuilders
+      };
+
+      if (action.kind === "help") {
+        population[index] = addMemory(
+          world,
+          actor,
+          tick,
+          "help-given",
+          `Helped with the ${project.type} construction project.`,
+          null,
+          project.position
+        );
+        for (const builderId of remainingBuilders) {
+          const builderIndex = population.findIndex((person) => person.id === builderId);
+          if (builderIndex < 0) continue;
+          population[builderIndex] = addMemory(
+            world,
+            population[builderIndex],
+            tick,
+            "help-received",
+            `Received construction help from ${actor.name}.`,
+            actorId,
+            project.position
+          );
+        }
+      }
+
+      if (completesProject) {
+        population[index] = addMemory(
+          world,
+          population[index],
+          tick,
+          "building-completed",
+          `Completed the ${project.type} for the settlement.`,
+          null,
+          project.position
+        );
+      }
+      return {
+        socialEncounter: false,
+        resourceAmountChanged: CONSTRUCTION_WORK_PER_ACTION,
+        harvestedUnits: 0,
+        depositedUnits: 0,
+        nodes,
+        storage
+      };
+    }
   }
 }
 
@@ -436,6 +524,7 @@ export function advanceWorldTick(world: World): WorldTickResult {
       population,
       nodes,
       storage,
+      buildings,
       record.inhabitantId,
       record.action,
       tick,
@@ -554,6 +643,23 @@ export function advanceWorldTick(world: World): WorldTickResult {
     };
     const result = beginBestAction(context);
     population[index] = result.inhabitant;
+    if (result.chosen.option.kind === "build" || result.chosen.option.kind === "help") {
+      const projectId = result.chosen.option.target?.buildingId;
+      const projectIndex = buildings.findIndex((building) =>
+        building.id === projectId && building.status === "under-construction"
+      );
+      if (projectIndex < 0) {
+        throw new RangeError("Chosen construction action references no active project");
+      }
+      const project = buildings[projectIndex];
+      if (project.builderIds.includes(actor.id) || project.builderIds.length >= 3) {
+        throw new RangeError("Construction project cannot accept another builder");
+      }
+      buildings[projectIndex] = {
+        ...project,
+        builderIds: [...project.builderIds, actor.id]
+      };
+    }
     started.push({
       inhabitantId: actor.id,
       kind: result.chosen.option.kind,
