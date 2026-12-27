@@ -311,9 +311,13 @@ export class World {
         throw new RangeError("Version-3 map presence changed after validation");
       }
       const incompatible = legacy.inhabitants.find((person) =>
-        person.activeAction !== null &&
-        ["gather-food", "gather-wood", "gather-stone", "fetch-water", "build", "deposit"]
-          .includes(person.activeAction.kind)
+        person.activeAction !== null && (
+          ["gather-food", "gather-wood", "gather-stone", "fetch-water", "build", "deposit"]
+            .includes(person.activeAction.kind) ||
+          (person.activeAction.kind === "eat" &&
+            person.activeAction.target?.buildingId !== null &&
+            person.activeAction.target?.buildingId !== undefined)
+        )
       );
       if (incompatible) {
         throw new RangeError("Version-3 saves with active economy actions cannot be migrated safely");
