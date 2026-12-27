@@ -120,7 +120,7 @@ export class World {
       throw new RangeError("World and map seeds must match");
     }
     validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
-    validateNextId(this.nextId, inhabitants);
+    validateNextId(this.nextId, inhabitants, this.nodes, this.sharedStorage);
 
     // Check active action references against the current economy before commit.
     this.assertActionReferences(inhabitants as Inhabitant[], this.nodes, this.sharedStorage);
@@ -144,6 +144,27 @@ export class World {
     validateNextId(this.nextId, this.population, nodes, storage);
     this.assertActionReferences(this.population, nodes, storage);
 
+    this.nodes = structuredClone(nodes);
+    this.sharedStorage = structuredClone(storage);
+  }
+
+  /** Validates and atomically restores map, population, nodes, and storage together. */
+  setCompleteState(
+    map: unknown,
+    inhabitants: unknown,
+    nodes: unknown,
+    storage: unknown
+  ): void {
+    validateWorldMap(map);
+    if (map.seed !== this.seed) throw new RangeError("World and map seeds must match");
+    validateInhabitants(inhabitants, map, this.clock.ticksPerDay, this.clock.currentTick);
+    validateResourceNodes(nodes, map, this.clock.currentTick);
+    validateSharedStorage(storage, map);
+    validateNextId(this.nextId, inhabitants, nodes, storage);
+    this.assertActionReferences(inhabitants as Inhabitant[], nodes, storage);
+
+    this.worldMap = structuredClone(map);
+    this.population = structuredClone(inhabitants);
     this.nodes = structuredClone(nodes);
     this.sharedStorage = structuredClone(storage);
   }
@@ -273,8 +294,12 @@ export class World {
       world.setEconomyState(economy.nodes, economy.storage);
     } else if (version === 4 && input.map !== null) {
       const current = input as unknown as WorldState;
-      world.setDomainState(current.map, current.inhabitants);
-      world.setEconomyState(current.resourceNodes, current.storage);
+      world.setCompleteState(
+        current.map,
+        current.inhabitants,
+        current.resourceNodes,
+        current.storage
+      );
     }
     return world;
   }
