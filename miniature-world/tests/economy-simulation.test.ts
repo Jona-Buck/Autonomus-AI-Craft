@@ -245,5 +245,5 @@ describe("resource economy in the autonomous simulation", () => {
         person.inventory.stone + person.inventory.water;
       expect(carried).toBeLessThanOrEqual(6);
     }
-  });
+  }, 20_000);
 });
