@@ -134,13 +134,23 @@ function scoreOne(context: DecisionContext, option: ActionOption): ScoredAction 
     case "gather-wood":
     case "gather-stone":
     case "fetch-water":
-    case "build": {
-      score = 10 +
-        actor.traits.diligence * 18 +
-        daylightAlignment * 4 -
-        distance * 1.5 -
-        durationPenalty - effortPenalty;
-      reason = `The inhabitant has diligence ${Math.round(actor.traits.diligence * 100)}/100; the task is ${distance} steps away.`;
+    case "build":
+    case "deposit": {
+      if (option.kind === "deposit") {
+        const carriedUnits = actor.inventory.food + actor.inventory.wood +
+          actor.inventory.stone + actor.inventory.water;
+        score = 18 + carriedUnits * 7 +
+          actor.traits.diligence * 5 -
+          distance * 1.5 - durationPenalty - effortPenalty;
+        reason = `The inhabitant carries ${carriedUnits} resource units and can deposit them in shared storage.`;
+      } else {
+        score = 10 +
+          actor.traits.diligence * 18 +
+          daylightAlignment * 4 -
+          distance * 1.5 -
+          durationPenalty - effortPenalty;
+        reason = `The inhabitant has diligence ${Math.round(actor.traits.diligence * 100)}/100; the task is ${distance} steps away.`;
+      }
       break;
     }
   }
