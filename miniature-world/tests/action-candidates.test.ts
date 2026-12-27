@@ -86,6 +86,69 @@ describe("feasible action candidate generation", () => {
     expect(buildActionOptions(fullSocial).some((option) => option.kind === "socialize")).toBe(false);
   });
 
+  it("avoids busy social targets but accepts a resident already reciprocating", () => {
+    const base = makeContext(9117);
+    const lowSocial = withActor(base, {
+      needs: { ...base.actor.needs, community: 10, belonging: 10 }
+    });
+    const rest: ScoredAction = {
+      option: { kind: "rest", target: null, durationTicks: 12, effort: 0.1 },
+      score: 80,
+      reason: "This resident is resting and is not available for a visit."
+    };
+    const busyPopulation = lowSocial.population.map((person) =>
+      person.id === lowSocial.actor.id
+        ? person
+        : beginAction(
+            person,
+            rest,
+            lowSocial.map,
+            lowSocial.tick,
+            lowSocial.ticksPerDay
+          )!
+    );
+    const busyContext: DecisionContext = {
+      ...lowSocial,
+      population: busyPopulation
+    };
+    expect(buildActionOptions(busyContext).some((option) => option.kind === "socialize"))
+      .toBe(false);
+
+    const other = lowSocial.population[1];
+    const reciprocal: ScoredAction = {
+      option: {
+        kind: "socialize",
+        target: {
+          position: { ...lowSocial.actor.position },
+          inhabitantId: lowSocial.actor.id,
+          resourceNodeId: null,
+          buildingId: null
+        },
+        durationTicks: 8,
+        effort: 0.2
+      },
+      score: 75,
+      reason: "This resident has already agreed to meet the actor."
+    };
+    const committed = beginAction(
+      other,
+      reciprocal,
+      lowSocial.map,
+      lowSocial.tick,
+      lowSocial.ticksPerDay
+    )!;
+    const reciprocalPopulation = lowSocial.population.map((person) =>
+      person.id === other.id ? committed : person
+    );
+    const reciprocalContext: DecisionContext = {
+      ...lowSocial,
+      population: reciprocalPopulation
+    };
+    expect(buildActionOptions(reciprocalContext).some((option) =>
+      option.kind === "socialize" && option.target?.inhabitantId === other.id
+    )).toBe(true);
+  });
+
   it("offers exploration only for curious inhabitants and free walkable places", () => {
     const base = makeContext();
     const curious = withActor(base, {
