@@ -2,13 +2,13 @@
 
 - **Branch:** `week-2026-12-27-miniature-world`
 - **Current phase:** M5 — Social systems and first settlement.
-- **Current milestone:** M5.9 — Assign residents to completed shelters with capacity and reachability constraints.
-- **Last completed milestone:** M5.8 — Completed-building activation, operational facility projection and deterministic structured settlement events.
-- **Last completed task:** Added a deterministic operational settlement projection for completed facilities and typed lifecycle events for construction start, builder join and completion. Verified shelter capacity activation, event uniqueness/order, helper cooldown and identical event sequences for identical seeds.
-- **Current task:** Automatically assign residents without a home to reachable completed shelters, prioritizing the most unmet shelter need, enforcing capacity, and updating resident/home references atomically.
-- **Latest verified CI:** Run 52137843283, job 161219568095 — success; 189 tests passed across 20 test files, TypeScript check passed, Vite 7.3.8 production build passed.
-- **Verified code commit:** `4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa`
-- **Plan synchronization commit:** `67405e80300d93f40d10bd080176d773329f65bc317911f70dd5622ef96e951d`.
+- **Current milestone:** M5.10 — Derive settlement needs from population, shelter capacity and resource stock.
+- **Last completed milestone:** M5.9 — Deterministic resident assignment to completed reachable shelters, with need priority and capacity constraints.
+- **Last completed task:** Added automatic assignment of homeless residents to reachable completed shelters, ordered by unsatisfied shelter need and stable ID. Assignments atomically update homeBuildingId and shelter assignedInhabitantIds, respect capacity, increase shelter satisfaction and emit a typed shelter-assigned event.
+- **Current task:** Define a deterministic settlement-demand model from resident needs, shelter capacity and stored resources; use it to create only justified construction/resource goals.
+- **Latest verified CI:** Run 52139222983, job 161223973407 — success; 194 tests passed across 21 test files, TypeScript check passed, Vite 7.3.8 production build passed.
+- **Verified code commit:** `d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44`
+- **Plan synchronization commit:** `aed92dba5f52ebdf7da459dfe68f4868bad014661bb3f1c2c096e098d836fdc9`.
 
 ## Completed milestones
 
@@ -69,7 +69,7 @@
 
 ### Simulation and economy
 
-The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 189 tests in 20 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, the autonomous construction loop, completed-building activation and settlement event determinism.
+The logical simulation is deterministic and local-first. The latest verified integrated CI run passed 194 tests in 21 test files. Coverage includes world generation, action models, candidate generation, scoring, A*, action execution, world ticks, snapshot restore/migration, resource generation and competition, social availability, settlement placement and validation, canonical material bills, autonomous construction, completed-building activation, event determinism and resident shelter assignment.
 
 ### Presentation and persistence
 
@@ -82,15 +82,15 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 ## Latest verified CI
 
-- Workflow run: **52137843283**
-- Job: **161219568095**
-- Verified code commit: `4098c4496377c14fd95435411ebc0c0b15649d8cfe2149bf336dda4d101d8cfa`
+- Workflow run: **52139222983**
+- Job: **161223973407**
+- Verified code commit: `d85bbadad331296c85ab42b84ad9c096cc2f9a6ed44c5348c9e7615d64682a44`
 - Result: success
-- Test files: 20 passed
-- Tests: **189 passed, 0 failed**
+- Test files: 21 passed
+- Tests: **194 passed, 0 failed**
 - TypeScript: `tsc -b` passed
 - Production build: Vite 7.3.8 passed
-- Follow-up plan documentation commit: `67405e80300d93f40d10bd080176d773329f65bc317911f70dd5622ef96e951d`
+- Follow-up project plan documentation commit: `aed92dba5f52ebdf7da459dfe68f4868bad014661bb3f1c2c096e098d836fdc9`
 
 ## Remaining milestones
 
@@ -149,8 +149,17 @@ The logical simulation is deterministic and local-first. The latest verified int
 - Typed one-off events report building start, helper join and building completion, including project metadata and builder attribution.
 - Event and operational projections are deterministic for the same world seed and are returned by every logical tick.
 
+**Completed M5.9 — Automatic resident shelter assignment**
+- Homeless residents are considered in order of unmet shelter need, with stable IDs as tie-breakers.
+- Only completed shelters with free capacity are candidates.
+- One weighted Dijkstra distance field per resident identifies accessible shelter access tiles while treating buildings and resource nodes as obstacles.
+- The closest reachable shelter is chosen deterministically; existing homes are never overwritten.
+- Resident home references and shelter assignment lists are committed together through the world validator.
+- Shelter need satisfaction increases by 45 (clamped to 100); a typed shelter-assigned event includes the selected access position and capacity result.
+- New shelters may receive residents in the same logical tick in which construction completes.
+- CI run 52139222983 proves 194 tests pass, TypeScript passes and production build succeeds.
+
 **Remaining M5**
-- M5.9: assign residents to completed shelters with capacity and reachability constraints.
 - M5.10: derive settlement demand from population, shelter capacity and resource stock.
 - M5.12: multi-seed, construction competition, migration and long-duration settlement validation.
 
@@ -195,7 +204,7 @@ The logical simulation is deterministic and local-first. The latest verified int
 
 1. Read `PROJECT_STATE.md` and `PROJECT_PLAN.md`.
 2. Verify branch head and latest workflow run before making changes.
-3. Continue with M5.9: automatically assign homeless residents to reachable completed shelters in need-priority order without exceeding capacities. Then continue M5.10 settlement demand and M5.12 long-run/multi-seed validation.
+3. Continue with M5.10: derive settlement demand from population, shelter capacity, and stored resource stock; use deterministic thresholds and hysteresis to avoid building oscillation. Then complete M5.12 long-run/multi-seed validation.
 4. Implement one plan subpoint at a time; add targeted tests and run the complete CI workflow before marking it complete.
 5. Preserve deterministic state, strict validation, atomic transitions, explainable decisions and explicit snapshot migrations.
 6. Keep these two project documents synchronized with verified implementation and CI evidence.
