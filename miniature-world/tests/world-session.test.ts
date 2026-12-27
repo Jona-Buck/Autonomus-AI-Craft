@@ -20,11 +20,11 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateWorldState(first.snapshot())).not.toThrow();
   });
 
-  it("persists the complete map and inhabitant population in a version-3 snapshot", () => {
+  it("persists the complete map and inhabitant population in a version-4 snapshot", () => {
     const world = createInitialWorld(2718);
     world.step(37);
     const snapshot = world.snapshot();
-    expect(snapshot.schemaVersion).toBe(3);
+    expect(snapshot.schemaVersion).toBe(4);
     expect(snapshot.inhabitants.every((inhabitant) => inhabitant.activeAction === null)).toBe(true);
     expect(snapshot.map).not.toBeNull();
     expect(snapshot.inhabitants).toHaveLength(world.populationCount);
