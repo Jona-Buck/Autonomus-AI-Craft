@@ -82,6 +82,37 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       })
   );
 
+  const reservedRoutePositions = new Set(reservedConstructionWorkPositions);
+  for (const person of population) {
+    if (person.id === actor.id) continue;
+    if (person.targetPosition !== null && person.targetPosition !== undefined) {
+      reservedRoutePositions.add(`${person.targetPosition.x},${person.targetPosition.y}`);
+    }
+    const active = person.activeAction;
+    if (active !== null && active !== undefined) {
+      if (active.target?.position !== null && active.target?.position !== undefined) {
+        reservedRoutePositions.add(`${active.target.position.x},${active.target.position.y}`);
+      }
+      for (const step of active.path.slice(active.pathIndex)) {
+        reservedRoutePositions.add(`${step.x},${step.y}`);
+      }
+    }
+  }
+  const activeBuildingPathObstacles = buildings
+    .filter((building) => building.status !== "completed")
+    .map((building) => building.position);
+  const constructionPathObstacles = [
+    ...activeBuildingPathObstacles,
+    ...[...reservedConstructionWorkPositions].map((key) => {
+      const [x, y] = key.split(",").map(Number);
+      return { x, y };
+    })
+  ];
+  const reservedRouteGridPositions = [...reservedRoutePositions].map((key) => {
+    const [x, y] = key.split(",").map(Number);
+    return { x, y };
+  });
+
   if (actor.needs.hunger < 85) {
     if (actor.inventory.food > 0) {
       options.push({
@@ -220,24 +251,28 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       if (!hasMaterials) continue;
 
       const workPosition = getConstructionWorkPositions(map, project)
-        .filter((position) =>
-          !resourceNodes.some((node) =>
-            node.position.x === position.x && node.position.y === position.y
-          ) &&
-          !buildings.some((building) =>
-            building.position.x === position.x && building.position.y === position.y
-          ) &&
-          !population.some((person) =>
-            person.id !== actor.id &&
-            person.position.x === position.x && person.position.y === position.y
-          )
-        )
+        .filter((position) => {
+          const key = `${position.x},${position.y}`;
+          return !reservedRoutePositions.has(key) &&
+            !resourceNodes.some((node) =>
+              node.position.x === position.x && node.position.y === position.y
+            ) &&
+            !buildings.some((building) =>
+              building.position.x === position.x && building.position.y === position.y
+            ) &&
+            !population.some((person) =>
+              person.id !== actor.id &&
+              person.position.x === position.x &&
+              person.position.y === position.y
+            );
+        })
         .map((position) => ({
           position,
           distance: manhattanDistance(actor.position, position)
         }))
         .filter(({ position, distance }) =>
-          distance <= 13 && findPath(map, actor.position, position) !== null
+          distance <= 13 &&
+          findPath(map, actor.position, position, reservedRouteGridPositions) !== null
         )
         .sort((a, b) =>
           a.distance - b.distance ||
@@ -311,10 +346,14 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
           // A work station is one tile beyond the project footprint.
           // Its path may not cross another builder's reserved work station.
           if (distance > 13) return false;
-          const path = findPath(map, actor.position, position);
-          return path !== null && !path.positions.slice(1).some((step) =>
-            reservedWorkPositions.has(`${step.x},${step.y}`)
-          );
+          const blockedHelpPositions = [
+            ...activeBuildingPathObstacles,
+            ...[...reservedWorkPositions].map((key) => {
+              const [x, y] = key.split(",").map(Number);
+              return { x, y };
+            })
+          ];
+          return findPath(map, actor.position, position, blockedHelpPositions) !== null;
         })
         .sort((a, b) =>
           a.distance - b.distance ||
@@ -403,30 +442,21 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
     (targetKey(a) < targetKey(b) ? -1 : targetKey(a) > targetKey(b) ? 1 : 0)
   );
 
-  const activeBuildingPositions = new Set(
-    buildings
-      .filter((building) => building.status !== "completed")
-      .map((building) => `${building.position.x},${building.position.y}`)
-  );
-  const hasReservedPathObstacles =
-    reservedConstructionWorkPositions.size > 0 || activeBuildingPositions.size > 0;
-  const pathSafeOptions = !hasReservedPathObstacles
+  const pathSafeOptions = constructionPathObstacles.length === 0
     ? options
     : options.filter((option) => {
         const target = option.target?.position;
         if (target === null || target === undefined) return true;
-        const path = findPath(map, actor.position, target);
-        if (path === null) return false;
         const permittedStorageEndpoint =
           option.target?.buildingId === storage.id &&
           target.x === storage.position.x &&
           target.y === storage.position.y;
-        return !path.positions.slice(1).some((position, index, remaining) => {
-          const key = `${position.x},${position.y}`;
-          const isStorageEndpoint = permittedStorageEndpoint && index === remaining.length - 1;
-          return !isStorageEndpoint &&
-            (reservedConstructionWorkPositions.has(key) || activeBuildingPositions.has(key));
-        });
+        const blocked = permittedStorageEndpoint
+          ? constructionPathObstacles.filter((position) =>
+              position.x !== storage.position.x || position.y !== storage.position.y
+            )
+          : constructionPathObstacles;
+        return findPath(map, actor.position, target, blocked) !== null;
       });
 
   for (const option of pathSafeOptions) validateActionOption(option);
