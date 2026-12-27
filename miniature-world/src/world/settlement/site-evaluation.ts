@@ -1,6 +1,7 @@
 import {
   getCellAt,
   isBuildable,
+  isBuildingType,
   type Building,
   type BuildingType,
   type GridPosition,
@@ -92,6 +93,9 @@ export function evaluateBuildingSites(
   input: BuildingSiteEvaluationInput
 ): BuildingSiteEvaluation[] {
   const { map, buildingType, storage, resourceNodes, buildings, inhabitants } = input;
+  if (!isBuildingType(buildingType)) {
+    throw new TypeError("Unsupported building type for site evaluation");
+  }
   if (!Number.isFinite(input.demand) || input.demand < 0 || input.demand > 1) {
     throw new RangeError("Building demand must be between zero and one");
   }
@@ -145,7 +149,9 @@ export function evaluateBuildingSites(
       ? 24
       : residentDistances.reduce((sum, distance) => sum + distance, 0) /
         residentDistances.length;
-    const communityScore = Math.max(0, 1 - averageResidentDistance / 24) * 20;
+    const communityWeight = 10 + input.demand * 10;
+    const communityScore = Math.max(0, 1 - averageResidentDistance / 24) *
+      communityWeight;
 
     const nearbyRelevantResources = resourceNodes.filter((node) =>
       relevantKinds.includes(node.kind) && manhattan(position, node.position) <= 10
