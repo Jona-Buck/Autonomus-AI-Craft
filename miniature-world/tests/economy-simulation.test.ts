@@ -290,7 +290,7 @@ describe("resource economy in the autonomous simulation", () => {
       ),
       {
         ...world.storage!,
-        inventory: { food: 8, wood: 12, stone: 8, water: 10 }
+        inventory: { food: 8, wood: 0, stone: 8, water: 10 }
       }
     );
     configurePopulation(world, actorId, (actor) => ({
