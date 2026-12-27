@@ -59,7 +59,7 @@ describe("complete world sessions and snapshots", () => {
     expect(await canonicalSha256(restored.snapshot())).toBe(await canonicalSha256(saved));
   });
 
-  it("migrates valid core-only version-1 saves to version 3", () => {
+  it("migrates valid core-only version-1 saves to version 4", () => {
     const legacy = {
       schemaVersion: 1 as const,
       seed: 7,
@@ -72,7 +72,7 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateLegacyWorldState(legacy)).not.toThrow();
     const restored = World.restore(legacy);
     expect(restored.snapshot()).toMatchObject({
-      schemaVersion: 3,
+      schemaVersion: 4,
       seed: 7,
       tick: 5,
       map: null,
@@ -142,7 +142,7 @@ describe("complete world sessions and snapshots", () => {
 });
 
 
-  it("migrates idle version-2 world snapshots to v3 without changing world data", () => {
+  it("migrates idle version-2 world snapshots to v4 without changing world data", () => {
     const source = createInitialWorld(4312);
     source.step(17);
     const v3 = source.snapshot();
@@ -151,10 +151,12 @@ describe("complete world sessions and snapshots", () => {
       schemaVersion: 2 as const,
       inhabitants: v3.inhabitants.map((inhabitant) =>
         removeActiveAction(inhabitant as unknown as Record<string, unknown>)
-      )
+      ),
+      resourceNodes: undefined,
+      storage: undefined
     };
     const restored = World.restore(v2);
-    expect(restored.snapshot().schemaVersion).toBe(3);
+    expect(restored.snapshot().schemaVersion).toBe(4);
     expect(restored.snapshot().tick).toBe(v2.tick);
     expect(restored.snapshot().map).toEqual(v2.map);
     expect(restored.inhabitants).toHaveLength(v2.inhabitants.length);
@@ -173,7 +175,9 @@ describe("complete world sessions and snapshots", () => {
       schemaVersion: 2 as const,
       inhabitants: source.inhabitants.map((inhabitant) =>
         removeActiveAction(inhabitant as unknown as Record<string, unknown>)
-      )
+      ),
+      resourceNodes: undefined,
+      storage: undefined
     };
     const active = v2.inhabitants.map((inhabitant, index) =>
       index === 0 ? { ...inhabitant, activity: "walking", goal: "explore", targetPosition: { x: 10, y: 10 } } : inhabitant
