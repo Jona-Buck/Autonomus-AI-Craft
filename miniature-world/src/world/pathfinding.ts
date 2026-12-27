@@ -242,3 +242,68 @@ export function findPath(
 
   return null;
 }
+
+
+/**
+ * Computes weighted path costs from one walkable origin to every reachable
+ * cell in a single deterministic Dijkstra traversal. Useful when ranking
+ * many destinations against the same origin.
+ */
+export function findReachablePathCosts(
+  map: WorldMap,
+  start: GridPosition
+): Float64Array {
+  validateWorldMap(map);
+  if (!isGridPosition(start) || !isInsideMap(map, start)) {
+    throw new RangeError("Path start must be an integer position inside the map");
+  }
+  const startCell = map.cells[indexOf(map.width, start)];
+  if (!startCell.walkable) {
+    throw new RangeError("Path start must be on a walkable cell");
+  }
+
+  const totalCells = map.width * map.height;
+  const costs = new Float64Array(totalCells);
+  costs.fill(Number.POSITIVE_INFINITY);
+  const closed = new Uint8Array(totalCells);
+  const open = new MinHeap();
+  let sequence = 0;
+  const startIndex = indexOf(map.width, start);
+  costs[startIndex] = 0;
+  open.push({ index: startIndex, g: 0, h: 0, f: 0, sequence: sequence++ });
+
+  while (open.size > 0) {
+    const currentEntry = open.pop()!;
+    const currentIndex = currentEntry.index;
+    if (closed[currentIndex] === 1 ||
+        currentEntry.g > costs[currentIndex] + STALE_EPSILON) continue;
+    closed[currentIndex] = 1;
+
+    const currentPosition = positionOf(map.width, currentIndex);
+    const currentCell = map.cells[currentIndex];
+    for (const offset of NEIGHBORS) {
+      const nextPosition = {
+        x: currentPosition.x + offset.x,
+        y: currentPosition.y + offset.y
+      };
+      if (!isInsideMap(map, nextPosition)) continue;
+      const nextIndex = indexOf(map.width, nextPosition);
+      if (closed[nextIndex] === 1) continue;
+      const nextCell = map.cells[nextIndex];
+      if (!nextCell.walkable) continue;
+
+      const nextCost = costs[currentIndex] + movementCost(currentCell, nextCell);
+      if (nextCost + STALE_EPSILON >= costs[nextIndex]) continue;
+      costs[nextIndex] = nextCost;
+      open.push({
+        index: nextIndex,
+        g: nextCost,
+        h: 0,
+        f: nextCost,
+        sequence: sequence++
+      });
+    }
+  }
+
+  return costs;
+}
