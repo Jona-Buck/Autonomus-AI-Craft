@@ -355,7 +355,7 @@ describe("resource economy in the autonomous simulation", () => {
       | ReturnType<typeof advanceWorldTick>
       | undefined;
     for (let count = 0; count < 80 && deposited === undefined; count += 1) {
-      const result = advanceWorldTick(isolatedWorld);
+      const result = advanceWorldTick(world);
       if (result.completed.some((entry) =>
         entry.inhabitantId === actorId && entry.kind === "deposit"
       )) deposited = result;
