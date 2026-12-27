@@ -2,7 +2,7 @@
 
 > **Dokumenttyp:** Verbindlicher Produkt-, Architektur-, Umsetzungs- und Qualitätsplan  
 > **Projektbranch:** week-2026-12-27-miniature-world  
-> **Status:** Spezifikation ausgearbeitet; Umsetzung befindet sich noch am Anfang  
+> **Status:** M1 abgeschlossen und CI verifiziert; als Nächstes folgt M2 — Weltmodell und Bewohnerdaten  
 > **Grundsatz:** Erst ein kleines, funktionierendes und verständliches Gesamtsystem bauen, dann systematisch erweitern. Keine Funktion gilt als fertig, nur weil ihr Code geschrieben wurde.
 
 ---
@@ -758,33 +758,46 @@ Arbeitspakete:
 
 **Abnahme:** Scope, Architektur, Risiken und Release-Kriterien sind dokumentiert.
 
-### M1 — Technische Grundlage zuverlässig machen
+### M1 — Technische Grundlage zuverlässig machen <badge color="success">Abgeschlossen</badge>
 
 **Ziel:** Eine stabile und nachweislich testbare Entwicklungsbasis.
 
-Arbeitspakete:
-1. GitHub-Actions-Checkout-Problem beheben. Der aktuelle Lauf scheitert mit mismatched algorithms: client sha1; server sha256, noch bevor Node eingerichtet oder Tests gestartet werden.
-2. Remote-Objektformat und Runner-Git-Konfiguration verifizieren.
-3. Eine kompatible Checkout-Lösung implementieren und mit einem neuen Lauf beweisen.
-4. Abhängigkeiten installieren und Lockfile-Strategie festlegen.
-5. npm test tatsächlich ausführen.
-6. npm run build tatsächlich ausführen.
-7. TypeScript-Fehler und Testfehler beheben.
-8. Restore-Funktion des Weltzustands ergänzen, nicht nur Snapshot-Erzeugung.
-9. Kanonische Zustands-Hashes für Replay-Vergleiche ergänzen.
-10. Fehlerfälle der Validierung ausbauen.
-11. CI so konfigurieren, dass Push und Pull Request denselben Qualitätsgate durchlaufen.
+**Ergebnis:** M1 ist am 27.12.2026 abgeschlossen. Der Projekt-CI-Lauf verwendet den SHA-256-kompatiblen Checkout, installiert reproduzierbar aus der Lockdatei, führt alle Tests erfolgreich aus und erstellt den Produktionsbuild.
 
-**Bereits vorhanden:** TypeScript/Vite-App-Shell, PRNG, Weltuhr, stabile IDs, Snapshot-Serializer und neun geschriebene Basis-Tests.
+Abgearbeitete Arbeitspakete:
+1. [x] SHA-256-Fehler im Checkout diagnostiziert. Die Remote-Repository-Objekte verwenden SHA-256; der alte Checkout mit actions/checkout@v4 initialisierte eine SHA-1-Arbeitskopie.
+2. [x] Checkout auf actions/checkout@v7 aktualisiert. Der CI-Log bestätigt ausdrücklich die Erkennung des SHA-256-Repository-Formats und einen erfolgreichen Fetch/Checkout.
+3. [x] npm-Installationsfehler diagnostiziert. Node 22 enthielt npm 10.9.9; dessen Peer-Abhängigkeits-Auflösung brach mit "Cannot read properties of null (reading 'edgesOut')" ab.
+4. [x] Für reproduzierbare Installationen npm 11.21.3 als Projekt-Paketmanager festgelegt.
+5. [x] package-lock.json mit Lockfile-Version 3 und 105 Paketeinträgen erstellt und committed.
+6. [x] Das erforderliche esbuild-Installationsskript gezielt und versionsgebunden freigegeben (esbuild@0.28.2); keine pauschale Freigabe sämtlicher Drittanbieter-Skripte.
+7. [x] CI auf npm ci umgestellt, sodass nur die festgeschriebenen Paketversionen installiert werden.
+8. [x] npm test erfolgreich ausgeführt: 12 Tests bestanden, eine Testsuite erfolgreich.
+9. [x] npm run build erfolgreich ausgeführt: TypeScript-Projektprüfung und Vite-Produktionsbuild abgeschlossen.
+10. [x] Exakte Wiederherstellung des Weltzustands ergänzt: Weltzeit, PRNG-Zustand, nächste Entitäts-ID und Bewohnerdaten werden aus einem validierten Snapshot restauriert.
+11. [x] Kanonische JSON-Prüfung gehärtet: nicht endliche Zahlen, nicht-JSON-Werte, Zyklen, sparse Arrays und Nicht-Plain-Objects werden abgewiesen.
+12. [x] SHA-256-Hash des kanonischen Zustands ergänzt und getestet.
+13. [x] Qualitätsgate auf Push und Pull Request eingerichtet.
 
-**Noch nicht nachgewiesen:** Dass Checkout, Installation, Tests und Build erfolgreich durchlaufen.
+**Nachweis aus GitHub Actions:**
+- Workflow-Lauf: 52101450786
+- Job: 161103092948
+- Ergebnis: success
+- Node: 22.24.0
+- Installations-CLI: npm 11.21.3
+- Tests: 12 passed
+- Build: Vite 7.3.8 erfolgreich
 
-**Abnahme:**
-- GitHub Actions kommt erfolgreich über Checkout hinaus.
-- Alle Unit-Tests laufen erfolgreich.
-- Produktionsbuild läuft erfolgreich.
-- Gleicher Seed, gleiche Befehle und gleiche Tickzahl ergeben denselben kanonischen Zustand.
-- Ein gespeicherter Zustand kann wiederhergestellt werden und setzt den Zufallsgenerator exakt fort.
+**Abnahmekriterien — alle erfüllt:**
+- [x] GitHub Actions kommt erfolgreich über SHA-256-Checkout hinaus.
+- [x] Abhängigkeiten werden mit npm ci aus der committed Lockdatei installiert.
+- [x] Alle 12 Unit-Tests laufen erfolgreich.
+- [x] Produktionsbuild läuft erfolgreich.
+- [x] Gleiche Weltbefehle und derselbe Seed führen zu demselben kanonischen Snapshot.
+- [x] Ein gespeicherter Zustand kann wiederhergestellt werden; PRNG-Folge und nächste ID werden exakt fortgesetzt.
+- [x] Ungültige Snapshot- und JSON-Werte werden abgewiesen.
+
+**Nicht Teil von M1 und weiterhin offen:** Bewohnerverhalten, Kartenmodell, Ressourcenökonomie, Three.js-Rendering und Benutzeroberfläche. Diese Funktionen gehören zu M2 ff. und werden nicht als vorhanden ausgegeben.
 
 ### M2 — Weltmodell und Bewohnerdaten
 
@@ -1209,52 +1222,61 @@ V1 ist erst fertig, wenn alle folgenden Punkte erfüllt sind:
 
 ## 16. Aktueller Ist-Stand und unmittelbare nächste Schritte
 
-### Bereits im Branch vorhanden
+### Nachweislich im Branch vorhanden
 
 - TypeScript-/Vite-App-Shell.
-- Seed-basierter Mulberry32-Zufallsgenerator.
+- Seed-basierter Mulberry32-Zufallsgenerator mit speicherbarem Zustand.
 - Logische Weltuhr mit 240 Ticks pro Tag als Standard.
-- Stabile fortlaufende IDs.
-- Kanonische JSON-Serialisierung.
-- Grundvalidierung für Welt-Snapshots.
+- Stabile, fortlaufende Entitäts-IDs.
+- Kanonische JSON-Serialisierung mit strenger Validierung.
+- SHA-256-Hash des kanonischen Weltzustands.
+- Version-1-Snapshot-Validierung.
+- Exakte Weltwiederherstellung inklusive Tick, PRNG-Zustand und ID-Fortsetzung.
 - Responsive CSS-Grundgestaltung mit statischer Platzhalter-Insel.
-- Neun Unit-Tests sind geschrieben.
-- Separater GitHub-Actions-Workflow für die wöchentliche Projektbranch.
+- 12 automatisierte Unit-Tests; in GitHub Actions erfolgreich ausgeführt.
+- npm package.json mit festgelegter npm-Version und gezielter esbuild-Skriptfreigabe.
+- Committete package-lock.json (Lockfile-Version 3; 105 Paketeinträge).
+- GitHub Actions mit SHA-256-fähigem Checkout, npm ci, Tests und Produktionsbuild.
+- Vollständiger Produkt- und Umsetzungsplan.
 
 ### Noch nicht implementiert
 
-- Bewohner-Datenmodell mit echten Eigenschaften und Bedürfnissen.
-- Karten- und Geländedaten.
-- Navigation und Bewegung.
+- Typisiertes Karten-/Geländemodell und Seed-basierte Kartenwelt.
+- Bewohner-Datenmodell mit Eigenschaften und dynamischen Bedürfnissen.
+- Inventare, Ressourcen, Gebäude und Beziehungen als echte Domänendaten.
+- Navigation, Wegfindung und Bewegung.
 - Entscheidungs- und Handlungssystem.
-- Ressourcenwirtschaft.
-- Beziehungen und Erinnerungen.
-- Gebäude und Siedlungswachstum.
-- Three.js-Szene.
-- Interaktive Kamera und Objekt-Auswahl.
-- Inspector und Ereignisprotokoll.
-- IndexedDB-Speicherung und Wiederherstellung.
-- Web Worker.
-- Browser-End-to-End-Tests.
+- Ressourcenwirtschaft und Siedlungswachstum.
+- Three.js-Szene, Kamera, Modelle und Animationen.
+- Inspector, Zeitsteuerung und Ereignisprotokoll.
+- IndexedDB-Speicherung der vollständigen Simulation.
+- Worker-Kommunikation.
+- Browser-End-to-End-, Barrierefreiheits- und Langzeittests.
 
-### Aktueller technischer Blocker
+### CI- und Buildstatus
 
-Der jüngste Projekt-CI-Lauf scheitert im Schritt actions/checkout an mismatched algorithms: client sha1; server sha256. Node-Setup, npm-Installation, Tests und Build wurden in diesem Lauf noch nicht erreicht. Deshalb ist derzeit weder ein erfolgreicher Testlauf noch ein erfolgreicher Produktionsbuild belegt.
+Der jüngste maßgebliche Projekt-CI-Lauf 52101450786 ist erfolgreich:
+- actions/checkout@v7 erkennt das SHA-256-Repositoryformat.
+- npm 11.21.3 installiert über npm ci aus der committed Lockdatei.
+- 12 von 12 Tests bestehen.
+- TypeScript-Prüfung und Vite-Produktionsbuild bestehen.
 
-### Nächste konkrete Reihenfolge
+Der frühere SHA-256-Checkoutfehler und der npm-10.9.9-Peer-Resolverfehler sind damit behoben. Der grüne CI-Lauf belegt nur den aktuellen technischen Unterbau, nicht die noch nicht implementierten Spielfunktionen.
 
-1. Checkout-/Objektformat-Konflikt untersuchen und beheben.
-2. CI erneut ausführen und echte Test- sowie Buildresultate prüfen.
-3. Restore des Weltzustands und Replay-Hash ergänzen.
-4. Welt-, Karten- und Bewohner-Datenmodelle implementieren.
-5. Bedürfnisse und Handlungsmodell hinzufügen.
-6. Erst danach Ressourcen, Beziehungen, Gebäude und visuelle Darstellung in aufeinander aufbauenden Arbeitspaketen entwickeln.
+### Nächste konkrete Reihenfolge — M2
 
-**Wichtig:** Nicht mit 3D-Dekoration beginnen, solange der Weltkern nicht zuverlässig testbar ist. Gleichzeitig soll die visuelle Identität früh genug prototypisch geprüft werden, damit am Ende kein technisch funktionierendes, aber optisch unfertiges Produkt entsteht.
+1. Typisierte Domänenmodelle für World, Map, GridCell, Position, Inhabitant, Building und Resource definieren.
+2. Kartenvalidierung, Koordinaten- und Begehbarkeitsregeln erstellen.
+3. Reproduzierbaren Seed-Map-Generator für die kleine Tal-/Inselwelt implementieren.
+4. Bewohner-Datentypen, Traits, Needs, Inventories und Ausgangszustände ergänzen.
+5. Startpopulation aus demselben Seed deterministisch erzeugen.
+6. Snapshot-Schema so erweitern, dass Karte und Bewohner vollständig persistiert und restauriert werden.
+7. Invarianten und Tests für alle neuen Domänenobjekte ergänzen.
 
----
+**Arbeitsregel:** M2 wird erst als abgeschlossen markiert, wenn die Abnahmekriterien im Plan anhand erfolgreicher Tests nachgewiesen sind. Danach geht es zu M3. Keine Dekoration als Ersatz für funktionierende Simulation.
 
 ## 17. Änderungsverlauf
 
 - **2026-12-27:** Vollständiger Produkt- und Umsetzungsplan auf Basis des vorhandenen Codes und des bisherigen Produktkonzepts ausgearbeitet.
+- **2026-12-27:** M1 nach erfolgreichem SHA-256-Checkout, reproduzierbarer npm-ci-Installation, 12 bestandenen Tests, erfolgreichem Produktionsbuild, Snapshot-Restore und kanonischem SHA-256-Hash abgeschlossen.
 - Dieser Plan beschreibt das Ziel und die geplante Reihenfolge. Er ist kein Nachweis, dass die aufgeführten Funktionen bereits implementiert oder getestet wurden.
