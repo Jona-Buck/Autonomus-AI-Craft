@@ -364,7 +364,7 @@ export function validateBuildings(
           person.position.y === workPosition.y
         )!;
         throw new RangeError(
-          `Active construction action must reserve a unique, free adjacent work station for its project: occupied by ${occupyingResident.id} at ${workPositionKey}; current action ${occupyingResident.activeAction?.kind ?? "idle"}`
+          `Active construction action must reserve a unique, free adjacent work station for its project: builder ${inhabitant.id} on project ${project.id} has station ${workPositionKey} occupied by ${occupyingResident.id}; occupant action ${occupyingResident.activeAction?.kind ?? "idle"}, target ${occupyingResident.targetPosition === null ? "none" : `${occupyingResident.targetPosition.x},${occupyingResident.targetPosition.y}`}`
         );
       }
       if (reservedWorkPositions.has(workPositionKey)) {
