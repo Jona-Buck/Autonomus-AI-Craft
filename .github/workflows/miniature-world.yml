@@ -23,6 +23,8 @@ jobs:
         working-directory: miniature-world
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: week-2026-12-27-miniature-world
       - uses: actions/setup-node@v4
         with:
           node-version: 22
