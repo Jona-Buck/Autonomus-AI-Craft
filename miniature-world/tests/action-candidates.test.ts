@@ -267,7 +267,10 @@ describe("feasible action candidate generation", () => {
       actor: readyActor,
       population,
       resourceNodes: world.resourceNodes,
-      storage: world.storage!,
+      storage: {
+        ...world.storage!,
+        inventory: { food: 1, wood: 3, stone: 2, water: 0 }
+      },
       buildings: world.buildings
     };
 
