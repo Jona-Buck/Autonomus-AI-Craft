@@ -295,8 +295,8 @@ function validateActionTarget(
     }
   } else if (kind === "build") {
     if (position === null || inhabitantId !== null ||
-        resourceNodeId !== null || buildingId !== null) {
-      throw new TypeError("Build action requires only a site position");
+        resourceNodeId !== null || typeof buildingId !== "string") {
+      throw new TypeError("Build action requires a project ID and its site position");
     }
   } else if (kind === "deposit") {
     if (position === null || typeof buildingId !== "string" ||
