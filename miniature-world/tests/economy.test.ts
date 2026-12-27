@@ -57,6 +57,11 @@ describe("atomic resource transactions", () => {
     const full: Inventory = { food: 2, wood: 2, stone: 1, water: 1 };
     expect(harvestOne(node(), full)).toBeNull();
     expect(PERSONAL_CARRY_CAPACITY).toBe(6);
+
+    const overweight: Inventory = { food: 3, wood: 2, stone: 2, water: 0 };
+    expect(() => harvestOne(node(), overweight)).toThrow(/carry capacity/);
+    expect(() => depositInventory(overweight, storage())).toThrow(/carry capacity/);
+    expect(() => consumeFood(overweight)).toThrow(/carry capacity/);
   });
 
   it("preserves resource kind when harvesting wood, stone, or water", () => {
