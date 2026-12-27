@@ -1,6 +1,10 @@
 import { SeededRandom } from "./random";
 import { WorldClock } from "./clock";
-import { validateLegacyWorldState, validateWorldState } from "./serialize";
+import {
+  validateLegacyWorldState,
+  validateWorldState,
+  validateWorldStateV2
+} from "./serialize";
 import { validateInhabitants } from "../world/inhabitants";
 import { validateWorldMap } from "../world/validation";
 import type { Inhabitant, WorldMap } from "../world/model";
@@ -15,8 +19,19 @@ export interface LegacyWorldState {
   inhabitants: unknown[];
 }
 
-export interface WorldState {
+export interface Version2WorldState {
   schemaVersion: 2;
+  seed: number;
+  tick: number;
+  ticksPerDay: number;
+  randomState: number;
+  nextEntityId: number;
+  map: WorldMap | null;
+  inhabitants: Array<Omit<Inhabitant, "activeAction">>;
+}
+
+export interface WorldState {
+  schemaVersion: 3;
   seed: number;
   tick: number;
   ticksPerDay: number;
@@ -83,9 +98,9 @@ export class World {
   }
 
   /**
-   * Restores both the deterministic core and the complete v2 domain state.
-   * Core-only v1 saves are migrated forward; v1 saves with inhabitants are
-   * rejected because they had no map against which positions could be checked.
+   * Restores the deterministic core and the latest supported domain schema.
+   * v1 core-only and idle v2 saves are migrated forward; v2 saves with
+   * activity but no route are rejected rather than silently losing progress.
    */
   static restore(input: unknown): World {
     if (!isRecord(input)) {
@@ -95,6 +110,8 @@ export class World {
     const version = input.schemaVersion;
     if (version === 1) {
       validateLegacyWorldState(input);
+    } else if (version === 2) {
+      validateWorldStateV2(input);
     } else {
       validateWorldState(input);
     }
@@ -105,6 +122,13 @@ export class World {
     world.nextId = input.nextEntityId as number;
 
     if (version === 2 && input.map !== null) {
+      const legacy = input as unknown as Version2WorldState;
+      const migrated = legacy.inhabitants.map((inhabitant) => ({
+        ...inhabitant,
+        activeAction: null
+      }));
+      world.setDomainState(legacy.map, migrated);
+    } else if (version === 3 && input.map !== null) {
       world.setDomainState(input.map, input.inhabitants);
     }
     return world;
@@ -128,7 +152,7 @@ export class World {
 
   snapshot(): WorldState {
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       seed: this.seed,
       tick: this.clock.currentTick,
       ticksPerDay: this.clock.ticksPerDay,
