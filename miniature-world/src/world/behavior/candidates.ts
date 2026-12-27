@@ -79,7 +79,7 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
 
   // Only collect resources that have a genuine short-term use: food for
   // unsatisfied hunger or material/water below the community's stock targets.
-  if (carried < PERSONAL_CARRY_CAPACITY) {
+  if (carried < PERSONAL_CARRY_CAPACITY && storageFree > 0) {
     const desiredStock: Record<string, number> = {
       food: actor.needs.hunger < 80 ? 2 : 8,
       wood: 12,
@@ -87,10 +87,10 @@ export function buildActionOptions(context: DecisionContext): ActionOption[] {
       water: 10
     };
     const stock: Record<string, number> = {
-      food: storage.inventory.food,
-      wood: storage.inventory.wood,
-      stone: storage.inventory.stone,
-      water: storage.inventory.water
+      food: storage.inventory.food + actor.inventory.food,
+      wood: storage.inventory.wood + actor.inventory.wood,
+      stone: storage.inventory.stone + actor.inventory.stone,
+      water: storage.inventory.water + actor.inventory.water
     };
 
     const availableNodes = resourceNodes
