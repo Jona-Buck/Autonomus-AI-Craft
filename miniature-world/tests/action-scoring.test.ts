@@ -174,7 +174,7 @@ describe("explainable action scoring", () => {
       {
         kind: "gather-wood",
         target: {
-          position: null,
+          position: { x: context.actor.position.x, y: context.actor.position.y },
           inhabitantId: null,
           resourceNodeId: "resource-000001",
           buildingId: null
