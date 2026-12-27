@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/world/factory";
-import type { Building, ResourceInventory } from "../src/world/model";
+import { BUILDING_SCHEMA_VERSION, type Building, type ResourceInventory } from "../src/world/model";
 import { validateBuilding, validateBuildings } from "../src/world/settlement/validation";
 
 const ZERO: ResourceInventory = { food: 0, wood: 0, stone: 0, water: 0 };
 
 function storageBuilding(world: ReturnType<typeof createInitialWorld>): Building {
   return {
+    schemaVersion: BUILDING_SCHEMA_VERSION,
     id: world.storage!.id,
     type: "storage",
     position: world.storage!.position,
@@ -27,6 +28,7 @@ function plannedShelter(
   position: { x: number; y: number }
 ): Building {
   return {
+    schemaVersion: BUILDING_SCHEMA_VERSION,
     id: "building-999999",
     type: "shelter",
     position,
@@ -42,11 +44,15 @@ function plannedShelter(
   };
 }
 
-function freeBuildableSite(world: ReturnType<typeof createInitialWorld>) {
+function freeBuildableSite(
+  world: ReturnType<typeof createInitialWorld>,
+  additionallyOccupied: readonly { x: number; y: number }[] = []
+) {
   const occupied = new Set([
     ...world.inhabitants.map((person) => `${person.position.x},${person.position.y}`),
     ...world.resourceNodes.map((node) => `${node.position.x},${node.position.y}`),
-    `${world.storage!.position.x},${world.storage!.position.y}`
+    `${world.storage!.position.x},${world.storage!.position.y}`,
+    ...additionallyOccupied.map((position) => `${position.x},${position.y}`)
   ]);
   const cell = world.map!.cells.find((candidate) =>
     candidate.buildable && !occupied.has(`${candidate.x},${candidate.y}`)
@@ -136,7 +142,7 @@ describe("settlement building domain validation", () => {
     )).toThrow(/exactly one shared-storage building/);
 
     const store = storageBuilding(world);
-    const mismatchedStore = { ...store, position: freeBuildableSite(world) };
+    const mismatchedStore = { ...store, position: freeBuildableSite(world, [shelter.position]) };
     expect(() => validateBuildings(
       [mismatchedStore, shelter],
       world.map!,
