@@ -1,0 +1,101 @@
+import * as THREE from "three";
+
+export interface DioramaScene {
+  readonly scene: THREE.Scene;
+  readonly camera: THREE.PerspectiveCamera;
+  readonly worldRoot: THREE.Group;
+  readonly placeholderGround: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+  readonly platform: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
+}
+
+const WORLD_SIZE = 48;
+const WORLD_CENTER = (WORLD_SIZE - 1) / 2;
+
+/**
+ * Creates the rendering world independently from the simulation domain.
+ * The first pass is deliberately a neutral stage; terrain cells will replace
+ * the placeholder ground in the next rendering milestone.
+ */
+export function createDioramaScene(width = 1, height = 1): DioramaScene {
+  const safeWidth = Number.isFinite(width) && width > 0 ? width : 1;
+  const safeHeight = Number.isFinite(height) && height > 0 ? height : 1;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#192923");
+  scene.fog = new THREE.Fog("#192923", 78, 155);
+
+  const camera = new THREE.PerspectiveCamera(36, safeWidth / safeHeight, 0.1, 190);
+  camera.position.set(65, 58, 74);
+  camera.lookAt(WORLD_CENTER, 0, WORLD_CENTER);
+
+  const hemisphere = new THREE.HemisphereLight("#e4edcf", "#26382f", 1.75);
+  scene.add(hemisphere);
+
+  const keyLight = new THREE.DirectionalLight("#fff0d3", 2.45);
+  keyLight.position.set(28, 62, 18);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.left = -48;
+  keyLight.shadow.camera.right = 48;
+  keyLight.shadow.camera.top = 48;
+  keyLight.shadow.camera.bottom = -48;
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 135;
+  keyLight.shadow.normalBias = 0.035;
+  keyLight.shadow.bias = -0.00008;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight("#b5d7d0", 0.62);
+  fillLight.position.set(-34, 24, -18);
+  scene.add(fillLight);
+
+  const worldRoot = new THREE.Group();
+  worldRoot.name = "world-render-projection";
+
+  const platformMaterial = new THREE.MeshStandardMaterial({
+    color: "#2b4538",
+    roughness: 0.92,
+    metalness: 0.02
+  });
+  const platform = new THREE.Mesh(
+    new THREE.CylinderGeometry(37, 39, 2.4, 96, 1, false),
+    platformMaterial
+  );
+  platform.name = "temporary-world-platform";
+  platform.position.set(WORLD_CENTER, -1.45, WORLD_CENTER);
+  platform.castShadow = true;
+  platform.receiveShadow = true;
+  worldRoot.add(platform);
+
+  const groundMaterial = new THREE.MeshStandardMaterial({
+    color: "#718b60",
+    roughness: 1,
+    metalness: 0
+  });
+  const placeholderGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, 1, 1),
+    groundMaterial
+  );
+  placeholderGround.name = "placeholder-ground-replaced-by-terrain";
+  placeholderGround.rotation.x = -Math.PI / 2;
+  placeholderGround.position.set(WORLD_CENTER, -0.22, WORLD_CENTER);
+  placeholderGround.receiveShadow = true;
+  worldRoot.add(placeholderGround);
+
+  scene.add(worldRoot);
+
+  return { scene, camera, worldRoot, placeholderGround, platform };
+}
+
+/** Releases GPU resources owned by a scene before its renderer is discarded. */
+export function disposeDioramaScene(scene: THREE.Scene): void {
+  scene.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+
+    if (mesh.material) {
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) material.dispose();
+    }
+  });
+}

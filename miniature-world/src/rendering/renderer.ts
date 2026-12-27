@@ -1,0 +1,118 @@
+import * as THREE from "three";
+import { createDioramaScene, disposeDioramaScene } from "./scene";
+
+const MAX_DEVICE_PIXEL_RATIO = 2;
+
+export function limitDevicePixelRatio(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 1;
+  return Math.min(MAX_DEVICE_PIXEL_RATIO, Math.max(1, value));
+}
+
+/** Updates camera projection only for a valid, non-zero viewport. */
+export function updateCameraViewport(
+  camera: THREE.PerspectiveCamera,
+  width: number,
+  height: number
+): boolean {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return false;
+  }
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  return true;
+}
+
+export class DioramaRenderer {
+  readonly view: ReturnType<typeof createDioramaScene>;
+  readonly renderer: THREE.WebGLRenderer;
+
+  private readonly container: HTMLElement;
+  private resizeObserver: ResizeObserver | null = null;
+  private listeningToWindow = false;
+  private disposed = false;
+
+  constructor(container: HTMLElement) {
+    this.container = container;
+    const bounds = container.getBoundingClientRect();
+    this.view = createDioramaScene(bounds.width, bounds.height);
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance"
+    });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.setClearColor("#192923", 1);
+    this.renderer.domElement.setAttribute("aria-label", "Gerenderte 3D-Miniaturwelt");
+    this.renderer.domElement.setAttribute("role", "img");
+    this.renderer.domElement.className = "world-canvas__surface";
+    this.container.replaceChildren(this.renderer.domElement);
+
+    this.resize();
+    this.observeContainer();
+  }
+
+  /** Starts the render loop. The simulation itself is never advanced here. */
+  start(): void {
+    if (this.disposed) return;
+    this.renderer.setAnimationLoop(this.renderFrame);
+  }
+
+  stop(): void {
+    this.renderer.setAnimationLoop(null);
+  }
+
+  resize(): void {
+    if (this.disposed) return;
+    const bounds = this.container.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+
+    const pixelRatio = typeof window === "undefined"
+      ? 1
+      : limitDevicePixelRatio(window.devicePixelRatio || 1);
+
+    this.renderer.setPixelRatio(pixelRatio);
+    this.renderer.setSize(Math.round(bounds.width), Math.round(bounds.height), false);
+    updateCameraViewport(this.view.camera, bounds.width, bounds.height);
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.stop();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    if (this.listeningToWindow && typeof window !== "undefined") {
+      window.removeEventListener("resize", this.resize);
+      this.listeningToWindow = false;
+    }
+
+    disposeDioramaScene(this.view.scene);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+
+  private readonly renderFrame = (): void => {
+    if (this.disposed) return;
+    this.renderer.render(this.view.scene, this.view.camera);
+  };
+
+  private observeContainer(): void {
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(this.container);
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", this.resize);
+      this.listeningToWindow = true;
+    }
+  }
+}
