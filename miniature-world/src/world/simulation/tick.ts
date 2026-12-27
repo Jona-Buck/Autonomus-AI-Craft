@@ -12,6 +12,7 @@ import { isAvailableForSocialInteraction } from "../behavior/availability";
 import { MAX_BUILDERS_PER_PROJECT } from "../settlement/placement";
 import { reserveConstructionMaterials } from "../settlement/transactions";
 import { deriveOperationalSettlement, type OperationalSettlement } from "../settlement/activation";
+import { assignHomelessResidentsToShelters } from "../settlement/housing";
 import type { SettlementEvent } from "../settlement/events";
 import type { DecisionContext } from "../behavior/types";
 import type {
@@ -730,6 +731,34 @@ export function advanceWorldTick(world: World): WorldTickResult {
       kind: result.chosen.option.kind,
       reason: result.chosen.reason,
       score: result.chosen.score
+    });
+  }
+
+  // Completed shelters become available in this same logical tick. Assign
+  // residents in unmet-shelter-need order, with stable IDs breaking ties.
+  const housing = assignHomelessResidentsToShelters(
+    map,
+    buildings,
+    population,
+    nodes
+  );
+  population = housing.inhabitants;
+  buildings = housing.buildings;
+  for (const assignment of housing.assignments) {
+    const resident = population.find((person) => person.id === assignment.residentId);
+    if (!resident) throw new RangeError("Shelter assignment resident disappeared during the tick");
+    settlementEvents.push({
+      tick,
+      kind: "shelter-assigned",
+      residentId: assignment.residentId,
+      shelterId: assignment.shelterId,
+      shelterPosition: { ...assignment.shelterPosition },
+      accessPosition: { ...assignment.accessPosition },
+      shelterNeedBefore: assignment.shelterNeedBefore,
+      shelterNeedAfter: assignment.shelterNeedAfter,
+      assignedResidentCount: assignment.assignedResidentCount,
+      shelterCapacity: assignment.shelterCapacity,
+      message: `${resident.name} moved into a shelter with capacity ${assignment.shelterCapacity}.`
     });
   }
 
