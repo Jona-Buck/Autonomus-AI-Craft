@@ -1,0 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
+
+:root { font-family: "DM Sans", sans-serif; color: #edf0e7; background: #17251f; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 70% 8%, #33483a 0, transparent 38%), #17251f; }
+#app { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 72px 0 28px; }
+.eyebrow, footer, .stage-caption, .world-mark, .status { font-family: "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow { color: #b6c4a4; font-size: 11px; }
+h1 { margin: 18px 0 8px; max-width: 720px; font: 500 clamp(42px, 7vw, 82px)/.98 "Playfair Display", serif; letter-spacing: -.045em; }
+.lede { color: #bac6b9; font-size: 17px; }
+.status { margin-top: 30px; color: #d6dfc6; font-size: 11px; letter-spacing: .06em; }
+.status[data-state="ready"] { color: #c3d99e; }
+.stage { height: min(480px, 58vw); min-height: 290px; margin-top: 54px; position: relative; overflow: hidden; border: 1px solid #71806d55; border-radius: 8px; background: linear-gradient(160deg, #718c7960, #263d32 62%, #1b2b25); box-shadow: 0 30px 90px #09110dcc; }
+.horizon { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 70%, #a8b78b22, transparent 58%); }
+.island { position: absolute; width: 58%; height: 45%; left: 21%; bottom: 12%; border-radius: 48% 52% 43% 57% / 52% 45% 55% 48%; transform: rotate(-7deg); background: radial-gradient(ellipse at 45% 32%, #a7b58b, #668268 48%, #344f3e 74%, #24392f); box-shadow: 0 28px 25px #0a1611aa, inset 0 12px 24px #d4df9b44; }
+.world-mark { position: absolute; top: 24px; left: 26px; font-size: 13px; z-index: 1; }
+.world-mark span { color: #c4d2a4; }
+.stage-caption { position: absolute; bottom: 22px; left: 26px; color: #d3ddc4; font-size: 10px; }
+footer { margin-top: 25px; color: #839284; font-size: 9px; }
+footer span { color: #c1d69b; padding: 0 8px; }
+@media (max-width: 600px) { #app { width: calc(100% - 32px); padding-top: 44px; } .stage { margin-top: 36px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
