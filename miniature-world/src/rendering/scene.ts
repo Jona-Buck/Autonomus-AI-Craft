@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { createTerrainMesh } from "./terrain";
 import { createWaterMeshes, type WaterMeshes } from "./water";
 import { createWorldProps, type WorldProps } from "./props";
+import { createBuildingModels, type BuildingProjection } from "./buildings";
+import type { Building } from "../world/model";
 import type { WorldMap } from "../world/model";
 
 export interface DioramaScene {
@@ -129,6 +131,22 @@ export function projectMapWater(view: DioramaScene, map: WorldMap): WaterMeshes 
 export function projectMapProps(view: DioramaScene, map: WorldMap): WorldProps {
   const projection = createWorldProps(map);
   const previous = view.worldRoot.getObjectByName("map-natural-props");
+  if (previous !== undefined) {
+    view.worldRoot.remove(previous);
+    disposeDioramaScene(previous);
+  }
+  view.worldRoot.add(projection.group);
+  return projection;
+}
+
+/** Projects validated settlement building records into disposable render-only models. */
+export function projectMapBuildings(
+  view: DioramaScene,
+  map: WorldMap,
+  buildings: readonly Building[]
+): BuildingProjection {
+  const projection = createBuildingModels(map, buildings);
+  const previous = view.worldRoot.getObjectByName("map-building-models");
   if (previous !== undefined) {
     view.worldRoot.remove(previous);
     disposeDioramaScene(previous);

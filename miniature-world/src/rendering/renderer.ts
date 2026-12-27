@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { projectMapTerrain, projectMapWater, projectMapProps, createDioramaScene, disposeDioramaScene } from "./scene";
-import type { WorldMap } from "../world/model";
+import { projectMapTerrain, projectMapWater, projectMapProps, projectMapBuildings, createDioramaScene, disposeDioramaScene } from "./scene";
+import type { Building, WorldMap } from "../world/model";
 
 const MAX_DEVICE_PIXEL_RATIO = 2;
 
@@ -57,11 +57,12 @@ export class DioramaRenderer {
     this.observeContainer();
   }
 
-  setTerrain(map: WorldMap): void {
+  setTerrain(map: WorldMap, buildings: readonly Building[] = []): void {
     if (this.disposed) return;
     projectMapTerrain(this.view, map);
     projectMapWater(this.view, map);
     projectMapProps(this.view, map);
+    projectMapBuildings(this.view, map, buildings);
     this.renderFrame();
   }
 

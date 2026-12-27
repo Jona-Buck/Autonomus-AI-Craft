@@ -27,7 +27,7 @@ try {
   if (!world.map) throw new Error("The generated world has no map.");
 
   renderer = new DioramaRenderer(canvasHost);
-  renderer.setTerrain(world.map);
+  renderer.setTerrain(world.map, world.buildings);
   renderer.start();
   if (fallback) fallback.hidden = true;
 
