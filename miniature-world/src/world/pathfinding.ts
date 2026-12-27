@@ -183,7 +183,6 @@ export function findPath(
     return { positions: [{ x: start.x, y: start.y }], totalCost: 0, expandedNodes: 0 };
   }
 
-  const totalCells = map.width * map.height;
   const gScore = new Float64Array(totalCells);
   gScore.fill(Number.POSITIVE_INFINITY);
   const cameFrom = new Int32Array(totalCells);
