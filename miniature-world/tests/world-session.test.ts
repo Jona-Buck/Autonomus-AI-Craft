@@ -20,11 +20,11 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateWorldState(first.snapshot())).not.toThrow();
   });
 
-  it("persists the complete map and inhabitant population in a version-4 snapshot", () => {
+  it("persists the complete map and inhabitant population in a version-5 snapshot", () => {
     const world = createInitialWorld(2718);
     world.step(37);
     const snapshot = world.snapshot();
-    expect(snapshot.schemaVersion).toBe(4);
+    expect(snapshot.schemaVersion).toBe(5);
     expect(snapshot.inhabitants.every((inhabitant) => inhabitant.activeAction === null)).toBe(true);
     expect(snapshot.map).not.toBeNull();
     expect(snapshot.inhabitants).toHaveLength(world.populationCount);
@@ -59,7 +59,7 @@ describe("complete world sessions and snapshots", () => {
     expect(await canonicalSha256(restored.snapshot())).toBe(await canonicalSha256(saved));
   });
 
-  it("migrates valid core-only version-1 saves to version 4", () => {
+  it("migrates valid core-only version-1 saves to version 5", () => {
     const legacy = {
       schemaVersion: 1 as const,
       seed: 7,
@@ -72,12 +72,37 @@ describe("complete world sessions and snapshots", () => {
     expect(() => validateLegacyWorldState(legacy)).not.toThrow();
     const restored = World.restore(legacy);
     expect(restored.snapshot()).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
       seed: 7,
       tick: 5,
       map: null,
       inhabitants: []
     });
+  });
+
+  it("migrates a valid version-4 economy snapshot by adding its storage building", () => {
+    const source = createInitialWorld(5681);
+    source.step(23);
+    const current = source.snapshot();
+    const version4 = {
+      schemaVersion: 4 as const,
+      seed: current.seed,
+      tick: current.tick,
+      ticksPerDay: current.ticksPerDay,
+      randomState: current.randomState,
+      nextEntityId: current.nextEntityId,
+      map: current.map,
+      inhabitants: current.inhabitants,
+      resourceNodes: current.resourceNodes,
+      storage: current.storage
+    };
+    const restored = World.restore(version4);
+    expect(restored.snapshot().schemaVersion).toBe(5);
+    expect(restored.buildings).toHaveLength(1);
+    expect(restored.buildings[0].type).toBe("storage");
+    expect(restored.buildings[0].id).toBe(restored.storage!.id);
+    expect(restored.inhabitants).toEqual(version4.inhabitants);
+    expect(restored.resourceNodes).toEqual(version4.resourceNodes);
   });
 
   it("rejects unsafe legacy saves and invalid domain snapshots", () => {
@@ -158,7 +183,7 @@ describe("complete world sessions and snapshots", () => {
 });
 
 
-  it("migrates idle version-2 world snapshots to v4 without changing world data", () => {
+  it("migrates idle version-2 world snapshots to v5 without changing world data", () => {
     const source = createInitialWorld(4312);
     source.step(17);
     const v3 = source.snapshot();
@@ -171,8 +196,9 @@ describe("complete world sessions and snapshots", () => {
     };
     delete (v2 as unknown as Record<string, unknown>).resourceNodes;
     delete (v2 as unknown as Record<string, unknown>).storage;
+    delete (v2 as unknown as Record<string, unknown>).buildings;
     const restored = World.restore(v2);
-    expect(restored.snapshot().schemaVersion).toBe(4);
+    expect(restored.snapshot().schemaVersion).toBe(5);
     expect(restored.snapshot().tick).toBe(v2.tick);
     expect(restored.snapshot().map).toEqual(v2.map);
     expect(restored.inhabitants).toHaveLength(v2.inhabitants.length);
@@ -195,6 +221,7 @@ describe("complete world sessions and snapshots", () => {
     };
     delete (v2 as unknown as Record<string, unknown>).resourceNodes;
     delete (v2 as unknown as Record<string, unknown>).storage;
+    delete (v2 as unknown as Record<string, unknown>).buildings;
     const active = v2.inhabitants.map((inhabitant, index) =>
       index === 0 ? { ...inhabitant, activity: "walking", goal: "explore", targetPosition: { x: 10, y: 10 } } : inhabitant
     );
