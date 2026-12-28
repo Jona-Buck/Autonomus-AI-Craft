@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the four static project entry points and local assets exist."""
+"""Check that the five project entry points and local assets exist."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ENTRYPOINTS = [
     "index.html",
+    "miniature-world/index.html",
     "tidal-garden/index.html",
     "room-lab/index.html",
     "strata/index.html",

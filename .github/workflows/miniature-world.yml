@@ -1,0 +1,41 @@
+name: Miniature World CI
+
+on:
+  push:
+    branches:
+      - week-2026-12-27-miniature-world
+    paths:
+      - "miniature-world/**"
+      - ".github/workflows/miniature-world.yml"
+  pull_request:
+    paths:
+      - "miniature-world/**"
+      - ".github/workflows/miniature-world.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: miniature-world
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: week-2026-12-27-miniature-world
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify npm-compatible installer
+        run: npx --yes npm@11.21.3 --version
+      - name: Install locked dependencies
+        run: npx --yes npm@11.21.3 ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Prepare the Pages application route
+        run: cp -R dist/. .
+      - name: Verify the complete project dashboard and all application assets
+        working-directory: .
+        run: python3 scripts/verify-pages.py

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17251f" />
+    <meta name="description" content="Eine kleine Welt, die ihre eigene Geschichte schreibt." />
+    <title>Miniature World</title>
+  </head>
+  <body>
+    <main id="app">
+      <header class="intro">
+        <p class="eyebrow">A SMALL WORLD, IN MOTION</p>
+        <h1>Ein Anfang im Grünen.</h1>
+        <p class="lede">Eine kleine Gemeinschaft. Eine ganze Welt voller Möglichkeiten.</p>
+        <div class="status" id="status" role="status" aria-live="polite">
+          Simulation wird vorbereitet …
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Weltansicht">
+        <div id="world-canvas" class="world-canvas"></div>
+        <div id="render-fallback" class="render-fallback" aria-hidden="true" hidden>
+          <div class="horizon"></div>
+          <div class="island"></div>
+        </div>
+        <div class="world-mark">MW <span>01</span></div>
+        <div class="stage-caption">VALLEY STUDY <span>·</span> SEED 1847</div>
+        <div class="stage-coordinate" aria-hidden="true">48 × 48 / WORLD GRID</div>
+      </section>
+
+      <footer>LOCAL SIMULATION <span>·</span> NO ACCOUNT REQUIRED</footer>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

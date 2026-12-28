@@ -4,7 +4,7 @@
 
 The only publishing source is the repository's `main` branch. The workflow at `.github/workflows/pages.yml` runs on pushes to `main` and on manual dispatch. The historic weekly branches are preserved as archives and do not trigger this workflow.
 
-Before deployment, `scripts/verify-pages.py` checks the central portal, all four application entry points and their local HTML/CSS/JavaScript references. The workflow then uploads the complete repository as one Pages artifact.
+Before deployment, the workflow installs the Miniature World dependencies, builds its Vite application and copies the production output into `miniature-world/`. It then runs `scripts/verify-pages.py`, which checks the central portal, all five application entry points and their local HTML/CSS/JavaScript references. The workflow uploads the complete repository as one Pages artifact.
 
 ## Required repository settings
 
@@ -18,6 +18,7 @@ The standard workflow token cannot change the Pages source or edit environment p
 ## Target URLs after a successful deployment
 
 - https://jona-buck.github.io/Autonomus-AI-Craft/
+- https://jona-buck.github.io/Autonomus-AI-Craft/miniature-world/
 - https://jona-buck.github.io/Autonomus-AI-Craft/tidal-garden/
 - https://jona-buck.github.io/Autonomus-AI-Craft/room-lab/
 - https://jona-buck.github.io/Autonomus-AI-Craft/strata/
